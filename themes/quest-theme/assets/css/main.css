@@ -607,3 +607,9 @@ a { color: var(--q-accent); }
 .q-ratings .q-statbars { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); column-gap: 40px; }
 .q-ratings .q-statbars li { grid-template-columns: 150px 1fr 70px; }
 .q-statbars__value small { color: var(--q-muted); font-weight: 400; margin-inline-start: 2px; }
+
+/* Header text sits fully below the banner; only the photo overlaps it. */
+.q-profile__id { align-items: flex-start; }
+.q-profile__names, .q-profile__actions { padding-block-start: 68px; }
+.q-profile--minimal .q-profile__names, .q-profile--minimal .q-profile__actions { padding-block-start: 0; }
+@media (max-width: 640px) { .q-profile__id { flex-direction: column; } .q-profile__names, .q-profile__actions { padding-block-start: 0; } }
