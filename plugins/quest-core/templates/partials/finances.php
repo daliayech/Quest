@@ -21,7 +21,7 @@ $types   = Quest_Finances::types();
 // Summary cards: what matters depends on the account type.
 $cards = array();
 if ( 'creator' === $role ) {
-	$cards[] = array( __( 'Earned on Quest', 'quest-core' ), Quest_Finances::money( $t['net_earned'] ), __( 'After Quest fees', 'quest-core' ), 'gold' );
+	$cards[] = array( 'all' === $f['period'] ? __( 'Earned on Quest', 'quest-core' ) : sprintf( /* translators: %s: period, e.g. This week */ __( 'Earned · %s', 'quest-core' ), Quest_Finances::periods()[ $f['period'] ] ), Quest_Finances::money( $t['net_earned'] ), __( 'After Quest fees', 'quest-core' ), 'gold' );
 	$cards[] = array( __( 'Paid to your bank', 'quest-core' ), Quest_Finances::money( $t['payouts'] ), '', '' );
 	$cards[] = array( __( 'Waiting for payout', 'quest-core' ), Quest_Finances::money( $t['waiting'] ), __( 'Paid after the admin approves', 'quest-core' ), '' );
 	$cards[] = array( __( 'Quest fees', 'quest-core' ), Quest_Finances::money( $t['fees'] ), '', '' );

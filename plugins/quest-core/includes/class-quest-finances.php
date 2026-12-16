@@ -154,7 +154,7 @@ final class Quest_Finances {
 
 	public static function periods(): array {
 		return array(
-			'month' => __( 'This month', 'quest-core' ),
+			'week'  => __( 'This week', 'quest-core' ),
 			'30d'   => __( 'Last 30 days', 'quest-core' ),
 			'year'  => __( 'This year', 'quest-core' ),
 			'all'   => __( 'All time', 'quest-core' ),
@@ -166,7 +166,8 @@ final class Quest_Finances {
 		$tz  = wp_timezone();
 		$now = new DateTimeImmutable( 'now', $tz );
 		$start = match ( $period ) {
-			'month' => $now->modify( 'first day of this month' )->setTime( 0, 0 ),
+			// The week starts on the day set in Settings → General (Monday by default), at midnight.
+			'week'  => $now->setTime( 0, 0 )->modify( '-' . ( ( (int) $now->format( 'w' ) - (int) get_option( 'start_of_week', 1 ) + 7 ) % 7 ) . ' days' ),
 			'30d'   => $now->modify( '-30 days' ),
 			'year'  => $now->setDate( (int) $now->format( 'Y' ), 1, 1 )->setTime( 0, 0 ),
 			default => null,

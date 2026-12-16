@@ -25,7 +25,7 @@ if ( 'explorer' !== $role ) {
 	$tabs['portfolio'] = __( 'Portfolio', 'quest-core' );
 }
 if ( 'creator' === $role ) {
-	$tabs['cv']           = __( 'CV', 'quest-core' );
+	$tabs['resume']           = __( 'Resume', 'quest-core' );
 	$tabs['availability'] = __( 'Schedule', 'quest-core' );
 }
 $tabs['look'] = __( 'Look', 'quest-core' );
@@ -216,11 +216,11 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 	</section>
 	<?php endif; ?>
 
-	<?php if ( isset( $tabs['cv'] ) ) : ?>
+	<?php if ( isset( $tabs['resume'] ) ) : ?>
 	<!-- CV -->
-	<section id="cv" class="q-card q-tabpanel" role="tabpanel">
-		<h2><?php esc_html_e( 'Your CV', 'quest-core' ); ?></h2>
-		<p class="q-muted"><?php esc_html_e( 'Upload your CV as a PDF. Quest reads it and shows it as a full page in the CV window of your profile, so clients can read it without downloading anything.', 'quest-core' ); ?></p>
+	<section id="resume" class="q-card q-tabpanel" role="tabpanel">
+		<h2><?php esc_html_e( 'Your resume', 'quest-core' ); ?></h2>
+		<p class="q-muted"><?php esc_html_e( 'Upload your resume as a PDF. Quest reads it and shows it as a full page in the Resume tab of your profile, so clients can read it without downloading anything.', 'quest-core' ); ?></p>
 
 		<?php if ( $cv_pdf ) : ?>
 			<div class="q-cvfile">
@@ -232,19 +232,19 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 
 		<form method="post" enctype="multipart/form-data" class="q-stack">
 			<label class="q-field">
-				<span class="q-field__label"><?php echo $cv_pdf ? esc_html__( 'Replace with a new PDF', 'quest-core' ) : esc_html__( 'Choose your CV (PDF)', 'quest-core' ); ?></span>
+				<span class="q-field__label"><?php echo $cv_pdf ? esc_html__( 'Replace with a new PDF', 'quest-core' ) : esc_html__( 'Choose your resume (PDF)', 'quest-core' ); ?></span>
 				<input type="file" name="cv_pdf" accept="application/pdf" required>
 				<span class="q-field__hint"><?php esc_html_e( 'PDF only, up to 10 MB.', 'quest-core' ); ?></span>
 			</label>
 			<?php echo $nonce( 'profile_cv' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to upload', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Uploading…', 'quest-core' ); ?>"><?php esc_html_e( 'Upload CV', 'quest-core' ); ?></button>
+			<button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to upload', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Uploading…', 'quest-core' ); ?>"><?php esc_html_e( 'Upload resume', 'quest-core' ); ?></button>
 		</form>
 
 		<?php if ( $cv_pdf ) : ?>
 			<form method="post" class="q-stack">
 				<input type="hidden" name="remove_cv_pdf" value="1">
 				<?php echo $nonce( 'profile_cv' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-				<button class="q-btn q-btn--ghost q-btn--danger" type="submit"><?php esc_html_e( 'Remove CV', 'quest-core' ); ?></button>
+				<button class="q-btn q-btn--ghost q-btn--danger" type="submit"><?php esc_html_e( 'Remove resume', 'quest-core' ); ?></button>
 			</form>
 		<?php endif; ?>
 	</section>
