@@ -129,23 +129,16 @@ final class Quest_Profiles {
 		return Quest_Rewards::level_from_xp( Quest_Rewards::xp( $user_id ) );
 	}
 
-	/** Border tier from the spec: bronze 1-9, silver 10-24, gold 25-49, legendary 50+. */
-	public static function tier( int $level ): string {
-		return match ( true ) {
-			$level >= 50 => 'legendary',
-			$level >= 25 => 'gold',
-			$level >= 10 => 'silver',
-			default      => 'bronze',
-		};
+	/**
+	 * Avatar border: creators show their rank (Iron … Grandmaster).
+	 * Companies and Explorers have no rank and get a plain border in their accent colour.
+	 */
+	public static function border( int $user_id ): string {
+		return 'creator' === Quest_Accounts::role_of( $user_id ) ? Quest_Rewards::rank( $user_id ) : 'plain';
 	}
 
-	public static function tier_label( string $tier ): string {
-		return array(
-			'bronze'    => __( 'Bronze', 'quest-core' ),
-			'silver'    => __( 'Silver', 'quest-core' ),
-			'gold'      => __( 'Gold', 'quest-core' ),
-			'legendary' => __( 'Legendary', 'quest-core' ),
-		)[ $tier ] ?? '';
+	public static function border_label( string $border ): string {
+		return Quest_Rewards::ranks()[ $border ]['label'] ?? '';
 	}
 
 	/** The title shown under the name. Unlockable titles come with rewards (step 7). */

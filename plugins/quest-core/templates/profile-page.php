@@ -10,7 +10,8 @@ $member    = Quest_Profiles::viewed_member();
 $member_id = $member->ID;
 $role      = Quest_Accounts::role_of( $member_id );
 $level     = Quest_Profiles::level( $member_id );
-$tier      = Quest_Profiles::tier( $level );
+$border    = Quest_Profiles::border( $member_id );
+$top_badges = 'explorer' === $role ? array() : Quest_Rewards::earned_badges( $member_id );
 $layout    = Quest_Profiles::layout( $member_id );
 $accent    = Quest_Profiles::accent( $member_id );
 $avatar    = Quest_Profiles::image_url( $member_id, 'quest_avatar', 'medium' );
@@ -60,7 +61,7 @@ get_header();
 		<div class="q-profile__banner" <?php echo $banner ? 'style="background-image:url(' . esc_url( $banner ) . ')"' : ''; ?>></div>
 
 		<div class="q-profile__id">
-			<div class="q-avatar q-avatar--<?php echo esc_attr( $tier ); ?>" title="<?php echo esc_attr( Quest_Profiles::tier_label( $tier ) ); ?>">
+			<div class="q-avatar q-avatar--<?php echo esc_attr( $border ); ?>"<?php if ( 'plain' !== $border ) : ?> title="<?php /* translators: %s: rank */ echo esc_attr( sprintf( __( '%s rank', 'quest-core' ), Quest_Profiles::border_label( $border ) ) ); ?>"<?php endif; ?>>
 				<?php if ( $avatar ) : ?>
 					<img src="<?php echo esc_url( $avatar ); ?>" alt="">
 				<?php else : ?>
@@ -73,9 +74,28 @@ get_header();
 					<?php echo esc_html( $member->display_name ); ?>
 					<?php if ( 'explorer' !== $role ) : ?>
 						<?php /* translators: %d: level number */ ?>
-						<span class="q-lvl q-lvl--<?php echo esc_attr( $tier ); ?>" title="<?php echo esc_attr( sprintf( __( 'Level %d', 'quest-core' ), $level ) ); ?>"><span class="screen-reader-text"><?php esc_html_e( 'Level', 'quest-core' ); ?> </span><?php echo esc_html( (string) $level ); ?></span>
+						<span class="q-lvl" title="<?php echo esc_attr( sprintf( __( 'Level %d', 'quest-core' ), $level ) ); ?>"><span class="screen-reader-text"><?php esc_html_e( 'Level', 'quest-core' ); ?> </span><?php echo esc_html( (string) $level ); ?></span>
+					<?php endif; ?>
+					<?php if ( $top_badges ) :
+						$catalog = Quest_Rewards::badges();
+						?>
+						<span class="q-hbadges">
+							<?php foreach ( array_slice( $top_badges, 0, 5 ) as $bkey ) :
+								if ( empty( $catalog[ $bkey ] ) ) {
+									continue;
+								}
+								?>
+								<span class="q-hbadge" title="<?php echo esc_attr( $catalog[ $bkey ]['name'] ); ?>"><span aria-hidden="true"><?php echo esc_html( $catalog[ $bkey ]['icon'] ); ?></span><span class="screen-reader-text"><?php echo esc_html( $catalog[ $bkey ]['name'] ); ?></span></span>
+							<?php endforeach; ?>
+							<?php if ( count( $top_badges ) > 5 ) : ?>
+								<a class="q-hbadge q-hbadge--more" href="#stats">+<?php echo esc_html( (string) ( count( $top_badges ) - 5 ) ); ?></a>
+							<?php endif; ?>
+						</span>
 					<?php endif; ?>
 				</h1>
+				<?php if ( 'plain' !== $border ) : ?>
+					<p class="q-rankline"><span class="q-rankchip q-rankchip--<?php echo esc_attr( $border ); ?>"><?php echo esc_html( Quest_Profiles::border_label( $border ) ); ?></span></p>
+				<?php endif; ?>
 				<p class="q-profile__title"><?php echo esc_html( Quest_Profiles::title( $member_id ) ); ?></p>
 				<?php if ( $skills['occupation'] ) : ?>
 					<p class="q-profile__occupation"><?php echo esc_html( $skills['occupation']->name ); ?></p>
