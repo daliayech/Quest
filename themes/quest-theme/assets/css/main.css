@@ -295,7 +295,7 @@ a { color: var(--q-accent); }
 .q-status--booked { background: #3a1c2a; color: #ff9db8; }
 
 /* Calendar */
-.q-cal { display: grid; gap: 16px; }
+.q-cal { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px 24px; }
 .q-cal__title { font-weight: 700; margin: 0 0 6px; }
 .q-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: .8rem; }
 .q-cal__dow { color: var(--q-muted); }

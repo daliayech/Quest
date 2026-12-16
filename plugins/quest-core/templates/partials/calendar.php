@@ -1,12 +1,13 @@
 <?php
 /**
- * Two-month availability calendar. Vars: $member_id.
+ * Availability calendar: this month and the next 3 (4 months). Vars: $member_id.
  */
 defined( 'ABSPATH' ) || exit;
 
 $tz    = wp_timezone();
 $first = new DateTimeImmutable( 'first day of this month', $tz );
-$days  = Quest_Availability::days( $member_id, $first->format( 'Y-m-d' ), 62 );
+$months = 4;
+$days  = Quest_Availability::days( $member_id, $first->format( 'Y-m-d' ), (int) $first->diff( $first->modify( "+{$months} months" ) )->days );
 $today = wp_date( 'Y-m-d' );
 $start_of_week = (int) get_option( 'start_of_week', 1 );
 $labels = array(
@@ -17,7 +18,7 @@ $labels = array(
 );
 ?>
 <div class="q-cal">
-	<?php for ( $m = 0; $m < 2; $m++ ) :
+	<?php for ( $m = 0; $m < $months; $m++ ) :
 		$month = $first->modify( "+{$m} month" );
 		$lead  = ( (int) $month->format( 'w' ) - $start_of_week + 7 ) % 7;
 		?>
