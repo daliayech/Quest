@@ -639,3 +639,15 @@ a { color: var(--q-accent); }
 .q-stars { color: var(--q-gold); letter-spacing: 2px; }
 .q-rank__table .is-in { color: #5ee6a1; }
 .q-rank__table .is-out { color: #ff8a8a; }
+
+/* Ratings out of 20 with an overall score out of 100 */
+.q-ratings__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-block-end: 16px; }
+.q-ratings__head .q-panel__title { margin: 0; }
+.q-overall { display: flex; align-items: baseline; gap: 6px; padding: 8px 16px; border-radius: 12px; border: 1px solid var(--q-gold); background: linear-gradient(160deg, rgba(245, 197, 66, .14), transparent); }
+.q-overall__label { color: var(--q-muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; margin-inline-end: 4px; }
+.q-overall__value { font-size: 2rem; line-height: 1; color: var(--q-gold); font-variant-numeric: tabular-nums; }
+.q-overall__max { color: var(--q-muted); font-weight: 700; }
+.q-overall.is-empty { border-color: #3a3b60; background: none; }
+.q-ratings .q-statbars { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); column-gap: 40px; }
+.q-ratings .q-statbars li { grid-template-columns: 150px 1fr 70px; }
+.q-statbars__value small { color: var(--q-muted); font-weight: 400; margin-inline-start: 2px; }
