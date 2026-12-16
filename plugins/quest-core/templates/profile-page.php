@@ -11,7 +11,8 @@ $member_id = $member->ID;
 $role      = Quest_Accounts::role_of( $member_id );
 $level     = Quest_Profiles::level( $member_id );
 $border    = Quest_Profiles::border( $member_id );
-$top_badges = 'explorer' === $role ? array() : Quest_Rewards::earned_badges( $member_id );
+$top_badges = 'explorer' === $role ? array() : Quest_Badges::showcase_badges( $member_id );
+$warnings   = 'explorer' === $role ? array() : Quest_Badges::warnings( $member_id );
 $layout    = Quest_Profiles::layout( $member_id );
 $accent    = Quest_Profiles::accent( $member_id );
 $avatar    = Quest_Profiles::image_url( $member_id, 'quest_avatar', 'medium' );
@@ -82,20 +83,16 @@ get_header();
 						<?php /* translators: %d: level number */ ?>
 						<span class="q-lvl" title="<?php echo esc_attr( sprintf( __( 'Level %d', 'quest-core' ), $level ) ); ?>"><span class="screen-reader-text"><?php esc_html_e( 'Level', 'quest-core' ); ?> </span><?php echo esc_html( (string) $level ); ?></span>
 					<?php endif; ?>
-					<?php if ( $top_badges ) :
-						$catalog = Quest_Rewards::badges();
-						?>
+					<?php if ( $top_badges || $warnings ) : ?>
 						<span class="q-hbadges">
-							<?php foreach ( array_slice( $top_badges, 0, 5 ) as $bkey ) :
-								if ( empty( $catalog[ $bkey ] ) ) {
-									continue;
-								}
+							<?php foreach ( $top_badges as $bid ) :
+								$b = Quest_Badges::badge( $bid );
 								?>
-								<span class="q-hbadge" title="<?php echo esc_attr( $catalog[ $bkey ]['name'] ); ?>"><span aria-hidden="true"><?php echo esc_html( $catalog[ $bkey ]['icon'] ); ?></span><span class="screen-reader-text"><?php echo esc_html( $catalog[ $bkey ]['name'] ); ?></span></span>
+								<a class="q-hbadge" href="#stats" title="<?php echo esc_attr( $b['name'] . ' · ' . $b['rarity'] ); ?>"><?php echo Quest_Badges::art( $bid, 34 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
 							<?php endforeach; ?>
-							<?php if ( count( $top_badges ) > 5 ) : ?>
-								<a class="q-hbadge q-hbadge--more" href="#stats">+<?php echo esc_html( (string) ( count( $top_badges ) - 5 ) ); ?></a>
-							<?php endif; ?>
+							<?php foreach ( $warnings as $w ) : ?>
+								<a class="q-hbadge q-hbadge--warn" href="#stats" title="<?php /* translators: 1: warning name, 2: stat, 3: average */ echo esc_attr( sprintf( __( '%1$s: %2$s average is %3$s/20', 'quest-core' ), $w['name'], $w['stat'], number_format_i18n( $w['avg'], 1 ) ) ); ?>"><?php echo Quest_Badges::warning_art( $w, 34 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
+							<?php endforeach; ?>
 						</span>
 					<?php endif; ?>
 				</h1>

@@ -200,3 +200,18 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		}
 	} );
 } );
+
+// Showcase picker: at most N badges.
+document.querySelectorAll('.q-showcase__form').forEach(function (form) {
+	var max = parseInt(form.dataset.max, 10) || 5;
+	var count = form.querySelector('.js-showcase-count');
+	function update(e) {
+		var boxes = form.querySelectorAll('input[name="showcase_badges[]"]');
+		var on = Array.prototype.filter.call(boxes, function (b) { return b.checked; });
+		if (on.length > max && e && e.target) { e.target.checked = false; on.pop(); }
+		if (count) { count.textContent = String(Math.min(on.length, max)); }
+		form.classList.toggle('is-full', on.length >= max);
+	}
+	form.addEventListener('change', update);
+	update();
+});

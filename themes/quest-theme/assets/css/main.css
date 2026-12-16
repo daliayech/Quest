@@ -619,8 +619,6 @@ a { color: var(--q-accent); }
 
 /* Badges next to the level */
 .q-hbadges { display: inline-flex; gap: 4px; margin-inline-start: 6px; vertical-align: middle; }
-.q-hbadge { display: inline-grid; place-items: center; inline-size: 30px; block-size: 30px; border-radius: 50%; background: var(--q-bg); border: 1px solid rgba(245, 197, 66, .5); font-size: 1rem; line-height: 1; text-decoration: none; color: var(--q-gold); cursor: default; }
-.q-hbadge--more { font-size: .75rem; font-weight: 800; cursor: pointer; }
 
 /* Rank section in Stats */
 .q-rank__now { display: flex; align-items: center; gap: 16px; margin-block-end: 16px; }
@@ -696,3 +694,45 @@ button.q-cal__day:focus-visible { outline: 2px solid var(--q-gold); outline-offs
 .q-profile--showcase .q-profile__banner { block-size: 640px; }
 .q-profile--minimal .q-profile__banner { block-size: 260px; }
 @media (max-width: 640px) { .q-profile__banner { block-size: 240px; } }
+
+/* Badges and titles (SVG art from Quest_Badge_Art) */
+.q-bart { display: block; overflow: visible; }
+.q-hbadge { display: inline-grid; place-items: center; line-height: 0; text-decoration: none; transition: transform .15s; }
+.q-hbadge:hover { transform: translateY(-2px) scale(1.08); }
+.q-hbadge--warn { animation: q-warn 2.4s ease-in-out infinite; }
+@keyframes q-warn { 50% { filter: drop-shadow(0 0 6px rgba(229, 57, 53, .8)); } }
+.q-bart--mythic .q-bart__rays { transform-origin: 50px 56px; animation: q-spin 18s linear infinite; }
+@keyframes q-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .q-bart--mythic .q-bart__rays, .q-hbadge--warn { animation: none; } }
+
+.q-warnbox { border: 1px solid rgba(229, 57, 53, .5); background: linear-gradient(160deg, rgba(229, 57, 53, .12), transparent); }
+.q-warnlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.q-warnlist li { display: flex; gap: 12px; align-items: center; }
+.q-warnlist li div { display: grid; }
+
+.q-showcase__form { display: grid; gap: 12px; }
+.q-showcase__form select { max-inline-size: 360px; }
+.q-pickgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-block-size: 340px; overflow: auto; }
+.q-pick { display: grid; justify-items: center; gap: 4px; padding: 10px 6px; border-radius: 12px; border: 1px solid #2c2d4f; cursor: pointer; text-align: center; font-size: .75rem; }
+.q-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.q-pick:has(input:checked) { border-color: var(--q-gold); background: rgba(245, 197, 66, .12); }
+.q-pick:has(input:focus-visible) { outline: 2px solid var(--q-accent); }
+.q-showcase__form.is-full .q-pick:has(input:not(:checked)) { opacity: .45; cursor: not-allowed; }
+
+.q-titlechips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.q-titlechip { padding: 4px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; background: var(--q-surface); border: 1px solid #3a3b60; }
+.q-titlechip--epic { border-color: #9b6bff; color: #d6c4ff; }
+.q-titlechip--legendary { border-color: #ffa31a; color: #ffd28a; }
+.q-titlechip--mythic { border-color: transparent; background: linear-gradient(var(--q-surface), var(--q-surface)) padding-box, linear-gradient(90deg, #ff7ad9, #7cf3ff, #ffe066) border-box; color: #fff; }
+.q-titlechip.is-current { box-shadow: 0 0 0 2px var(--q-gold); }
+
+.q-bgroup { border-block-start: 1px solid #2c2d4f; padding-block: 10px; }
+.q-bgroup > summary { cursor: pointer; font-weight: 800; display: flex; gap: 8px; align-items: baseline; }
+.q-bladder { margin-block: 14px; }
+.q-bladder__name { margin: 0 0 8px; font-size: .9rem; }
+.q-drop { color: var(--q-muted); font-weight: 400; cursor: help; }
+.q-bsteps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.q-bstep { display: grid; justify-items: center; text-align: center; gap: 2px; font-size: .75rem; }
+.q-bstep span { color: var(--q-muted); font-size: .7rem; }
+.q-bstep:not(.is-earned) .q-bart { filter: grayscale(1) brightness(.55); opacity: .6; }
+.q-bstep:not(.is-earned) strong { color: var(--q-muted); }

@@ -1,6 +1,6 @@
 <?php
 /**
- * XP, levels, stats, titles, badges and borders: the numbers and catalogs behind the Stats tab.
+ * XP, levels, stats and ranks: the numbers behind the Stats tab. Badges and titles: Quest_Badges.
  *
  * XP is earned in step 7 (reviews and XP). Until then everyone is level 1 with 0 XP,
  * and the Stats tab shows what can be unlocked. Numbers follow the approved spec and
@@ -142,44 +142,6 @@ final class Quest_Rewards {
 	}
 
 	/* ------------------------------------------------------------------ */
-	/* Titles                                                              */
-	/* ------------------------------------------------------------------ */
-
-	/** Titles unlocked by level. @return array<int, string> level => title */
-	public static function titles( string $role ): array {
-		if ( 'company' === $role ) {
-			return array(
-				1  => __( 'New Guild', 'quest-core' ),
-				5  => __( 'Rising Guild', 'quest-core' ),
-				10 => __( 'Trusted Guild', 'quest-core' ),
-				25 => __( 'Renowned Guild', 'quest-core' ),
-				50 => __( 'Legendary Guild', 'quest-core' ),
-			);
-		}
-		return array(
-			1  => __( 'Newcomer', 'quest-core' ),
-			5  => __( 'Apprentice', 'quest-core' ),
-			10 => __( 'Adventurer', 'quest-core' ),
-			15 => __( 'Pathfinder', 'quest-core' ),
-			20 => __( 'Veteran', 'quest-core' ),
-			30 => __( 'Champion', 'quest-core' ),
-			40 => __( 'Hero', 'quest-core' ),
-			50 => __( 'Legend', 'quest-core' ),
-		);
-	}
-
-	/** The best title for a level. */
-	public static function title_for( string $role, int $level ): string {
-		$title = '';
-		foreach ( self::titles( $role ) as $min => $name ) {
-			if ( $level >= $min ) {
-				$title = $name;
-			}
-		}
-		return $title;
-	}
-
-	/* ------------------------------------------------------------------ */
 	/* Ranks (creators): won and lost through star reviews                 */
 	/* ------------------------------------------------------------------ */
 
@@ -278,48 +240,5 @@ final class Quest_Rewards {
 			do_action( 'quest_rank_changed', $user_id, $old, $new, $move );
 		}
 		return array( 'points' => $after - $before, 'old' => $old, 'new' => $new, 'move' => $move );
-	}
-
-	/* ------------------------------------------------------------------ */
-	/* Badges                                                              */
-	/* ------------------------------------------------------------------ */
-
-	/** @return array<string, array{icon:string, name:string, how:string, roles:string[]}> */
-	public static function badges(): array {
-		$all = array( 'creator', 'company' );
-		return array(
-			'profile_complete' => array( 'icon' => '🪪', 'name' => __( 'Ready for Adventure', 'quest-core' ), 'how' => __( 'Add a photo, a bio and your first portfolio piece.', 'quest-core' ), 'roles' => $all ),
-			'early_adopter'    => array( 'icon' => '🌱', 'name' => __( 'Early Adopter', 'quest-core' ), 'how' => __( 'Joined Quest before the public launch.', 'quest-core' ), 'roles' => $all ),
-			'first_quest'      => array( 'icon' => '🗡️', 'name' => __( 'First Quest', 'quest-core' ), 'how' => __( 'Complete your first Co-op quest.', 'quest-core' ), 'roles' => array( 'creator' ) ),
-			'team_player'      => array( 'icon' => '🤝', 'name' => __( 'Team Player', 'quest-core' ), 'how' => __( 'Complete 5 Co-op quests.', 'quest-core' ), 'roles' => array( 'creator' ) ),
-			'five_star'        => array( 'icon' => '⭐', 'name' => __( 'Five Star', 'quest-core' ), 'how' => __( 'Get 5 stars in every stat on a Co-op quest.', 'quest-core' ), 'roles' => array( 'creator' ) ),
-			'sniper'           => array( 'icon' => '🎯', 'name' => __( 'Sniper', 'quest-core' ), 'how' => __( 'Win a role on an open quest with a snipe.', 'quest-core' ), 'roles' => array( 'creator' ) ),
-			'speed_runner'     => array( 'icon' => '⚡', 'name' => __( 'Speed Runner', 'quest-core' ), 'how' => __( 'Deliver 3 Co-op quests before the deadline.', 'quest-core' ), 'roles' => array( 'creator' ) ),
-			'solo_artist'      => array( 'icon' => '🎨', 'name' => __( 'Solo Artist', 'quest-core' ), 'how' => __( 'Post 5 Solo quests.', 'quest-core' ), 'roles' => array( 'creator' ) ),
-			'crowd_favourite'  => array( 'icon' => '🔥', 'name' => __( 'Crowd Favourite', 'quest-core' ), 'how' => __( 'Get 50 likes on one Solo quest.', 'quest-core' ), 'roles' => array( 'creator' ) ),
-			'trade_master'     => array( 'icon' => '⚖️', 'name' => __( 'Trade Master', 'quest-core' ), 'how' => __( 'Close a deal after a counter-offer.', 'quest-core' ), 'roles' => $all ),
-			'first_post'       => array( 'icon' => '📜', 'name' => __( 'Quest Giver', 'quest-core' ), 'how' => __( 'Post your first Co-op quest.', 'quest-core' ), 'roles' => array( 'company' ) ),
-			'fair_client'      => array( 'icon' => '🛡️', 'name' => __( 'Fair Client', 'quest-core' ), 'how' => __( 'Keep a 4.5-star average from creators over 5 quests.', 'quest-core' ), 'roles' => array( 'company' ) ),
-			'repeat_client'    => array( 'icon' => '🔁', 'name' => __( 'Repeat Client', 'quest-core' ), 'how' => __( 'Hire the same creator 3 times.', 'quest-core' ), 'roles' => array( 'company' ) ),
-		);
-	}
-
-	/** Badge keys this member has earned. */
-	public static function earned_badges( int $user_id ): array {
-		$earned = get_user_meta( $user_id, 'quest_badges', true );
-		$earned = is_array( $earned ) ? $earned : array();
-
-		// Badges we can already work out today.
-		$has_photo = (bool) get_user_meta( $user_id, 'quest_avatar', true );
-		$has_bio   = '' !== trim( (string) get_user_meta( $user_id, 'description', true ) );
-		$has_work  = 'company' === Quest_Accounts::role_of( $user_id ) || (bool) Quest_Portfolio::items( $user_id );
-		if ( $has_photo && $has_bio && $has_work ) {
-			$earned[] = 'profile_complete';
-		}
-		$user = get_userdata( $user_id );
-		if ( $user && strtotime( $user->user_registered ) < strtotime( (string) get_option( 'quest_launch_date', '2027-06-01' ) ) ) {
-			$earned[] = 'early_adopter';
-		}
-		return array_values( array_unique( $earned ) );
 	}
 }
