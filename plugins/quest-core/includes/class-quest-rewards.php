@@ -73,7 +73,13 @@ final class Quest_Rewards {
 		);
 	}
 
-	/** @return array<string, array{label:string, avg:float, count:int}> */
+	/** Each stat is scored out of this by the reviewer. */
+	const STAT_MAX = 20;
+
+	/**
+	 * Every stat's value is the average of all scores it received (out of 20).
+	 * @return array<string, array{label:string, avg:float, count:int}>
+	 */
 	public static function stats( int $user_id, string $role ): array {
 		$saved = get_user_meta( $user_id, 'quest_stats', true );
 		$saved = is_array( $saved ) ? $saved : array();
@@ -86,6 +92,35 @@ final class Quest_Rewards {
 			);
 		}
 		return $out;
+	}
+
+	/** Overall rating out of 100: the stats together. Null when nothing is rated yet. */
+	public static function overall( array $stats ): ?int {
+		$rated = array_filter( $stats, fn( $s ) => $s['count'] > 0 );
+		if ( ! $rated ) {
+			return null;
+		}
+		$avg = array_sum( array_column( $rated, 'avg' ) ) / count( $rated );
+		return (int) round( $avg / self::STAT_MAX * 100 );
+	}
+
+	/**
+	 * Add one review's scores (stat key => 0..20) to the running averages.
+	 * Called by the review system (step 7). Returns the review's average out of 20.
+	 */
+	public static function add_scores( int $user_id, array $scores ): float {
+		$saved = get_user_meta( $user_id, 'quest_stats', true );
+		$saved = is_array( $saved ) ? $saved : array();
+		$given = array();
+		foreach ( $scores as $key => $score ) {
+			$score = max( 0, min( self::STAT_MAX, (float) $score ) );
+			$n     = (int) ( $saved[ $key ]['count'] ?? 0 );
+			$avg   = (float) ( $saved[ $key ]['avg'] ?? 0 );
+			$saved[ $key ] = array( 'avg' => ( $avg * $n + $score ) / ( $n + 1 ), 'count' => $n + 1 );
+			$given[] = $score;
+		}
+		update_user_meta( $user_id, 'quest_stats', $saved );
+		return $given ? array_sum( $given ) / count( $given ) : 0.0;
 	}
 
 	/** Simple counters shown on the Stats tab. Filled by later steps. */
@@ -148,7 +183,10 @@ final class Quest_Rewards {
 	/* Ranks (creators): won and lost through star reviews                 */
 	/* ------------------------------------------------------------------ */
 
-	/** Rank points per review, by star average: 5★ most, 4★ medium, 3★ none, 2★ lose, 1★ lose most. */
+	/**
+	 * Rank points per review, on the star scale: 5★ most, 4★ medium, 3★ none, 2★ lose, 1★ lose most.
+	 * Reviews are scored out of 20, which maps to stars as 0 = 1★, 5 = 2★, 10 = 3★, 15 = 4★, 20 = 5★.
+	 */
 	const RANK_POINTS = array( 1 => -30, 2 => -15, 3 => 0, 4 => 15, 5 => 30 );
 
 	/** How much each kind of review counts. Co-op reviews from the company count fully. */
@@ -210,6 +248,11 @@ final class Quest_Rewards {
 	 * Rank points for one review. $avg_stars is the average of the stats given (1 to 5);
 	 * between whole stars the points are shared out, so 4.5★ gives 22.5 → 23.
 	 */
+	/** Rank points for a review whose scores average $avg20 out of 20. */
+	public static function points_for_score( float $avg20, string $kind = 'coop' ): int {
+		return self::points_for_review( 1 + max( 0, min( self::STAT_MAX, $avg20 ) ) / 5, $kind );
+	}
+
 	public static function points_for_review( float $avg_stars, string $kind = 'coop' ): int {
 		$avg   = max( 1.0, min( 5.0, $avg_stars ) );
 		$low   = (int) floor( $avg );
