@@ -1,9 +1,7 @@
 <?php
 /**
- * Main plugin class: loads translations and modules.
- *
- * Each feature from the spec (quests, trades, reviews, XP, coins, search...)
- * is added later as its own module in /includes and registered here.
+ * Main plugin class: loads translations and modules, and runs the
+ * install routine on activation and whenever the plugin version changes.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -20,16 +18,33 @@ final class Quest_Core {
 	}
 
 	private function __construct() {
-		add_action( 'init', array( $this, 'load_textdomain' ) );
+		add_action( 'init', array( $this, 'load_textdomain' ), 1 );
+		add_action( 'init', array( __CLASS__, 'maybe_upgrade' ), 20 );
+
+		Quest_Specialties::init();
+		Quest_Accounts::init();
 	}
 
 	public function load_textdomain(): void {
 		load_plugin_textdomain( 'quest-core', false, dirname( plugin_basename( QUEST_CORE_FILE ) ) . '/languages' );
 	}
 
-	public static function activate(): void {
+	/** Everything that sets up data: safe to run more than once. */
+	public static function install(): void {
 		Quest_Roles::add_roles();
+		Quest_Specialties::seed();
+		Quest_Accounts::create_pages();
 		update_option( 'quest_core_version', QUEST_CORE_VERSION );
+	}
+
+	public static function maybe_upgrade(): void {
+		if ( get_option( 'quest_core_version' ) !== QUEST_CORE_VERSION ) {
+			self::install();
+		}
+	}
+
+	public static function activate(): void {
+		self::install();
 	}
 
 	public static function deactivate(): void {
