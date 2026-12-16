@@ -1,0 +1,11 @@
+# This repository is the site's wp-content folder.
+# Only Quest's own code is tracked; WordPress, other plugins and uploads are not.
+/*
+!/.gitignore
+!/README.md
+!/plugins/
+/plugins/*
+!/plugins/quest-core/
+!/themes/
+/themes/*
+!/themes/quest-theme/

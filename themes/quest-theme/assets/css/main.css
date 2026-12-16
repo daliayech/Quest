@@ -1,0 +1,70 @@
+/* Quest theme. Use logical properties (inline/block) everywhere so Arabic flips automatically. */
+
+:root {
+	--q-bg: #0f1020;
+	--q-surface: #1a1b33;
+	--q-text: #f2f2f7;
+	--q-muted: #a3a3c2;
+	--q-accent: #7c5cff;
+	--q-gold: #f5c542;
+	--q-radius: 12px;
+	--q-font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+	margin: 0;
+	background: var(--q-bg);
+	color: var(--q-text);
+	font-family: var(--q-font);
+	line-height: 1.5;
+}
+
+a { color: var(--q-accent); }
+
+.q-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-block: 16px;
+	padding-inline: 24px;
+	background: var(--q-surface);
+}
+
+.q-logo {
+	font-weight: 800;
+	font-size: 1.4rem;
+	color: var(--q-gold);
+	text-decoration: none;
+}
+
+.q-nav ul { display: flex; gap: 16px; list-style: none; margin: 0; padding: 0; }
+
+.q-main { max-inline-size: 1100px; margin-inline: auto; padding: 48px 24px; }
+
+.q-hero { text-align: center; padding-block: 64px; }
+.q-hero__eyebrow { color: var(--q-gold); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin: 0; }
+.q-hero__title { font-size: clamp(2rem, 5vw, 3.5rem); margin-block: 8px 16px; }
+.q-hero__text { color: var(--q-muted); max-inline-size: 560px; margin-inline: auto; }
+
+.q-xp {
+	block-size: 14px;
+	max-inline-size: 420px;
+	margin-block: 32px 8px;
+	margin-inline: auto;
+	background: var(--q-surface);
+	border-radius: 999px;
+	overflow: hidden;
+}
+.q-xp__fill {
+	display: block;
+	block-size: 100%;
+	background: linear-gradient(90deg, var(--q-accent), var(--q-gold));
+	border-radius: inherit;
+	transition: inline-size .8s ease;
+}
+[dir="rtl"] .q-xp__fill { background: linear-gradient(270deg, var(--q-accent), var(--q-gold)); }
+.q-xp__label { color: var(--q-muted); font-size: .9rem; }
+
+.q-footer { text-align: center; color: var(--q-muted); padding: 24px; }

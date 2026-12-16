@@ -1,0 +1,26 @@
+<?php
+/**
+ * Plugin Name:       Quest Core
+ * Description:       Quests, trades, reviews, XP, levels, coins and search for the Quest platform.
+ * Version:           0.1.0
+ * Requires at least: 6.4
+ * Requires PHP:      8.2
+ * Author:            Quest
+ * Text Domain:       quest-core
+ * Domain Path:       /languages
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'QUEST_CORE_VERSION', '0.1.0' );
+define( 'QUEST_CORE_FILE', __FILE__ );
+define( 'QUEST_CORE_DIR', plugin_dir_path( __FILE__ ) );
+define( 'QUEST_CORE_URL', plugin_dir_url( __FILE__ ) );
+
+require_once QUEST_CORE_DIR . 'includes/class-quest-roles.php';
+require_once QUEST_CORE_DIR . 'includes/class-quest-core.php';
+
+register_activation_hook( __FILE__, array( 'Quest_Core', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'Quest_Core', 'deactivate' ) );
+
+add_action( 'plugins_loaded', array( 'Quest_Core', 'instance' ) );
