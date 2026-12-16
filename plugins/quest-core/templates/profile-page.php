@@ -35,7 +35,9 @@ $place     = implode( ', ', array_filter( array( $city, $country ) ) );
 // The windows under the profile header, in order. The first one opens by default.
 $windows = array();
 if ( 'explorer' !== $role ) {
-	$windows['overview'] = __( 'Overview', 'quest-core' );
+	$windows['overview']  = __( 'Overview', 'quest-core' );
+	$windows['portfolio'] = __( 'Portfolio', 'quest-core' );
+	$windows['stats']     = __( 'Stats & rewards', 'quest-core' );
 }
 $windows['about'] = __( 'About', 'quest-core' );
 if ( 'creator' === $role ) {
@@ -61,13 +63,16 @@ get_header();
 				<?php else : ?>
 					<span class="q-avatar__initial"><?php echo esc_html( mb_strtoupper( mb_substr( $member->display_name, 0, 1 ) ) ); ?></span>
 				<?php endif; ?>
-				<?php if ( 'explorer' !== $role ) : ?>
-					<span class="q-avatar__level"><?php echo esc_html( $level ); ?></span>
-				<?php endif; ?>
 			</div>
 
 			<div class="q-profile__names">
-				<h1 class="q-profile__name"><?php echo esc_html( $member->display_name ); ?></h1>
+				<h1 class="q-profile__name">
+					<?php echo esc_html( $member->display_name ); ?>
+					<?php if ( 'explorer' !== $role ) : ?>
+						<?php /* translators: %d: level number */ ?>
+						<span class="q-lvl q-lvl--<?php echo esc_attr( $tier ); ?>" title="<?php echo esc_attr( sprintf( __( 'Level %d', 'quest-core' ), $level ) ); ?>"><span class="screen-reader-text"><?php esc_html_e( 'Level', 'quest-core' ); ?> </span><?php echo esc_html( (string) $level ); ?></span>
+					<?php endif; ?>
+				</h1>
 				<p class="q-profile__title"><?php echo esc_html( Quest_Profiles::title( $member_id ) ); ?></p>
 				<?php if ( $skills['occupation'] ) : ?>
 					<p class="q-profile__occupation"><?php echo esc_html( $skills['occupation']->name ); ?></p>
@@ -88,7 +93,7 @@ get_header();
 		</div>
 	</header>
 
-	<nav class="q-tabs q-windows__bar" role="tablist" aria-label="<?php esc_attr_e( 'Profile sections', 'quest-core' ); ?>">
+	<nav class="q-tabs q-ptabs" role="tablist" aria-label="<?php esc_attr_e( 'Profile sections', 'quest-core' ); ?>">
 		<?php foreach ( $windows as $key => $label ) : ?>
 			<a class="q-tabs__tab" href="#<?php echo esc_attr( $key ); ?>" role="tab" data-tab="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></a>
 		<?php endforeach; ?>
@@ -97,27 +102,19 @@ get_header();
 	<?php if ( isset( $windows['overview'] ) ) : ?>
 	<!-- Overview window -->
 	<section id="overview" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><span class="q-window__dots" aria-hidden="true"></span><h2><?php esc_html_e( 'Overview', 'quest-core' ); ?></h2></header>
-		<div class="q-window__body q-window__body--split">
-			<div class="q-window__col">
-				<section class="q-panel">
-					<h3 class="q-panel__title"><?php esc_html_e( 'Level', 'quest-core' ); ?></h3>
-					<?php if ( $sees_stats ) : ?>
-						<p class="q-level"><?php /* translators: %d: level number */ echo esc_html( sprintf( __( 'Level %d', 'quest-core' ), $level ) ); ?> · <?php echo esc_html( Quest_Profiles::tier_label( $tier ) ); ?></p>
-						<div class="q-xp" aria-hidden="true"><span class="q-xp__fill" style="inline-size: 0%"></span></div>
-						<p class="q-muted q-small"><?php esc_html_e( 'Stats and XP appear after the first Co-op quest.', 'quest-core' ); ?></p>
-					<?php else : ?>
-						<p class="q-muted q-small"><?php esc_html_e( 'Join as a Creator or Company to see levels and stats.', 'quest-core' ); ?></p>
-					<?php endif; ?>
-				</section>
-				<section class="q-panel">
-					<h3 class="q-panel__title"><?php esc_html_e( 'Quest log', 'quest-core' ); ?></h3>
-					<p class="q-muted"><?php esc_html_e( 'No quests completed yet.', 'quest-core' ); ?></p>
-				</section>
-			</div>
-
+		<header class="q-window__bar"><h2><?php esc_html_e( 'Overview', 'quest-core' ); ?></h2></header>
+		<div class="q-window__body">
 			<section class="q-panel">
-				<h3 class="q-panel__title"><?php esc_html_e( 'Portfolio', 'quest-core' ); ?></h3>
+				<h3 class="q-panel__title"><?php esc_html_e( 'Quest log', 'quest-core' ); ?></h3>
+				<p class="q-muted"><?php esc_html_e( 'No quests completed yet.', 'quest-core' ); ?></p>
+			</section>
+		</div>
+	</section>
+
+	<!-- Portfolio window -->
+	<section id="portfolio" class="q-window q-tabpanel" role="tabpanel">
+		<header class="q-window__bar"><h2><?php esc_html_e( 'Portfolio', 'quest-core' ); ?></h2></header>
+		<div class="q-window__body">
 				<?php if ( $items ) : ?>
 					<div class="q-grid">
 						<?php foreach ( $items as $item ) :
@@ -152,14 +149,23 @@ get_header();
 				<?php else : ?>
 					<p class="q-muted"><?php echo $is_owner ? esc_html__( 'Your portfolio is empty. Add your best work from Edit profile.', 'quest-core' ) : esc_html__( 'Nothing here yet.', 'quest-core' ); ?></p>
 				<?php endif; ?>
-			</section>
+		</div>
+	</section>
+	<?php endif; ?>
+
+	<?php if ( isset( $windows['stats'] ) ) : ?>
+	<!-- Stats & rewards window -->
+	<section id="stats" class="q-window q-tabpanel" role="tabpanel">
+		<header class="q-window__bar"><h2><?php esc_html_e( 'Stats & rewards', 'quest-core' ); ?></h2></header>
+		<div class="q-window__body">
+			<?php include QUEST_CORE_DIR . 'templates/partials/stats.php'; ?>
 		</div>
 	</section>
 	<?php endif; ?>
 
 	<!-- About window -->
 	<section id="about" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><span class="q-window__dots" aria-hidden="true"></span><h2><?php esc_html_e( 'About', 'quest-core' ); ?></h2></header>
+		<header class="q-window__bar"><h2><?php esc_html_e( 'About', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body q-window__body--grid">
 			<?php if ( $bio ) : ?>
 				<section class="q-panel q-panel--wide">
@@ -247,7 +253,7 @@ get_header();
 	<?php if ( isset( $windows['schedule'] ) ) : ?>
 	<!-- Schedule window -->
 	<section id="schedule" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><span class="q-window__dots" aria-hidden="true"></span><h2><?php esc_html_e( 'Schedule', 'quest-core' ); ?></h2></header>
+		<header class="q-window__bar"><h2><?php esc_html_e( 'Schedule', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body">
 			<?php if ( $badge ) : ?>
 				<p><span class="q-status q-status--<?php echo esc_attr( $badge['key'] ); ?>"><?php echo esc_html( $badge['label'] ); ?></span></p>
@@ -261,7 +267,7 @@ get_header();
 	<!-- CV window -->
 	<section id="cv" class="q-window q-tabpanel" role="tabpanel">
 		<header class="q-window__bar">
-			<span class="q-window__dots" aria-hidden="true"></span><h2><?php esc_html_e( 'CV', 'quest-core' ); ?></h2>
+			<h2><?php esc_html_e( 'CV', 'quest-core' ); ?></h2>
 			<?php if ( $cv_pdf ) : ?>
 				<div class="q-window__tools">
 					<a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( Quest_Profiles::cv_url( $member_id ) ); ?>"><?php esc_html_e( 'Full page', 'quest-core' ); ?></a>

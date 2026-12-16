@@ -27,6 +27,7 @@ final class Quest_Profiles {
 		add_filter( 'query_vars', fn( $vars ) => array_merge( $vars, array( self::QUERY_VAR, self::EDIT_VAR, self::CV_VAR ) ) );
 		add_filter( 'template_include', array( __CLASS__, 'template_include' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
+		add_filter( 'body_class', fn( $classes ) => get_query_var( self::QUERY_VAR ) ? array_merge( $classes, array( 'q-wide' ) ) : $classes );
 		add_filter( 'pre_get_document_title', array( __CLASS__, 'document_title' ) );
 		add_filter( 'pre_get_avatar_data', array( __CLASS__, 'avatar_data' ), 10, 2 );
 		add_action( 'template_redirect', array( __CLASS__, 'handle_forms' ), 5 );
@@ -125,7 +126,7 @@ final class Quest_Profiles {
 	/* ------------------------------------------------------------------ */
 
 	public static function level( int $user_id ): int {
-		return max( 1, (int) get_user_meta( $user_id, 'quest_level', true ) );
+		return Quest_Rewards::level_from_xp( Quest_Rewards::xp( $user_id ) );
 	}
 
 	/** Border tier from the spec: bronze 1-9, silver 10-24, gold 25-49, legendary 50+. */
@@ -148,12 +149,14 @@ final class Quest_Profiles {
 	}
 
 	/** The title shown under the name. Unlockable titles come with rewards (step 7). */
+	/** The title shown under the name: one the member picked, or the best one for their level. */
 	public static function title( int $user_id ): string {
 		$title = (string) get_user_meta( $user_id, 'quest_title', true );
-		if ( $title ) {
+		if ( '' !== $title ) {
 			return $title;
 		}
-		return 'company' === Quest_Accounts::role_of( $user_id ) ? __( 'New Guild', 'quest-core' ) : __( 'Newcomer', 'quest-core' );
+		$role = Quest_Accounts::role_of( $user_id );
+		return 'explorer' === $role ? __( 'Explorer', 'quest-core' ) : Quest_Rewards::title_for( $role, self::level( $user_id ) );
 	}
 
 	public static function layout( int $user_id ): string {

@@ -1,0 +1,121 @@
+<?php
+/**
+ * Stats & rewards window. Vars: $member_id, $role, $is_owner, $sees_stats.
+ */
+defined( 'ABSPATH' ) || exit;
+
+$prog     = Quest_Rewards::progress( $member_id );
+$stats    = Quest_Rewards::stats( $member_id, $role );
+$counters = Quest_Rewards::counters( $member_id, $role );
+$titles   = Quest_Rewards::titles( $role );
+$current  = Quest_Profiles::title( $member_id );
+$borders  = Quest_Rewards::borders();
+$tier     = Quest_Profiles::tier( $prog['level'] );
+$earned   = Quest_Rewards::earned_badges( $member_id );
+$badges   = array_filter( Quest_Rewards::badges(), fn( $b ) => in_array( $role, $b['roles'], true ) );
+$rated    = array_sum( array_column( $stats, 'count' ) ) > 0;
+$num      = 'number_format_i18n';
+?>
+<?php if ( ! $sees_stats && ! $is_owner ) : ?>
+	<div class="q-locked">
+		<span class="q-locked__icon" aria-hidden="true">🔒</span>
+		<p><?php esc_html_e( 'Stats, XP and rewards are visible to Creators and Companies. Join Quest to see them.', 'quest-core' ); ?></p>
+		<a class="q-btn" href="<?php echo esc_url( Quest_Accounts::url( 'join' ) ); ?>"><?php esc_html_e( 'Join Quest', 'quest-core' ); ?></a>
+	</div>
+<?php else : ?>
+<div class="q-stats">
+
+	<!-- Level and XP -->
+	<section class="q-panel q-stats__xp">
+		<div class="q-stats__lvl q-lvl q-lvl--big q-lvl--<?php echo esc_attr( $tier ); ?>"><?php echo esc_html( (string) $prog['level'] ); ?></div>
+		<div class="q-stats__xpinfo">
+			<h3 class="q-panel__title"><?php /* translators: %d: level */ echo esc_html( sprintf( __( 'Level %d', 'quest-core' ), $prog['level'] ) ); ?> · <?php echo esc_html( $current ); ?></h3>
+			<div class="q-xp q-xp--big" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo esc_attr( (string) $prog['percent'] ); ?>"><span class="q-xp__fill" style="inline-size: <?php echo esc_attr( (string) $prog['percent'] ); ?>%"></span></div>
+			<p class="q-stats__xpline">
+				<strong><?php echo esc_html( $num( $prog['xp'] ) ); ?> XP</strong>
+				<span class="q-muted">
+					<?php /* translators: 1: XP still needed, 2: next level */ echo esc_html( sprintf( __( '%1$s XP to level %2$d', 'quest-core' ), $num( $prog['need'] ), $prog['level'] + 1 ) ); ?>
+				</span>
+			</p>
+		</div>
+		<dl class="q-stats__counters">
+			<?php foreach ( $counters as $label => $value ) : ?>
+				<div><dt><?php echo esc_html( $label ); ?></dt><dd><?php echo esc_html( $num( $value ) ); ?></dd></div>
+			<?php endforeach; ?>
+		</dl>
+	</section>
+
+	<!-- Stats -->
+	<section class="q-panel">
+		<h3 class="q-panel__title"><?php echo 'company' === $role ? esc_html__( 'Ratings from creators', 'quest-core' ) : esc_html__( 'Stats', 'quest-core' ); ?></h3>
+		<ul class="q-statbars">
+			<?php foreach ( $stats as $key => $stat ) : ?>
+				<li>
+					<span class="q-statbars__label"><?php echo esc_html( $stat['label'] ); ?></span>
+					<span class="q-statbars__bar"><span style="inline-size: <?php echo esc_attr( (string) ( $stat['avg'] / 5 * 100 ) ); ?>%"></span></span>
+					<span class="q-statbars__value"><?php echo $stat['count'] ? esc_html( number_format_i18n( $stat['avg'], 1 ) ) . ' ★' : '—'; ?></span>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+		<?php if ( ! $rated ) : ?>
+			<p class="q-muted q-small"><?php echo 'company' === $role ? esc_html__( 'Creators rate companies after each Co-op quest. Ratings appear here after the first one.', 'quest-core' ) : esc_html__( 'Companies rate these stats after each Co-op quest. They fill up after the first one.', 'quest-core' ); ?></p>
+		<?php endif; ?>
+	</section>
+
+	<!-- Badges -->
+	<section class="q-panel q-panel--wide">
+		<h3 class="q-panel__title">
+			<?php esc_html_e( 'Badges', 'quest-core' ); ?>
+			<span class="q-muted q-small"><?php echo esc_html( count( array_intersect( array_keys( $badges ), $earned ) ) . ' / ' . count( $badges ) ); ?></span>
+		</h3>
+		<ul class="q-badges">
+			<?php foreach ( $badges as $key => $badge ) :
+				$has = in_array( $key, $earned, true );
+				?>
+				<li class="q-badge<?php echo $has ? ' is-earned' : ''; ?>" title="<?php echo esc_attr( $badge['how'] ); ?>">
+					<span class="q-badge__icon" aria-hidden="true"><?php echo esc_html( $badge['icon'] ); ?></span>
+					<strong class="q-badge__name"><?php echo esc_html( $badge['name'] ); ?></strong>
+					<span class="q-badge__how"><?php echo $has ? esc_html__( 'Unlocked', 'quest-core' ) : esc_html( $badge['how'] ); ?></span>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+	</section>
+
+	<!-- Titles -->
+	<section class="q-panel">
+		<h3 class="q-panel__title"><?php esc_html_e( 'Titles', 'quest-core' ); ?></h3>
+		<ol class="q-ladder">
+			<?php foreach ( $titles as $min => $name ) :
+				$state = $prog['level'] >= $min ? ( $name === $current ? 'is-current' : 'is-earned' ) : '';
+				?>
+				<li class="<?php echo esc_attr( $state ); ?>">
+					<span class="q-ladder__name"><?php echo esc_html( $name ); ?></span>
+					<span class="q-ladder__req"><?php /* translators: %d: level */ echo esc_html( sprintf( __( 'Level %d', 'quest-core' ), $min ) ); ?></span>
+				</li>
+			<?php endforeach; ?>
+		</ol>
+	</section>
+
+	<!-- Borders -->
+	<section class="q-panel">
+		<h3 class="q-panel__title"><?php esc_html_e( 'Profile borders', 'quest-core' ); ?></h3>
+		<ul class="q-borders">
+			<?php foreach ( $borders as $key => $border ) : ?>
+				<li class="<?php echo $prog['level'] >= $border['from'] ? 'is-earned' : ''; ?><?php echo $key === $tier ? ' is-current' : ''; ?>">
+					<span class="q-avatar q-avatar--<?php echo esc_attr( $key ); ?> q-avatar--tiny" aria-hidden="true"></span>
+					<strong><?php echo esc_html( $border['label'] ); ?></strong>
+					<span class="q-muted q-small">
+						<?php
+						echo esc_html( $border['to']
+							/* translators: 1: first level, 2: last level */
+							? sprintf( __( 'Levels %1$d–%2$d', 'quest-core' ), $border['from'], $border['to'] )
+							/* translators: %d: first level */
+							: sprintf( __( 'Level %d and up', 'quest-core' ), $border['from'] ) );
+						?>
+					</span>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+	</section>
+</div>
+<?php endif; ?>
