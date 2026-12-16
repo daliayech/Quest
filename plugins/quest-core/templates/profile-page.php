@@ -42,7 +42,7 @@ if ( 'explorer' !== $role ) {
 $windows['about'] = __( 'About', 'quest-core' );
 if ( 'creator' === $role ) {
 	$windows['schedule'] = __( 'Schedule', 'quest-core' );
-	$windows['cv']       = __( 'CV', 'quest-core' );
+	$windows['resume']       = __( 'Resume', 'quest-core' );
 }
 
 get_header();
@@ -263,11 +263,11 @@ get_header();
 	</section>
 	<?php endif; ?>
 
-	<?php if ( isset( $windows['cv'] ) ) : ?>
+	<?php if ( isset( $windows['resume'] ) ) : ?>
 	<!-- CV window -->
-	<section id="cv" class="q-window q-tabpanel" role="tabpanel">
+	<section id="resume" class="q-window q-tabpanel" role="tabpanel">
 		<header class="q-window__bar">
-			<h2><?php esc_html_e( 'CV', 'quest-core' ); ?></h2>
+			<h2><?php esc_html_e( 'Resume', 'quest-core' ); ?></h2>
 			<?php if ( $cv_pdf ) : ?>
 				<div class="q-window__tools">
 					<a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( Quest_Profiles::cv_url( $member_id ) ); ?>"><?php esc_html_e( 'Full page', 'quest-core' ); ?></a>
@@ -277,12 +277,12 @@ get_header();
 		</header>
 		<div class="q-window__body">
 			<?php if ( $cv_pdf ) : ?>
-				<div class="q-pdf q-pdf--preview" data-pdf="<?php echo esc_url( wp_get_attachment_url( $cv_pdf ) ); ?>" data-pdf-pages="2" data-pdf-error="<?php esc_attr_e( 'This CV could not be shown here. Use Download instead.', 'quest-core' ); ?>">
-					<p class="q-muted q-pdf__status"><?php esc_html_e( 'Loading CV…', 'quest-core' ); ?></p>
+				<div class="q-pdf q-pdf--preview" data-pdf="<?php echo esc_url( wp_get_attachment_url( $cv_pdf ) ); ?>" data-pdf-pages="2" data-pdf-error="<?php esc_attr_e( 'This resume could not be shown here. Use Download instead.', 'quest-core' ); ?>">
+					<p class="q-muted q-pdf__status"><?php esc_html_e( 'Loading resume…', 'quest-core' ); ?></p>
 				</div>
-				<p class="q-pdf__more"><a class="q-btn" href="<?php echo esc_url( Quest_Profiles::cv_url( $member_id ) ); ?>"><?php esc_html_e( 'Read the full CV', 'quest-core' ); ?></a></p>
+				<p class="q-pdf__more"><a class="q-btn" href="<?php echo esc_url( Quest_Profiles::cv_url( $member_id ) ); ?>"><?php esc_html_e( 'Read the full resume', 'quest-core' ); ?></a></p>
 			<?php else : ?>
-				<p class="q-muted"><?php echo $is_owner ? esc_html__( 'No CV yet. Upload a PDF from Edit profile, CV tab.', 'quest-core' ) : esc_html__( 'No CV uploaded yet.', 'quest-core' ); ?></p>
+				<p class="q-muted"><?php echo $is_owner ? esc_html__( 'No resume yet. Upload a PDF from Edit profile, Resume tab.', 'quest-core' ) : esc_html__( 'No resume uploaded yet.', 'quest-core' ); ?></p>
 			<?php endif; ?>
 		</div>
 	</section>

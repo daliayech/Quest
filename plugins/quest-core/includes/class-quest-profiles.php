@@ -39,7 +39,7 @@ final class Quest_Profiles {
 	/* ------------------------------------------------------------------ */
 
 	public static function rewrite(): void {
-		add_rewrite_rule( '^u/([^/]+)/cv/?$', 'index.php?' . self::QUERY_VAR . '=$matches[1]&' . self::CV_VAR . '=1', 'top' );
+		add_rewrite_rule( '^u/([^/]+)/(?:cv|resume)/?$', 'index.php?' . self::QUERY_VAR . '=$matches[1]&' . self::CV_VAR . '=1', 'top' );
 		add_rewrite_rule( '^u/([^/]+)/?$', 'index.php?' . self::QUERY_VAR . '=$matches[1]', 'top' );
 		// Edit profile has its own address, so it works without a WordPress page.
 		add_rewrite_rule( '^profile/edit/?$', 'index.php?' . self::EDIT_VAR . '=1', 'top' );
@@ -52,7 +52,7 @@ final class Quest_Profiles {
 
 	/** Full-page view of a creator's PDF CV. */
 	public static function cv_url( int $user_id ): string {
-		return trailingslashit( self::profile_url( $user_id ) ) . 'cv/';
+		return trailingslashit( self::profile_url( $user_id ) ) . 'resume/';
 	}
 
 	/** The CV PDF attachment ID, or 0. */
@@ -116,7 +116,7 @@ final class Quest_Profiles {
 		}
 		$user = self::viewed_member();
 		if ( $user && get_query_var( self::CV_VAR ) ) {
-			return $user->display_name . ' · ' . __( 'CV', 'quest-core' ) . ' · ' . get_bloginfo( 'name' );
+			return $user->display_name . ' · ' . __( 'Resume', 'quest-core' ) . ' · ' . get_bloginfo( 'name' );
 		}
 		return $user ? $user->display_name . ' · ' . get_bloginfo( 'name' ) : $title;
 	}
@@ -444,20 +444,20 @@ final class Quest_Profiles {
 		$pdf = self::upload( 'cv_pdf', array( 'application/pdf' ), 10 );
 		if ( is_wp_error( $pdf ) ) {
 			self::notice( 'error', $pdf->get_error_message() );
-			return 'cv';
+			return 'resume';
 		}
 		if ( $pdf ) {
 			self::replace_attachment( $user_id, 'quest_cv_pdf', (int) $pdf );
-			self::notice( 'success', __( 'CV uploaded. It now shows in the CV window on your profile.', 'quest-core' ) );
-			return 'cv';
+			self::notice( 'success', __( 'Resume uploaded. It now shows in the Resume tab on your profile.', 'quest-core' ) );
+			return 'resume';
 		}
 		if ( ! empty( $_POST['remove_cv_pdf'] ) ) {
 			self::replace_attachment( $user_id, 'quest_cv_pdf', 0 );
-			self::notice( 'success', __( 'CV removed.', 'quest-core' ) );
-			return 'cv';
+			self::notice( 'success', __( 'Resume removed.', 'quest-core' ) );
+			return 'resume';
 		}
 		self::notice( 'error', __( 'Choose a PDF file first.', 'quest-core' ) );
-		return 'cv';
+		return 'resume';
 	}
 
 	private static function save_look( int $user_id ): string {
