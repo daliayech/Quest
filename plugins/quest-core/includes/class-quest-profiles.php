@@ -52,7 +52,12 @@ final class Quest_Profiles {
 			return null;
 		}
 		$user = get_user_by( 'slug', sanitize_title( $slug ) );
-		return ( $user && '' !== Quest_Accounts::role_of( $user->ID ) ) ? $user : null;
+		if ( ! $user ) {
+			return null;
+		}
+		// Members are public. Anyone else (such as the site admin) can still see their own page.
+		$is_member = '' !== Quest_Accounts::role_of( $user->ID );
+		return ( $is_member || get_current_user_id() === $user->ID ) ? $user : null;
 	}
 
 	public static function template_include( string $template ): string {
