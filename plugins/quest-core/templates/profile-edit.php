@@ -30,7 +30,13 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 <div class="q-edit">
 	<div class="q-edit__head">
 		<h1><?php esc_html_e( 'Edit profile', 'quest-core' ); ?></h1>
-		<a class="q-btn q-btn--ghost" href="<?php echo esc_url( Quest_Profiles::profile_url( $uid ) ); ?>"><?php esc_html_e( 'View my profile', 'quest-core' ); ?></a>
+		<div class="q-edit__actions">
+			<a class="q-btn q-btn--ghost" href="<?php echo esc_url( Quest_Profiles::profile_url( $uid ) ); ?>"><?php esc_html_e( 'View my profile', 'quest-core' ); ?></a>
+			<button type="button" class="q-btn q-edit__save" data-edit-save hidden
+				data-label="<?php esc_attr_e( 'Save', 'quest-core' ); ?>"
+				data-unsaved="<?php esc_attr_e( 'Save changes', 'quest-core' ); ?>"
+				data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save', 'quest-core' ); ?></button>
+		</div>
 	</div>
 
 	<?php if ( $notice ) : ?>
@@ -45,7 +51,7 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 
 	<!-- Basics -->
 	<section id="basics" class="q-card q-tabpanel" role="tabpanel">
-		<form method="post" enctype="multipart/form-data">
+		<form method="post" enctype="multipart/form-data" data-main-form>
 			<div class="q-row">
 				<div class="q-field">
 					<span class="q-field__label"><?php esc_html_e( 'Profile photo', 'quest-core' ); ?></span>
@@ -157,7 +163,7 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 	<?php if ( isset( $tabs['cv'] ) ) : ?>
 	<!-- CV -->
 	<section id="cv" class="q-card q-tabpanel" role="tabpanel">
-		<form method="post" enctype="multipart/form-data">
+		<form method="post" enctype="multipart/form-data" data-main-form>
 			<?php foreach ( array( 'experience' => __( 'Experience', 'quest-core' ), 'education' => __( 'Education', 'quest-core' ) ) as $list => $heading ) :
 				$rows = $cv[ $list ];
 				$show = min( Quest_Profiles::MAX_CV_ROWS, count( $rows ) + 2 );
@@ -200,7 +206,7 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 	<!-- Availability -->
 	<section id="availability" class="q-card q-tabpanel" role="tabpanel">
 		<h2><?php esc_html_e( 'Your usual work days', 'quest-core' ); ?></h2>
-		<form method="post">
+		<form method="post" data-main-form>
 			<div class="q-chips">
 				<?php
 				$start = (int) get_option( 'start_of_week', 1 );
@@ -256,7 +262,7 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 
 	<!-- Look -->
 	<section id="look" class="q-card q-tabpanel" role="tabpanel">
-		<form method="post">
+		<form method="post" data-main-form>
 			<fieldset class="q-field">
 				<legend class="q-field__label"><?php esc_html_e( 'Layout', 'quest-core' ); ?></legend>
 				<div class="q-layouts">

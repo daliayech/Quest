@@ -80,16 +80,48 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		} );
 	} );
 
+	// Main forms (Basics, CV, work days, Look) are saved with the Save button in the page header.
+	const headerSave = document.querySelector( '[data-edit-save]' );
+	const activeMainForm = () => {
+		const panel = document.querySelector( '.q-tabpanel.is-active' ) || document;
+		return panel.querySelector( 'form[data-main-form]' );
+	};
+	const refreshHeader = () => {
+		if ( ! headerSave ) {
+			return;
+		}
+		const form = activeMainForm();
+		headerSave.hidden = ! form;
+		const dirty = !! ( form && form.classList.contains( 'is-dirty' ) );
+		headerSave.classList.toggle( 'is-dirty', dirty );
+		headerSave.textContent = dirty ? headerSave.dataset.unsaved : headerSave.dataset.label;
+	};
+	if ( headerSave ) {
+		document.documentElement.classList.add( 'has-header-save' );
+		headerSave.addEventListener( 'click', () => {
+			const form = activeMainForm();
+			if ( form ) {
+				form.requestSubmit();
+			}
+		} );
+		document.querySelectorAll( '.q-tabs__tab' ).forEach( ( t ) => t.addEventListener( 'click', () => setTimeout( refreshHeader ) ) );
+	}
+
 	document.querySelectorAll( '.q-edit form' ).forEach( ( form ) => {
 		const button = form.querySelector( 'button[type="submit"]' );
 		if ( ! button || form.classList.contains( 'q-list__action' ) ) {
 			return;
 		}
+		const isMain = form.hasAttribute( 'data-main-form' ) && headerSave;
 		const markDirty = () => {
 			if ( form.classList.contains( 'is-dirty' ) ) {
 				return;
 			}
 			form.classList.add( 'is-dirty' );
+			if ( isMain ) {
+				refreshHeader();
+				return;
+			}
 			const note = document.createElement( 'span' );
 			note.className = 'q-unsaved';
 			note.setAttribute( 'role', 'status' );
@@ -99,8 +131,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		form.addEventListener( 'input', markDirty );
 		form.addEventListener( 'change', markDirty );
 		form.addEventListener( 'submit', () => {
-			button.disabled = true;
-			button.textContent = button.dataset.saving || 'Saving…';
+			const shown = isMain ? headerSave : button;
+			shown.disabled = true;
+			shown.textContent = shown.dataset.saving || 'Saving…';
 		} );
 	} );
+	refreshHeader();
 } );

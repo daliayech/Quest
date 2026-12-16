@@ -374,3 +374,18 @@ a { color: var(--q-accent); }
 }
 @media (prefers-reduced-motion: reduce) { .q-edit form.is-dirty button[type="submit"] { animation: none; } }
 .q-unsaved { margin-inline-start: 12px; color: var(--q-gold); font-weight: 600; font-size: .9rem; }
+
+/* Edit profile header: View my profile, then Save (save sits where the reader expects it, at the end) */
+.q-edit__actions { display: flex; align-items: center; gap: 16px; }
+.q-edit__save { min-inline-size: 120px; }
+.q-edit__save.is-dirty {
+	background: var(--q-gold);
+	border-color: var(--q-gold);
+	color: #1a1400;
+	animation: q-pulse 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .q-edit__save.is-dirty { animation: none; } }
+/* With the header button working, hide the duplicate buttons inside the main forms. */
+.has-header-save .q-edit form[data-main-form] > button[type="submit"],
+.has-header-save .q-edit form[data-main-form] > p > button[type="submit"] { display: none; }
+.q-edit__head { position: sticky; inset-block-start: 0; z-index: 5; background: var(--q-bg); padding-block: 12px; }
