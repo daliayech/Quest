@@ -47,7 +47,7 @@ $num      = 'number_format_i18n';
 
 	<!-- Stats -->
 	<section class="q-panel">
-		<h3 class="q-panel__title"><?php echo 'company' === $role ? esc_html__( 'Ratings from creators', 'quest-core' ) : esc_html__( 'Stats', 'quest-core' ); ?></h3>
+		<h3 class="q-panel__title"><?php echo 'company' === $role ? esc_html__( 'Ratings from creators', 'quest-core' ) : esc_html__( 'Ratings from companies', 'quest-core' ); ?></h3>
 		<ul class="q-statbars">
 			<?php foreach ( $stats as $key => $stat ) : ?>
 				<li>
