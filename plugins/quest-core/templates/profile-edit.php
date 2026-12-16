@@ -167,6 +167,15 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 	<?php if ( isset( $tabs['portfolio'] ) ) : ?>
 	<!-- Portfolio -->
 	<section id="portfolio" class="q-card q-tabpanel" role="tabpanel">
+		<h2><?php esc_html_e( 'Your portfolio website', 'quest-core' ); ?></h2>
+		<p class="q-muted"><?php esc_html_e( 'Already have a portfolio site? Add it and visitors can scroll through it right on your profile, or click to open it.', 'quest-core' ); ?></p>
+		<form method="post" class="q-row q-row--site">
+			<input type="url" name="site" placeholder="https://yourportfolio.com" value="<?php echo esc_attr( (string) get_user_meta( $uid, 'quest_portfolio_site', true ) ); ?>" aria-label="<?php esc_attr_e( 'Portfolio website address', 'quest-core' ); ?>">
+			<?php echo $nonce( 'portfolio_site' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Checking the website…', 'quest-core' ); ?>"><?php esc_html_e( 'Save website', 'quest-core' ); ?></button>
+		</form>
+		<p class="q-field__hint"><?php esc_html_e( 'Leave it empty and save to remove it.', 'quest-core' ); ?></p>
+
 		<h2><?php esc_html_e( 'Add a piece', 'quest-core' ); ?></h2>
 		<form method="post" enctype="multipart/form-data">
 			<label class="q-field">
@@ -189,8 +198,9 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 				<textarea name="text" rows="3" maxlength="1000"></textarea>
 			</label>
 			<label class="q-field">
-				<span class="q-field__label"><?php esc_html_e( 'Project link (optional)', 'quest-core' ); ?></span>
+				<span class="q-field__label"><?php esc_html_e( 'Website or project link (optional)', 'quest-core' ); ?></span>
 				<input type="url" name="link" placeholder="https://">
+				<span class="q-field__hint"><?php esc_html_e( 'With no image or video, Quest shows this website as the piece.', 'quest-core' ); ?></span>
 			</label>
 			<label class="q-check"><input type="checkbox" name="outside" value="1" checked> <span><?php esc_html_e( 'Done outside Quest', 'quest-core' ); ?></span></label>
 			<?php echo $nonce( 'portfolio_add' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>

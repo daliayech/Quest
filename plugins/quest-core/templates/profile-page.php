@@ -115,6 +115,14 @@ get_header();
 	<section id="portfolio" class="q-window q-tabpanel" role="tabpanel">
 		<header class="q-window__bar"><h2><?php esc_html_e( 'Portfolio', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body">
+				<?php
+				$featured = (string) get_user_meta( $member_id, 'quest_portfolio_site', true );
+				if ( $featured ) :
+					$site      = Quest_Site_Preview::get( $featured );
+					$site_size = 'big';
+					include QUEST_CORE_DIR . 'templates/partials/site.php';
+				endif;
+				?>
 				<?php if ( $items ) : ?>
 					<div class="q-grid">
 						<?php foreach ( $items as $item ) :
@@ -131,7 +139,11 @@ get_header();
 										<?php echo $embed; // phpcs:ignore WordPress.Security.EscapeOutput -- oEmbed HTML from allowed providers. ?>
 									<?php elseif ( $video ) : ?>
 										<a href="<?php echo esc_url( $video ); ?>" target="_blank" rel="nofollow noopener"><?php esc_html_e( 'Watch video', 'quest-core' ); ?></a>
-									<?php endif; ?>
+									<?php elseif ( $link ) :
+										$site      = Quest_Site_Preview::get( $link );
+										$site_size = 'card';
+										include QUEST_CORE_DIR . 'templates/partials/site.php';
+									endif; ?>
 								</div>
 								<h4 class="q-piece__title"><?php echo esc_html( get_the_title( $item ) ); ?></h4>
 								<?php if ( $outside ) : ?>
@@ -146,7 +158,7 @@ get_header();
 							</article>
 						<?php endforeach; ?>
 					</div>
-				<?php else : ?>
+				<?php elseif ( ! $featured ) : ?>
 					<p class="q-muted"><?php echo $is_owner ? esc_html__( 'Your portfolio is empty. Add your best work from Edit profile.', 'quest-core' ) : esc_html__( 'Nothing here yet.', 'quest-core' ); ?></p>
 				<?php endif; ?>
 		</div>

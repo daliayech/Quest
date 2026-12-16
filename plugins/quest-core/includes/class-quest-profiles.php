@@ -293,6 +293,7 @@ final class Quest_Profiles {
 			'availability_add'     => 'add_availability',
 			'availability_delete'  => 'delete_availability',
 			'portfolio_add'        => 'add_portfolio',
+			'portfolio_site'       => 'save_portfolio_site',
 			'portfolio_delete'     => 'delete_portfolio',
 		);
 		if ( ! isset( $actions[ $action ] ) ) {
@@ -509,9 +510,13 @@ final class Quest_Profiles {
 			return 'portfolio';
 		}
 		$video = esc_url_raw( wp_unslash( $_POST['video'] ?? '' ) );
-		if ( ! $image && ! $video ) {
-			self::notice( 'error', __( 'Add an image or a video link.', 'quest-core' ) );
+		$link  = Quest_Site_Preview::clean_url( wp_unslash( (string) ( $_POST['link'] ?? '' ) ) );
+		if ( ! $image && ! $video && ! $link ) {
+			self::notice( 'error', __( 'Add an image, a video link or a website.', 'quest-core' ) );
 			return 'portfolio';
+		}
+		if ( $link && ! $image && ! $video ) {
+			Quest_Site_Preview::get( $link, true ); // Read the website now so the profile loads fast.
 		}
 
 		Quest_Portfolio::create( $user_id, array(
@@ -519,10 +524,37 @@ final class Quest_Profiles {
 			'text'    => sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ),
 			'image'   => (int) $image,
 			'video'   => $video,
-			'link'    => esc_url_raw( wp_unslash( $_POST['link'] ?? '' ) ),
+			'link'    => $link,
 			'outside' => ! empty( $_POST['outside'] ),
 		) );
 		self::notice( 'success', __( 'Added to your portfolio.', 'quest-core' ) );
+		return 'portfolio';
+	}
+
+	private static function save_portfolio_site( int $user_id ): string {
+		$raw = trim( (string) wp_unslash( $_POST['site'] ?? '' ) );
+		if ( '' === $raw ) {
+			delete_user_meta( $user_id, 'quest_portfolio_site' );
+			self::notice( 'success', __( 'Portfolio website removed.', 'quest-core' ) );
+			return 'portfolio';
+		}
+		if ( ! preg_match( '#^https?://#i', $raw ) ) {
+			$raw = 'https://' . $raw;
+		}
+		$url = Quest_Site_Preview::clean_url( $raw );
+		if ( '' === $url ) {
+			self::notice( 'error', __( 'That website address doesn\'t look right. Try something like https://yourportfolio.com', 'quest-core' ) );
+			return 'portfolio';
+		}
+		$site = Quest_Site_Preview::get( $url, true );
+		update_user_meta( $user_id, 'quest_portfolio_site', $url );
+		if ( empty( $site['ok'] ) ) {
+			self::notice( 'success', __( 'Website saved. Quest couldn\'t reach it just now, so it shows as a simple link until it can.', 'quest-core' ) );
+		} elseif ( empty( $site['embeddable'] ) ) {
+			self::notice( 'success', __( 'Website saved. This site doesn\'t allow being shown inside other pages, so your profile shows a preview card that opens it.', 'quest-core' ) );
+		} else {
+			self::notice( 'success', __( 'Website saved. Visitors can now scroll through it on your Portfolio tab.', 'quest-core' ) );
+		}
 		return 'portfolio';
 	}
 
