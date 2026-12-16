@@ -567,6 +567,6 @@ final class Quest_Badges {
 				echo '<div class="qg-b">' . self::warning_art( array( 'name' => $name ), 84 ) . '<strong>' . esc_html( $name ) . '</strong><span>' . esc_html( Quest_Rewards::stat_keys( $role )[ $key ] . ' below 10/20' ) . '</span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 			}
 		}
-		echo '</div>';
+		echo '</div><p style="color:#777">' . esc_html__( 'Badge icons by game-icons.net (CC BY 3.0).', 'quest-core' ) . '</p>';
 	}
 }

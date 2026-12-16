@@ -181,6 +181,7 @@ $num      = 'number_format_i18n';
 			$first = false;
 		endforeach;
 		?>
+		<p class="q-muted q-small q-credit"><?php echo wp_kses( __( 'Badge icons by <a href="https://game-icons.net" rel="noopener" target="_blank">game-icons.net</a> (CC BY 3.0).', 'quest-core' ), array( 'a' => array( 'href' => true, 'rel' => true, 'target' => true ) ) ); ?></p>
 	</section>
 
 	<?php if ( $rank ) : ?>
