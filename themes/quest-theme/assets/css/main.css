@@ -648,7 +648,7 @@ button.q-cal__day:focus-visible { outline: 2px solid var(--q-gold); outline-offs
 .q-daypanel__actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* Bigger banner */
-.q-profile__banner { block-size: 380px; }
-.q-profile--showcase .q-profile__banner { block-size: 480px; }
-.q-profile--minimal .q-profile__banner { block-size: 220px; }
-@media (max-width: 640px) { .q-profile__banner { block-size: 220px; } }
+.q-profile__banner { block-size: 460px; }
+.q-profile--showcase .q-profile__banner { block-size: 560px; }
+.q-profile--minimal .q-profile__banner { block-size: 260px; }
+@media (max-width: 640px) { .q-profile__banner { block-size: 240px; } }
