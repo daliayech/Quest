@@ -613,3 +613,11 @@ a { color: var(--q-accent); }
 .q-profile__names, .q-profile__actions { padding-block-start: 68px; }
 .q-profile--minimal .q-profile__names, .q-profile--minimal .q-profile__actions { padding-block-start: 0; }
 @media (max-width: 640px) { .q-profile__id { flex-direction: column; } .q-profile__names, .q-profile__actions { padding-block-start: 0; } }
+
+/* Header row below the banner: photo, details and buttons all line up, buttons centred vertically. */
+.q-profile__id { margin-block-start: 0; padding: 20px 24px 4px; align-items: center; }
+.q-profile__names, .q-profile__actions { padding-block-start: 0; }
+.q-profile__actions { align-self: center; align-items: center; gap: 12px; }
+.q-profile__actions .q-status { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; font-size: .95rem; border: 1px solid currentColor; }
+.q-profile__actions .q-status--now::before { content: ""; inline-size: 8px; block-size: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+@media (max-width: 640px) { .q-profile__id { align-items: flex-start; } }
