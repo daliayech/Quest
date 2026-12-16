@@ -447,3 +447,42 @@ a { color: var(--q-accent); }
 .textLayer :is(span, br) { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
 .textLayer ::selection { background: rgba(0, 100, 255, .25); }
 .textLayer br::selection { background: transparent; }
+
+/* ---------- Finances ---------- */
+.q-account__link { color: var(--q-text); text-decoration: none; font-weight: 600; }
+.q-account__link:hover { color: var(--q-gold); }
+.q-fin { display: grid; gap: 20px; }
+.q-fin__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
+.q-fin__head h1 { margin: 0; }
+.q-fin__head p { margin: 4px 0 0; }
+.q-tabs__link { padding: 8px 14px; border-radius: 999px; border: 1px solid #3a3b60; color: var(--q-text); text-decoration: none; }
+.q-tabs__link.is-active { background: var(--q-accent); border-color: var(--q-accent); }
+.q-fin__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.q-stat { display: grid; gap: 4px; padding: 16px; border-radius: var(--q-radius); background: var(--q-surface); border: 1px solid #2b2c4d; }
+.q-stat__label { color: var(--q-muted); font-size: .85rem; }
+.q-stat__value { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.q-stat__note { color: var(--q-muted); font-size: .8rem; }
+.q-stat--gold { border-color: var(--q-gold); background: linear-gradient(160deg, rgba(245, 197, 66, .12), var(--q-surface)); }
+.q-stat--gold .q-stat__value { color: var(--q-gold); }
+.q-stat--muted { border-style: dashed; }
+.q-fin__filters { gap: 8px; }
+.q-fin__filters select { padding: 6px 10px; border-radius: 8px; border: 1px solid #3a3b60; background: var(--q-bg); color: var(--q-text); font: inherit; font-size: .85rem; }
+.q-fin__tablewrap { overflow-x: auto; }
+.q-fin__table { inline-size: 100%; border-collapse: collapse; font-size: .92rem; }
+.q-fin__table th { text-align: start; color: var(--q-muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; padding: 8px 10px; border-block-end: 1px solid #2b2c4d; }
+.q-fin__table td { padding: 12px 10px; border-block-end: 1px solid #23243f; vertical-align: top; }
+.q-fin__table td:nth-child(2) { display: grid; gap: 2px; }
+.q-fin__table tr.is-failed td, .q-fin__table tr.is-refunded td { opacity: .6; }
+.q-fin__table .q-num { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.q-fin__table .is-in { color: #5ee6a1; font-weight: 700; }
+.q-fin__table .is-out { color: var(--q-text); font-weight: 700; }
+.q-nowrap { white-space: nowrap; }
+.q-fin__type { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--q-accent); }
+.q-fin__type--earned, .q-fin__type--refunds { color: #5ee6a1; }
+.q-fin__type--boosts, .q-fin__type--coins { color: var(--q-gold); }
+.q-fin__type--fees { color: #ff9f7a; }
+.q-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; border: 1px solid #3a3b60; }
+.q-pill--completed { color: #5ee6a1; border-color: rgba(94, 230, 161, .4); }
+.q-pill--pending { color: var(--q-gold); border-color: rgba(245, 197, 66, .4); }
+.q-pill--failed { color: #ff8a8a; border-color: rgba(255, 138, 138, .4); }
+.q-fin__pager { display: flex; gap: 6px; margin-block-start: 16px; flex-wrap: wrap; }

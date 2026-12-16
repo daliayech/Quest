@@ -26,6 +26,9 @@
 					<span><?php echo esc_html( wp_get_current_user()->display_name ); ?></span>
 				</a>
 			<?php endif; ?>
+			<?php if ( class_exists( 'Quest_Finances' ) && '' !== Quest_Accounts::role_of( get_current_user_id() ) ) : ?>
+				<a class="q-account__link" href="<?php echo esc_url( Quest_Finances::url() ); ?>"><?php esc_html_e( 'Finances', 'quest-theme' ); ?></a>
+			<?php endif; ?>
 			<a class="q-btn q-btn--ghost" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Log out', 'quest-theme' ); ?></a>
 		<?php else : ?>
 			<a class="q-btn q-btn--ghost" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php esc_html_e( 'Log in', 'quest-theme' ); ?></a>

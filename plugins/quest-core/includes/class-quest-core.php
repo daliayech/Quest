@@ -25,6 +25,7 @@ final class Quest_Core {
 		Quest_Accounts::init();
 		Quest_Portfolio::init();
 		Quest_Profiles::init();
+		Quest_Finances::init();
 	}
 
 	public function load_textdomain(): void {
@@ -39,6 +40,8 @@ final class Quest_Core {
 		Quest_Availability::install();
 		Quest_Portfolio::register();
 		Quest_Profiles::rewrite();
+		Quest_Finances::install();
+		Quest_Finances::rewrite();
 		flush_rewrite_rules( false );
 		update_option( 'quest_core_version', QUEST_CORE_VERSION );
 	}
