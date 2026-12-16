@@ -90,12 +90,12 @@ get_header();
 						</span>
 					<?php endif; ?>
 				</h1>
-				<?php if ( 'plain' !== $border ) : ?>
-					<p class="q-rankline"><span class="q-rankchip q-rankchip--<?php echo esc_attr( $border ); ?>"><?php echo esc_html( Quest_Profiles::border_label( $border ) ); ?></span></p>
-				<?php endif; ?>
-				<p class="q-profile__title"><?php echo esc_html( Quest_Profiles::title( $member_id ) ); ?></p>
 				<?php if ( $skills['occupation'] ) : ?>
 					<p class="q-profile__occupation"><?php echo esc_html( $skills['occupation']->name ); ?></p>
+				<?php endif; ?>
+				<p class="q-profile__title"><?php echo esc_html( Quest_Profiles::title( $member_id ) ); ?></p>
+				<?php if ( 'plain' !== $border ) : ?>
+					<p class="q-rankline"><span class="q-rankchip q-rankchip--<?php echo esc_attr( $border ); ?>"><?php echo esc_html( Quest_Profiles::border_label( $border ) ); ?></span></p>
 				<?php endif; ?>
 				<?php if ( $headline ) : ?>
 					<p class="q-profile__headline"><?php echo esc_html( $headline ); ?></p>
