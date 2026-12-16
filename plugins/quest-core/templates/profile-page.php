@@ -52,6 +52,10 @@ get_header();
 ?>
 <div class="q-profile q-profile--<?php echo esc_attr( $layout ); ?> q-profile--<?php echo esc_attr( $role ); ?>" style="--q-profile-accent: <?php echo esc_attr( $accent ); ?>">
 
+	<?php $notice = $is_owner ? Quest_Profiles::take_notice() : array(); ?>
+	<?php if ( $notice ) : ?>
+		<p class="<?php echo 'error' === $notice['type'] ? 'q-alert' : 'q-toast'; ?>" role="status"><?php echo esc_html( $notice['text'] ); ?></p>
+	<?php endif; ?>
 	<?php if ( $is_owner && isset( $_GET['saved'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
 		<p class="q-toast" role="status"><?php esc_html_e( 'Tutorial quest complete! This is your profile. Make it yours with Edit profile.', 'quest-core' ); ?></p>
 	<?php endif; ?>
@@ -292,7 +296,67 @@ get_header();
 			<?php if ( $badge ) : ?>
 				<p><span class="q-status q-status--<?php echo esc_attr( $badge['key'] ); ?>"><?php echo esc_html( $badge['label'] ); ?></span></p>
 			<?php endif; ?>
-			<?php include QUEST_CORE_DIR . 'templates/partials/calendar.php'; ?>
+			<?php if ( $is_owner ) :
+				$nonce_field = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_nonce', true, false ) . '<input type="hidden" name="quest_action" value="' . esc_attr( $action ) . '">';
+				$weekly      = Quest_Availability::weekly( $member_id );
+				?>
+				<form method="post" class="q-workdays">
+					<span class="q-workdays__label"><?php esc_html_e( 'Usual work days', 'quest-core' ); ?></span>
+					<div class="q-chips">
+						<?php
+						$start = (int) get_option( 'start_of_week', 1 );
+						for ( $w = 0; $w < 7; $w++ ) :
+							$day = ( $w + $start ) % 7;
+							?>
+							<label class="q-chip">
+								<input type="checkbox" name="days[]" value="<?php echo esc_attr( (string) $day ); ?>" <?php checked( in_array( $day, $weekly, true ) ); ?>>
+								<span><?php echo esc_html( $GLOBALS['wp_locale']->get_weekday_abbrev( $GLOBALS['wp_locale']->get_weekday( $day ) ) ); ?></span>
+							</label>
+						<?php endfor; ?>
+					</div>
+					<?php echo $nonce_field( 'profile_availability' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+					<button class="q-btn q-btn--small" type="submit" data-unsaved="<?php esc_attr_e( 'Save work days', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save', 'quest-core' ); ?></button>
+				</form>
+				<p class="q-muted q-small"><?php esc_html_e( 'Click any day to change it or leave a note.', 'quest-core' ); ?></p>
+			<?php endif; ?>
+
+			<?php $editable = $is_owner; include QUEST_CORE_DIR . 'templates/partials/calendar.php'; ?>
+
+			<?php if ( $is_owner ) : ?>
+				<div class="q-daypanel" data-daypanel hidden>
+					<form method="post" class="q-daypanel__card" role="dialog" aria-modal="true" aria-labelledby="q-daypanel-title">
+						<header class="q-daypanel__head">
+							<h3 id="q-daypanel-title" data-daypanel-title></h3>
+							<button type="button" class="q-daypanel__close" data-daypanel-close aria-label="<?php esc_attr_e( 'Close', 'quest-core' ); ?>">×</button>
+						</header>
+						<input type="hidden" name="from" data-daypanel-from>
+
+						<fieldset class="q-daypanel__choices">
+							<legend class="q-field__label"><?php esc_html_e( 'On this day I am', 'quest-core' ); ?></legend>
+							<label class="q-daychoice q-daychoice--available"><input type="radio" name="status" value="available"> <span><?php esc_html_e( 'Available', 'quest-core' ); ?></span></label>
+							<label class="q-daychoice q-daychoice--unavailable"><input type="radio" name="status" value="unavailable"> <span><?php esc_html_e( 'Unavailable', 'quest-core' ); ?></span></label>
+							<label class="q-daychoice q-daychoice--reset"><input type="radio" name="status" value="reset"> <span><?php esc_html_e( 'Follow my usual work days', 'quest-core' ); ?></span></label>
+						</fieldset>
+
+						<label class="q-field">
+							<span class="q-field__label"><?php esc_html_e( 'Until (optional, to change several days at once)', 'quest-core' ); ?></span>
+							<input type="date" name="to" data-daypanel-to>
+						</label>
+
+						<label class="q-field">
+							<span class="q-field__label"><?php esc_html_e( 'Note', 'quest-core' ); ?></span>
+							<textarea name="note" rows="2" maxlength="190" data-daypanel-note placeholder="<?php esc_attr_e( 'e.g. Travelling, half day, mornings only…', 'quest-core' ); ?>"></textarea>
+						</label>
+						<label class="q-check"><input type="checkbox" name="note_public" value="1" data-daypanel-public> <span><?php esc_html_e( 'Show this note to visitors', 'quest-core' ); ?></span></label>
+
+						<?php echo $nonce_field( 'availability_day' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+						<div class="q-daypanel__actions">
+							<button type="button" class="q-btn q-btn--ghost" data-daypanel-close><?php esc_html_e( 'Cancel', 'quest-core' ); ?></button>
+							<button type="submit" class="q-btn"><?php esc_html_e( 'Save day', 'quest-core' ); ?></button>
+						</div>
+					</form>
+				</div>
+			<?php endif; ?>
 		</div>
 	</section>
 	<?php endif; ?>
