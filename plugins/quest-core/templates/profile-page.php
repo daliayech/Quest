@@ -44,6 +44,9 @@ if ( 'creator' === $role ) {
 	$windows['schedule'] = __( 'Schedule', 'quest-core' );
 	$windows['cv']       = __( 'CV', 'quest-core' );
 }
+if ( $is_owner ) {
+	$windows['finances'] = __( 'Finances', 'quest-core' ); // Private: only the owner ever gets this tab.
+}
 
 get_header();
 ?>
@@ -95,7 +98,7 @@ get_header();
 
 	<nav class="q-tabs q-ptabs" role="tablist" aria-label="<?php esc_attr_e( 'Profile sections', 'quest-core' ); ?>">
 		<?php foreach ( $windows as $key => $label ) : ?>
-			<a class="q-tabs__tab" href="#<?php echo esc_attr( $key ); ?>" role="tab" data-tab="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></a>
+			<a class="q-tabs__tab<?php echo 'finances' === $key ? ' q-tabs__tab--private' : ''; ?>" href="#<?php echo esc_attr( $key ); ?>" role="tab" data-tab="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?><?php if ( 'finances' === $key ) : ?> <span class="q-private" title="<?php esc_attr_e( 'Only you can see this', 'quest-core' ); ?>" aria-hidden="true">🔒</span><?php endif; ?></a>
 		<?php endforeach; ?>
 	</nav>
 
@@ -284,6 +287,15 @@ get_header();
 			<?php else : ?>
 				<p class="q-muted"><?php echo $is_owner ? esc_html__( 'No CV yet. Upload a PDF from Edit profile, CV tab.', 'quest-core' ) : esc_html__( 'No CV uploaded yet.', 'quest-core' ); ?></p>
 			<?php endif; ?>
+		</div>
+	</section>
+	<?php endif; ?>
+	<?php if ( isset( $windows['finances'] ) ) : ?>
+	<!-- Finances window: private to the owner -->
+	<section id="finances" class="q-window q-tabpanel" role="tabpanel">
+		<header class="q-window__bar"><h2><?php esc_html_e( 'Finances', 'quest-core' ); ?></h2></header>
+		<div class="q-window__body">
+			<?php include QUEST_CORE_DIR . 'templates/partials/finances.php'; ?>
 		</div>
 	</section>
 	<?php endif; ?>

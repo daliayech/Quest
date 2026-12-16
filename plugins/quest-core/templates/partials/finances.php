@@ -1,12 +1,15 @@
 <?php
 /**
- * Members' finances page: /finances/. Private to the logged-in member.
- * A theme can override this file with quest/finances.php.
+ * Private Finances window on the member's own profile (#finances).
+ * Only included when the viewer is the profile owner.
  */
 
 defined( 'ABSPATH' ) || exit;
 
 $uid     = get_current_user_id();
+if ( ! $uid ) {
+	return;
+}
 $role    = Quest_Accounts::role_of( $uid );
 $f       = Quest_Finances::filters();
 $t       = Quest_Finances::totals( $uid, $f['period'] );
@@ -34,15 +37,11 @@ if ( $t['pending_n'] ) {
 	$cards[] = array( __( 'Pending', 'quest-core' ), Quest_Finances::money( $t['pending'] ), sprintf( _n( '%d transaction', '%d transactions', $t['pending_n'], 'quest-core' ), $t['pending_n'] ), 'muted' );
 }
 
-get_header();
 ?>
 <div class="q-fin">
 	<header class="q-fin__head">
-		<div>
-			<h1><?php esc_html_e( 'Finances', 'quest-core' ); ?></h1>
-			<p class="q-muted"><?php esc_html_e( 'Every payment, payout, boost and coin on your account. Only you can see this page.', 'quest-core' ); ?></p>
-		</div>
-		<a class="q-btn q-btn--ghost" href="<?php echo esc_url( wp_nonce_url( Quest_Finances::url( array( 'type' => $f['type'], 'status' => $f['status'], 'period' => $f['period'], 'export' => 'csv' ) ), 'quest_finances_csv' ) ); ?>"><?php esc_html_e( 'Download as spreadsheet (CSV)', 'quest-core' ); ?></a>
+		<p class="q-muted"><span aria-hidden="true">🔒</span> <?php esc_html_e( 'Only you can see this tab. Every payment, payout, boost and coin on your account is listed here.', 'quest-core' ); ?></p>
+		<a class="q-btn q-btn--ghost" href="<?php echo esc_url( Quest_Finances::export_url( $f ) ); ?>"><?php esc_html_e( 'Download as spreadsheet (CSV)', 'quest-core' ); ?></a>
 	</header>
 
 	<nav class="q-tabs q-fin__periods" aria-label="<?php esc_attr_e( 'Period', 'quest-core' ); ?>">
@@ -61,18 +60,18 @@ get_header();
 		<?php endforeach; ?>
 	</div>
 
-	<section class="q-window">
-		<header class="q-window__bar">
-			<span class="q-window__dots" aria-hidden="true"></span><h2><?php esc_html_e( 'Transactions', 'quest-core' ); ?></h2>
-			<form class="q-fin__filters q-window__tools" method="get" action="<?php echo esc_url( Quest_Finances::url() ); ?>">
-				<input type="hidden" name="period" value="<?php echo esc_attr( $f['period'] ); ?>">
-				<select name="type" aria-label="<?php esc_attr_e( 'Type', 'quest-core' ); ?>" onchange="this.form.submit()">
+	<section class="q-panel q-fin__list">
+		<header class="q-fin__listhead">
+			<h3 class="q-panel__title"><?php esc_html_e( 'Transactions', 'quest-core' ); ?></h3>
+			<form class="q-fin__filters" method="get" action="<?php echo esc_url( Quest_Finances::url() ); ?>">
+				<input type="hidden" name="fin_period" value="<?php echo esc_attr( $f['period'] ); ?>">
+				<select name="fin_type" aria-label="<?php esc_attr_e( 'Type', 'quest-core' ); ?>" onchange="this.form.submit()">
 					<option value=""><?php esc_html_e( 'All types', 'quest-core' ); ?></option>
 					<?php foreach ( $types as $key => $type ) : ?>
 						<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $f['type'], $key ); ?>><?php echo esc_html( $type['label'] ); ?></option>
 					<?php endforeach; ?>
 				</select>
-				<select name="status" aria-label="<?php esc_attr_e( 'Status', 'quest-core' ); ?>" onchange="this.form.submit()">
+				<select name="fin_status" aria-label="<?php esc_attr_e( 'Status', 'quest-core' ); ?>" onchange="this.form.submit()">
 					<option value=""><?php esc_html_e( 'All statuses', 'quest-core' ); ?></option>
 					<?php foreach ( Quest_Finances::statuses() as $key => $label ) : ?>
 						<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $f['status'], $key ); ?>><?php echo esc_html( $label ); ?></option>
@@ -81,7 +80,7 @@ get_header();
 				<noscript><button class="q-btn q-btn--small" type="submit"><?php esc_html_e( 'Filter', 'quest-core' ); ?></button></noscript>
 			</form>
 		</header>
-		<div class="q-window__body">
+		<div>
 			<?php if ( $rows ) : ?>
 				<div class="q-fin__tablewrap">
 					<table class="q-fin__table">
@@ -131,5 +130,3 @@ get_header();
 		</div>
 	</section>
 </div>
-<?php
-get_footer();

@@ -22,9 +22,7 @@ final class Quest_Finances {
 	public static function init(): void {
 		add_action( 'init', array( __CLASS__, 'rewrite' ) );
 		add_filter( 'query_vars', fn( $vars ) => array_merge( $vars, array( self::QUERY_VAR ) ) );
-		add_filter( 'template_include', array( __CLASS__, 'template_include' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'guard' ), 4 );
-		add_filter( 'pre_get_document_title', array( __CLASS__, 'document_title' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'admin_menu' ) );
 		add_action( 'admin_post_quest_finances_sample', array( __CLASS__, 'admin_sample' ) );
 	}
@@ -141,10 +139,10 @@ final class Quest_Finances {
 	/** Filters from the URL: type, status, period. */
 	public static function filters(): array {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only filters.
-		$type   = sanitize_key( wp_unslash( $_GET['type'] ?? '' ) );
-		$status = sanitize_key( wp_unslash( $_GET['status'] ?? '' ) );
-		$period = sanitize_key( wp_unslash( $_GET['period'] ?? 'all' ) );
-		$page   = max( 1, (int) ( $_GET['pg'] ?? 1 ) );
+		$type   = sanitize_key( wp_unslash( $_GET['fin_type'] ?? '' ) );
+		$status = sanitize_key( wp_unslash( $_GET['fin_status'] ?? '' ) );
+		$period = sanitize_key( wp_unslash( $_GET['fin_period'] ?? 'all' ) );
+		$page   = max( 1, (int) ( $_GET['fin_pg'] ?? 1 ) );
 		// phpcs:enable
 		return array(
 			'type'   => isset( self::types()[ $type ] ) ? $type : '',
@@ -286,8 +284,25 @@ final class Quest_Finances {
 		return wp_date( get_option( 'date_format' ) . ' · ' . get_option( 'time_format' ), strtotime( $utc . ' UTC' ) );
 	}
 
+	/** Link to the private Finances tab on the member's own profile, with filters. */
 	public static function url( array $args = array() ): string {
-		return add_query_arg( array_filter( $args ), home_url( '/finances/' ) );
+		$query = array();
+		foreach ( array_filter( $args ) as $key => $value ) {
+			$query[ 'fin_' . $key ] = $value;
+		}
+		$base = Quest_Profiles::profile_url( get_current_user_id() );
+		return add_query_arg( $query, $base ) . '#finances';
+	}
+
+	/** CSV download of the current filters. */
+	public static function export_url( array $f ): string {
+		$query = array( 'export' => 'csv' );
+		foreach ( array( 'type', 'status', 'period' ) as $key ) {
+			if ( ! empty( $f[ $key ] ) ) {
+				$query[ 'fin_' . $key ] = $f[ $key ];
+			}
+		}
+		return wp_nonce_url( add_query_arg( $query, home_url( '/finances/' ) ), 'quest_finances_csv' );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -298,7 +313,7 @@ final class Quest_Finances {
 		add_rewrite_rule( '^finances/?$', 'index.php?' . self::QUERY_VAR . '=1', 'top' );
 	}
 
-	/** Private page: log in first; CSV download. */
+	/** /finances/ opens the private Finances tab on your profile; it also serves the CSV download. */
 	public static function guard(): void {
 		if ( ! get_query_var( self::QUERY_VAR ) ) {
 			return;
@@ -311,18 +326,8 @@ final class Quest_Finances {
 		if ( isset( $_GET['export'] ) && wp_verify_nonce( sanitize_key( wp_unslash( $_GET['_wpnonce'] ?? '' ) ), 'quest_finances_csv' ) ) {
 			self::export_csv( get_current_user_id(), self::filters() );
 		}
-	}
-
-	public static function template_include( string $template ): string {
-		if ( ! get_query_var( self::QUERY_VAR ) ) {
-			return $template;
-		}
-		status_header( 200 );
-		return locate_template( 'quest/finances.php' ) ?: QUEST_CORE_DIR . 'templates/finances-page.php';
-	}
-
-	public static function document_title( string $title ): string {
-		return get_query_var( self::QUERY_VAR ) ? __( 'Finances', 'quest-core' ) . ' · ' . get_bloginfo( 'name' ) : $title;
+		wp_safe_redirect( self::url() );
+		exit;
 	}
 
 	private static function export_csv( int $user_id, array $f ): void {
