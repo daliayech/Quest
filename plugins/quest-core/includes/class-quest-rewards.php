@@ -145,17 +145,96 @@ final class Quest_Rewards {
 	}
 
 	/* ------------------------------------------------------------------ */
-	/* Borders                                                             */
+	/* Ranks (creators): won and lost through star reviews                 */
 	/* ------------------------------------------------------------------ */
 
-	/** Avatar border tiers, from the spec. @return array<string, array{label:string, from:int, to:int}> */
-	public static function borders(): array {
+	/** Rank points per review, by star average: 5★ most, 4★ medium, 3★ none, 2★ lose, 1★ lose most. */
+	const RANK_POINTS = array( 1 => -30, 2 => -15, 3 => 0, 4 => 15, 5 => 30 );
+
+	/** How much each kind of review counts. Co-op reviews from the company count fully. */
+	const RANK_WEIGHT = array( 'coop' => 1.0, 'solo' => 0.2, 'explorer' => 0.0 );
+
+	/** The eight ranks, lowest first, with the points needed and the border colour. */
+	public static function ranks(): array {
 		return array(
-			'bronze'    => array( 'label' => __( 'Bronze', 'quest-core' ), 'from' => 1, 'to' => 9 ),
-			'silver'    => array( 'label' => __( 'Silver', 'quest-core' ), 'from' => 10, 'to' => 24 ),
-			'gold'      => array( 'label' => __( 'Gold', 'quest-core' ), 'from' => 25, 'to' => 49 ),
-			'legendary' => array( 'label' => __( 'Legendary', 'quest-core' ), 'from' => 50, 'to' => 0 ),
+			'iron'        => array( 'label' => __( 'Iron', 'quest-core' ), 'min' => 0 ),
+			'bronze'      => array( 'label' => __( 'Bronze', 'quest-core' ), 'min' => 100 ),
+			'silver'      => array( 'label' => __( 'Silver', 'quest-core' ), 'min' => 250 ),
+			'gold'        => array( 'label' => __( 'Gold', 'quest-core' ), 'min' => 500 ),
+			'platinum'    => array( 'label' => __( 'Platinum', 'quest-core' ), 'min' => 850 ),
+			'diamond'     => array( 'label' => __( 'Diamond', 'quest-core' ), 'min' => 1300 ),
+			'master'      => array( 'label' => __( 'Master', 'quest-core' ), 'min' => 1900 ),
+			'grandmaster' => array( 'label' => __( 'Grandmaster', 'quest-core' ), 'min' => 2600 ),
 		);
+	}
+
+	public static function rank_points( int $user_id ): int {
+		return max( 0, (int) get_user_meta( $user_id, 'quest_rank_points', true ) );
+	}
+
+	public static function rank_for_points( int $points ): string {
+		$rank = 'iron';
+		foreach ( self::ranks() as $key => $r ) {
+			if ( $points >= $r['min'] ) {
+				$rank = $key;
+			}
+		}
+		return $rank;
+	}
+
+	public static function rank( int $user_id ): string {
+		return self::rank_for_points( self::rank_points( $user_id ) );
+	}
+
+	/** @return array{rank:string, label:string, points:int, next:?string, next_label:string, need:int, percent:float} */
+	public static function rank_progress( int $user_id ): array {
+		$points = self::rank_points( $user_id );
+		$rank   = self::rank_for_points( $points );
+		$ranks  = self::ranks();
+		$keys   = array_keys( $ranks );
+		$next   = $keys[ array_search( $rank, $keys, true ) + 1 ] ?? null;
+		$from   = $ranks[ $rank ]['min'];
+		$to     = $next ? $ranks[ $next ]['min'] : $from;
+		return array(
+			'rank'       => $rank,
+			'label'      => $ranks[ $rank ]['label'],
+			'points'     => $points,
+			'next'       => $next,
+			'next_label' => $next ? $ranks[ $next ]['label'] : '',
+			'need'       => $next ? $to - $points : 0,
+			'percent'    => $next ? round( 100 * ( $points - $from ) / ( $to - $from ), 1 ) : 100,
+		);
+	}
+
+	/**
+	 * Rank points for one review. $avg_stars is the average of the stats given (1 to 5);
+	 * between whole stars the points are shared out, so 4.5★ gives 22.5 → 23.
+	 */
+	public static function points_for_review( float $avg_stars, string $kind = 'coop' ): int {
+		$avg   = max( 1.0, min( 5.0, $avg_stars ) );
+		$low   = (int) floor( $avg );
+		$high  = min( 5, $low + 1 );
+		$base  = self::RANK_POINTS[ $low ] + ( self::RANK_POINTS[ $high ] - self::RANK_POINTS[ $low ] ) * ( $avg - $low );
+		return (int) round( $base * ( self::RANK_WEIGHT[ $kind ] ?? 0 ) );
+	}
+
+	/**
+	 * Apply a review to a creator's rank. Called by the review system (step 7).
+	 * Points never go below 0. Returns the change: old and new rank, promoted or demoted.
+	 */
+	public static function apply_review( int $user_id, float $avg_stars, string $kind = 'coop' ): array {
+		$before = self::rank_points( $user_id );
+		$after  = max( 0, $before + self::points_for_review( $avg_stars, $kind ) );
+		update_user_meta( $user_id, 'quest_rank_points', $after );
+		$old = self::rank_for_points( $before );
+		$new = self::rank_for_points( $after );
+		$order = array_keys( self::ranks() );
+		$move  = array_search( $new, $order, true ) <=> array_search( $old, $order, true );
+		if ( 0 !== $move ) {
+			/** Fires on promotion (1) or demotion (-1), e.g. for a notification. */
+			do_action( 'quest_rank_changed', $user_id, $old, $new, $move );
+		}
+		return array( 'points' => $after - $before, 'old' => $old, 'new' => $new, 'move' => $move );
 	}
 
 	/* ------------------------------------------------------------------ */
