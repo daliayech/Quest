@@ -665,3 +665,28 @@ a { color: var(--q-accent); }
 .q-profile__actions .q-status { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; font-size: .95rem; border: 1px solid currentColor; }
 .q-profile__actions .q-status--now::before { content: ""; inline-size: 8px; block-size: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
 @media (max-width: 640px) { .q-profile__id { align-items: flex-start; } }
+
+/* ---------- Schedule tab: edit days on your own profile ---------- */
+.q-workdays { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-end: 8px; }
+.q-workdays__label { font-weight: 700; }
+.q-workdays .q-chips { margin: 0; }
+button.q-cal__day { font: inherit; color: inherit; background: transparent; border: 1px solid transparent; cursor: pointer; background-clip: padding-box; }
+button.q-cal__day:hover { border-color: var(--q-gold); }
+button.q-cal__day:focus-visible { outline: 2px solid var(--q-gold); outline-offset: 1px; }
+.q-cal__day.is-selected { border-color: var(--q-gold); box-shadow: 0 0 0 2px var(--q-gold); }
+.q-cal__day.has-note { position: relative; }
+.q-cal__day.has-note::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-end: 3px; inline-size: 5px; block-size: 5px; border-radius: 50%; background: var(--q-gold); }
+.q-daypanel { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(5, 6, 15, .65); backdrop-filter: blur(2px); }
+.q-daypanel[hidden] { display: none; }
+.q-daypanel__card { inline-size: min(440px, 100%); display: grid; gap: 14px; padding: 20px; border-radius: var(--q-radius); background: var(--q-surface); border: 1px solid #34355a; box-shadow: 0 20px 50px rgba(0, 0, 0, .5); }
+.q-daypanel__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.q-daypanel__head h3 { margin: 0; font-size: 1.1rem; }
+.q-daypanel__close { background: none; border: 0; color: var(--q-muted); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.q-daypanel__choices { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.q-daychoice { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid #3a3b60; cursor: pointer; }
+.q-daychoice:has(input:checked) { border-color: var(--q-gold); background: rgba(245, 197, 66, .08); }
+.q-daychoice input { accent-color: var(--q-gold); }
+.q-daychoice--available span::before, .q-daychoice--unavailable span::before { content: ""; display: inline-block; inline-size: 10px; block-size: 10px; border-radius: 50%; margin-inline-end: 8px; background: #2ecc71; }
+.q-daychoice--unavailable span::before { background: #ff6b81; }
+.q-daypanel__card textarea, .q-daypanel__card input[type="date"] { inline-size: 100%; padding: 10px 12px; border: 1px solid #3a3b60; border-radius: 10px; background: var(--q-bg); color: var(--q-text); font: inherit; }
+.q-daypanel__actions { display: flex; justify-content: flex-end; gap: 8px; }

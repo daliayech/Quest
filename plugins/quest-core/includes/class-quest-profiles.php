@@ -261,7 +261,7 @@ final class Quest_Profiles {
 		set_transient( 'quest_notice_' . get_current_user_id(), array( 'type' => $type, 'text' => $text ), 120 );
 	}
 
-	private static function take_notice(): array {
+	public static function take_notice(): array {
 		$key    = 'quest_notice_' . get_current_user_id();
 		$notice = get_transient( $key );
 		delete_transient( $key );
@@ -283,8 +283,7 @@ final class Quest_Profiles {
 			'profile_cv'           => 'save_cv',
 			'profile_look'         => 'save_look',
 			'profile_availability' => 'save_availability',
-			'availability_add'     => 'add_availability',
-			'availability_delete'  => 'delete_availability',
+			'availability_day'     => 'set_availability_day',
 			'portfolio_add'        => 'add_portfolio',
 			'portfolio_site'       => 'save_portfolio_site',
 			'portfolio_delete'     => 'delete_portfolio',
@@ -302,7 +301,9 @@ final class Quest_Profiles {
 
 		$tab = call_user_func( array( __CLASS__, $actions[ $action ] ), $user_id );
 
-		wp_safe_redirect( self::edit_url( is_string( $tab ) ? $tab : '' ) );
+		$tab = is_string( $tab ) ? $tab : '';
+		// "profile:schedule" sends you back to a tab on your own profile instead of Edit profile.
+		wp_safe_redirect( str_starts_with( $tab, 'profile:' ) ? self::profile_url( $user_id ) . '#' . substr( $tab, 8 ) : self::edit_url( $tab ) );
 		exit;
 	}
 
@@ -468,27 +469,20 @@ final class Quest_Profiles {
 		$days = array_values( array_intersect( array_map( 'intval', (array) wp_unslash( $_POST['days'] ?? array() ) ), range( 0, 6 ) ) );
 		update_user_meta( $user_id, 'quest_avail_days', $days );
 		update_user_meta( $user_id, 'quest_avail_set', 1 );
-		self::notice( 'success', __( 'Weekly schedule saved.', 'quest-core' ) );
-		return 'availability';
+		self::notice( 'success', __( 'Usual work days saved.', 'quest-core' ) );
+		return 'profile:schedule';
 	}
 
-	private static function add_availability( int $user_id ): string {
+	private static function set_availability_day( int $user_id ): string {
 		$from   = sanitize_text_field( wp_unslash( $_POST['from'] ?? '' ) );
 		$to     = sanitize_text_field( wp_unslash( $_POST['to'] ?? '' ) ) ?: $from;
 		$status = sanitize_key( wp_unslash( $_POST['status'] ?? '' ) );
 		$note   = sanitize_text_field( wp_unslash( $_POST['note'] ?? '' ) );
-
-		$result = Quest_Availability::add( $user_id, $from, $to, $status, $note );
+		$result = Quest_Availability::set_days( $user_id, $from, $to, $status, $note, ! empty( $_POST['note_public'] ) );
 		is_wp_error( $result )
 			? self::notice( 'error', $result->get_error_message() )
-			: self::notice( 'success', __( 'Dates added to your calendar.', 'quest-core' ) );
-		return 'availability';
-	}
-
-	private static function delete_availability( int $user_id ): string {
-		Quest_Availability::delete( $user_id, absint( $_POST['id'] ?? 0 ) );
-		self::notice( 'success', __( 'Dates removed.', 'quest-core' ) );
-		return 'availability';
+			: self::notice( 'success', __( 'Schedule updated.', 'quest-core' ) );
+		return 'profile:schedule';
 	}
 
 	private static function add_portfolio( int $user_id ): string {

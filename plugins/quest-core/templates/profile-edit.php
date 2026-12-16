@@ -14,7 +14,6 @@ $diplomas = Quest_Profiles::diplomas( $uid );
 $years    = Quest_Profiles::years_experience( $uid );
 $layout   = Quest_Profiles::layout( $uid );
 $accent   = Quest_Profiles::accent( $uid );
-$weekly   = Quest_Availability::weekly( $uid );
 $items    = 'explorer' === $role ? array() : Quest_Portfolio::items( $uid );
 
 $tabs = array( 'basics' => __( 'Basics', 'quest-core' ) );
@@ -26,7 +25,6 @@ if ( 'explorer' !== $role ) {
 }
 if ( 'creator' === $role ) {
 	$tabs['resume']           = __( 'Resume', 'quest-core' );
-	$tabs['availability'] = __( 'Schedule', 'quest-core' );
 }
 $tabs['look'] = __( 'Look', 'quest-core' );
 
@@ -259,61 +257,6 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 		<?php endif; ?>
 	</section>
 
-	<!-- Availability -->
-	<section id="availability" class="q-card q-tabpanel" role="tabpanel">
-		<h2><?php esc_html_e( 'Your usual work days', 'quest-core' ); ?></h2>
-		<form method="post" data-main-form>
-			<div class="q-chips">
-				<?php
-				$start = (int) get_option( 'start_of_week', 1 );
-				for ( $w = 0; $w < 7; $w++ ) :
-					$day = ( $w + $start ) % 7;
-					?>
-					<label class="q-chip">
-						<input type="checkbox" name="days[]" value="<?php echo esc_attr( $day ); ?>" <?php checked( in_array( $day, $weekly, true ) ); ?>>
-						<span><?php echo esc_html( $GLOBALS['wp_locale']->get_weekday( $day ) ); ?></span>
-					</label>
-				<?php endfor; ?>
-			</div>
-			<?php echo $nonce( 'profile_availability' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<p><button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save work days', 'quest-core' ); ?></button></p>
-		</form>
-
-		<h2><?php esc_html_e( 'Holidays and busy dates', 'quest-core' ); ?></h2>
-		<form method="post" class="q-row q-row--4">
-			<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'From', 'quest-core' ); ?></span><input type="date" name="from" required></label>
-			<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'To', 'quest-core' ); ?></span><input type="date" name="to"></label>
-			<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'I am', 'quest-core' ); ?></span>
-				<select name="status">
-					<option value="unavailable"><?php esc_html_e( 'Unavailable', 'quest-core' ); ?></option>
-					<option value="available"><?php esc_html_e( 'Available', 'quest-core' ); ?></option>
-				</select>
-			</label>
-			<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'Note (optional)', 'quest-core' ); ?></span><input type="text" name="note" maxlength="190" placeholder="<?php esc_attr_e( 'Holiday', 'quest-core' ); ?>"></label>
-			<?php echo $nonce( 'availability_add' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<p><button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Add dates', 'quest-core' ); ?></button></p>
-		</form>
-
-		<?php $exceptions = Quest_Availability::exceptions( $uid ); ?>
-		<?php if ( $exceptions ) : ?>
-			<ul class="q-list">
-				<?php foreach ( $exceptions as $ex ) : ?>
-					<li class="q-list__row">
-						<span class="q-status q-status--<?php echo 'available' === $ex->status ? 'now' : 'booked'; ?>"><?php echo 'available' === $ex->status ? esc_html__( 'Available', 'quest-core' ) : esc_html__( 'Unavailable', 'quest-core' ); ?></span>
-						<span><?php echo esc_html( $ex->start_date === $ex->end_date ? $ex->start_date : $ex->start_date . ' → ' . $ex->end_date ); ?> <?php echo esc_html( $ex->note ); ?></span>
-						<form method="post" class="q-list__action">
-							<input type="hidden" name="id" value="<?php echo esc_attr( $ex->id ); ?>">
-							<?php echo $nonce( 'availability_delete' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-							<button class="q-btn q-btn--ghost q-btn--small" type="submit"><?php esc_html_e( 'Remove', 'quest-core' ); ?></button>
-						</form>
-					</li>
-				<?php endforeach; ?>
-			</ul>
-		<?php endif; ?>
-
-		<h2><?php esc_html_e( 'How others see it', 'quest-core' ); ?></h2>
-		<?php $member_id = $uid; include QUEST_CORE_DIR . 'templates/partials/calendar.php'; ?>
-	</section>
 	<?php endif; ?>
 
 	<!-- Look -->

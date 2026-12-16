@@ -31,6 +31,7 @@ final class Quest_Availability {
 			end_date date NOT NULL,
 			status varchar(20) NOT NULL,
 			note varchar(190) NOT NULL DEFAULT '',
+			note_public tinyint(1) NOT NULL DEFAULT 0,
 			created_at datetime NOT NULL,
 			PRIMARY KEY  (id),
 			KEY user_dates (user_id, start_date, end_date)
@@ -50,7 +51,7 @@ final class Quest_Availability {
 		global $wpdb;
 		$table = self::table();
 		return $wpdb->get_results( $wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			"SELECT id, start_date, end_date, status, note FROM {$table} WHERE user_id = %d AND end_date >= %s ORDER BY start_date ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			"SELECT id, start_date, end_date, status, note, note_public FROM {$table} WHERE user_id = %d AND end_date >= %s ORDER BY start_date ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$user_id,
 			self::today()
 		) );
@@ -86,6 +87,84 @@ final class Quest_Availability {
 		return true;
 	}
 
+	/**
+	 * Set days straight from the calendar: from $from to $to (inclusive).
+	 * $status is 'available', 'unavailable' or 'reset' (back to the usual work days).
+	 * Older changes that overlap are trimmed so the newest one is the only one that counts.
+	 */
+	public static function set_days( int $user_id, string $from, string $to, string $status, string $note = '', bool $public = false ) {
+		global $wpdb;
+		$start = self::parse_date( $from );
+		$end   = self::parse_date( $to ?: $from );
+		if ( ! $start || ! $end ) {
+			return new WP_Error( 'quest_dates', __( 'Pick valid dates.', 'quest-core' ) );
+		}
+		if ( $end < $start ) {
+			return new WP_Error( 'quest_dates', __( 'The end date must be after the start date.', 'quest-core' ) );
+		}
+		if ( $start->format( 'Y-m-d' ) < self::today() ) {
+			return new WP_Error( 'quest_dates', __( 'Past days can\'t be changed.', 'quest-core' ) );
+		}
+		if ( $start->diff( $end )->days > self::MAX_RANGE_DAYS ) {
+			return new WP_Error( 'quest_dates', __( 'Pick a range of one year or less.', 'quest-core' ) );
+		}
+		if ( ! in_array( $status, array( 'available', 'unavailable', 'reset' ), true ) ) {
+			return new WP_Error( 'quest_dates', __( 'Choose how you are on those days.', 'quest-core' ) );
+		}
+		$s = $start->format( 'Y-m-d' );
+		$e = $end->format( 'Y-m-d' );
+
+		// Trim older rows that overlap the chosen days, keeping their parts outside.
+		$table = self::table();
+		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE user_id = %d AND start_date <= %s AND end_date >= %s", $user_id, $e, $s ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		foreach ( $rows as $row ) {
+			$wpdb->delete( $table, array( 'id' => $row->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$keep = array( 'user_id' => $user_id, 'status' => $row->status, 'note' => $row->note, 'note_public' => $row->note_public, 'created_at' => $row->created_at );
+			if ( $row->start_date < $s ) {
+				$wpdb->insert( $table, $keep + array( 'start_date' => $row->start_date, 'end_date' => $start->modify( '-1 day' )->format( 'Y-m-d' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			}
+			if ( $row->end_date > $e ) {
+				$wpdb->insert( $table, $keep + array( 'start_date' => $end->modify( '+1 day' )->format( 'Y-m-d' ), 'end_date' => $row->end_date ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			}
+		}
+
+		$note = mb_substr( trim( $note ), 0, 190 );
+		if ( 'reset' === $status && '' === $note ) {
+			return true; // Back to the usual schedule, nothing to store.
+		}
+		$wpdb->insert( $table, array( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			'user_id'     => $user_id,
+			'start_date'  => $s,
+			'end_date'    => $e,
+			'status'      => $status, // 'reset' keeps only the note; days() then uses the weekly schedule.
+			'note'        => $note,
+			'note_public' => $public && '' !== $note ? 1 : 0,
+			'created_at'  => current_time( 'mysql', true ),
+		) );
+		return true;
+	}
+
+	/**
+	 * Notes per day. Visitors only get notes marked public.
+	 *
+	 * @return array<string, array{note: string, public: bool}>
+	 */
+	public static function notes( int $user_id, bool $include_private ): array {
+		$out = array();
+		foreach ( self::exceptions( $user_id ) as $ex ) {
+			if ( '' === $ex->note || ( ! $ex->note_public && ! $include_private ) ) {
+				continue;
+			}
+			$d   = new DateTimeImmutable( $ex->start_date, wp_timezone() );
+			$end = $ex->end_date;
+			for ( $i = 0; $i <= self::MAX_RANGE_DAYS && $d->format( 'Y-m-d' ) <= $end; $i++ ) {
+				$out[ $d->format( 'Y-m-d' ) ] = array( 'note' => $ex->note, 'public' => (bool) $ex->note_public );
+				$d = $d->modify( '+1 day' );
+			}
+		}
+		return $out;
+	}
+
 	public static function delete( int $user_id, int $id ): void {
 		global $wpdb;
 		$wpdb->delete( self::table(), array( 'id' => $id, 'user_id' => $user_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -118,7 +197,7 @@ final class Quest_Availability {
 			$d      = $date->format( 'Y-m-d' );
 			$status = in_array( (int) $date->format( 'w' ), $weekly, true ) ? 'available' : 'off';
 			foreach ( $exceptions as $ex ) { // Later rows win, so the newest change counts.
-				if ( $d >= $ex->start_date && $d <= $ex->end_date ) {
+				if ( 'reset' !== $ex->status && $d >= $ex->start_date && $d <= $ex->end_date ) {
 					$status = $ex->status;
 				}
 			}

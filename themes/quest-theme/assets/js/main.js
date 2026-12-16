@@ -138,3 +138,65 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	} );
 	refreshHeader();
 } );
+
+// Schedule tab (own profile): click a day to open its panel, change availability or leave a note.
+document.addEventListener( 'DOMContentLoaded', () => {
+	const panel = document.querySelector( '[data-daypanel]' );
+	if ( ! panel ) {
+		return;
+	}
+	const form = panel.querySelector( 'form' );
+	const title = panel.querySelector( '[data-daypanel-title]' );
+	const from = panel.querySelector( '[data-daypanel-from]' );
+	const to = panel.querySelector( '[data-daypanel-to]' );
+	const note = panel.querySelector( '[data-daypanel-note]' );
+	const pub = panel.querySelector( '[data-daypanel-public]' );
+	let opener = null;
+
+	const close = () => {
+		panel.hidden = true;
+		document.querySelectorAll( '.q-cal__day.is-selected' ).forEach( ( d ) => d.classList.remove( 'is-selected' ) );
+		if ( opener ) {
+			opener.focus();
+		}
+	};
+
+	document.querySelectorAll( 'button.q-cal__day[data-day]' ).forEach( ( day ) => {
+		day.addEventListener( 'click', () => {
+			opener = day;
+			document.querySelectorAll( '.q-cal__day.is-selected' ).forEach( ( d ) => d.classList.remove( 'is-selected' ) );
+			day.classList.add( 'is-selected' );
+			title.textContent = day.dataset.dayLabel;
+			from.value = day.dataset.day;
+			to.value = '';
+			to.min = day.dataset.day;
+			note.value = day.dataset.note || '';
+			pub.checked = day.dataset.public === '1';
+			const status = day.dataset.status === 'off' ? 'reset' : day.dataset.status;
+			form.querySelectorAll( 'input[name="status"]' ).forEach( ( r ) => {
+				r.checked = r.value === status;
+			} );
+			panel.hidden = false;
+			const checked = form.querySelector( 'input[name="status"]:checked' );
+			( checked || form.querySelector( 'input[name="status"]' ) ).focus();
+		} );
+	} );
+
+	panel.querySelectorAll( '[data-daypanel-close]' ).forEach( ( b ) => b.addEventListener( 'click', close ) );
+	panel.addEventListener( 'click', ( e ) => {
+		if ( e.target === panel ) {
+			close();
+		}
+	} );
+	document.addEventListener( 'keydown', ( e ) => {
+		if ( e.key === 'Escape' && ! panel.hidden ) {
+			close();
+		}
+	} );
+	form.addEventListener( 'submit', ( e ) => {
+		if ( ! form.querySelector( 'input[name="status"]:checked' ) ) {
+			e.preventDefault();
+			form.querySelector( 'input[name="status"]' ).focus();
+		}
+	} );
+} );
