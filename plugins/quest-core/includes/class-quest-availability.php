@@ -144,7 +144,7 @@ final class Quest_Availability {
 		foreach ( $days as $date => $status ) {
 			if ( 'available' === $status ) {
 				if ( 0 === $i ) {
-					return array( 'key' => 'now', 'label' => __( 'Available now', 'quest-core' ) );
+					return array( 'key' => 'now', 'label' => __( 'Available', 'quest-core' ) );
 				}
 				/* translators: %s: a date such as "5 Jan" */
 				return array( 'key' => 'soon', 'label' => sprintf( __( 'Available from %s', 'quest-core' ), wp_date( 'j M', ( new DateTimeImmutable( $date . ' 12:00', wp_timezone() ) )->getTimestamp() ) ) );
