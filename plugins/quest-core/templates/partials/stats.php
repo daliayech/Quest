@@ -69,13 +69,13 @@ $num      = 'number_format_i18n';
 			<span class="q-muted q-small"><?php echo esc_html( count( array_intersect( array_keys( $badges ), $earned ) ) . ' / ' . count( $badges ) ); ?></span>
 		</h3>
 		<ul class="q-badges">
-			<?php foreach ( $badges as $key => $badge ) :
+			<?php foreach ( $badges as $key => $reward ) :
 				$has = in_array( $key, $earned, true );
 				?>
-				<li class="q-badge<?php echo $has ? ' is-earned' : ''; ?>" title="<?php echo esc_attr( $badge['how'] ); ?>">
-					<span class="q-badge__icon" aria-hidden="true"><?php echo esc_html( $badge['icon'] ); ?></span>
-					<strong class="q-badge__name"><?php echo esc_html( $badge['name'] ); ?></strong>
-					<span class="q-badge__how"><?php echo $has ? esc_html__( 'Unlocked', 'quest-core' ) : esc_html( $badge['how'] ); ?></span>
+				<li class="q-badge<?php echo $has ? ' is-earned' : ''; ?>" title="<?php echo esc_attr( $reward['how'] ); ?>">
+					<span class="q-badge__icon" aria-hidden="true"><?php echo esc_html( $reward['icon'] ); ?></span>
+					<strong class="q-badge__name"><?php echo esc_html( $reward['name'] ); ?></strong>
+					<span class="q-badge__how"><?php echo $has ? esc_html__( 'Unlocked', 'quest-core' ) : esc_html( $reward['how'] ); ?></span>
 				</li>
 			<?php endforeach; ?>
 		</ul>
