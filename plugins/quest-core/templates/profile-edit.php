@@ -98,7 +98,7 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 			</p>
 
 			<?php echo $nonce( 'profile_basics' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<button class="q-btn" type="submit"><?php esc_html_e( 'Save basics', 'quest-core' ); ?></button>
+			<button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save basics', 'quest-core' ); ?></button>
 		</form>
 	</section>
 
@@ -132,7 +132,7 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 			</label>
 			<label class="q-check"><input type="checkbox" name="outside" value="1" checked> <span><?php esc_html_e( 'Done outside Quest', 'quest-core' ); ?></span></label>
 			<?php echo $nonce( 'portfolio_add' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<button class="q-btn" type="submit"><?php esc_html_e( 'Add to portfolio', 'quest-core' ); ?></button>
+			<button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Add to portfolio', 'quest-core' ); ?></button>
 		</form>
 
 		<?php if ( $items ) : ?>
@@ -193,7 +193,7 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 			</div>
 
 			<?php echo $nonce( 'profile_cv' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<button class="q-btn" type="submit"><?php esc_html_e( 'Save CV', 'quest-core' ); ?></button>
+			<button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save CV', 'quest-core' ); ?></button>
 		</form>
 	</section>
 
@@ -214,7 +214,7 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 				<?php endfor; ?>
 			</div>
 			<?php echo $nonce( 'profile_availability' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<p><button class="q-btn" type="submit"><?php esc_html_e( 'Save work days', 'quest-core' ); ?></button></p>
+			<p><button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save work days', 'quest-core' ); ?></button></p>
 		</form>
 
 		<h2><?php esc_html_e( 'Holidays and busy dates', 'quest-core' ); ?></h2>
@@ -229,7 +229,7 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 			</label>
 			<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'Note (optional)', 'quest-core' ); ?></span><input type="text" name="note" maxlength="190" placeholder="<?php esc_attr_e( 'Holiday', 'quest-core' ); ?>"></label>
 			<?php echo $nonce( 'availability_add' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<p><button class="q-btn" type="submit"><?php esc_html_e( 'Add dates', 'quest-core' ); ?></button></p>
+			<p><button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Add dates', 'quest-core' ); ?></button></p>
 		</form>
 
 		<?php $exceptions = Quest_Availability::exceptions( $uid ); ?>
@@ -296,7 +296,7 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 			</fieldset>
 			<p class="q-muted q-small"><?php esc_html_e( 'More layouts and effects unlock as you level up.', 'quest-core' ); ?></p>
 			<?php echo $nonce( 'profile_look' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<button class="q-btn" type="submit"><?php esc_html_e( 'Save look', 'quest-core' ); ?></button>
+			<button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save look', 'quest-core' ); ?></button>
 		</form>
 	</section>
 </div>

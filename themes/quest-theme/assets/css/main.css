@@ -358,3 +358,19 @@ a { color: var(--q-accent); }
 .q-swatch--custom { display: flex; align-items: center; gap: 8px; }
 .q-swatch--custom span { inline-size: auto; block-size: auto; background: none; border: 0; box-shadow: none !important; }
 .q-swatch--custom input[type="color"] { inline-size: 40px; block-size: 36px; border: 0; background: none; padding: 0; cursor: pointer; }
+
+/* Edit profile: image preview and unsaved-changes signal */
+.q-thumb.is-new { outline: 3px solid var(--q-gold); outline-offset: 2px; }
+.q-thumb--piece { inline-size: 160px; block-size: 120px; }
+.q-edit form.is-dirty button[type="submit"] {
+	background: var(--q-gold);
+	border-color: var(--q-gold);
+	color: #1a1400;
+	animation: q-pulse 1.4s ease-in-out infinite;
+}
+@keyframes q-pulse {
+	0%, 100% { box-shadow: 0 0 0 0 rgba(245, 197, 66, .55); }
+	50% { box-shadow: 0 0 0 8px rgba(245, 197, 66, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .q-edit form.is-dirty button[type="submit"] { animation: none; } }
+.q-unsaved { margin-inline-start: 12px; color: var(--q-gold); font-weight: 600; font-size: .9rem; }

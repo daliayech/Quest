@@ -54,3 +54,53 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		custom.addEventListener( 'input', () => { customRadio.checked = true; } );
 	}
 } );
+
+// Edit profile: preview chosen images right away, and flag forms with unsaved changes.
+document.addEventListener( 'DOMContentLoaded', () => {
+	document.querySelectorAll( '.q-edit input[type="file"][accept*="image"]' ).forEach( ( input ) => {
+		input.addEventListener( 'change', () => {
+			const file = input.files && input.files[ 0 ];
+			if ( ! file || ! file.type.startsWith( 'image/' ) ) {
+				return;
+			}
+			const field = input.closest( '.q-field' );
+			let img = field.querySelector( 'img.q-thumb' );
+			if ( ! img ) {
+				img = document.createElement( 'img' );
+				img.alt = '';
+				img.className = 'q-thumb' + ( input.name === 'avatar' ? ' q-thumb--round' : input.name === 'banner' ? ' q-thumb--wide' : ' q-thumb--piece' );
+				input.before( img );
+			}
+			if ( img.dataset.objectUrl ) {
+				URL.revokeObjectURL( img.dataset.objectUrl );
+			}
+			img.dataset.objectUrl = URL.createObjectURL( file );
+			img.src = img.dataset.objectUrl;
+			img.classList.add( 'is-new' );
+		} );
+	} );
+
+	document.querySelectorAll( '.q-edit form' ).forEach( ( form ) => {
+		const button = form.querySelector( 'button[type="submit"]' );
+		if ( ! button || form.classList.contains( 'q-list__action' ) ) {
+			return;
+		}
+		const markDirty = () => {
+			if ( form.classList.contains( 'is-dirty' ) ) {
+				return;
+			}
+			form.classList.add( 'is-dirty' );
+			const note = document.createElement( 'span' );
+			note.className = 'q-unsaved';
+			note.setAttribute( 'role', 'status' );
+			note.textContent = button.dataset.unsaved || 'Unsaved changes: click to save';
+			button.after( note );
+		};
+		form.addEventListener( 'input', markDirty );
+		form.addEventListener( 'change', markDirty );
+		form.addEventListener( 'submit', () => {
+			button.disabled = true;
+			button.textContent = button.dataset.saving || 'Saving…';
+		} );
+	} );
+} );
