@@ -18,12 +18,15 @@ final class Quest_Profiles {
 	/** Accent colours members can pick from (they can also pick any colour). */
 	const SWATCHES = array( '#7c5cff', '#f5c542', '#ff5c8a', '#2ec4b6', '#3a86ff', '#ff7a00', '#8ac926', '#e0e0e0' );
 
-	const MAX_CV_ROWS = 10;
+	const CV_VAR      = 'quest_cv_view';
+	const MAX_HOBBIES  = 12;
+	const MAX_DIPLOMAS = 10;
 
 	public static function init(): void {
 		add_action( 'init', array( __CLASS__, 'rewrite' ) );
-		add_filter( 'query_vars', fn( $vars ) => array_merge( $vars, array( self::QUERY_VAR, self::EDIT_VAR ) ) );
+		add_filter( 'query_vars', fn( $vars ) => array_merge( $vars, array( self::QUERY_VAR, self::EDIT_VAR, self::CV_VAR ) ) );
 		add_filter( 'template_include', array( __CLASS__, 'template_include' ) );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_filter( 'pre_get_document_title', array( __CLASS__, 'document_title' ) );
 		add_filter( 'pre_get_avatar_data', array( __CLASS__, 'avatar_data' ), 10, 2 );
 		add_action( 'template_redirect', array( __CLASS__, 'handle_forms' ), 5 );
@@ -35,6 +38,7 @@ final class Quest_Profiles {
 	/* ------------------------------------------------------------------ */
 
 	public static function rewrite(): void {
+		add_rewrite_rule( '^u/([^/]+)/cv/?$', 'index.php?' . self::QUERY_VAR . '=$matches[1]&' . self::CV_VAR . '=1', 'top' );
 		add_rewrite_rule( '^u/([^/]+)/?$', 'index.php?' . self::QUERY_VAR . '=$matches[1]', 'top' );
 		// Edit profile has its own address, so it works without a WordPress page.
 		add_rewrite_rule( '^profile/edit/?$', 'index.php?' . self::EDIT_VAR . '=1', 'top' );
@@ -43,6 +47,17 @@ final class Quest_Profiles {
 	public static function profile_url( int $user_id ): string {
 		$user = get_userdata( $user_id );
 		return $user ? home_url( '/u/' . rawurlencode( $user->user_nicename ) . '/' ) : home_url( '/' );
+	}
+
+	/** Full-page view of a creator's PDF CV. */
+	public static function cv_url( int $user_id ): string {
+		return trailingslashit( self::profile_url( $user_id ) ) . 'cv/';
+	}
+
+	/** The CV PDF attachment ID, or 0. */
+	public static function cv_pdf( int $user_id ): int {
+		$id = (int) get_user_meta( $user_id, 'quest_cv_pdf', true );
+		return ( $id && 'application/pdf' === get_post_mime_type( $id ) ) ? $id : 0;
 	}
 
 	/** The member whose profile is being viewed, or null. */
@@ -68,15 +83,30 @@ final class Quest_Profiles {
 		if ( ! get_query_var( self::QUERY_VAR ) ) {
 			return $template;
 		}
-		if ( ! self::viewed_member() ) {
+		$member = self::viewed_member();
+		if ( $member && get_query_var( self::CV_VAR ) && ! self::cv_pdf( $member->ID ) ) {
+			$member = null; // No CV to show.
+		}
+		if ( ! $member ) {
 			global $wp_query;
 			$wp_query->set_404();
 			status_header( 404 );
 			return get_404_template() ?: $template;
 		}
 		status_header( 200 );
+		if ( get_query_var( self::CV_VAR ) ) {
+			return locate_template( 'quest/cv.php' ) ?: QUEST_CORE_DIR . 'templates/cv-page.php';
+		}
 		// A theme can override with quest/profile.php.
 		return locate_template( 'quest/profile.php' ) ?: QUEST_CORE_DIR . 'templates/profile-page.php';
+	}
+
+	/** The CV reader (PDF.js) loads only on profile and full-page CV views. */
+	public static function enqueue(): void {
+		if ( ! get_query_var( self::QUERY_VAR ) || ! function_exists( 'wp_enqueue_script_module' ) ) {
+			return;
+		}
+		wp_enqueue_script_module( 'quest-pdf-view', QUEST_CORE_URL . 'assets/js/pdf-view.js', array(), QUEST_CORE_VERSION );
 	}
 
 	public static function document_title( string $title ): string {
@@ -84,6 +114,9 @@ final class Quest_Profiles {
 			return __( 'Edit profile', 'quest-core' ) . ' · ' . get_bloginfo( 'name' );
 		}
 		$user = self::viewed_member();
+		if ( $user && get_query_var( self::CV_VAR ) ) {
+			return $user->display_name . ' · ' . __( 'CV', 'quest-core' ) . ' · ' . get_bloginfo( 'name' );
+		}
 		return $user ? $user->display_name . ' · ' . get_bloginfo( 'name' ) : $title;
 	}
 
@@ -181,13 +214,22 @@ final class Quest_Profiles {
 		return is_array( $links ) ? $links : array();
 	}
 
-	/** @return array{experience: array, education: array} */
-	public static function cv( int $user_id ): array {
-		$cv = get_user_meta( $user_id, 'quest_cv', true );
-		return array(
-			'experience' => is_array( $cv['experience'] ?? null ) ? $cv['experience'] : array(),
-			'education'  => is_array( $cv['education'] ?? null ) ? $cv['education'] : array(),
-		);
+	/** @return string[] */
+	public static function hobbies( int $user_id ): array {
+		$hobbies = get_user_meta( $user_id, 'quest_hobbies', true );
+		return is_array( $hobbies ) ? $hobbies : array();
+	}
+
+	/** @return array<int, array{title: string, school: string, year: string}> */
+	public static function diplomas( int $user_id ): array {
+		$diplomas = get_user_meta( $user_id, 'quest_diplomas', true );
+		return is_array( $diplomas ) ? $diplomas : array();
+	}
+
+	/** Years of experience, or null when not filled in. */
+	public static function years_experience( int $user_id ): ?int {
+		$years = get_user_meta( $user_id, 'quest_years_experience', true );
+		return '' === $years || false === $years ? null : (int) $years;
 	}
 
 	public static function is_owner( int $user_id ): bool {
@@ -241,6 +283,7 @@ final class Quest_Profiles {
 		$action  = sanitize_key( wp_unslash( $_POST['quest_action'] ) );
 		$actions = array(
 			'profile_basics'       => 'save_basics',
+			'profile_about'        => 'save_about',
 			'profile_cv'           => 'save_cv',
 			'profile_look'         => 'save_look',
 			'profile_availability' => 'save_availability',
@@ -354,29 +397,47 @@ final class Quest_Profiles {
 		return 'basics';
 	}
 
-	private static function save_cv( int $user_id ): string {
-		$cv = array();
-		foreach ( array( 'experience', 'education' ) as $list ) {
-			$rows = (array) wp_unslash( $_POST[ $list ] ?? array() );
-			$cv[ $list ] = array();
-			foreach ( $rows as $row ) {
-				$row   = (array) $row;
-				$title = sanitize_text_field( (string) ( $row['title'] ?? '' ) );
-				if ( '' === $title ) {
-					continue;
-				}
-				$cv[ $list ][] = array(
-					'title' => $title,
-					'org'   => sanitize_text_field( (string) ( $row['org'] ?? '' ) ),
-					'from'  => sanitize_text_field( (string) ( $row['from'] ?? '' ) ),
-					'to'    => sanitize_text_field( (string) ( $row['to'] ?? '' ) ),
-					'text'  => sanitize_textarea_field( (string) ( $row['text'] ?? '' ) ),
-				);
+	private static function save_about( int $user_id ): string {
+		// Hobbies: typed as a comma-separated list.
+		$hobbies = array();
+		foreach ( explode( ',', sanitize_text_field( wp_unslash( (string) ( $_POST['hobbies'] ?? '' ) ) ) ) as $hobby ) {
+			$hobby = trim( mb_substr( trim( $hobby ), 0, 30 ) );
+			if ( '' !== $hobby && ! in_array( mb_strtolower( $hobby ), array_map( 'mb_strtolower', $hobbies ), true ) ) {
+				$hobbies[] = $hobby;
 			}
-			$cv[ $list ] = array_slice( $cv[ $list ], 0, self::MAX_CV_ROWS );
 		}
-		update_user_meta( $user_id, 'quest_cv', $cv );
+		update_user_meta( $user_id, 'quest_hobbies', array_slice( $hobbies, 0, self::MAX_HOBBIES ) );
 
+		// Diplomas: rows of title, school, year. An empty title removes the row.
+		$diplomas = array();
+		foreach ( (array) wp_unslash( $_POST['diplomas'] ?? array() ) as $row ) {
+			$row   = (array) $row;
+			$title = mb_substr( sanitize_text_field( (string) ( $row['title'] ?? '' ) ), 0, 120 );
+			if ( '' === $title ) {
+				continue;
+			}
+			$year = preg_replace( '/[^0-9]/', '', (string) ( $row['year'] ?? '' ) );
+			$diplomas[] = array(
+				'title'  => $title,
+				'school' => mb_substr( sanitize_text_field( (string) ( $row['school'] ?? '' ) ), 0, 120 ),
+				'year'   => ( $year >= 1950 && $year <= (int) wp_date( 'Y' ) + 6 ) ? $year : '',
+			);
+		}
+		update_user_meta( $user_id, 'quest_diplomas', array_slice( $diplomas, 0, self::MAX_DIPLOMAS ) );
+
+		// Years of experience: 0 to 60, or empty.
+		$years = trim( (string) wp_unslash( $_POST['years_experience'] ?? '' ) );
+		if ( '' === $years ) {
+			delete_user_meta( $user_id, 'quest_years_experience' );
+		} else {
+			update_user_meta( $user_id, 'quest_years_experience', min( 60, max( 0, (int) $years ) ) );
+		}
+
+		self::notice( 'success', __( 'About saved.', 'quest-core' ) );
+		return 'about';
+	}
+
+	private static function save_cv( int $user_id ): string {
 		$pdf = self::upload( 'cv_pdf', array( 'application/pdf' ), 10 );
 		if ( is_wp_error( $pdf ) ) {
 			self::notice( 'error', $pdf->get_error_message() );
@@ -384,12 +445,15 @@ final class Quest_Profiles {
 		}
 		if ( $pdf ) {
 			self::replace_attachment( $user_id, 'quest_cv_pdf', (int) $pdf );
+			self::notice( 'success', __( 'CV uploaded. It now shows in the CV window on your profile.', 'quest-core' ) );
+			return 'cv';
 		}
 		if ( ! empty( $_POST['remove_cv_pdf'] ) ) {
 			self::replace_attachment( $user_id, 'quest_cv_pdf', 0 );
+			self::notice( 'success', __( 'CV removed.', 'quest-core' ) );
+			return 'cv';
 		}
-
-		self::notice( 'success', __( 'CV saved.', 'quest-core' ) );
+		self::notice( 'error', __( 'Choose a PDF file first.', 'quest-core' ) );
 		return 'cv';
 	}
 

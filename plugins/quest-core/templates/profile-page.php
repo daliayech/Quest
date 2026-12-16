@@ -25,10 +25,23 @@ $links     = Quest_Profiles::links( $member_id );
 $is_owner  = Quest_Profiles::is_owner( $member_id );
 $sees_stats = Quest_Profiles::viewer_sees_stats();
 $items     = 'explorer' === $role ? array() : Quest_Portfolio::items( $member_id );
-$cv        = Quest_Profiles::cv( $member_id );
-$cv_pdf    = (int) get_user_meta( $member_id, 'quest_cv_pdf', true );
+$cv_pdf    = Quest_Profiles::cv_pdf( $member_id );
+$hobbies   = Quest_Profiles::hobbies( $member_id );
+$diplomas  = Quest_Profiles::diplomas( $member_id );
+$years     = Quest_Profiles::years_experience( $member_id );
 $badge     = 'creator' === $role ? Quest_Availability::badge( $member_id ) : null;
 $place     = implode( ', ', array_filter( array( $city, $country ) ) );
+
+// The windows under the profile header, in order. The first one opens by default.
+$windows = array();
+if ( 'explorer' !== $role ) {
+	$windows['overview'] = __( 'Overview', 'quest-core' );
+}
+$windows['about'] = __( 'About', 'quest-core' );
+if ( 'creator' === $role ) {
+	$windows['schedule'] = __( 'Schedule', 'quest-core' );
+	$windows['cv']       = __( 'CV', 'quest-core' );
+}
 
 get_header();
 ?>
@@ -75,11 +88,20 @@ get_header();
 		</div>
 	</header>
 
-	<div class="q-profile__body">
-		<aside class="q-profile__side">
-			<?php if ( 'explorer' !== $role ) : ?>
+	<nav class="q-tabs q-windows__bar" role="tablist" aria-label="<?php esc_attr_e( 'Profile sections', 'quest-core' ); ?>">
+		<?php foreach ( $windows as $key => $label ) : ?>
+			<a class="q-tabs__tab" href="#<?php echo esc_attr( $key ); ?>" role="tab" data-tab="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></a>
+		<?php endforeach; ?>
+	</nav>
+
+	<?php if ( isset( $windows['overview'] ) ) : ?>
+	<!-- Overview window -->
+	<section id="overview" class="q-window q-tabpanel" role="tabpanel">
+		<header class="q-window__bar"><span class="q-window__dots" aria-hidden="true"></span><h2><?php esc_html_e( 'Overview', 'quest-core' ); ?></h2></header>
+		<div class="q-window__body q-window__body--split">
+			<div class="q-window__col">
 				<section class="q-panel">
-					<h2 class="q-panel__title"><?php esc_html_e( 'Level', 'quest-core' ); ?></h2>
+					<h3 class="q-panel__title"><?php esc_html_e( 'Level', 'quest-core' ); ?></h3>
 					<?php if ( $sees_stats ) : ?>
 						<p class="q-level"><?php /* translators: %d: level number */ echo esc_html( sprintf( __( 'Level %d', 'quest-core' ), $level ) ); ?> · <?php echo esc_html( Quest_Profiles::tier_label( $tier ) ); ?></p>
 						<div class="q-xp" aria-hidden="true"><span class="q-xp__fill" style="inline-size: 0%"></span></div>
@@ -88,41 +110,97 @@ get_header();
 						<p class="q-muted q-small"><?php esc_html_e( 'Join as a Creator or Company to see levels and stats.', 'quest-core' ); ?></p>
 					<?php endif; ?>
 				</section>
-			<?php endif; ?>
-
-			<?php if ( $bio || $place || $langs || $links ) : ?>
 				<section class="q-panel">
-					<h2 class="q-panel__title"><?php esc_html_e( 'About', 'quest-core' ); ?></h2>
-					<?php if ( $bio ) : ?>
-						<div class="q-bio"><?php echo wp_kses_post( wpautop( esc_html( $bio ) ) ); ?></div>
-					<?php endif; ?>
-					<ul class="q-facts">
-						<?php if ( $place ) : ?><li><?php echo esc_html( $place ); ?></li><?php endif; ?>
-						<?php if ( $langs ) : ?><li><?php echo esc_html( implode( ', ', $langs ) ); ?></li><?php endif; ?>
-						<?php if ( 'company' === $role ) :
-							$website = (string) get_user_meta( $member_id, 'quest_company_website', true );
-							$industry = (string) get_user_meta( $member_id, 'quest_company_industry', true );
-							$size = Quest_Accounts::company_sizes()[ (string) get_user_meta( $member_id, 'quest_company_size', true ) ] ?? '';
+					<h3 class="q-panel__title"><?php esc_html_e( 'Quest log', 'quest-core' ); ?></h3>
+					<p class="q-muted"><?php esc_html_e( 'No quests completed yet.', 'quest-core' ); ?></p>
+				</section>
+			</div>
+
+			<section class="q-panel">
+				<h3 class="q-panel__title"><?php esc_html_e( 'Portfolio', 'quest-core' ); ?></h3>
+				<?php if ( $items ) : ?>
+					<div class="q-grid">
+						<?php foreach ( $items as $item ) :
+							$video   = (string) get_post_meta( $item->ID, 'quest_video', true );
+							$link    = (string) get_post_meta( $item->ID, 'quest_link', true );
+							$outside = (bool) get_post_meta( $item->ID, 'quest_outside', true );
+							$embed   = $video ? wp_oembed_get( $video ) : '';
 							?>
-							<?php if ( $industry ) : ?><li><?php echo esc_html( $industry ); ?></li><?php endif; ?>
-							<?php if ( $size ) : ?><li><?php echo esc_html( $size ); ?></li><?php endif; ?>
-							<?php if ( $website ) : ?><li><a href="<?php echo esc_url( $website ); ?>" rel="nofollow noopener" target="_blank"><?php echo esc_html( wp_parse_url( $website, PHP_URL_HOST ) ); ?></a></li><?php endif; ?>
-						<?php endif; ?>
-					</ul>
-					<?php if ( $links ) : ?>
-						<ul class="q-links">
-							<?php foreach ( $links as $link ) : ?>
-								<li><a href="<?php echo esc_url( $link['url'] ); ?>" rel="nofollow noopener" target="_blank"><?php echo esc_html( $link['label'] ); ?></a></li>
-							<?php endforeach; ?>
-						</ul>
-					<?php endif; ?>
+							<article class="q-piece">
+								<div class="q-piece__media">
+									<?php if ( has_post_thumbnail( $item ) ) : ?>
+										<?php echo get_the_post_thumbnail( $item, 'large', array( 'loading' => 'lazy' ) ); ?>
+									<?php elseif ( $embed ) : ?>
+										<?php echo $embed; // phpcs:ignore WordPress.Security.EscapeOutput -- oEmbed HTML from allowed providers. ?>
+									<?php elseif ( $video ) : ?>
+										<a href="<?php echo esc_url( $video ); ?>" target="_blank" rel="nofollow noopener"><?php esc_html_e( 'Watch video', 'quest-core' ); ?></a>
+									<?php endif; ?>
+								</div>
+								<h4 class="q-piece__title"><?php echo esc_html( get_the_title( $item ) ); ?></h4>
+								<?php if ( $outside ) : ?>
+									<span class="q-tag q-tag--quiet"><?php esc_html_e( 'Outside Quest', 'quest-core' ); ?></span>
+								<?php endif; ?>
+								<?php if ( $item->post_content ) : ?>
+									<p class="q-muted q-small"><?php echo esc_html( wp_trim_words( $item->post_content, 30 ) ); ?></p>
+								<?php endif; ?>
+								<?php if ( $link ) : ?>
+									<a class="q-small" href="<?php echo esc_url( $link ); ?>" target="_blank" rel="nofollow noopener"><?php esc_html_e( 'View project', 'quest-core' ); ?></a>
+								<?php endif; ?>
+							</article>
+						<?php endforeach; ?>
+					</div>
+				<?php else : ?>
+					<p class="q-muted"><?php echo $is_owner ? esc_html__( 'Your portfolio is empty. Add your best work from Edit profile.', 'quest-core' ) : esc_html__( 'Nothing here yet.', 'quest-core' ); ?></p>
+				<?php endif; ?>
+			</section>
+		</div>
+	</section>
+	<?php endif; ?>
+
+	<!-- About window -->
+	<section id="about" class="q-window q-tabpanel" role="tabpanel">
+		<header class="q-window__bar"><span class="q-window__dots" aria-hidden="true"></span><h2><?php esc_html_e( 'About', 'quest-core' ); ?></h2></header>
+		<div class="q-window__body q-window__body--grid">
+			<?php if ( $bio ) : ?>
+				<section class="q-panel q-panel--wide">
+					<h3 class="q-panel__title"><?php echo 'company' === $role ? esc_html__( 'About us', 'quest-core' ) : esc_html__( 'About me', 'quest-core' ); ?></h3>
+					<div class="q-bio"><?php echo wp_kses_post( wpautop( esc_html( $bio ) ) ); ?></div>
 				</section>
 			<?php endif; ?>
 
-			<?php if ( $skills['specialties'] ) : ?>
+			<section class="q-panel">
+				<h3 class="q-panel__title"><?php esc_html_e( 'At a glance', 'quest-core' ); ?></h3>
+				<dl class="q-facts q-facts--list">
+					<?php if ( null !== $years ) : ?>
+						<dt><?php esc_html_e( 'Experience', 'quest-core' ); ?></dt>
+						<dd><?php /* translators: %d: number of years */ echo esc_html( sprintf( _n( '%d year', '%d years', $years, 'quest-core' ), $years ) ); ?></dd>
+					<?php endif; ?>
+					<?php if ( $place ) : ?><dt><?php esc_html_e( 'Based in', 'quest-core' ); ?></dt><dd><?php echo esc_html( $place ); ?></dd><?php endif; ?>
+					<?php if ( $langs ) : ?><dt><?php esc_html_e( 'Languages', 'quest-core' ); ?></dt><dd><?php echo esc_html( implode( ', ', $langs ) ); ?></dd><?php endif; ?>
+					<?php if ( 'company' === $role ) :
+						$website  = (string) get_user_meta( $member_id, 'quest_company_website', true );
+						$industry = (string) get_user_meta( $member_id, 'quest_company_industry', true );
+						$size     = Quest_Accounts::company_sizes()[ (string) get_user_meta( $member_id, 'quest_company_size', true ) ] ?? '';
+						?>
+						<?php if ( $industry ) : ?><dt><?php esc_html_e( 'Industry', 'quest-core' ); ?></dt><dd><?php echo esc_html( $industry ); ?></dd><?php endif; ?>
+						<?php if ( $size ) : ?><dt><?php esc_html_e( 'Team size', 'quest-core' ); ?></dt><dd><?php echo esc_html( $size ); ?></dd><?php endif; ?>
+						<?php if ( $website ) : ?><dt><?php esc_html_e( 'Website', 'quest-core' ); ?></dt><dd><a href="<?php echo esc_url( $website ); ?>" rel="nofollow noopener" target="_blank"><?php echo esc_html( wp_parse_url( $website, PHP_URL_HOST ) ); ?></a></dd><?php endif; ?>
+					<?php endif; ?>
+				</dl>
+				<?php if ( $links ) : ?>
+					<ul class="q-links">
+						<?php foreach ( $links as $link ) : ?>
+							<li><a href="<?php echo esc_url( $link['url'] ); ?>" rel="nofollow noopener" target="_blank"><?php echo esc_html( $link['label'] ); ?></a></li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
+			</section>
+
+			<?php if ( $skills['occupation'] || $skills['specialties'] ) : ?>
 				<section class="q-panel">
-					<h2 class="q-panel__title"><?php esc_html_e( 'Specialties', 'quest-core' ); ?></h2>
+					<h3 class="q-panel__title"><?php esc_html_e( 'Specialties', 'quest-core' ); ?></h3>
 					<div class="q-tags">
+						<?php if ( $skills['occupation'] ) : ?><span class="q-tag q-tag--strong"><?php echo esc_html( $skills['occupation']->name ); ?></span><?php endif; ?>
 						<?php foreach ( $skills['specialties'] as $term ) : ?>
 							<span class="q-tag"><?php echo esc_html( $term->name ); ?></span>
 						<?php endforeach; ?>
@@ -130,93 +208,79 @@ get_header();
 				</section>
 			<?php endif; ?>
 
-			<?php if ( 'creator' === $role ) : ?>
+			<?php if ( $diplomas ) : ?>
 				<section class="q-panel">
-					<h2 class="q-panel__title"><?php esc_html_e( 'Availability', 'quest-core' ); ?></h2>
-					<?php include QUEST_CORE_DIR . 'templates/partials/calendar.php'; ?>
-				</section>
-			<?php endif; ?>
-		</aside>
-
-		<div class="q-profile__main">
-			<?php if ( 'explorer' !== $role ) : ?>
-				<section class="q-panel">
-					<h2 class="q-panel__title"><?php esc_html_e( 'Quest log', 'quest-core' ); ?></h2>
-					<p class="q-muted"><?php esc_html_e( 'No quests completed yet.', 'quest-core' ); ?></p>
-				</section>
-
-				<section class="q-panel">
-					<h2 class="q-panel__title"><?php esc_html_e( 'Portfolio', 'quest-core' ); ?></h2>
-					<?php if ( $items ) : ?>
-						<div class="q-grid">
-							<?php foreach ( $items as $item ) :
-								$video   = (string) get_post_meta( $item->ID, 'quest_video', true );
-								$link    = (string) get_post_meta( $item->ID, 'quest_link', true );
-								$outside = (bool) get_post_meta( $item->ID, 'quest_outside', true );
-								$embed   = $video ? wp_oembed_get( $video ) : '';
-								?>
-								<article class="q-piece">
-									<div class="q-piece__media">
-										<?php if ( has_post_thumbnail( $item ) ) : ?>
-											<?php echo get_the_post_thumbnail( $item, 'large', array( 'loading' => 'lazy' ) ); ?>
-										<?php elseif ( $embed ) : ?>
-											<?php echo $embed; // phpcs:ignore WordPress.Security.EscapeOutput -- oEmbed HTML from allowed providers. ?>
-										<?php elseif ( $video ) : ?>
-											<a href="<?php echo esc_url( $video ); ?>" target="_blank" rel="nofollow noopener"><?php esc_html_e( 'Watch video', 'quest-core' ); ?></a>
-										<?php endif; ?>
-									</div>
-									<h3 class="q-piece__title"><?php echo esc_html( get_the_title( $item ) ); ?></h3>
-									<?php if ( $outside ) : ?>
-										<span class="q-tag q-tag--quiet"><?php esc_html_e( 'Outside Quest', 'quest-core' ); ?></span>
-									<?php endif; ?>
-									<?php if ( $item->post_content ) : ?>
-										<p class="q-muted q-small"><?php echo esc_html( wp_trim_words( $item->post_content, 30 ) ); ?></p>
-									<?php endif; ?>
-									<?php if ( $link ) : ?>
-										<a class="q-small" href="<?php echo esc_url( $link ); ?>" target="_blank" rel="nofollow noopener"><?php esc_html_e( 'View project', 'quest-core' ); ?></a>
-									<?php endif; ?>
-								</article>
-							<?php endforeach; ?>
-						</div>
-					<?php else : ?>
-						<p class="q-muted"><?php echo $is_owner ? esc_html__( 'Your portfolio is empty. Add your best work from Edit profile.', 'quest-core' ) : esc_html__( 'Nothing here yet.', 'quest-core' ); ?></p>
-					<?php endif; ?>
+					<h3 class="q-panel__title"><?php esc_html_e( 'Diplomas', 'quest-core' ); ?></h3>
+					<ul class="q-diplomas">
+						<?php foreach ( $diplomas as $row ) : ?>
+							<li>
+								<strong><?php echo esc_html( $row['title'] ); ?></strong>
+								<?php if ( $row['school'] || $row['year'] ) : ?>
+									<span class="q-muted q-small"><?php echo esc_html( implode( ' · ', array_filter( array( $row['school'], $row['year'] ) ) ) ); ?></span>
+								<?php endif; ?>
+							</li>
+						<?php endforeach; ?>
+					</ul>
 				</section>
 			<?php endif; ?>
 
-			<?php if ( 'creator' === $role && ( $cv['experience'] || $cv['education'] || $cv_pdf ) ) : ?>
+			<?php if ( $hobbies ) : ?>
 				<section class="q-panel">
-					<h2 class="q-panel__title"><?php esc_html_e( 'CV', 'quest-core' ); ?></h2>
-					<?php foreach ( array( 'experience' => __( 'Experience', 'quest-core' ), 'education' => __( 'Education', 'quest-core' ) ) as $key => $heading ) : ?>
-						<?php if ( $cv[ $key ] ) : ?>
-							<h3 class="q-cv__heading"><?php echo esc_html( $heading ); ?></h3>
-							<ol class="q-cv">
-								<?php foreach ( $cv[ $key ] as $row ) : ?>
-									<li>
-										<strong><?php echo esc_html( $row['title'] ); ?></strong>
-										<?php if ( $row['org'] ) : ?> · <?php echo esc_html( $row['org'] ); ?><?php endif; ?>
-										<?php if ( $row['from'] || $row['to'] ) : ?>
-											<span class="q-muted q-small"><?php echo esc_html( trim( $row['from'] . ' – ' . $row['to'], ' –' ) ); ?></span>
-										<?php endif; ?>
-										<?php if ( $row['text'] ) : ?><p class="q-small"><?php echo esc_html( $row['text'] ); ?></p><?php endif; ?>
-									</li>
-								<?php endforeach; ?>
-							</ol>
-						<?php endif; ?>
-					<?php endforeach; ?>
-					<?php if ( $cv_pdf ) : ?>
-						<a class="q-btn q-btn--ghost" href="<?php echo esc_url( wp_get_attachment_url( $cv_pdf ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Download CV (PDF)', 'quest-core' ); ?></a>
-					<?php endif; ?>
+					<h3 class="q-panel__title"><?php esc_html_e( 'Hobbies', 'quest-core' ); ?></h3>
+					<div class="q-tags">
+						<?php foreach ( $hobbies as $hobby ) : ?>
+							<span class="q-tag q-tag--quiet"><?php echo esc_html( $hobby ); ?></span>
+						<?php endforeach; ?>
+					</div>
 				</section>
 			<?php endif; ?>
 
 			<?php if ( 'explorer' === $role ) : ?>
-				<section class="q-panel">
-					<p class="q-muted"><?php esc_html_e( 'Explorer · follows creators and discovers great work.', 'quest-core' ); ?></p>
-				</section>
+				<p class="q-muted"><?php esc_html_e( 'Explorer · follows creators and discovers great work.', 'quest-core' ); ?></p>
+			<?php endif; ?>
+			<?php if ( $is_owner && 'creator' === $role && ! $diplomas && ! $hobbies && null === $years ) : ?>
+				<p class="q-muted"><?php esc_html_e( 'Add your diplomas, hobbies and years of experience from Edit profile, About tab.', 'quest-core' ); ?></p>
 			<?php endif; ?>
 		</div>
-	</div>
+	</section>
+
+	<?php if ( isset( $windows['schedule'] ) ) : ?>
+	<!-- Schedule window -->
+	<section id="schedule" class="q-window q-tabpanel" role="tabpanel">
+		<header class="q-window__bar"><span class="q-window__dots" aria-hidden="true"></span><h2><?php esc_html_e( 'Schedule', 'quest-core' ); ?></h2></header>
+		<div class="q-window__body">
+			<?php if ( $badge ) : ?>
+				<p><span class="q-status q-status--<?php echo esc_attr( $badge['key'] ); ?>"><?php echo esc_html( $badge['label'] ); ?></span></p>
+			<?php endif; ?>
+			<?php include QUEST_CORE_DIR . 'templates/partials/calendar.php'; ?>
+		</div>
+	</section>
+	<?php endif; ?>
+
+	<?php if ( isset( $windows['cv'] ) ) : ?>
+	<!-- CV window -->
+	<section id="cv" class="q-window q-tabpanel" role="tabpanel">
+		<header class="q-window__bar">
+			<span class="q-window__dots" aria-hidden="true"></span><h2><?php esc_html_e( 'CV', 'quest-core' ); ?></h2>
+			<?php if ( $cv_pdf ) : ?>
+				<div class="q-window__tools">
+					<a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( Quest_Profiles::cv_url( $member_id ) ); ?>"><?php esc_html_e( 'Full page', 'quest-core' ); ?></a>
+					<a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( wp_get_attachment_url( $cv_pdf ) ); ?>" download><?php esc_html_e( 'Download', 'quest-core' ); ?></a>
+				</div>
+			<?php endif; ?>
+		</header>
+		<div class="q-window__body">
+			<?php if ( $cv_pdf ) : ?>
+				<div class="q-pdf q-pdf--preview" data-pdf="<?php echo esc_url( wp_get_attachment_url( $cv_pdf ) ); ?>" data-pdf-pages="2" data-pdf-error="<?php esc_attr_e( 'This CV could not be shown here. Use Download instead.', 'quest-core' ); ?>">
+					<p class="q-muted q-pdf__status"><?php esc_html_e( 'Loading CV…', 'quest-core' ); ?></p>
+				</div>
+				<p class="q-pdf__more"><a class="q-btn" href="<?php echo esc_url( Quest_Profiles::cv_url( $member_id ) ); ?>"><?php esc_html_e( 'Read the full CV', 'quest-core' ); ?></a></p>
+			<?php else : ?>
+				<p class="q-muted"><?php echo $is_owner ? esc_html__( 'No CV yet. Upload a PDF from Edit profile, CV tab.', 'quest-core' ) : esc_html__( 'No CV uploaded yet.', 'quest-core' ); ?></p>
+			<?php endif; ?>
+		</div>
+	</section>
+	<?php endif; ?>
 </div>
 <?php
 get_footer();

@@ -8,20 +8,25 @@ $uid      = $user->ID;
 $avatar   = Quest_Profiles::image_url( $uid, 'quest_avatar', 'thumbnail' );
 $banner   = Quest_Profiles::image_url( $uid, 'quest_banner', 'medium_large' );
 $links    = Quest_Profiles::links( $uid );
-$cv       = Quest_Profiles::cv( $uid );
-$cv_pdf   = (int) get_user_meta( $uid, 'quest_cv_pdf', true );
+$cv_pdf   = Quest_Profiles::cv_pdf( $uid );
+$hobbies  = Quest_Profiles::hobbies( $uid );
+$diplomas = Quest_Profiles::diplomas( $uid );
+$years    = Quest_Profiles::years_experience( $uid );
 $layout   = Quest_Profiles::layout( $uid );
 $accent   = Quest_Profiles::accent( $uid );
 $weekly   = Quest_Availability::weekly( $uid );
 $items    = 'explorer' === $role ? array() : Quest_Portfolio::items( $uid );
 
 $tabs = array( 'basics' => __( 'Basics', 'quest-core' ) );
+if ( 'creator' === $role ) {
+	$tabs['about'] = __( 'About', 'quest-core' );
+}
 if ( 'explorer' !== $role ) {
 	$tabs['portfolio'] = __( 'Portfolio', 'quest-core' );
 }
 if ( 'creator' === $role ) {
 	$tabs['cv']           = __( 'CV', 'quest-core' );
-	$tabs['availability'] = __( 'Availability', 'quest-core' );
+	$tabs['availability'] = __( 'Schedule', 'quest-core' );
 }
 $tabs['look'] = __( 'Look', 'quest-core' );
 
@@ -108,6 +113,57 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 		</form>
 	</section>
 
+	<?php if ( isset( $tabs['about'] ) ) : ?>
+	<!-- About -->
+	<section id="about" class="q-card q-tabpanel" role="tabpanel">
+		<form method="post" data-main-form>
+			<div class="q-field">
+				<span class="q-field__label"><?php esc_html_e( 'Specialties', 'quest-core' ); ?></span>
+				<?php $skills = Quest_Profiles::specialties( $uid ); ?>
+				<?php if ( $skills['occupation'] || $skills['specialties'] ) : ?>
+					<div class="q-tags">
+						<?php if ( $skills['occupation'] ) : ?><span class="q-tag q-tag--strong"><?php echo esc_html( $skills['occupation']->name ); ?></span><?php endif; ?>
+						<?php foreach ( $skills['specialties'] as $term ) : ?><span class="q-tag"><?php echo esc_html( $term->name ); ?></span><?php endforeach; ?>
+					</div>
+				<?php endif; ?>
+				<a class="q-small" href="<?php echo esc_url( Quest_Accounts::url( 'welcome' ) ); ?>"><?php esc_html_e( 'Change occupation and specialties', 'quest-core' ); ?></a>
+			</div>
+
+			<label class="q-field">
+				<span class="q-field__label"><?php esc_html_e( 'Years of experience', 'quest-core' ); ?></span>
+				<input type="number" name="years_experience" min="0" max="60" step="1" inputmode="numeric" value="<?php echo null === $years ? '' : esc_attr( (string) $years ); ?>" class="q-input--short">
+			</label>
+
+			<label class="q-field">
+				<span class="q-field__label"><?php esc_html_e( 'Hobbies', 'quest-core' ); ?></span>
+				<input type="text" name="hobbies" value="<?php echo esc_attr( implode( ', ', $hobbies ) ); ?>" placeholder="<?php esc_attr_e( 'e.g. Photography, Football, Gaming', 'quest-core' ); ?>">
+				<?php /* translators: %d: maximum number of hobbies */ ?>
+				<span class="q-field__hint"><?php echo esc_html( sprintf( __( 'Separate them with commas. Up to %d.', 'quest-core' ), Quest_Profiles::MAX_HOBBIES ) ); ?></span>
+			</label>
+
+			<fieldset class="q-field">
+				<legend class="q-field__label"><?php esc_html_e( 'Diplomas and certificates', 'quest-core' ); ?></legend>
+				<?php
+				$show = min( Quest_Profiles::MAX_DIPLOMAS, count( $diplomas ) + 2 );
+				for ( $i = 0; $i < $show; $i++ ) :
+					$row = $diplomas[ $i ] ?? array();
+					$n   = 'diplomas[' . $i . ']';
+					?>
+					<div class="q-row q-row--diploma">
+						<input type="text" name="<?php echo esc_attr( $n ); ?>[title]" maxlength="120" placeholder="<?php esc_attr_e( 'Diploma, e.g. Bachelor in Graphic Design', 'quest-core' ); ?>" value="<?php echo esc_attr( $row['title'] ?? '' ); ?>">
+						<input type="text" name="<?php echo esc_attr( $n ); ?>[school]" maxlength="120" placeholder="<?php esc_attr_e( 'School or organisation', 'quest-core' ); ?>" value="<?php echo esc_attr( $row['school'] ?? '' ); ?>">
+						<input type="number" name="<?php echo esc_attr( $n ); ?>[year]" min="1950" max="<?php echo esc_attr( (string) ( (int) wp_date( 'Y' ) + 6 ) ); ?>" placeholder="<?php esc_attr_e( 'Year', 'quest-core' ); ?>" value="<?php echo esc_attr( $row['year'] ?? '' ); ?>">
+					</div>
+				<?php endfor; ?>
+				<span class="q-field__hint"><?php esc_html_e( 'Leave the first box empty to remove a row. Save to get more empty rows.', 'quest-core' ); ?></span>
+			</fieldset>
+
+			<?php echo $nonce( 'profile_about' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save about', 'quest-core' ); ?></button>
+		</form>
+	</section>
+	<?php endif; ?>
+
 	<?php if ( isset( $tabs['portfolio'] ) ) : ?>
 	<!-- Portfolio -->
 	<section id="portfolio" class="q-card q-tabpanel" role="tabpanel">
@@ -163,44 +219,34 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 	<?php if ( isset( $tabs['cv'] ) ) : ?>
 	<!-- CV -->
 	<section id="cv" class="q-card q-tabpanel" role="tabpanel">
-		<form method="post" enctype="multipart/form-data" data-main-form>
-			<?php foreach ( array( 'experience' => __( 'Experience', 'quest-core' ), 'education' => __( 'Education', 'quest-core' ) ) as $list => $heading ) :
-				$rows = $cv[ $list ];
-				$show = min( Quest_Profiles::MAX_CV_ROWS, count( $rows ) + 2 );
-				?>
-				<h2><?php echo esc_html( $heading ); ?></h2>
-				<?php for ( $i = 0; $i < $show; $i++ ) :
-					$row = $rows[ $i ] ?? array();
-					$n   = $list . '[' . $i . ']';
-					?>
-					<div class="q-cvrow">
-						<div class="q-row">
-							<input type="text" name="<?php echo esc_attr( $n ); ?>[title]" placeholder="<?php echo 'experience' === $list ? esc_attr__( 'Role, e.g. Video Editor', 'quest-core' ) : esc_attr__( 'Degree or course', 'quest-core' ); ?>" value="<?php echo esc_attr( $row['title'] ?? '' ); ?>">
-							<input type="text" name="<?php echo esc_attr( $n ); ?>[org]" placeholder="<?php echo 'experience' === $list ? esc_attr__( 'Company or client', 'quest-core' ) : esc_attr__( 'School', 'quest-core' ); ?>" value="<?php echo esc_attr( $row['org'] ?? '' ); ?>">
-						</div>
-						<div class="q-row">
-							<input type="text" name="<?php echo esc_attr( $n ); ?>[from]" placeholder="<?php esc_attr_e( 'From (e.g. 2022)', 'quest-core' ); ?>" value="<?php echo esc_attr( $row['from'] ?? '' ); ?>">
-							<input type="text" name="<?php echo esc_attr( $n ); ?>[to]" placeholder="<?php esc_attr_e( 'To (e.g. Now)', 'quest-core' ); ?>" value="<?php echo esc_attr( $row['to'] ?? '' ); ?>">
-						</div>
-						<textarea name="<?php echo esc_attr( $n ); ?>[text]" rows="2" placeholder="<?php esc_attr_e( 'What you did (optional)', 'quest-core' ); ?>"><?php echo esc_textarea( $row['text'] ?? '' ); ?></textarea>
-					</div>
-				<?php endfor; ?>
-			<?php endforeach; ?>
-			<p class="q-muted q-small"><?php esc_html_e( 'Leave a row\'s first box empty to remove it. Save to get more empty rows.', 'quest-core' ); ?></p>
+		<h2><?php esc_html_e( 'Your CV', 'quest-core' ); ?></h2>
+		<p class="q-muted"><?php esc_html_e( 'Upload your CV as a PDF. Quest reads it and shows it as a full page in the CV window of your profile, so clients can read it without downloading anything.', 'quest-core' ); ?></p>
 
-			<div class="q-field">
-				<span class="q-field__label"><?php esc_html_e( 'CV as PDF (optional)', 'quest-core' ); ?></span>
-				<?php if ( $cv_pdf ) : ?>
-					<p><a href="<?php echo esc_url( wp_get_attachment_url( $cv_pdf ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Current PDF', 'quest-core' ); ?></a></p>
-					<label class="q-check"><input type="checkbox" name="remove_cv_pdf" value="1"> <span><?php esc_html_e( 'Remove PDF', 'quest-core' ); ?></span></label>
-				<?php endif; ?>
-				<input type="file" name="cv_pdf" accept="application/pdf">
-				<span class="q-field__hint"><?php esc_html_e( 'Up to 10 MB.', 'quest-core' ); ?></span>
+		<?php if ( $cv_pdf ) : ?>
+			<div class="q-cvfile">
+				<span class="q-cvfile__icon" aria-hidden="true">PDF</span>
+				<span class="q-cvfile__name"><?php echo esc_html( wp_basename( (string) get_attached_file( $cv_pdf ) ) ); ?></span>
+				<a class="q-btn q-btn--ghost" href="<?php echo esc_url( Quest_Profiles::cv_url( $uid ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'See full page', 'quest-core' ); ?></a>
 			</div>
+		<?php endif; ?>
 
+		<form method="post" enctype="multipart/form-data" class="q-stack">
+			<label class="q-field">
+				<span class="q-field__label"><?php echo $cv_pdf ? esc_html__( 'Replace with a new PDF', 'quest-core' ) : esc_html__( 'Choose your CV (PDF)', 'quest-core' ); ?></span>
+				<input type="file" name="cv_pdf" accept="application/pdf" required>
+				<span class="q-field__hint"><?php esc_html_e( 'PDF only, up to 10 MB.', 'quest-core' ); ?></span>
+			</label>
 			<?php echo $nonce( 'profile_cv' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save CV', 'quest-core' ); ?></button>
+			<button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to upload', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Uploading…', 'quest-core' ); ?>"><?php esc_html_e( 'Upload CV', 'quest-core' ); ?></button>
 		</form>
+
+		<?php if ( $cv_pdf ) : ?>
+			<form method="post" class="q-stack">
+				<input type="hidden" name="remove_cv_pdf" value="1">
+				<?php echo $nonce( 'profile_cv' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				<button class="q-btn q-btn--ghost q-btn--danger" type="submit"><?php esc_html_e( 'Remove CV', 'quest-core' ); ?></button>
+			</form>
+		<?php endif; ?>
 	</section>
 
 	<!-- Availability -->

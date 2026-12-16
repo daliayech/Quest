@@ -389,3 +389,61 @@ a { color: var(--q-accent); }
 .has-header-save .q-edit form[data-main-form] > button[type="submit"],
 .has-header-save .q-edit form[data-main-form] > p > button[type="submit"] { display: none; }
 .q-edit__head { position: sticky; inset-block-start: 0; z-index: 5; background: var(--q-bg); padding-block: 12px; }
+
+/* ---------- Profile windows (Overview, About, Schedule, CV) ---------- */
+.q-windows__bar { margin-block: 8px 16px; position: sticky; inset-block-start: 0; z-index: 5; padding-block: 8px; background: var(--q-bg); }
+.q-windows__bar .q-tabs__tab { font-weight: 600; }
+.q-windows__bar .q-tabs__tab.is-active { background: var(--q-profile-accent, var(--q-accent)); border-color: var(--q-profile-accent, var(--q-accent)); }
+.q-window { background: var(--q-surface); border: 1px solid #2b2c4d; border-radius: var(--q-radius); overflow: hidden; margin-block-end: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.js .q-window.q-tabpanel.is-active { animation: q-window-in .2s ease-out; }
+@keyframes q-window-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.q-window__bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: color-mix(in srgb, var(--q-profile-accent, var(--q-accent)) 14%, var(--q-bg)); border-block-end: 1px solid #2b2c4d; }
+.q-window__bar h2 { margin: 0; font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; }
+.q-window__dots { inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--q-gold); box-shadow: 16px 0 0 var(--q-profile-accent, var(--q-accent)), 32px 0 0 #3a3b60; margin-inline-end: 34px; }
+[dir="rtl"] .q-window__dots { box-shadow: -16px 0 0 var(--q-profile-accent, var(--q-accent)), -32px 0 0 #3a3b60; }
+.q-window__tools { margin-inline-start: auto; display: flex; gap: 8px; }
+.q-window__body { padding: 20px; }
+.q-window__body .q-panel { background: var(--q-bg); }
+.q-window__body--split { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
+.q-window__col { display: grid; gap: 20px; }
+.q-window__body--grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; align-items: start; }
+.q-panel--wide { grid-column: 1 / -1; }
+@media (max-width: 900px) { .q-window__body--split { grid-template-columns: 1fr; } }
+.q-profile--showcase .q-window__body--split, .q-profile--minimal .q-window__body--split { grid-template-columns: 1fr; }
+
+.q-tag--strong { background: var(--q-profile-accent, var(--q-accent)); border-color: var(--q-profile-accent, var(--q-accent)); font-weight: 700; }
+.q-facts--list { grid-template-columns: max-content 1fr; column-gap: 16px; row-gap: 6px; margin: 0; }
+.q-facts--list dt { color: var(--q-muted); }
+.q-facts--list dd { margin: 0; color: var(--q-text); }
+.q-diplomas { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.q-diplomas li { display: grid; gap: 2px; padding-inline-start: 12px; border-inline-start: 3px solid var(--q-profile-accent, var(--q-accent)); }
+
+/* ---------- CV reader ---------- */
+.q-pdf { display: grid; gap: 16px; }
+.q-pdf__page { position: relative; inline-size: 100%; background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 6px 24px rgba(0, 0, 0, .4); }
+.q-pdf__page canvas { display: block; inline-size: 100%; block-size: 100%; }
+.q-pdf--preview { max-block-size: 720px; overflow: auto; padding: 4px; }
+.q-pdf__more { text-align: center; margin: 16px 0 0; }
+.q-cvpage { max-inline-size: 900px; margin-inline: auto; }
+.q-cvpage__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-block-end: 20px; position: sticky; inset-block-start: 0; z-index: 5; padding-block: 10px; background: var(--q-bg); }
+.q-cvpage__who { display: flex; align-items: center; gap: 12px; color: var(--q-text); text-decoration: none; }
+.q-cvpage__who img { inline-size: 48px; block-size: 48px; border-radius: 50%; border: 2px solid var(--q-profile-accent, var(--q-accent)); }
+.q-cvpage__who > span { display: grid; }
+.q-cvpage__tools { display: flex; gap: 12px; }
+.q-cvfile { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #3a3b60; border-radius: 10px; margin-block: 12px; }
+.q-cvfile__icon { padding: 6px 8px; border-radius: 6px; background: #c0392b; font-weight: 800; font-size: .75rem; }
+.q-cvfile__name { flex: 1; overflow-wrap: anywhere; }
+.q-stack { margin-block-start: 12px; }
+.q-btn--danger { color: #ff8a8a; border-color: #6b2b3a; }
+
+/* Edit profile: About tab */
+.q-row--diploma { display: grid; grid-template-columns: 2fr 2fr 110px; gap: 8px; margin-block-end: 8px; }
+@media (max-width: 700px) { .q-row--diploma { grid-template-columns: 1fr; } }
+.q-row--diploma input, .q-field input[type="number"] { inline-size: 100%; padding: 10px 12px; border: 1px solid #3a3b60; border-radius: 10px; background: var(--q-bg); color: var(--q-text); font: inherit; }
+.q-field .q-input--short { inline-size: 140px; }
+
+/* PDF.js text layer: keeps the CV text selectable and searchable. */
+.textLayer { position: absolute; text-align: initial; inset: 0; overflow: clip; opacity: 1; line-height: 1; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; z-index: 0; }
+.textLayer :is(span, br) { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+.textLayer ::selection { background: rgba(0, 100, 255, .25); }
+.textLayer br::selection { background: transparent; }
