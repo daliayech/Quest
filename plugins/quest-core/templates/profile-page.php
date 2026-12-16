@@ -37,7 +37,7 @@ $windows = array();
 if ( 'explorer' !== $role ) {
 	$windows['overview']  = __( 'Overview', 'quest-core' );
 	$windows['portfolio'] = __( 'Portfolio', 'quest-core' );
-	$windows['stats']     = __( 'Stats & rewards', 'quest-core' );
+	$windows['stats']     = __( 'Stats', 'quest-core' );
 }
 $windows['about'] = __( 'About', 'quest-core' );
 if ( 'creator' === $role ) {
@@ -157,9 +157,9 @@ get_header();
 	<?php endif; ?>
 
 	<?php if ( isset( $windows['stats'] ) ) : ?>
-	<!-- Stats & rewards window -->
+	<!-- Stats window -->
 	<section id="stats" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><h2><?php esc_html_e( 'Stats & rewards', 'quest-core' ); ?></h2></header>
+		<header class="q-window__bar"><h2><?php esc_html_e( 'Stats', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body">
 			<?php include QUEST_CORE_DIR . 'templates/partials/stats.php'; ?>
 		</div>
