@@ -1,0 +1,156 @@
+<?php
+/**
+ * Availability calendar.
+ *
+ * - Weekly schedule: the weekdays a creator usually works (user meta quest_avail_days, 0 = Sunday).
+ * - Exceptions: date ranges marked available or unavailable (table {prefix}quest_availability).
+ * - Booked days from accepted Co-op quests come in through the `quest_booked_ranges` filter (step 5).
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+final class Quest_Availability {
+
+	const LOOKAHEAD_DAYS = 120;
+	const MAX_RANGE_DAYS = 366;
+
+	public static function table(): string {
+		global $wpdb;
+		return $wpdb->prefix . 'quest_availability';
+	}
+
+	public static function install(): void {
+		global $wpdb;
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		$charset = $wpdb->get_charset_collate();
+		$table   = self::table();
+		dbDelta( "CREATE TABLE {$table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			user_id bigint(20) unsigned NOT NULL,
+			start_date date NOT NULL,
+			end_date date NOT NULL,
+			status varchar(20) NOT NULL,
+			note varchar(190) NOT NULL DEFAULT '',
+			created_at datetime NOT NULL,
+			PRIMARY KEY  (id),
+			KEY user_dates (user_id, start_date, end_date)
+		) {$charset};" );
+	}
+
+	/** @return int[] weekdays, 0 = Sunday. Defaults to Monday-Friday until the creator sets it. */
+	public static function weekly( int $user_id ): array {
+		if ( ! get_user_meta( $user_id, 'quest_avail_set', true ) ) {
+			return array( 1, 2, 3, 4, 5 );
+		}
+		return array_map( 'intval', (array) get_user_meta( $user_id, 'quest_avail_days', true ) );
+	}
+
+	/** @return object[] upcoming and current exceptions, soonest first. */
+	public static function exceptions( int $user_id ): array {
+		global $wpdb;
+		$table = self::table();
+		return $wpdb->get_results( $wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			"SELECT id, start_date, end_date, status, note FROM {$table} WHERE user_id = %d AND end_date >= %s ORDER BY start_date ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$user_id,
+			self::today()
+		) );
+	}
+
+	public static function add( int $user_id, string $from, string $to, string $status, string $note ) {
+		global $wpdb;
+		$start = self::parse_date( $from );
+		$end   = self::parse_date( $to );
+		if ( ! $start || ! $end ) {
+			return new WP_Error( 'quest_dates', __( 'Pick valid dates.', 'quest-core' ) );
+		}
+		if ( $end < $start ) {
+			return new WP_Error( 'quest_dates', __( 'The end date must be after the start date.', 'quest-core' ) );
+		}
+		if ( $end->format( 'Y-m-d' ) < self::today() ) {
+			return new WP_Error( 'quest_dates', __( 'Those dates are in the past.', 'quest-core' ) );
+		}
+		if ( $start->diff( $end )->days > self::MAX_RANGE_DAYS ) {
+			return new WP_Error( 'quest_dates', __( 'Pick a range of one year or less.', 'quest-core' ) );
+		}
+		if ( ! in_array( $status, array( 'available', 'unavailable' ), true ) ) {
+			return new WP_Error( 'quest_dates', __( 'Choose available or unavailable.', 'quest-core' ) );
+		}
+		$wpdb->insert( self::table(), array( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			'user_id'    => $user_id,
+			'start_date' => $start->format( 'Y-m-d' ),
+			'end_date'   => $end->format( 'Y-m-d' ),
+			'status'     => $status,
+			'note'       => mb_substr( $note, 0, 190 ),
+			'created_at' => current_time( 'mysql', true ),
+		) );
+		return true;
+	}
+
+	public static function delete( int $user_id, int $id ): void {
+		global $wpdb;
+		$wpdb->delete( self::table(), array( 'id' => $id, 'user_id' => $user_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	private static function parse_date( string $value ): ?DateTimeImmutable {
+		$date = DateTimeImmutable::createFromFormat( '!Y-m-d', $value, wp_timezone() );
+		return ( $date && $date->format( 'Y-m-d' ) === $value ) ? $date : null;
+	}
+
+	private static function today(): string {
+		return wp_date( 'Y-m-d' );
+	}
+
+	/**
+	 * Status of each day from $from for $days days: 'available', 'off' (not a work day),
+	 * 'unavailable' (blocked by the creator) or 'booked' (on a quest).
+	 *
+	 * @return array<string, string> date => status
+	 */
+	public static function days( int $user_id, string $from, int $days ): array {
+		$weekly     = self::weekly( $user_id );
+		$exceptions = self::exceptions( $user_id );
+		/** Booked ranges from accepted quests: array of ['start' => Y-m-d, 'end' => Y-m-d]. */
+		$booked = (array) apply_filters( 'quest_booked_ranges', array(), $user_id );
+
+		$out  = array();
+		$date = new DateTimeImmutable( $from, wp_timezone() );
+		for ( $i = 0; $i < $days; $i++ ) {
+			$d      = $date->format( 'Y-m-d' );
+			$status = in_array( (int) $date->format( 'w' ), $weekly, true ) ? 'available' : 'off';
+			foreach ( $exceptions as $ex ) { // Later rows win, so the newest change counts.
+				if ( $d >= $ex->start_date && $d <= $ex->end_date ) {
+					$status = $ex->status;
+				}
+			}
+			foreach ( $booked as $range ) {
+				if ( $d >= ( $range['start'] ?? '' ) && $d <= ( $range['end'] ?? '' ) ) {
+					$status = 'booked';
+				}
+			}
+			$out[ $d ] = $status;
+			$date      = $date->modify( '+1 day' );
+		}
+		return $out;
+	}
+
+	/**
+	 * The badge for the profile header.
+	 *
+	 * @return array{key: string, label: string}
+	 */
+	public static function badge( int $user_id ): array {
+		$days = self::days( $user_id, self::today(), self::LOOKAHEAD_DAYS );
+		$i    = 0;
+		foreach ( $days as $date => $status ) {
+			if ( 'available' === $status ) {
+				if ( 0 === $i ) {
+					return array( 'key' => 'now', 'label' => __( 'Available now', 'quest-core' ) );
+				}
+				/* translators: %s: a date such as "5 Jan" */
+				return array( 'key' => 'soon', 'label' => sprintf( __( 'Available from %s', 'quest-core' ), wp_date( 'j M', ( new DateTimeImmutable( $date . ' 12:00', wp_timezone() ) )->getTimestamp() ) ) );
+			}
+			$i++;
+		}
+		return array( 'key' => 'booked', 'label' => __( 'Fully booked', 'quest-core' ) );
+	}
+}

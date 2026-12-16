@@ -55,7 +55,7 @@ final class Quest_Roles {
 			),
 			// Explorers browse and engage; no stats, leaderboards or quests.
 			// Their Solo reviews need a verified phone number (checked when reviews are built).
-			self::EXPLORER => $social,
+			self::EXPLORER => $social + array( 'upload_files' => true ),
 		);
 	}
 

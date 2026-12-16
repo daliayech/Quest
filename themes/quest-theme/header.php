@@ -20,7 +20,12 @@
 	?>
 	<div class="q-account">
 		<?php if ( is_user_logged_in() ) : ?>
-			<span class="q-account__name"><?php echo esc_html( wp_get_current_user()->display_name ); ?></span>
+			<?php if ( class_exists( 'Quest_Profiles' ) ) : ?>
+				<a class="q-account__me" href="<?php echo esc_url( Quest_Profiles::profile_url( get_current_user_id() ) ); ?>">
+					<?php echo get_avatar( get_current_user_id(), 32 ); ?>
+					<span><?php echo esc_html( wp_get_current_user()->display_name ); ?></span>
+				</a>
+			<?php endif; ?>
 			<a class="q-btn q-btn--ghost" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Log out', 'quest-theme' ); ?></a>
 		<?php else : ?>
 			<a class="q-btn q-btn--ghost" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php esc_html_e( 'Log in', 'quest-theme' ); ?></a>

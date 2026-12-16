@@ -14,10 +14,10 @@ get_header();
 	<p class="q-hero__eyebrow"><?php esc_html_e( 'Level 1', 'quest-theme' ); ?></p>
 	<h1 class="q-hero__title"><?php esc_html_e( 'Your next quest starts here', 'quest-theme' ); ?></h1>
 	<p class="q-hero__text"><?php esc_html_e( 'Quest is being built. Creators and companies will team up on quests, earn XP and level up.', 'quest-theme' ); ?></p>
-	<div class="q-xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" aria-label="<?php esc_attr_e( 'Build progress', 'quest-theme' ); ?>">
-		<span class="q-xp__fill" style="inline-size: 20%"></span>
+	<div class="q-xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30" aria-label="<?php esc_attr_e( 'Build progress', 'quest-theme' ); ?>">
+		<span class="q-xp__fill" style="inline-size: 30%"></span>
 	</div>
-	<p class="q-xp__label"><?php esc_html_e( 'Build progress: step 3 of 12', 'quest-theme' ); ?></p>
+	<p class="q-xp__label"><?php esc_html_e( 'Build progress: step 4 of 12', 'quest-theme' ); ?></p>
 </section>
 <?php
 get_footer();

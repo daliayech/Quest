@@ -28,3 +28,29 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		update();
 	}
 } );
+
+// Edit profile: tabs that follow the URL hash (#basics, #portfolio, ...).
+document.addEventListener( 'DOMContentLoaded', () => {
+	const tabs = Array.from( document.querySelectorAll( '.q-tabs__tab' ) );
+	if ( ! tabs.length ) {
+		return;
+	}
+	const show = ( key ) => {
+		const target = tabs.find( ( t ) => t.dataset.tab === key ) ? key : tabs[ 0 ].dataset.tab;
+		tabs.forEach( ( t ) => t.classList.toggle( 'is-active', t.dataset.tab === target ) );
+		document.querySelectorAll( '.q-tabpanel' ).forEach( ( p ) => p.classList.toggle( 'is-active', p.id === target ) );
+	};
+	tabs.forEach( ( t ) => t.addEventListener( 'click', ( e ) => {
+		e.preventDefault();
+		history.replaceState( null, '', '#' + t.dataset.tab );
+		show( t.dataset.tab );
+	} ) );
+	show( location.hash.slice( 1 ) );
+
+	// Picking a custom colour selects the "custom" option.
+	const custom = document.querySelector( '[data-accent-custom]' );
+	const customRadio = document.querySelector( '[data-accent-custom-radio]' );
+	if ( custom && customRadio ) {
+		custom.addEventListener( 'input', () => { customRadio.checked = true; } );
+	}
+} );
