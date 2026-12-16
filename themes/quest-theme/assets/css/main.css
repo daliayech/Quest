@@ -552,14 +552,11 @@ a { color: var(--q-accent); }
 .q-locked { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 40px 16px; }
 .q-locked__icon { font-size: 2.4rem; }
 @media (max-width: 600px) { .q-statbars li { grid-template-columns: 1fr 52px; } .q-statbars__bar { grid-column: 1 / -1; grid-row: 2; } .q-stats__xp { grid-template-columns: 1fr; } }
-<<<<<<< HEAD
 .q-fin__listhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-block-end: 12px; }
 .q-fin__listhead .q-panel__title { margin: 0; }
 .q-fin__filters { display: flex; }
 .q-fin .q-stat { background: var(--q-bg); }
 .q-ptabs .q-private { font-size: .8em; }
-=======
 /* Tabs share the full width of the profile box equally. */
 .q-ptabs { padding-inline: 0; gap: 0; }
 .q-ptabs .q-tabs__tab { flex: 1 0 auto; text-align: center; }
->>>>>>> step-4-profiles
