@@ -36,11 +36,13 @@ $place     = implode( ', ', array_filter( array( $city, $country ) ) );
 // The windows under the profile header, in order. The first one opens by default.
 $windows = array();
 if ( 'explorer' !== $role ) {
-	$windows['overview']  = __( 'Overview', 'quest-core' );
-	$windows['portfolio'] = __( 'Portfolio', 'quest-core' );
-	$windows['stats']     = __( 'Stats', 'quest-core' );
+	$windows['overview'] = __( 'Overview', 'quest-core' );
 }
 $windows['about'] = __( 'About', 'quest-core' );
+if ( 'explorer' !== $role ) {
+	$windows['stats']     = __( 'Stats', 'quest-core' );
+	$windows['portfolio'] = __( 'Portfolio', 'quest-core' );
+}
 if ( 'creator' === $role ) {
 	$windows['schedule'] = __( 'Schedule', 'quest-core' );
 	$windows['resume']       = __( 'Resume', 'quest-core' );
