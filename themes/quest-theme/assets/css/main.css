@@ -690,3 +690,9 @@ button.q-cal__day:focus-visible { outline: 2px solid var(--q-gold); outline-offs
 .q-daychoice--unavailable span::before { background: #ff6b81; }
 .q-daypanel__card textarea, .q-daypanel__card input[type="date"] { inline-size: 100%; padding: 10px 12px; border: 1px solid #3a3b60; border-radius: 10px; background: var(--q-bg); color: var(--q-text); font: inherit; }
 .q-daypanel__actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Bigger banner */
+.q-profile__banner { block-size: 290px; }
+.q-profile--showcase .q-profile__banner { block-size: 400px; }
+.q-profile--minimal .q-profile__banner { block-size: 170px; }
+@media (max-width: 640px) { .q-profile__banner { block-size: 180px; } }
