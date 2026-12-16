@@ -18,7 +18,6 @@ final class Quest_Accounts {
 			'quest_page_join'    => array( 'join', __( 'Join Quest', 'quest-core' ), '[quest_join]' ),
 			'quest_page_login'   => array( 'login', __( 'Log in', 'quest-core' ), '[quest_login]' ),
 			'quest_page_welcome' => array( 'welcome', __( 'Set up your profile', 'quest-core' ), '[quest_onboarding]' ),
-			'quest_page_profile' => array( 'profile', __( 'Edit profile', 'quest-core' ), '[quest_profile_edit]' ),
 		);
 	}
 

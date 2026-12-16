@@ -11,6 +11,7 @@ defined( 'ABSPATH' ) || exit;
 final class Quest_Profiles {
 
 	const QUERY_VAR = 'quest_member';
+	const EDIT_VAR  = 'quest_edit_profile';
 
 	const LAYOUTS = array( 'classic', 'showcase', 'minimal' );
 
@@ -21,7 +22,7 @@ final class Quest_Profiles {
 
 	public static function init(): void {
 		add_action( 'init', array( __CLASS__, 'rewrite' ) );
-		add_filter( 'query_vars', fn( $vars ) => array_merge( $vars, array( self::QUERY_VAR ) ) );
+		add_filter( 'query_vars', fn( $vars ) => array_merge( $vars, array( self::QUERY_VAR, self::EDIT_VAR ) ) );
 		add_filter( 'template_include', array( __CLASS__, 'template_include' ) );
 		add_filter( 'pre_get_document_title', array( __CLASS__, 'document_title' ) );
 		add_filter( 'pre_get_avatar_data', array( __CLASS__, 'avatar_data' ), 10, 2 );
@@ -35,6 +36,8 @@ final class Quest_Profiles {
 
 	public static function rewrite(): void {
 		add_rewrite_rule( '^u/([^/]+)/?$', 'index.php?' . self::QUERY_VAR . '=$matches[1]', 'top' );
+		// Edit profile has its own address, so it works without a WordPress page.
+		add_rewrite_rule( '^profile/edit/?$', 'index.php?' . self::EDIT_VAR . '=1', 'top' );
 	}
 
 	public static function profile_url( int $user_id ): string {
@@ -53,6 +56,10 @@ final class Quest_Profiles {
 	}
 
 	public static function template_include( string $template ): string {
+		if ( get_query_var( self::EDIT_VAR ) ) {
+			status_header( 200 );
+			return locate_template( 'quest/profile-edit.php' ) ?: QUEST_CORE_DIR . 'templates/profile-edit-page.php';
+		}
 		if ( ! get_query_var( self::QUERY_VAR ) ) {
 			return $template;
 		}
@@ -68,6 +75,9 @@ final class Quest_Profiles {
 	}
 
 	public static function document_title( string $title ): string {
+		if ( get_query_var( self::EDIT_VAR ) ) {
+			return __( 'Edit profile', 'quest-core' ) . ' · ' . get_bloginfo( 'name' );
+		}
 		$user = self::viewed_member();
 		return $user ? $user->display_name . ' · ' . get_bloginfo( 'name' ) : $title;
 	}
@@ -252,7 +262,7 @@ final class Quest_Profiles {
 	}
 
 	public static function edit_url( string $tab = '' ): string {
-		$url = Quest_Accounts::url( 'profile' );
+		$url = home_url( '/profile/edit/' );
 		return $tab ? $url . '#' . $tab : $url;
 	}
 
