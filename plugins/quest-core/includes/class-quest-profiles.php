@@ -350,15 +350,14 @@ final class Quest_Profiles {
 		$errors = array();
 
 		foreach ( array( 'avatar' => 'quest_avatar', 'banner' => 'quest_banner' ) as $field => $meta ) {
-			// "Remove" runs first, so a new upload in the same save wins over the tick.
-			if ( ! empty( $_POST[ 'remove_' . $field ] ) ) {
-				self::replace_attachment( $user_id, $meta, 0 );
-			}
+			// A good new upload wins over the "remove" tick; a rejected one keeps the current image.
 			$result = self::upload( $field, self::image_mimes() );
 			if ( is_wp_error( $result ) ) {
 				$errors[] = $result->get_error_message();
 			} elseif ( $result ) {
 				self::replace_attachment( $user_id, $meta, (int) $result );
+			} elseif ( ! empty( $_POST[ 'remove_' . $field ] ) ) {
+				self::replace_attachment( $user_id, $meta, 0 );
 			}
 		}
 

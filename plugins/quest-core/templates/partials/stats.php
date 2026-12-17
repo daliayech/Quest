@@ -145,7 +145,7 @@ $num      = 'number_format_i18n';
 	<!-- Badges -->
 	<section class="q-panel q-panel--wide">
 		<h3 class="q-panel__title"><?php esc_html_e( 'Badges', 'quest-core' ); ?> <span class="q-muted q-small"><?php echo esc_html( count( $held ) . ' / ' . $total ); ?></span></h3>
-		<p class="q-muted q-small"><?php esc_html_e( 'Lower steps share their ladder’s design with a Iron, Bronze, Silver, Gold, Platinum or Diamond ring. The top 3 steps of every ladder are unique: Epic, Legendary and Mythic. Badges for averages and ranks are lost if the value drops, and come back when you reach it again.', 'quest-core' ); ?></p>
+		<p class="q-muted q-small"><?php esc_html_e( 'Lower steps share their ladder’s design with an Iron, Bronze, Silver, Gold, Platinum or Diamond ring. The top 3 steps of every ladder are unique: Epic, Legendary and Mythic. Badges for averages and ranks are lost if the value drops, and come back when you reach it again.', 'quest-core' ); ?></p>
 		<?php
 		$first = true;
 		foreach ( Quest_Badges::groups() as $gkey => $glabel ) :

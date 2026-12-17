@@ -326,6 +326,7 @@ a { color: var(--q-accent); }
 .q-status--now { background: var(--q-ok-bg); color: var(--q-ok); }
 .q-status--soon { background: var(--q-warn-bg); color: var(--q-warn); }
 .q-status--booked { background: var(--q-bad-bg); color: var(--q-bad); }
+.q-status--off { background: var(--q-surface-2, var(--q-track)); color: var(--q-muted); }
 
 /* Calendar */
 .q-cal { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px 24px; }

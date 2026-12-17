@@ -151,68 +151,6 @@ get_header();
 		</div>
 	</section>
 
-	<!-- Portfolio window -->
-	<section id="portfolio" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><h2><?php esc_html_e( 'Portfolio', 'quest-core' ); ?></h2></header>
-		<div class="q-window__body">
-				<?php
-				$featured = (string) get_user_meta( $member_id, 'quest_portfolio_site', true );
-				if ( $featured ) :
-					$site      = Quest_Site_Preview::get( $featured );
-					$site_size = 'big';
-					include QUEST_CORE_DIR . 'templates/partials/site.php';
-				endif;
-				?>
-				<?php if ( $items ) : ?>
-					<div class="q-grid">
-						<?php foreach ( $items as $item ) :
-							$video   = (string) get_post_meta( $item->ID, 'quest_video', true );
-							$link    = (string) get_post_meta( $item->ID, 'quest_link', true );
-							$outside = (bool) get_post_meta( $item->ID, 'quest_outside', true );
-							$embed   = $video ? wp_oembed_get( $video ) : '';
-							?>
-							<article class="q-piece">
-								<div class="q-piece__media">
-									<?php if ( has_post_thumbnail( $item ) ) : ?>
-										<?php echo get_the_post_thumbnail( $item, 'large', array( 'loading' => 'lazy' ) ); ?>
-									<?php elseif ( $embed ) : ?>
-										<?php echo $embed; // phpcs:ignore WordPress.Security.EscapeOutput -- oEmbed HTML from allowed providers. ?>
-									<?php elseif ( $video ) : ?>
-										<a href="<?php echo esc_url( $video ); ?>" target="_blank" rel="nofollow noopener"><?php esc_html_e( 'Watch video', 'quest-core' ); ?></a>
-									<?php elseif ( $link ) :
-										$site      = Quest_Site_Preview::get( $link );
-										$site_size = 'card';
-										include QUEST_CORE_DIR . 'templates/partials/site.php';
-									endif; ?>
-								</div>
-								<h4 class="q-piece__title"><?php echo esc_html( get_the_title( $item ) ); ?></h4>
-								<?php if ( $outside ) : ?>
-									<span class="q-tag q-tag--quiet"><?php esc_html_e( 'Outside Quest', 'quest-core' ); ?></span>
-								<?php endif; ?>
-								<?php if ( $item->post_content ) : ?>
-									<p class="q-muted q-small"><?php echo esc_html( wp_trim_words( $item->post_content, 30 ) ); ?></p>
-								<?php endif; ?>
-								<?php if ( $link ) : ?>
-									<a class="q-small" href="<?php echo esc_url( $link ); ?>" target="_blank" rel="nofollow noopener"><?php esc_html_e( 'View project', 'quest-core' ); ?></a>
-								<?php endif; ?>
-							</article>
-						<?php endforeach; ?>
-					</div>
-				<?php elseif ( ! $featured ) : ?>
-					<p class="q-muted"><?php echo $is_owner ? esc_html__( 'Your portfolio is empty. Add your best work from Edit profile.', 'quest-core' ) : esc_html__( 'Nothing here yet.', 'quest-core' ); ?></p>
-				<?php endif; ?>
-		</div>
-	</section>
-	<?php endif; ?>
-
-	<?php if ( isset( $windows['stats'] ) ) : ?>
-	<!-- Stats window -->
-	<section id="stats" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><h2><?php esc_html_e( 'Stats', 'quest-core' ); ?></h2></header>
-		<div class="q-window__body">
-			<?php include QUEST_CORE_DIR . 'templates/partials/stats.php'; ?>
-		</div>
-	</section>
 	<?php endif; ?>
 
 	<!-- About window -->
@@ -301,6 +239,71 @@ get_header();
 			<?php endif; ?>
 		</div>
 	</section>
+
+	<?php if ( isset( $windows['stats'] ) ) : ?>
+	<!-- Stats window -->
+	<section id="stats" class="q-window q-tabpanel" role="tabpanel">
+		<header class="q-window__bar"><h2><?php esc_html_e( 'Stats', 'quest-core' ); ?></h2></header>
+		<div class="q-window__body">
+			<?php include QUEST_CORE_DIR . 'templates/partials/stats.php'; ?>
+		</div>
+	</section>
+	<?php endif; ?>
+
+	<?php if ( isset( $windows['portfolio'] ) ) : ?>
+	<!-- Portfolio window -->
+	<section id="portfolio" class="q-window q-tabpanel" role="tabpanel">
+		<header class="q-window__bar"><h2><?php esc_html_e( 'Portfolio', 'quest-core' ); ?></h2></header>
+		<div class="q-window__body">
+				<?php
+				$featured = (string) get_user_meta( $member_id, 'quest_portfolio_site', true );
+				if ( $featured ) :
+					$site      = Quest_Site_Preview::get( $featured );
+					$site_size = 'big';
+					include QUEST_CORE_DIR . 'templates/partials/site.php';
+				endif;
+				?>
+				<?php if ( $items ) : ?>
+					<div class="q-grid">
+						<?php foreach ( $items as $item ) :
+							$video   = (string) get_post_meta( $item->ID, 'quest_video', true );
+							$link    = (string) get_post_meta( $item->ID, 'quest_link', true );
+							$outside = (bool) get_post_meta( $item->ID, 'quest_outside', true );
+							$embed   = $video ? wp_oembed_get( $video ) : '';
+							?>
+							<article class="q-piece">
+								<div class="q-piece__media">
+									<?php if ( has_post_thumbnail( $item ) ) : ?>
+										<?php echo get_the_post_thumbnail( $item, 'large', array( 'loading' => 'lazy' ) ); ?>
+									<?php elseif ( $embed ) : ?>
+										<?php echo $embed; // phpcs:ignore WordPress.Security.EscapeOutput -- oEmbed HTML from allowed providers. ?>
+									<?php elseif ( $video ) : ?>
+										<a href="<?php echo esc_url( $video ); ?>" target="_blank" rel="nofollow noopener"><?php esc_html_e( 'Watch video', 'quest-core' ); ?></a>
+									<?php elseif ( $link ) :
+										$site      = Quest_Site_Preview::get( $link );
+										$site_size = 'card';
+										include QUEST_CORE_DIR . 'templates/partials/site.php';
+									endif; ?>
+								</div>
+								<h4 class="q-piece__title"><?php echo esc_html( get_the_title( $item ) ); ?></h4>
+								<?php if ( $outside ) : ?>
+									<span class="q-tag q-tag--quiet"><?php esc_html_e( 'Outside Quest', 'quest-core' ); ?></span>
+								<?php endif; ?>
+								<?php if ( $item->post_content ) : ?>
+									<p class="q-muted q-small"><?php echo esc_html( wp_trim_words( $item->post_content, 30 ) ); ?></p>
+								<?php endif; ?>
+								<?php if ( $link ) : ?>
+									<a class="q-small" href="<?php echo esc_url( $link ); ?>" target="_blank" rel="nofollow noopener"><?php esc_html_e( 'View project', 'quest-core' ); ?></a>
+								<?php endif; ?>
+							</article>
+						<?php endforeach; ?>
+					</div>
+				<?php elseif ( ! $featured ) : ?>
+					<p class="q-muted"><?php echo $is_owner ? esc_html__( 'Your portfolio is empty. Add your best work from Edit profile.', 'quest-core' ) : esc_html__( 'Nothing here yet.', 'quest-core' ); ?></p>
+				<?php endif; ?>
+		</div>
+	</section>
+	<?php endif; ?>
 
 	<?php if ( isset( $windows['schedule'] ) ) : ?>
 	<!-- Schedule window -->

@@ -248,6 +248,7 @@ final class Quest_Badges {
 	public static function bump( int $user_id, string $key, int $by = 1 ): int {
 		$value = self::count( $user_id, $key ) + $by;
 		update_user_meta( $user_id, 'quest_count_' . $key, max( 0, $value ) );
+		unset( self::$held_memo[ $user_id ] );
 		return $value;
 	}
 
@@ -255,6 +256,7 @@ final class Quest_Badges {
 	public static function set_max( int $user_id, string $key, int $value ): void {
 		if ( $value > self::count( $user_id, $key ) ) {
 			update_user_meta( $user_id, 'quest_count_' . $key, $value );
+			unset( self::$held_memo[ $user_id ] );
 		}
 	}
 
@@ -302,8 +304,11 @@ final class Quest_Badges {
 	 * Badge ids a member holds right now, rarest first.
 	 * Up-only counters never go down, so their badges stay; "current" ladders follow the value.
 	 */
+	/** @var array<int, string[]> held() results for this request; cleared when counters change. */
+	private static $held_memo = array();
+
 	public static function held( int $user_id ): array {
-		static $memo = array();
+		$memo = &self::$held_memo;
 		if ( isset( $memo[ $user_id ] ) ) {
 			return $memo[ $user_id ];
 		}
@@ -381,7 +386,10 @@ final class Quest_Badges {
 		$held   = self::held( $user_id );
 		$picked = get_user_meta( $user_id, 'quest_showcase_badges', true );
 		if ( is_array( $picked ) && $picked ) {
-			return array_slice( array_values( array_intersect( $picked, $held ) ), 0, self::SHOWCASE_MAX );
+			$still = array_values( array_intersect( $picked, $held ) );
+			if ( $still ) {
+				return array_slice( $still, 0, self::SHOWCASE_MAX );
+			}
 		}
 		return array_slice( $held, 0, self::SHOWCASE_MAX );
 	}

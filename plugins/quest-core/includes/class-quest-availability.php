@@ -51,7 +51,7 @@ final class Quest_Availability {
 		global $wpdb;
 		$table = self::table();
 		return $wpdb->get_results( $wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			"SELECT id, start_date, end_date, status, note, note_public FROM {$table} WHERE user_id = %d AND end_date >= %s ORDER BY id ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			"SELECT id, start_date, end_date, status, note, note_public FROM {$table} WHERE user_id = %d AND end_date >= %s ORDER BY created_at ASC, id ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$user_id,
 			self::today()
 		) );
@@ -225,8 +225,10 @@ final class Quest_Availability {
 	 */
 	public static function badge( int $user_id ): array {
 		$days = self::days( $user_id, self::today(), self::LOOKAHEAD_DAYS );
-		$i    = 0;
+		$i      = 0;
+		$booked = false;
 		foreach ( $days as $date => $status ) {
+			$booked = $booked || 'booked' === $status;
 			if ( 'available' === $status ) {
 				if ( 0 === $i ) {
 					return array( 'key' => 'now', 'label' => __( 'Available', 'quest-core' ) );
@@ -236,6 +238,9 @@ final class Quest_Availability {
 			}
 			$i++;
 		}
-		return array( 'key' => 'booked', 'label' => __( 'Fully booked', 'quest-core' ) );
+		if ( $booked ) {
+			return array( 'key' => 'booked', 'label' => __( 'Fully booked', 'quest-core' ) );
+		}
+		return array( 'key' => 'off', 'label' => __( 'Not taking work', 'quest-core' ) );
 	}
 }

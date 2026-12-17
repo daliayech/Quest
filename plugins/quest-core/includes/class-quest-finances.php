@@ -129,7 +129,7 @@ final class Quest_Finances {
 		if ( ! isset( self::statuses()[ $status ] ) ) {
 			return false;
 		}
-		return (bool) $wpdb->update( self::table(), array( 'status' => $status ), array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return false !== $wpdb->update( self::table(), array( 'status' => $status ), array( 'id' => $id ) ); // 0 rows changed = already that status // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -230,7 +230,9 @@ final class Quest_Finances {
 		foreach ( $rows as $r ) {
 			$amount = (int) $r->amount;
 			$coins  = (int) $r->coins;
-			$t['count'] += (int) $r->n;
+			if ( in_array( $r->status, array( 'completed', 'pending' ), true ) ) {
+				$t['count'] += (int) $r->n; // failed / refunded rows aren't counted
+			}
 			if ( 'pending' === $r->status ) {
 				$t['pending']   += abs( $amount );
 				$t['pending_n'] += (int) $r->n;
