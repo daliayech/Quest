@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'QUEST_THEME_VERSION', '0.5.10' );
+define( 'QUEST_THEME_VERSION', '0.9.8' );
 
 add_action( 'after_setup_theme', function () {
 	load_theme_textdomain( 'quest-theme', get_template_directory() . '/languages' );
@@ -20,11 +20,28 @@ add_action( 'after_setup_theme', function () {
 	) );
 } );
 
+// Let the browser connect to Google Fonts early.
+add_filter( 'wp_resource_hints', function ( $urls, $relation ) {
+	if ( 'preconnect' === $relation ) {
+		$urls[] = 'https://fonts.googleapis.com';
+		$urls[] = array( 'href' => 'https://fonts.gstatic.com', 'crossorigin' => 'anonymous' );
+	}
+	return $urls;
+}, 10, 2 );
+
 add_action( 'wp_enqueue_scripts', function () {
 	$uri = get_template_directory_uri();
 
 	// main.css uses logical properties (margin-inline-start, etc.),
 	// so the layout flips by itself for Arabic (right to left).
-	wp_enqueue_style( 'quest-main', $uri . '/assets/css/main.css', array(), QUEST_THEME_VERSION );
+	// Fonts: Saira Semi Expanded (headings), Saira (text), JetBrains Mono (numbers).
+	// Readex Pro and IBM Plex Sans Arabic cover Arabic letters, which the Latin fonts don't have.
+	wp_enqueue_style(
+		'quest-fonts',
+		'https://fonts.googleapis.com/css2?family=Saira+Semi+Expanded:wght@500;600;700;800;900&family=Saira:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap',
+		array(),
+		null
+	);
+	wp_enqueue_style( 'quest-main', $uri . '/assets/css/main.css', array( 'quest-fonts' ), QUEST_THEME_VERSION );
 	wp_enqueue_script( 'quest-main', $uri . '/assets/js/main.js', array(), QUEST_THEME_VERSION, array( 'in_footer' => true ) );
 } );

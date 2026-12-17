@@ -7,11 +7,14 @@ defined( 'ABSPATH' ) || exit;
 $prog     = Quest_Rewards::progress( $member_id );
 $stats    = Quest_Rewards::stats( $member_id, $role );
 $counters = Quest_Rewards::counters( $member_id, $role );
-$titles   = Quest_Rewards::titles( $role );
 $current  = Quest_Profiles::title( $member_id );
 $rank     = 'creator' === $role ? Quest_Rewards::rank_progress( $member_id ) : null;
-$earned   = Quest_Rewards::earned_badges( $member_id );
-$badges   = array_filter( Quest_Rewards::badges(), fn( $b ) => in_array( $role, $b['roles'], true ) );
+$held     = Quest_Badges::held( $member_id );
+$warnings = Quest_Badges::warnings( $member_id );
+$ladders  = Quest_Badges::ladders_for( $role );
+$total    = array_sum( array_map( fn( $l ) => count( $l['steps'] ), $ladders ) );
+$show_b   = Quest_Badges::showcase_badges( $member_id );
+$show_t   = Quest_Badges::showcase_title_id( $member_id );
 $rated    = array_sum( array_column( $stats, 'count' ) ) > 0;
 $num      = 'number_format_i18n';
 ?>
@@ -68,38 +71,117 @@ $num      = 'number_format_i18n';
 		<?php endif; ?>
 	</section>
 
-	<!-- Badges -->
-	<section class="q-panel q-panel--wide">
-		<h3 class="q-panel__title">
-			<?php esc_html_e( 'Badges', 'quest-core' ); ?>
-			<span class="q-muted q-small"><?php echo esc_html( count( array_intersect( array_keys( $badges ), $earned ) ) . ' / ' . count( $badges ) ); ?></span>
-		</h3>
-		<ul class="q-badges">
-			<?php foreach ( $badges as $key => $reward ) :
-				$has = in_array( $key, $earned, true );
-				?>
-				<li class="q-badge<?php echo $has ? ' is-earned' : ''; ?>" title="<?php echo esc_attr( $reward['how'] ); ?>">
-					<span class="q-badge__icon" aria-hidden="true"><?php echo esc_html( $reward['icon'] ); ?></span>
-					<strong class="q-badge__name"><?php echo esc_html( $reward['name'] ); ?></strong>
-					<span class="q-badge__how"><?php echo $has ? esc_html__( 'Unlocked', 'quest-core' ) : esc_html( $reward['how'] ); ?></span>
+	<?php if ( $warnings ) : ?>
+	<!-- Warnings -->
+	<section class="q-panel q-panel--wide q-warnbox">
+		<h3 class="q-panel__title"><?php esc_html_e( 'Needs work', 'quest-core' ); ?></h3>
+		<ul class="q-warnlist">
+			<?php foreach ( $warnings as $w ) : ?>
+				<li>
+					<?php echo Quest_Badges::warning_art( $w, 48 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+					<div>
+						<strong><?php echo esc_html( $w['name'] ); ?></strong>
+						<span class="q-muted q-small"><?php /* translators: 1: stat, 2: average */ echo esc_html( sprintf( __( '%1$s average is %2$s/20. This badge shows on the profile until it climbs back to 12/20.', 'quest-core' ), $w['stat'], number_format_i18n( $w['avg'], 1 ) ) ); ?></span>
+					</div>
 				</li>
 			<?php endforeach; ?>
 		</ul>
 	</section>
+	<?php endif; ?>
+
+	<?php if ( $is_owner && $held ) : ?>
+	<!-- Showcase picker -->
+	<section class="q-panel q-panel--wide q-showcase">
+		<h3 class="q-panel__title"><?php esc_html_e( 'Your showcase', 'quest-core' ); ?></h3>
+		<p class="q-muted q-small"><?php esc_html_e( 'Pick 1 title to show under your name and up to 5 badges to show next to your level.', 'quest-core' ); ?></p>
+		<form method="post" class="q-showcase__form" data-max="<?php echo esc_attr( (string) Quest_Badges::SHOWCASE_MAX ); ?>">
+			<input type="hidden" name="quest_action" value="profile_showcase">
+			<?php wp_nonce_field( 'quest_profile_showcase', '_quest_nonce' ); ?>
+			<label class="q-field">
+				<span><?php esc_html_e( 'Title', 'quest-core' ); ?></span>
+				<select name="showcase_title">
+					<?php foreach ( $held as $bid ) :
+						$b = Quest_Badges::badge( $bid );
+						?>
+						<option value="<?php echo esc_attr( $bid ); ?>"<?php selected( $show_t, $bid ); ?>><?php echo esc_html( $b['name'] . ' (' . $b['rarity'] . ')' ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</label>
+			<p class="q-showcase__count q-small"><?php esc_html_e( 'Badges', 'quest-core' ); ?> <strong class="js-showcase-count"><?php echo esc_html( (string) count( $show_b ) ); ?></strong>/<?php echo esc_html( (string) Quest_Badges::SHOWCASE_MAX ); ?></p>
+			<ul class="q-pickgrid">
+				<?php foreach ( $held as $bid ) :
+					$b = Quest_Badges::badge( $bid );
+					?>
+					<li>
+						<label class="q-pick">
+							<input type="checkbox" name="showcase_badges[]" value="<?php echo esc_attr( $bid ); ?>"<?php checked( in_array( $bid, $show_b, true ) ); ?>>
+							<?php echo Quest_Badges::art( $bid, 52 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+							<span><?php echo esc_html( $b['name'] ); ?></span>
+						</label>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+			<button class="q-btn"><?php esc_html_e( 'Save showcase', 'quest-core' ); ?></button>
+		</form>
+	</section>
+	<?php endif; ?>
 
 	<!-- Titles -->
-	<section class="q-panel">
-		<h3 class="q-panel__title"><?php esc_html_e( 'Titles', 'quest-core' ); ?></h3>
-		<ol class="q-ladder">
-			<?php foreach ( $titles as $min => $name ) :
-				$state = $prog['level'] >= $min ? ( $name === $current ? 'is-current' : 'is-earned' ) : '';
-				?>
-				<li class="<?php echo esc_attr( $state ); ?>">
-					<span class="q-ladder__name"><?php echo esc_html( $name ); ?></span>
-					<span class="q-ladder__req"><?php /* translators: %d: level */ echo esc_html( sprintf( __( 'Level %d', 'quest-core' ), $min ) ); ?></span>
-				</li>
-			<?php endforeach; ?>
-		</ol>
+	<section class="q-panel q-panel--wide">
+		<h3 class="q-panel__title"><?php esc_html_e( 'Titles', 'quest-core' ); ?> <span class="q-muted q-small"><?php echo esc_html( count( $held ) . ' / ' . $total ); ?></span></h3>
+		<?php if ( $held ) : ?>
+			<ul class="q-titlechips">
+				<?php foreach ( $held as $bid ) :
+					$b = Quest_Badges::badge( $bid );
+					?>
+					<li class="q-titlechip q-titlechip--<?php echo esc_attr( sanitize_html_class( strtolower( $b['rarity'] ) ) ); ?> q-tier q-tier--<?php echo esc_attr( Quest_Badges::title_tier( $bid ) ); ?><?php echo $bid === $show_t ? ' is-current' : ''; ?>" title="<?php echo esc_attr( $b['req'] ); ?>"><span class="q-tiertext"><?php echo esc_html( $b['name'] ); ?></span></li>
+				<?php endforeach; ?>
+			</ul>
+		<?php else : ?>
+			<p class="q-muted q-small"><?php esc_html_e( 'Every badge below comes with a title of the same name. Earn one to unlock it.', 'quest-core' ); ?></p>
+		<?php endif; ?>
+	</section>
+
+	<!-- Badges -->
+	<section class="q-panel q-panel--wide">
+		<h3 class="q-panel__title"><?php esc_html_e( 'Badges', 'quest-core' ); ?> <span class="q-muted q-small"><?php echo esc_html( count( $held ) . ' / ' . $total ); ?></span></h3>
+		<p class="q-muted q-small"><?php esc_html_e( 'Lower steps share their ladder’s design with a Iron, Bronze, Silver, Gold, Platinum or Diamond ring. The top 3 steps of every ladder are unique: Epic, Legendary and Mythic. Badges for averages and ranks are lost if the value drops, and come back when you reach it again.', 'quest-core' ); ?></p>
+		<?php
+		$first = true;
+		foreach ( Quest_Badges::groups() as $gkey => $glabel ) :
+			$group = array_filter( $ladders, fn( $l ) => $l['group'] === $gkey );
+			if ( ! $group ) {
+				continue;
+			}
+			$g_total = array_sum( array_map( fn( $l ) => count( $l['steps'] ), $group ) );
+			$g_held  = count( array_filter( $held, fn( $id ) => isset( $group[ strtok( $id, ':' ) ] ) ) );
+			?>
+			<details class="q-bgroup"<?php echo $first ? ' open' : ''; ?>>
+				<summary><span><?php echo esc_html( $glabel ); ?></span> <span class="q-muted q-small"><?php echo esc_html( $g_held . ' / ' . $g_total ); ?></span></summary>
+				<?php foreach ( $group as $lkey => $ladder ) : ?>
+					<div class="q-bladder">
+						<h4 class="q-bladder__name"><?php echo esc_html( $ladder['label'] ); ?><?php if ( $ladder['drops'] ) : ?> <span class="q-drop" title="<?php esc_attr_e( 'Lost if the value drops', 'quest-core' ); ?>">↕</span><?php endif; ?></h4>
+						<ul class="q-bsteps">
+							<?php foreach ( $ladder['steps'] as $i => $step ) :
+								$bid = "$lkey:$i";
+								$b   = Quest_Badges::badge( $bid );
+								$has = in_array( $bid, $held, true );
+								?>
+								<li class="q-bstep<?php echo $has ? ' is-earned' : ''; ?>">
+									<?php echo Quest_Badges::art( $bid, 64, $has ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+									<strong><?php echo esc_html( $b['name'] ); ?></strong>
+									<span><?php echo esc_html( $b['req'] ); ?></span>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+					</div>
+				<?php endforeach; ?>
+			</details>
+			<?php
+			$first = false;
+		endforeach;
+		?>
+		<p class="q-muted q-small q-credit"><?php echo wp_kses( __( 'Badge icons by <a href="https://game-icons.net" rel="noopener" target="_blank">game-icons.net</a> (CC BY 3.0).', 'quest-core' ), array( 'a' => array( 'href' => true, 'rel' => true, 'target' => true ) ) ); ?></p>
 	</section>
 
 	<?php if ( $rank ) : ?>

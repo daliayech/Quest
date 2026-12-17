@@ -26,6 +26,7 @@ final class Quest_Core {
 		Quest_Portfolio::init();
 		Quest_Profiles::init();
 		Quest_Finances::init();
+		Quest_Badges::init();
 	}
 
 	public function load_textdomain(): void {
@@ -42,6 +43,7 @@ final class Quest_Core {
 		Quest_Profiles::rewrite();
 		Quest_Finances::install();
 		Quest_Finances::rewrite();
+		Quest_Badges::install();
 		flush_rewrite_rules( false );
 		update_option( 'quest_core_version', QUEST_CORE_VERSION );
 	}
@@ -58,5 +60,6 @@ final class Quest_Core {
 
 	public static function deactivate(): void {
 		// Roles and data are kept on deactivation so nothing is lost.
+		wp_clear_scheduled_hook( 'quest_daily' );
 	}
 }

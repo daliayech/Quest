@@ -145,6 +145,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	if ( ! panel ) {
 		return;
 	}
+	// Live at the end of <body> so no tab window (cut corners clip their contents) can cut the pop-up off.
+	document.body.appendChild( panel );
 	const form = panel.querySelector( 'form' );
 	const title = panel.querySelector( '[data-daypanel-title]' );
 	const from = panel.querySelector( '[data-daypanel-from]' );
@@ -200,3 +202,229 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		}
 	} );
 } );
+
+// Showcase picker: at most N badges.
+document.querySelectorAll('.q-showcase__form').forEach(function (form) {
+	var max = parseInt(form.dataset.max, 10) || 5;
+	var count = form.querySelector('.js-showcase-count');
+	function update(e) {
+		var boxes = form.querySelectorAll('input[name="showcase_badges[]"]');
+		var on = Array.prototype.filter.call(boxes, function (b) { return b.checked; });
+		if (on.length > max && e && e.target) { e.target.checked = false; on.pop(); }
+		if (count) { count.textContent = String(Math.min(on.length, max)); }
+		form.classList.toggle('is-full', on.length >= max);
+	}
+	form.addEventListener('change', update);
+	update();
+});
+
+// Theme switch (white by default, dark on request) and UI sounds with a mute button.
+( () => {
+	const root = document.documentElement;
+	const store = ( key, value ) => { try { localStorage.setItem( key, value ); } catch ( e ) {} };
+	let ctx = null;
+	const soundOn = () => root.getAttribute( 'data-sound' ) !== 'off';
+	const audio = () => {
+		if ( ! ctx ) {
+			try { ctx = new ( window.AudioContext || window.webkitAudioContext )(); } catch ( e ) { ctx = null; }
+		}
+		return ctx;
+	};
+	const tone = ( freq, dur, type, at, vol ) => {
+		if ( ! soundOn() ) {
+			return; // Muted: don't even create the audio context.
+		}
+		const c = audio();
+		if ( ! c ) {
+			return;
+		}
+		const t = c.currentTime + ( at || 0 );
+		const o = c.createOscillator();
+		const g = c.createGain();
+		o.type = type || 'square';
+		o.frequency.setValueAtTime( freq, t );
+		g.gain.setValueAtTime( vol || 0.03, t );
+		g.gain.exponentialRampToValueAtTime( 0.0001, t + dur );
+		o.connect( g );
+		g.connect( c.destination );
+		o.start( t );
+		o.stop( t + dur );
+	};
+	const Sound = {
+		blip: () => { tone( 1320, 0.05, 'square', 0, 0.022 ); tone( 1980, 0.04, 'sine', 0.03, 0.018 ); },
+		// Retro coin pickup: a short note jumping up to a ringing higher one.
+		coin: () => { tone( 987.8, 0.07, 'square', 0, 0.02 ); tone( 1318.5, 0.32, 'square', 0.065, 0.02 ); },
+		// Opening a section: a soft two-note glass "tick" (sine tones, gentle attack, filtered), not a sweep.
+		whoosh: () => {
+			if ( ! soundOn() ) {
+				return;
+			}
+			const c = audio();
+			if ( ! c ) {
+				return;
+			}
+			if ( c.state === 'suspended' ) {
+				c.resume();
+			}
+			const t = c.currentTime;
+			const filter = c.createBiquadFilter();
+			filter.type = 'lowpass';
+			filter.frequency.setValueAtTime( 3200, t );
+			filter.connect( c.destination );
+			[ [ 880, 0 ], [ 1318.5, 0.06 ] ].forEach( ( [ freq, at ] ) => {
+				[ 0, 4 ].forEach( ( detune ) => {
+					const o = c.createOscillator();
+					const g = c.createGain();
+					o.type = 'sine';
+					o.frequency.setValueAtTime( freq, t + at );
+					o.detune.setValueAtTime( detune, t + at );
+					g.gain.setValueAtTime( 0.0001, t + at );
+					g.gain.linearRampToValueAtTime( 0.03, t + at + 0.012 );
+					g.gain.exponentialRampToValueAtTime( 0.0001, t + at + 0.32 );
+					o.connect( g );
+					g.connect( filter );
+					o.start( t + at );
+					o.stop( t + at + 0.34 );
+				} );
+			} );
+		},
+		chime: () => { [ 523, 659, 784, 1047, 1319 ].forEach( ( f, i ) => tone( f, 0.4, 'triangle', i * 0.09, 0.045 ) ); },
+	};
+	window.QuestSound = Sound; // Other scripts (level-up later) can play sounds too.
+
+	document.addEventListener( 'DOMContentLoaded', () => {
+		const themeBtn = document.querySelector( '[data-theme-toggle]' );
+		const soundBtn = document.querySelector( '[data-sound-toggle]' );
+		const sync = () => {
+			if ( themeBtn ) {
+				themeBtn.setAttribute( 'aria-pressed', String( root.getAttribute( 'data-theme' ) === 'dark' ) );
+			}
+			if ( soundBtn ) {
+				soundBtn.setAttribute( 'aria-pressed', String( soundOn() ) );
+			}
+		};
+		sync();
+		if ( themeBtn ) {
+			themeBtn.addEventListener( 'click', () => {
+				const dark = root.getAttribute( 'data-theme' ) !== 'dark';
+				if ( dark ) {
+					root.setAttribute( 'data-theme', 'dark' );
+				} else {
+					root.removeAttribute( 'data-theme' );
+				}
+				store( 'quest-theme', dark ? 'dark' : 'light' );
+				sync();
+			} );
+		}
+		if ( soundBtn ) {
+			soundBtn.addEventListener( 'click', () => {
+				const on = ! soundOn();
+				if ( on ) {
+					root.removeAttribute( 'data-sound' );
+				} else {
+					root.setAttribute( 'data-sound', 'off' );
+				}
+				store( 'quest-sound', on ? 'on' : 'off' );
+				sync();
+			} );
+		}
+
+		// Sounds: a coin pickup when a tab opens, a blip on buttons and calendar days.
+		document.addEventListener( 'click', ( e ) => {
+			const el = e.target.closest( 'a, button, [role="tab"], .q-cal__day' );
+			if ( ! el ) {
+				return;
+			}
+			if ( el.matches( '.q-tabs__tab, [role="tab"]' ) ) {
+				Sound.coin(); // Tabs (Overview, About...): the coin pickup the user asked for.
+			} else if ( el.matches( '.q-btn, button, .q-cal__day, .q-ibtn' ) ) {
+				Sound.blip();
+			}
+		} );
+	} );
+} )();
+
+/* Badge tooltips: hover or focus a badge to see its name and how it is earned.
+   One floating box on <body>, so panels with cut corners can't clip it. */
+( function () {
+	var box = null;
+	var current = null;
+	function show( el ) {
+		if ( current && current !== el ) {
+			current.removeAttribute( 'aria-describedby' );
+		}
+		current = el;
+		if ( ! box ) {
+			box = document.createElement( 'div' );
+			box.className = 'q-tipbox';
+			box.setAttribute( 'role', 'tooltip' );
+			box.id = 'q-tipbox';
+			document.body.appendChild( box );
+		}
+		box.textContent = '';
+		var name = document.createElement( 'strong' );
+		name.textContent = el.getAttribute( 'data-tip-name' ) || '';
+		var kind = document.createElement( 'span' );
+		kind.className = 'q-tipbox__kind';
+		kind.textContent = el.getAttribute( 'data-tip-kind' ) || '';
+		var how = document.createElement( 'span' );
+		how.textContent = el.getAttribute( 'data-tip' ) || '';
+		box.appendChild( name );
+		box.appendChild( kind );
+		box.appendChild( how );
+		el.setAttribute( 'aria-describedby', 'q-tipbox' );
+		box.classList.add( 'is-on' );
+		var r = el.getBoundingClientRect();
+		var b = box.getBoundingClientRect();
+		var left = Math.min( Math.max( 8, r.left + r.width / 2 - b.width / 2 ), window.innerWidth - b.width - 8 );
+		var top = r.top - b.height - 10;
+		if ( top < 8 ) {
+			top = r.bottom + 10;
+		}
+		box.style.left = left + 'px';
+		box.style.top = top + 'px';
+	}
+	function hide( el ) {
+		if ( el && el !== current ) {
+			return; // another badge's tip is showing; leave it
+		}
+		if ( box ) {
+			box.classList.remove( 'is-on' );
+		}
+		var target = el || current;
+		if ( target ) {
+			target.removeAttribute( 'aria-describedby' );
+		}
+		if ( ! el || el === current ) {
+			current = null;
+		}
+	}
+	document.addEventListener( 'mouseover', function ( e ) {
+		var el = e.target.closest && e.target.closest( '.q-btip' );
+		if ( el ) {
+			show( el );
+		}
+	} );
+	document.addEventListener( 'mouseout', function ( e ) {
+		var el = e.target.closest && e.target.closest( '.q-btip' );
+		if ( el && ! el.contains( e.relatedTarget ) ) {
+			hide( el );
+		}
+	} );
+	document.addEventListener( 'focusin', function ( e ) {
+		if ( e.target.classList && e.target.classList.contains( 'q-btip' ) ) {
+			show( e.target );
+		}
+	} );
+	document.addEventListener( 'focusout', function ( e ) {
+		if ( e.target.classList && e.target.classList.contains( 'q-btip' ) ) {
+			hide( e.target );
+		}
+	} );
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( 'Escape' === e.key ) {
+			hide( null );
+		}
+	} );
+	window.addEventListener( 'scroll', function () { hide( null ); }, { passive: true } );
+}() );

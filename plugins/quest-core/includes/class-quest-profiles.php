@@ -141,15 +141,9 @@ final class Quest_Profiles {
 		return Quest_Rewards::ranks()[ $border ]['label'] ?? '';
 	}
 
-	/** The title shown under the name. Unlockable titles come with rewards (step 7). */
-	/** The title shown under the name: one the member picked, or the best one for their level. */
+	/** The title shown under the name: the one the member showcases, or their rarest. */
 	public static function title( int $user_id ): string {
-		$title = (string) get_user_meta( $user_id, 'quest_title', true );
-		if ( '' !== $title ) {
-			return $title;
-		}
-		$role = Quest_Accounts::role_of( $user_id );
-		return 'explorer' === $role ? __( 'Explorer', 'quest-core' ) : Quest_Rewards::title_for( $role, self::level( $user_id ) );
+		return Quest_Badges::display_title( $user_id );
 	}
 
 	public static function layout( int $user_id ): string {
@@ -287,6 +281,7 @@ final class Quest_Profiles {
 			'portfolio_add'        => 'add_portfolio',
 			'portfolio_site'       => 'save_portfolio_site',
 			'portfolio_delete'     => 'delete_portfolio',
+			'profile_showcase'     => 'save_showcase',
 		);
 		if ( ! isset( $actions[ $action ] ) ) {
 			return;
@@ -549,5 +544,14 @@ final class Quest_Profiles {
 		Quest_Portfolio::delete( $user_id, absint( $_POST['id'] ?? 0 ) );
 		self::notice( 'success', __( 'Removed from your portfolio.', 'quest-core' ) );
 		return 'portfolio';
+	}
+
+	/** Showcase picker on the Stats tab: 1 title and up to 5 badges. */
+	private static function save_showcase( int $user_id ): string {
+		$title  = sanitize_text_field( wp_unslash( $_POST['showcase_title'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		$badges = array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['showcase_badges'] ?? array() ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		Quest_Badges::save_showcase( $user_id, $title, $badges );
+		self::notice( 'success', __( 'Showcase saved.', 'quest-core' ) );
+		return 'profile:stats';
 	}
 }
