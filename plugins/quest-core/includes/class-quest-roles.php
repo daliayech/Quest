@@ -30,7 +30,7 @@ final class Quest_Roles {
 
 		return array(
 			self::CREATOR  => $social + array(
-				'upload_files'           => true,
+				'quest_upload'           => true, // our own profile uploads only, not the WordPress media library
 				'quest_post'             => true,
 				'quest_create_solo'      => true,
 				'quest_join_coop'        => true,
@@ -43,7 +43,7 @@ final class Quest_Roles {
 				'quest_buy_boost'        => true,
 			),
 			self::COMPANY  => $social + array(
-				'upload_files'           => true,
+				'quest_upload'           => true, // our own profile uploads only, not the WordPress media library
 				'quest_post'             => true,
 				'quest_create_coop'      => true,
 				'quest_create_open'      => true,
@@ -55,7 +55,7 @@ final class Quest_Roles {
 			),
 			// Explorers browse and engage; no stats, leaderboards or quests.
 			// Their Solo reviews need a verified phone number (checked when reviews are built).
-			self::EXPLORER => $social + array( 'upload_files' => true ),
+			self::EXPLORER => $social + array( 'quest_upload' => true ), // profile picture and banner
 		);
 	}
 

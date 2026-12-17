@@ -64,6 +64,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				return;
 			}
 			const field = input.closest( '.q-field' );
+			if ( ! field ) {
+				return;
+			}
 			let img = field.querySelector( 'img.q-thumb' );
 			if ( ! img ) {
 				img = document.createElement( 'img' );

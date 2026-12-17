@@ -126,7 +126,15 @@ if ( $t['pending_n'] ) {
 					</nav>
 				<?php endif; ?>
 			<?php else : ?>
-				<p class="q-muted"><?php echo $t['count'] || $f['type'] || $f['status'] ? esc_html__( 'No transactions match these filters.', 'quest-core' ) : esc_html__( 'No transactions yet. Quest payments, payouts, coins and boosts will all show up here.', 'quest-core' ); ?></p>
+				<p class="q-muted"><?php
+				if ( $t['count'] || $f['type'] || $f['status'] ) {
+					esc_html_e( 'No transactions match these filters.', 'quest-core' );
+				} elseif ( 'all' !== $f['period'] ) {
+					esc_html_e( 'No transactions in this period. Try "All time".', 'quest-core' );
+				} else {
+					esc_html_e( 'No transactions yet. Quest payments, payouts, coins and boosts will all show up here.', 'quest-core' );
+				}
+				?></p>
 			<?php endif; ?>
 		</div>
 	</section>

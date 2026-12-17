@@ -312,7 +312,7 @@ final class Quest_Profiles {
 		if ( empty( $_FILES[ $field ]['name'] ) ) {
 			return 0;
 		}
-		if ( ! current_user_can( 'upload_files' ) ) {
+		if ( ! current_user_can( 'quest_upload' ) ) {
 			return new WP_Error( 'quest_upload', __( 'You can\'t upload files.', 'quest-core' ) );
 		}
 		$size = (int) ( $_FILES[ $field ]['size'] ?? 0 );
@@ -501,7 +501,7 @@ final class Quest_Profiles {
 			Quest_Site_Preview::get( $link, true ); // Read the website now so the profile loads fast.
 		}
 
-		Quest_Portfolio::create( $user_id, array(
+		$created = Quest_Portfolio::create( $user_id, array(
 			'title'   => $title,
 			'text'    => sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ),
 			'image'   => (int) $image,
@@ -509,6 +509,14 @@ final class Quest_Profiles {
 			'link'    => $link,
 			'outside' => ! empty( $_POST['outside'] ),
 		) );
+		if ( ! $created ) {
+			if ( $image ) {
+				wp_delete_attachment( (int) $image, true ); // Don't leave the upload lying around.
+			}
+			/* translators: %d: maximum number of portfolio pieces */
+			self::notice( 'error', sprintf( __( 'This piece wasn\'t added. Your portfolio is full (%d pieces): remove one first.', 'quest-core' ), Quest_Portfolio::MAX_ITEMS ) );
+			return 'portfolio';
+		}
 		self::notice( 'success', __( 'Added to your portfolio.', 'quest-core' ) );
 		return 'portfolio';
 	}
