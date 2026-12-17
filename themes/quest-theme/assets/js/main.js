@@ -348,7 +348,12 @@ document.querySelectorAll('.q-showcase__form').forEach(function (form) {
    One floating box on <body>, so panels with cut corners can't clip it. */
 ( function () {
 	var box = null;
+	var current = null;
 	function show( el ) {
+		if ( current && current !== el ) {
+			current.removeAttribute( 'aria-describedby' );
+		}
+		current = el;
 		if ( ! box ) {
 			box = document.createElement( 'div' );
 			box.className = 'q-tipbox';
@@ -383,8 +388,12 @@ document.querySelectorAll('.q-showcase__form').forEach(function (form) {
 		if ( box ) {
 			box.classList.remove( 'is-on' );
 		}
-		if ( el ) {
-			el.removeAttribute( 'aria-describedby' );
+		var target = el || current;
+		if ( target ) {
+			target.removeAttribute( 'aria-describedby' );
+		}
+		if ( ! el || el === current ) {
+			current = null;
 		}
 	}
 	document.addEventListener( 'mouseover', function ( e ) {

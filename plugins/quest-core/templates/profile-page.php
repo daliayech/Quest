@@ -78,7 +78,7 @@ get_header();
 				</div>
 				<?php if ( 'explorer' !== $role ) : ?>
 					<?php /* translators: %d: level number */ ?>
-					<span class="q-lvl q-lvl--tag" title="<?php echo esc_attr( sprintf( __( 'Level %d', 'quest-core' ), $level ) ); ?>"><?php /* translators: short for "level" */ esc_html_e( 'LV', 'quest-core' ); ?> <?php echo esc_html( (string) $level ); ?></span>
+					<span class="q-lvl q-lvl--tag"><span class="screen-reader-text"><?php echo esc_html( sprintf( __( 'Level %d', 'quest-core' ), $level ) ); ?></span><span aria-hidden="true"><?php /* translators: short for "level" */ esc_html_e( 'LV', 'quest-core' ); ?> <?php echo esc_html( (string) $level ); ?></span></span>
 				<?php endif; ?>
 			</div>
 

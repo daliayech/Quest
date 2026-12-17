@@ -451,11 +451,12 @@ final class Quest_Badges {
 	/** Wraps badge art so hovering or focusing it shows its name and how it is earned (see main.js). */
 	private static function tip( string $svg, string $name, string $how, string $kind ): string {
 		return sprintf(
-			'<span class="q-btip" tabindex="0" data-tip-name="%1$s" data-tip="%2$s" data-tip-kind="%3$s">%4$s</span>',
+			'<span class="q-btip" tabindex="0" role="img" aria-label="%5$s" data-tip-name="%1$s" data-tip="%2$s" data-tip-kind="%3$s">%4$s</span>',
 			esc_attr( $name ),
 			esc_attr( $how ),
 			esc_attr( $kind ),
-			$svg
+			$svg,
+			esc_attr( $name . ' (' . $kind . '). ' . $how )
 		);
 	}
 
