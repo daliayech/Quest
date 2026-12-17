@@ -7,7 +7,7 @@
 	--q-soft: #ecebf6;
 	--q-text: #000000;
 	--q-muted: #2e2c44;
-	--q-line: #a5a2bd;
+	--q-line: #6b6788;
 	--q-line-strong: #6b6788;
 	--q-track: #cfcce2;
 	--q-accent: #6f00b4;
@@ -1052,7 +1052,7 @@ html[data-theme="dark"] body::before { background-image: linear-gradient(rgba(14
 /* Profile picture: round, vertically centred in the name row; status and Edit profile centred too. */
 .q-profile__id { align-items: center; }
 .q-profile__id .q-avatar { margin-block-start: 0; align-self: center; inline-size: 132px; block-size: 132px; }
-.q-profile__actions { align-self: center; margin-block-start: 0; }
+.q-profile__actions { align-self: flex-start; margin-block-start: 0; }
 
 /* XP bar: held in a plain cut-corner box. */
 .q-profile__xp {
