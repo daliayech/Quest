@@ -251,8 +251,9 @@ document.querySelectorAll('.q-showcase__form').forEach(function (form) {
 		o.stop( t + dur );
 	};
 	const Sound = {
-		// Buttons and calendar days: a retro coin pickup, a short note jumping up to a ringing higher one.
-		blip: () => { tone( 987.8, 0.07, 'square', 0, 0.02 ); tone( 1318.5, 0.32, 'square', 0.065, 0.02 ); },
+		blip: () => { tone( 1320, 0.05, 'square', 0, 0.022 ); tone( 1980, 0.04, 'sine', 0.03, 0.018 ); },
+		// Retro coin pickup: a short note jumping up to a ringing higher one.
+		coin: () => { tone( 987.8, 0.07, 'square', 0, 0.02 ); tone( 1318.5, 0.32, 'square', 0.065, 0.02 ); },
 		// Opening a section: a soft two-note glass "tick" (sine tones, gentle attack, filtered), not a sweep.
 		whoosh: () => {
 			if ( ! soundOn() ) {
@@ -328,14 +329,14 @@ document.querySelectorAll('.q-showcase__form').forEach(function (form) {
 			} );
 		}
 
-		// Sounds: a whoosh when a tab opens, a blip on buttons and calendar days.
+		// Sounds: a coin pickup when a tab opens, a blip on buttons and calendar days.
 		document.addEventListener( 'click', ( e ) => {
 			const el = e.target.closest( 'a, button, [role="tab"], .q-cal__day' );
 			if ( ! el ) {
 				return;
 			}
 			if ( el.matches( '.q-tabs__tab, [role="tab"]' ) ) {
-				Sound.whoosh();
+				Sound.coin(); // Tabs (Overview, About...): the coin pickup the user asked for.
 			} else if ( el.matches( '.q-btn, button, .q-cal__day, .q-ibtn' ) ) {
 				Sound.blip();
 			}
