@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'QUEST_THEME_VERSION', '0.9.1' );
+define( 'QUEST_THEME_VERSION', '0.9.2' );
 
 add_action( 'after_setup_theme', function () {
 	load_theme_textdomain( 'quest-theme', get_template_directory() . '/languages' );
@@ -34,11 +34,11 @@ add_action( 'wp_enqueue_scripts', function () {
 
 	// main.css uses logical properties (margin-inline-start, etc.),
 	// so the layout flips by itself for Arabic (right to left).
-	// Fonts: Orbitron (headings), Chakra Petch (text), JetBrains Mono (numbers).
+	// Fonts: Saira Semi Expanded (headings), Saira (text), JetBrains Mono (numbers).
 	// Readex Pro and IBM Plex Sans Arabic cover Arabic letters, which the Latin fonts don't have.
 	wp_enqueue_style(
 		'quest-fonts',
-		'https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap',
+		'https://fonts.googleapis.com/css2?family=Saira+Semi+Expanded:wght@500;600;700;800;900&family=Saira:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap',
 		array(),
 		null
 	);

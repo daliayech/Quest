@@ -25,8 +25,8 @@
 	--q-epic: #5a1fb0; --q-legend: #8a5200;
 	--q-radius: 4px;
 	--q-cut: 14px;
-	--q-font: "Chakra Petch", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
-	--q-display: Orbitron, "Readex Pro", "Chakra Petch", sans-serif;
+	--q-font: "Saira", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+	--q-display: "Saira Semi Expanded", "Readex Pro", "Saira", sans-serif;
 	--q-mono: "JetBrains Mono", ui-monospace, monospace;
 	color-scheme: light;
 }
@@ -892,14 +892,14 @@ html[data-theme="dark"] a:hover { color: #fff; }
 .q-chip input:checked + span, .q-tabs__tab.is-active, .q-tabs__link.is-active { background: var(--q-grad); border-color: transparent; color: #fff; }
 .q-choice__card, .q-layout, .q-daychoice, .q-pick { border-radius: 0; }
 
-/* Header: logo, Orbitron nav, coin and toggle buttons. */
+/* Header: logo, wide nav, coin and toggle buttons. */
 .q-header { position: relative; z-index: 20; gap: 16px; flex-wrap: wrap; padding: 12px 32px; background: var(--q-bg); border-block-end: 1px solid var(--q-line); }
 .q-logo { display: inline-flex; align-items: center; gap: 12px; color: var(--q-text); font-family: var(--q-display); font-weight: 900; font-size: 1.15rem; letter-spacing: .24em; text-transform: uppercase; }
 .q-logo img { inline-size: 38px; block-size: auto; }
 .q-logo:hover { color: var(--q-text); }
 .q-nav { flex: 1; }
 .q-nav ul { gap: 2px; }
-.q-nav a { display: block; padding: 14px 12px; font-family: var(--q-display); font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--q-muted); text-decoration: none; }
+.q-nav a { display: block; padding: 14px 12px; font-family: var(--q-display); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--q-muted); text-decoration: none; }
 .q-nav a:hover, .q-nav .current-menu-item > a { color: var(--q-text); box-shadow: inset 0 -2px 0 var(--q-magenta); }
 .q-account { flex-wrap: wrap; gap: 10px; }
 .q-account__me { font-weight: 600; }
@@ -977,7 +977,7 @@ html[data-theme="dark"] .q-ibtn .q-ico-sun { display: block; }
 
 /* Profile tab bar: game-menu tabs with a glowing gradient underline. */
 .q-ptabs { background-color: var(--q-surface); border: 1px solid var(--q-line); box-shadow: none; margin-block: 12px 22px; }
-.q-ptabs .q-tabs__tab { clip-path: none; font-family: var(--q-display); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; padding: 18px 16px 16px; color: var(--q-muted); position: relative; border: 0; }
+.q-ptabs .q-tabs__tab { clip-path: none; font-family: var(--q-display); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; padding: 18px 16px 16px; color: var(--q-muted); position: relative; border: 0; }
 .q-ptabs .q-tabs__tab:hover { background: var(--q-soft); color: var(--q-text); }
 .q-ptabs .q-tabs__tab.is-active { background: transparent; color: var(--q-text); }
 .q-ptabs .q-tabs__tab.is-active::after { content: ""; position: absolute; inset-inline: 18%; inset-block-end: 0; block-size: 3px; background: var(--q-grad); box-shadow: 0 0 14px 1px var(--q-glow); }
