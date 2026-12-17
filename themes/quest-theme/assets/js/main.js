@@ -385,6 +385,9 @@ document.querySelectorAll('.q-showcase__form').forEach(function (form) {
 		box.style.top = top + 'px';
 	}
 	function hide( el ) {
+		if ( el && el !== current ) {
+			return; // another badge's tip is showing; leave it
+		}
 		if ( box ) {
 			box.classList.remove( 'is-on' );
 		}

@@ -444,7 +444,7 @@ final class Quest_Badges {
 
 	public static function warning_art( array $w, int $size = 64 ): string {
 		/* translators: 1: stat, 2: average */
-		$why = sprintf( __( 'Shows because the %1$s average is %2$s/20. It goes away at 12/20.', 'quest-core' ), $w['stat'], number_format_i18n( (float) $w['avg'], 1 ) );
+		$why = sprintf( __( 'Shows because the %1$s average is %2$s/20. It goes away at 12/20.', 'quest-core' ), $w['stat'] ?? '', number_format_i18n( (float) ( $w['avg'] ?? 0 ), 1 ) );
 		return self::tip( Quest_Badge_Art::svg( array( 'icon' => '⚠️', 'style' => 'warning', 'name' => $w['name'] ), $size ), $w['name'], $why, __( 'Warning', 'quest-core' ) );
 	}
 
@@ -669,7 +669,7 @@ final class Quest_Badges {
 		echo '<h2>' . esc_html__( 'Warning badges', 'quest-core' ) . '</h2><div class="qg-l">';
 		foreach ( array( 'creator', 'company' ) as $role ) {
 			foreach ( self::warning_names( $role ) as $key => $name ) {
-				echo '<div class="qg-b">' . self::warning_art( array( 'name' => $name ), 84 ) . '<strong>' . esc_html( $name ) . '</strong><span>' . esc_html( Quest_Rewards::stat_keys( $role )[ $key ] . ' below 10/20' ) . '</span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+				echo '<div class="qg-b">' . self::warning_art( array( 'name' => $name, 'stat' => Quest_Rewards::stat_keys( $role )[ $key ], 'avg' => 9.0 ), 84 ) . '<strong>' . esc_html( $name ) . '</strong><span>' . esc_html( Quest_Rewards::stat_keys( $role )[ $key ] . ' below 10/20' ) . '</span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 			}
 		}
 		echo '</div><p style="color:#777">' . esc_html__( 'Badge icons by game-icons.net (CC BY 3.0).', 'quest-core' ) . '</p>';
