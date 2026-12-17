@@ -8,8 +8,9 @@
  * Lower steps of a ladder share one design: the ladder's icon and colour, with a metal ring
  * that shows the tier (Iron, Bronze, Silver, Gold, Platinum, Diamond: the same order as the ranks)
  * and one gem per step. The top 3 steps of every ladder each get their own design:
- *   3rd from the top = Epic shield, 2nd = Legendary star, top step = Mythic crown.
- * Warning badges (a weak stat) are a red hazard triangle.
+ * Every badge is a flat hexagon in the ladder's colour with a white icon, as in the profile preview.
+ * The rim shows the rarity: metal rims for lower steps (one pip per step), violet = Epic,
+ * gold with studs = Legendary, iridescent with sparkles = Mythic. Warnings are red.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -144,146 +145,96 @@ final class Quest_Badge_Art {
 		return $out . '</linearGradient>';
 	}
 
-	/** Coloured disc in the middle: light at the top-left, deep at the edge. */
-	private static function core( string $id, int $hue, int $sat = 70 ): string {
-		return '<radialGradient id="' . $id . '-c" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="' . self::hsl( $hue, $sat, 58 ) . '"/><stop offset=".55" stop-color="' . self::hsl( $hue, $sat, 36 ) . '"/><stop offset="1" stop-color="' . self::hsl( $hue + 15, $sat, 16 ) . '"/></radialGradient>';
+	/** Points of a pointy-top hexagon centred in the 100x100 box, scaled by $k (1 = full size). */
+	private static function hex( float $k ): string {
+		$pts = array( array( 50, 2 ), array( 92, 26 ), array( 92, 74 ), array( 50, 98 ), array( 8, 74 ), array( 8, 26 ) );
+		return implode( ' ', array_map( fn( $p ) => round( 50 + ( $p[0] - 50 ) * $k, 1 ) . ',' . round( 50 + ( $p[1] - 50 ) * $k, 1 ), $pts ) );
 	}
 
-	private static function icon_fill( string $id, string $top, string $bottom ): string {
-		return self::lin( "$id-i", array( $top, $bottom ) );
+	/** The ladder's colour: a bright-to-deep diagonal gradient, like the profile preview. */
+	private static function face( string $id, int $hue ): string {
+		$h = ( $hue % 360 + 360 ) % 360;
+		// Yellows turn olive when darkened, so they deepen towards amber instead.
+		$deep = $h >= 30 && $h <= 75 ? self::hsl( $h - 14, 90, 34 ) : self::hsl( $h + 35, 82, 30 );
+		return self::lin( "$id-c", array( self::hsl( $h, 88, 52 ), $deep ), 'x1="0" y1="0" x2="1" y2="1"' );
 	}
 
-	/** Lower step: a coin-edged medal with a metal ring and one gem per step. */
+	/**
+	 * Shared body: rim hexagon, coloured face, a soft top sheen.
+	 * @param string $rim  Fill of the rim (colour or url()).
+	 * @param string $line Colour of the thin line just inside the rim.
+	 */
+	private static function hex_body( string $id, string $rim, string $line, float $inner = .84 ): string {
+		return '<polygon points="' . self::hex( 1 ) . '" fill="' . $rim . '"/>'
+			. '<polygon points="' . self::hex( $inner ) . '" fill="url(#' . $id . '-c)"/>'
+			. '<polygon points="' . self::hex( $inner - .07 ) . '" fill="none" stroke="' . $line . '" stroke-width="1" opacity=".45"/>'
+			. '<polygon points="50,' . round( 50 - 48 * $inner, 1 ) . ' ' . round( 50 + 42 * $inner, 1 ) . ',' . round( 50 - 24 * $inner, 1 ) . ' ' . round( 50 + 42 * $inner, 1 ) . ',50 ' . round( 50 - 42 * $inner, 1 ) . ',50 ' . round( 50 - 42 * $inner, 1 ) . ',' . round( 50 - 24 * $inner, 1 ) . '" fill="#fff" opacity=".08"/>';
+	}
+
+	/** Lower step: metal rim in the tier's colour, one pip per step along the bottom. */
 	private static function tier( string $id, int $hue, int $step ): array {
 		[ $hi, $light, $mid, $dark ] = self::METALS[ min( $step, 5 ) ];
-		$ticks = '';
-		for ( $i = 0; $i < 36; $i++ ) {
-			$a      = M_PI * 2 * $i / 36;
-			$ticks .= sprintf( '<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>', 50 + 43 * cos( $a ), 50 + 43 * sin( $a ), 50 + 46.5 * cos( $a ), 50 + 46.5 * sin( $a ) );
-		}
 		$n    = $step + 1;
-		$gems = '';
+		$pips = '';
 		for ( $i = 0; $i < $n; $i++ ) {
-			$a     = M_PI / 2 + ( $i - ( $n - 1 ) / 2 ) * 0.2;
-			$cx    = 50 + 40.5 * cos( $a );
-			$cy    = 50 + 40.5 * sin( $a );
-			$gems .= sprintf( '<path d="M%1$.1f %2$.1fl3 3-3 3-3-3z" fill="%3$s" stroke="%4$s" stroke-width=".8"/>', $cx, $cy - 3, $hi, $dark );
+			$pips .= sprintf( '<rect x="%.1f" y="79" width="4" height="4" transform="rotate(45 %.1f 81)" fill="%s"/>', 48 + ( $i - ( $n - 1 ) / 2 ) * 7, 50 + ( $i - ( $n - 1 ) / 2 ) * 7, $hi );
 		}
 		$body = '<defs>'
-			. self::lin( "$id-m", array( $hi, $light, $mid, $dark, $mid ), 'x1="0" y1="0" x2="1" y2="1"' )
-			. self::lin( "$id-b", array( $dark, $mid ) )
-			. self::core( $id, $hue )
-			. self::icon_fill( $id, '#ffffff', $light )
+			. self::lin( "$id-m", array( $hi, $light, $mid, $dark ), 'x1="0" y1="0" x2="1" y2="1"' )
+			. self::face( $id, $hue )
 			. '</defs>'
-			. '<ellipse cx="50" cy="95" rx="30" ry="3.5" fill="#000" opacity=".35"/>'
-			. '<circle cx="50" cy="50" r="47" fill="url(#' . $id . '-m)" stroke="' . $dark . '" stroke-width="1.2"/>'
-			. '<g stroke="' . $dark . '" stroke-width="1.1" opacity=".35">' . $ticks . '</g>'
-			. '<circle cx="50" cy="50" r="37.5" fill="url(#' . $id . '-b)"/>'
-			. '<circle cx="50" cy="50" r="35" fill="url(#' . $id . '-c)"/>'
-			. '<path d="M20 44a30 30 0 0 1 60 0a34 26 0 0 0-60 0z" fill="#fff" opacity=".14"/>'
-			. $gems;
-		return array( $body, array( 29, 26, 42 ), 'url(#' . $id . '-i)' );
+			. self::hex_body( $id, 'url(#' . $id . '-m)', $hi )
+			. $pips;
+		return array( $body, array( 28, 25, 44 ), '#fff' );
 	}
 
-	/** 3rd from the top: a bevelled shield with side gems and a banner. */
+	/** 3rd from the top: violet rim with a second inner line. */
 	private static function epic( string $id, int $hue ): array {
 		$body = '<defs>'
-			. self::lin( "$id-f", array( '#f4edff', '#b493ff', '#7a4cf0', '#3a1a8c' ), 'x1="0" y1="0" x2="1" y2="1"' )
-			. self::core( $id, $hue, 75 )
-			. self::lin( "$id-r", array( '#8d62ff', '#4b22b8' ) )
-			. self::icon_fill( $id, '#ffffff', '#e2d6ff' )
+			. self::lin( "$id-m", array( '#efe6ff', '#b493ff', '#7a4cf0', '#3a1a8c' ), 'x1="0" y1="0" x2="1" y2="1"' )
+			. self::face( $id, $hue )
 			. '</defs>'
-			. '<ellipse cx="50" cy="96" rx="28" ry="3" fill="#000" opacity=".35"/>'
-			. '<path d="M50 3 90 16v30c0 26-17 42-40 51C27 88 10 72 10 46V16z" fill="url(#' . $id . '-f)" stroke="#2a1066" stroke-width="1.2"/>'
-			. '<path d="M50 10 83 21v25c0 21-14 35-33 43-19-8-33-22-33-43V21z" fill="#2a1066"/>'
-			. '<path d="M50 13 80 23v23c0 19-12.5 32-30 39.5C32.5 78 20 65 20 46V23z" fill="url(#' . $id . '-c)"/>'
-			. '<path d="M22 25 50 15.5 78 25v6L50 21.5 22 31z" fill="#fff" opacity=".18"/>'
-			. '<path d="M10 30l-6 5 6 5zM90 30l6 5-6 5z" fill="#d9c8ff" stroke="#2a1066" stroke-width=".8"/>'
-			. '<path d="M12 72h76l-5 8 5 8H12l5-8z" fill="url(#' . $id . '-r)" stroke="#e9dcff" stroke-width="1.2"/>'
-			. '<path d="M44 80l6-4 6 4-6 4z" fill="#ffd75a" stroke="#6e4a00" stroke-width=".8"/>';
-		return array( $body, array( 30, 23, 40 ), 'url(#' . $id . '-i)' );
+			. self::hex_body( $id, 'url(#' . $id . '-m)', '#e2d6ff', .82 )
+			. '<polygon points="' . self::hex( .91 ) . '" fill="none" stroke="#2a1066" stroke-width="1.2"/>';
+		return array( $body, array( 27, 27, 46 ), '#fff' );
 	}
 
-	/** 2nd from the top: a layered golden star burst around a jewelled medal. */
+	/** 2nd from the top: gold rim with notches at the six points. */
 	private static function legendary( string $id, int $hue ): array {
-		$burst = function ( float $outer, float $inner, int $points, float $turn ): string {
-			$pts = array();
-			for ( $i = 0; $i < $points * 2; $i++ ) {
-				$r     = 0 === $i % 2 ? $outer : $inner;
-				$a     = M_PI * $i / $points - M_PI / 2 + $turn;
-				$pts[] = round( 50 + $r * cos( $a ), 1 ) . ',' . round( 50 + $r * sin( $a ), 1 );
-			}
-			return implode( ' ', $pts );
-		};
-		$studs = '';
-		for ( $i = 0; $i < 8; $i++ ) {
-			$a      = M_PI * 2 * $i / 8 - M_PI / 2;
-			$studs .= sprintf( '<circle cx="%.1f" cy="%.1f" r="1.6" fill="#fff6c9" stroke="#7a3d00" stroke-width=".6"/>', 50 + 32.5 * cos( $a ), 50 + 32.5 * sin( $a ) );
+		$notches = '';
+		foreach ( explode( ' ', self::hex( .91 ) ) as $pt ) {
+			[ $x, $y ] = array_map( 'floatval', explode( ',', $pt ) );
+			$notches  .= sprintf( '<circle cx="%.1f" cy="%.1f" r="2.2" fill="#fff6c9" stroke="#7a3d00" stroke-width=".7"/>', $x, $y );
 		}
 		$body = '<defs>'
-			. self::lin( "$id-f", array( '#fff7cc', '#ffc23d', '#e57a00', '#8a3300' ), 'x1="0" y1="0" x2="1" y2="1"' )
-			. self::lin( "$id-g", array( '#ffe7a3', '#c25e00' ) )
-			. self::core( $id, $hue, 80 )
-			. self::icon_fill( $id, '#ffffff', '#ffe9b0' )
+			. self::lin( "$id-m", array( '#fff7cc', '#ffc23d', '#e57a00', '#8a3300' ), 'x1="0" y1="0" x2="1" y2="1"' )
+			. self::face( $id, $hue )
 			. '</defs>'
-			. '<ellipse cx="50" cy="96" rx="26" ry="3" fill="#000" opacity=".35"/>'
-			. '<polygon points="' . $burst( 46, 30, 8, M_PI / 8 ) . '" fill="url(#' . $id . '-g)" opacity=".8"/>'
-			. '<polygon points="' . $burst( 49, 32, 8, 0 ) . '" fill="url(#' . $id . '-f)" stroke="#7a3300" stroke-width="1"/>'
-			. '<circle cx="50" cy="50" r="35" fill="#7a3300"/>'
-			. '<circle cx="50" cy="50" r="34" fill="url(#' . $id . '-f)"/>'
-			. '<circle cx="50" cy="50" r="29.5" fill="#5a2400"/>'
-			. '<circle cx="50" cy="50" r="28" fill="url(#' . $id . '-c)"/>'
-			. '<path d="M26 44a24 24 0 0 1 48 0a28 20 0 0 0-48 0z" fill="#fff" opacity=".16"/>'
-			. $studs;
-		return array( $body, array( 31, 31, 38 ), 'url(#' . $id . '-i)' );
+			. self::hex_body( $id, 'url(#' . $id . '-m)', '#ffe9b0', .8 )
+			. $notches;
+		return array( $body, array( 27, 27, 46 ), '#fff' );
 	}
 
-	/** Top step: spinning rays, an iridescent ring, a jewelled crown and sparkles. */
+	/** Top step: iridescent rim, a second iridescent line and three sparkles. */
 	private static function mythic( string $id, int $hue ): array {
-		$rays = '';
-		for ( $i = 0; $i < 16; $i++ ) {
-			$a     = M_PI * 2 * $i / 16;
-			$w     = 0 === $i % 2 ? .13 : .07;
-			$len   = 0 === $i % 2 ? 49 : 43;
-			$rays .= sprintf(
-				'<polygon points="%.1f,%.1f %.1f,%.1f %.1f,%.1f"/>',
-				50 + 30 * cos( $a - $w ), 56 + 30 * sin( $a - $w ), 50 + $len * cos( $a ), 56 + $len * sin( $a ), 50 + 30 * cos( $a + $w ), 56 + 30 * sin( $a + $w )
-			);
-		}
 		$spark = fn( float $x, float $y, float $r ) => sprintf( '<path d="M%1$.1f %2$.1fQ%1$.1f %3$.1f %4$.1f %3$.1fQ%1$.1f %3$.1f %1$.1f %5$.1fQ%1$.1f %3$.1f %6$.1f %3$.1fQ%1$.1f %3$.1f %1$.1f %2$.1fz" fill="#fff"/>', $x, $y - $r, $y, $x + $r, $y + $r, $x - $r );
 		$body  = '<defs>'
-			. self::lin( "$id-f", array( '#ff7ad9', '#a78bff', '#7cf3ff', '#9dffb0', '#ffe066', '#ff7ad9' ), 'x1="0" y1="0" x2="1" y2="1"' )
-			. self::core( $id, $hue, 85 )
-			. self::lin( "$id-k", array( '#fffbe0', '#ffd75a', '#d29a12', '#7a5200' ) )
-			. '<radialGradient id="' . $id . '-h"><stop offset="0" stop-color="#fff6c9" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c9" stop-opacity="0"/></radialGradient>'
-			. self::icon_fill( $id, '#ffffff', '#fff1c4' )
+			. self::lin( "$id-m", array( '#ff7ad9', '#a78bff', '#7cf3ff', '#9dffb0', '#ffe066', '#ff7ad9' ), 'x1="0" y1="0" x2="1" y2="1"' )
+			. self::face( $id, $hue )
 			. '</defs>'
-			. '<circle cx="50" cy="56" r="46" fill="url(#' . $id . '-h)" opacity=".55"/>'
-			. '<g class="q-bart__rays" fill="#fff3c4" opacity=".75">' . $rays . '</g>'
-			. '<circle cx="50" cy="56" r="35" fill="#24104a"/>'
-			. '<circle cx="50" cy="56" r="34" fill="url(#' . $id . '-f)"/>'
-			. '<circle cx="50" cy="56" r="28.5" fill="#24104a"/>'
-			. '<circle cx="50" cy="56" r="27.5" fill="url(#' . $id . '-c)"/>'
-			. '<path d="M27 50a23 23 0 0 1 46 0a27 19 0 0 0-46 0z" fill="#fff" opacity=".16"/>'
-			. '<path d="M27 31 31 9 41 21 50 3 59 21 69 9 73 31z" fill="url(#' . $id . '-k)" stroke="#5c3d00" stroke-width="1.3" stroke-linejoin="round"/>'
-			. '<rect x="26" y="29" width="48" height="6" rx="2" fill="url(#' . $id . '-k)" stroke="#5c3d00" stroke-width="1.1"/>'
-			. '<circle cx="50" cy="13" r="3" fill="#ff3d8b" stroke="#5c3d00" stroke-width=".8"/>'
-			. '<circle cx="34.5" cy="19" r="2.2" fill="#3dd9ff" stroke="#5c3d00" stroke-width=".7"/><circle cx="65.5" cy="19" r="2.2" fill="#3dd9ff" stroke="#5c3d00" stroke-width=".7"/>'
-			. '<circle cx="38" cy="32" r="1.6" fill="#7dff8a"/><circle cx="50" cy="32" r="1.8" fill="#ff3d8b"/><circle cx="62" cy="32" r="1.6" fill="#7dff8a"/>'
-			. $spark( 12, 36, 4.5 ) . $spark( 88, 42, 3.5 ) . $spark( 84, 88, 4 );
-		return array( $body, array( 33, 39, 34 ), 'url(#' . $id . '-i)' );
+			. self::hex_body( $id, 'url(#' . $id . '-m)', '#ffffff', .8 )
+			. '<polygon points="' . self::hex( .72 ) . '" fill="none" stroke="url(#' . $id . '-m)" stroke-width="1.4"/>'
+			. $spark( 74, 30, 4 ) . $spark( 27, 70, 3 ) . $spark( 70, 74, 2.5 );
+		return array( $body, array( 28, 28, 44 ), '#fff' );
 	}
 
-	/** Weak stat: red hazard triangle. */
+	/** Weak stat: red hexagon with a dark face and an amber icon. */
 	private static function warning( string $id ): array {
 		$body = '<defs>'
-			. self::lin( "$id-f", array( '#ffb3ab', '#ef5350', '#b71c1c', '#5a0000' ) )
-			. self::icon_fill( $id, '#ffd54f', '#ff8f00' )
+			. self::lin( "$id-m", array( '#ffb3ab', '#ef5350', '#b71c1c', '#5a0000' ), 'x1="0" y1="0" x2="1" y2="1"' )
+			. self::lin( "$id-c", array( '#3a0d0d', '#1a0505' ), 'x1="0" y1="0" x2="1" y2="1"' )
 			. '</defs>'
-			. '<ellipse cx="50" cy="95" rx="34" ry="3" fill="#000" opacity=".35"/>'
-			. '<path d="M50 5 96 88a4 4 0 0 1-3.5 6h-85A4 4 0 0 1 4 88z" fill="url(#' . $id . '-f)" stroke="#3b0000" stroke-width="1.5" stroke-linejoin="round"/>'
-			. '<path d="M50 17 85 82H15z" fill="#2a0b0b"/>'
-			. '<path d="M50 17 85 82H15z" fill="none" stroke="#ff8a80" stroke-width="1" opacity=".5"/>';
-		return array( $body, array( 29, 36, 42 ), 'url(#' . $id . '-i)' );
+			. self::hex_body( $id, 'url(#' . $id . '-m)', '#ff8a80' );
+		return array( $body, array( 28, 28, 44 ), '#ffc23d' );
 	}
 }
