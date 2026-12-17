@@ -68,44 +68,46 @@ get_header();
 		<div class="q-profile__banner" <?php echo $banner ? 'style="background-image:url(' . esc_url( $banner ) . ')"' : ''; ?>></div>
 
 		<div class="q-profile__id">
-			<div class="q-avatar q-avatar--<?php echo esc_attr( $border ); ?>"<?php if ( 'plain' !== $border ) : ?> title="<?php /* translators: %s: rank */ echo esc_attr( sprintf( __( '%s rank', 'quest-core' ), Quest_Profiles::border_label( $border ) ) ); ?>"<?php endif; ?>>
-				<?php if ( $avatar ) : ?>
-					<img src="<?php echo esc_url( $avatar ); ?>" alt="">
-				<?php else : ?>
-					<span class="q-avatar__initial"><?php echo esc_html( mb_strtoupper( mb_substr( $member->display_name, 0, 1 ) ) ); ?></span>
+			<div class="q-profile__pic">
+				<div class="q-avatar q-avatar--<?php echo esc_attr( $border ); ?>"<?php if ( 'plain' !== $border ) : ?> title="<?php /* translators: %s: rank */ echo esc_attr( sprintf( __( '%s rank', 'quest-core' ), Quest_Profiles::border_label( $border ) ) ); ?>"<?php endif; ?>>
+					<?php if ( $avatar ) : ?>
+						<img src="<?php echo esc_url( $avatar ); ?>" alt="">
+					<?php else : ?>
+						<span class="q-avatar__initial"><?php echo esc_html( mb_strtoupper( mb_substr( $member->display_name, 0, 1 ) ) ); ?></span>
+					<?php endif; ?>
+				</div>
+				<?php if ( 'explorer' !== $role ) : ?>
+					<?php /* translators: %d: level number */ ?>
+					<span class="q-lvl q-lvl--tag"><span class="screen-reader-text"><?php echo esc_html( sprintf( __( 'Level %d', 'quest-core' ), $level ) ); ?></span><span aria-hidden="true"><?php /* translators: short for "level" */ esc_html_e( 'LV', 'quest-core' ); ?> <?php echo esc_html( (string) $level ); ?></span></span>
 				<?php endif; ?>
 			</div>
 
 			<div class="q-profile__names">
-				<h1 class="q-profile__name">
-					<?php echo esc_html( $member->display_name ); ?>
-					<?php if ( 'explorer' !== $role ) : ?>
-						<?php /* translators: %d: level number */ ?>
-						<span class="q-lvl" title="<?php echo esc_attr( sprintf( __( 'Level %d', 'quest-core' ), $level ) ); ?>"><span class="screen-reader-text"><?php esc_html_e( 'Level', 'quest-core' ); ?> </span><?php echo esc_html( (string) $level ); ?></span>
+				<h1 class="q-profile__name"><?php echo esc_html( $member->display_name ); ?></h1>
+				<?php
+				// Under the name: the occupation, or the first specialty if no occupation is set.
+				$job = $skills['occupation'] ? $skills['occupation']->name : ( $skills['specialties'] ? $skills['specialties'][0]->name : '' );
+				?>
+				<?php if ( $job ) : ?>
+					<p class="q-profile__headline q-profile__occupation"><?php echo esc_html( $job ); ?></p>
+				<?php endif; ?>
+				<div class="q-profile__meta">
+					<span class="q-profile__title q-tier q-tier--<?php echo esc_attr( 'explorer' === $role ? 'plain' : Quest_Badges::title_tier( Quest_Badges::showcase_title_id( $member_id ) ) ); ?>"><?php echo esc_html( Quest_Profiles::title( $member_id ) ); ?></span>
+					<?php if ( 'plain' !== $border ) : ?>
+						<?php /* translators: %s: rank name, e.g. Gold */ ?>
+						<span class="q-rankchip q-rankchip--<?php echo esc_attr( $border ); ?>"><?php echo esc_html( sprintf( __( '%s rank', 'quest-core' ), Quest_Profiles::border_label( $border ) ) ); ?></span>
 					<?php endif; ?>
 					<?php if ( $top_badges || $warnings ) : ?>
 						<span class="q-hbadges">
-							<?php foreach ( $top_badges as $bid ) :
-								$b = Quest_Badges::badge( $bid );
-								?>
-								<a class="q-hbadge" href="#stats" title="<?php echo esc_attr( $b['name'] . ' · ' . $b['rarity'] ); ?>"><?php echo Quest_Badges::art( $bid, 34 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
+							<?php foreach ( $top_badges as $bid ) : ?>
+								<a class="q-hbadge" href="#stats"><?php echo Quest_Badges::art( $bid, 34 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
 							<?php endforeach; ?>
 							<?php foreach ( $warnings as $w ) : ?>
-								<a class="q-hbadge q-hbadge--warn" href="#stats" title="<?php /* translators: 1: warning name, 2: stat, 3: average */ echo esc_attr( sprintf( __( '%1$s: %2$s average is %3$s/20', 'quest-core' ), $w['name'], $w['stat'], number_format_i18n( $w['avg'], 1 ) ) ); ?>"><?php echo Quest_Badges::warning_art( $w, 34 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
+								<a class="q-hbadge q-hbadge--warn" href="#stats"><?php echo Quest_Badges::warning_art( $w, 34 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
 							<?php endforeach; ?>
 						</span>
 					<?php endif; ?>
-				</h1>
-				<?php if ( $skills['occupation'] ) : ?>
-					<p class="q-profile__occupation"><?php echo esc_html( $skills['occupation']->name ); ?></p>
-				<?php endif; ?>
-				<p class="q-profile__title"><?php echo esc_html( Quest_Profiles::title( $member_id ) ); ?></p>
-				<?php if ( 'plain' !== $border ) : ?>
-					<p class="q-rankline"><span class="q-rankchip q-rankchip--<?php echo esc_attr( $border ); ?>"><?php echo esc_html( Quest_Profiles::border_label( $border ) ); ?></span></p>
-				<?php endif; ?>
-				<?php if ( $headline ) : ?>
-					<p class="q-profile__headline"><?php echo esc_html( $headline ); ?></p>
-				<?php endif; ?>
+				</div>
 			</div>
 
 			<div class="q-profile__actions">
@@ -113,10 +115,22 @@ get_header();
 					<span class="q-status q-status--<?php echo esc_attr( $badge['key'] ); ?>"><?php echo esc_html( $badge['label'] ); ?></span>
 				<?php endif; ?>
 				<?php if ( $is_owner ) : ?>
-					<a class="q-btn" href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>"><?php esc_html_e( 'Edit profile', 'quest-core' ); ?></a>
+					<a class="q-btn q-btn--ghost" href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>"><?php esc_html_e( 'Edit profile', 'quest-core' ); ?></a>
 				<?php endif; ?>
 			</div>
 		</div>
+
+		<?php if ( 'explorer' !== $role ) :
+			$xp = Quest_Rewards::progress( $member_id );
+			?>
+			<div class="q-profile__xp">
+				<div class="q-xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo esc_attr( (string) $xp['percent'] ); ?>" aria-label="<?php /* translators: %d: next level */ echo esc_attr( sprintf( __( 'Experience to level %d', 'quest-core' ), $xp['level'] + 1 ) ); ?>">
+					<span class="q-xp__fill" style="inline-size: <?php echo esc_attr( (string) $xp['percent'] ); ?>%"></span>
+				</div>
+				<span class="q-profile__xpnum"><strong class="q-num"><?php echo esc_html( number_format_i18n( $xp['xp'] ) ); ?></strong> / <span class="q-num"><?php echo esc_html( number_format_i18n( $xp['to'] ) ); ?></span> XP</span>
+				<span class="q-profile__xpnum"><?php /* translators: 1: XP still needed, 2: next level */ printf( esc_html__( '%1$s XP to level %2$d', 'quest-core' ), '<span class="q-num">' . esc_html( number_format_i18n( $xp['need'] ) ) . '</span>', (int) $xp['level'] + 1 ); ?></span>
+			</div>
+		<?php endif; ?>
 	</header>
 
 	<nav class="q-tabs q-ptabs" role="tablist" aria-label="<?php esc_attr_e( 'Profile sections', 'quest-core' ); ?>">

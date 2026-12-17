@@ -409,6 +409,19 @@ final class Quest_Badges {
 		return 'company' === $role ? __( 'New Guild', 'quest-core' ) : __( 'Newcomer', 'quest-core' );
 	}
 
+	/**
+	 * Colour tier of a title, from how hard its step is: iron, bronze, silver, gold, platinum, diamond,
+	 * then epic, legendary, mythic for the top 3 steps of a ladder. Default titles are 'plain'.
+	 */
+	public static function title_tier( string $id ): string {
+		$b = $id ? self::badge( $id ) : null;
+		if ( ! $b ) {
+			return 'plain';
+		}
+		$style = Quest_Badge_Art::style_for( (int) $b['step'], (int) $b['steps'] );
+		return 'tier' === $style ? strtolower( Quest_Badge_Art::TIER_NAMES[ min( (int) $b['step'], 5 ) ] ) : $style;
+	}
+
 	/** Save the picker: 1 title and up to 5 badges, only from what the member holds. */
 	public static function save_showcase( int $user_id, string $title, array $badges ): void {
 		$held   = self::held( $user_id );
@@ -419,13 +432,32 @@ final class Quest_Badges {
 	}
 
 	/** SVG for a badge id at a size. */
-	public static function art( string $id, int $size = 64 ): string {
+	public static function art( string $id, int $size = 64, ?bool $earned = true ): string {
 		$b = self::badge( $id );
-		return $b ? Quest_Badge_Art::svg( $b, $size ) : '';
+		if ( ! $b ) {
+			return '';
+		}
+		/* translators: %s: what the member did to earn the badge */
+		$how = sprintf( $earned ? __( 'Earned by: %s', 'quest-core' ) : __( 'To earn: %s', 'quest-core' ), $b['req'] );
+		return self::tip( Quest_Badge_Art::svg( $b, $size ), $b['name'], $how, $b['rarity'] );
 	}
 
 	public static function warning_art( array $w, int $size = 64 ): string {
-		return Quest_Badge_Art::svg( array( 'icon' => '⚠️', 'style' => 'warning', 'name' => $w['name'] ), $size );
+		/* translators: 1: stat, 2: average */
+		$why = sprintf( __( 'Shows because the %1$s average is %2$s/20. It goes away at 12/20.', 'quest-core' ), $w['stat'] ?? '', number_format_i18n( (float) ( $w['avg'] ?? 0 ), 1 ) );
+		return self::tip( Quest_Badge_Art::svg( array( 'icon' => '⚠️', 'style' => 'warning', 'name' => $w['name'] ), $size ), $w['name'], $why, __( 'Warning', 'quest-core' ) );
+	}
+
+	/** Wraps badge art so hovering or focusing it shows its name and how it is earned (see main.js). */
+	private static function tip( string $svg, string $name, string $how, string $kind ): string {
+		return sprintf(
+			'<span class="q-btip" tabindex="0" role="img" aria-label="%5$s" data-tip-name="%1$s" data-tip="%2$s" data-tip-kind="%3$s">%4$s</span>',
+			esc_attr( $name ),
+			esc_attr( $how ),
+			esc_attr( $kind ),
+			$svg,
+			esc_attr( $name . ' (' . $kind . '). ' . $how )
+		);
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -490,14 +522,33 @@ final class Quest_Badges {
 		check_admin_referer( 'quest_badges_sample' );
 		$user_id = absint( $_POST['user_id'] ?? 0 );
 		$reset   = ! empty( $_POST['reset'] );
+		$max     = ! empty( $_POST['max'] );
+		if ( $user_id && ! $reset && ! in_array( Quest_Accounts::role_of( $user_id ), array( 'creator', 'company' ), true ) ) {
+			// Test accounts such as the site admin get the Creator role added (their admin role stays).
+			$user = get_userdata( $user_id );
+			if ( $user ) {
+				$user->add_role( Quest_Roles::CREATOR );
+				update_user_meta( $user_id, Quest_Accounts::META_ONBOARDED, 1 );
+			}
+		}
 		if ( $user_id ) {
 			foreach ( array_keys( self::sample_counts() ) as $k ) {
 				delete_user_meta( $user_id, 'quest_count_' . $k );
 			}
+			foreach ( self::ladders() as $ladder ) {
+				[ $type, $arg ] = array_pad( explode( ':', $ladder['src'], 2 ), 2, '' );
+				if ( in_array( $type, array( 'meta', 'weeks' ), true ) ) {
+					delete_user_meta( $user_id, 'quest_count_' . $arg );
+				} elseif ( 'flag' === $type ) {
+					delete_user_meta( $user_id, 'quest_flag_' . $arg );
+				}
+			}
 			foreach ( array( 'quest_xp', 'quest_rank_points', 'quest_stats', 'quest_warnings', 'quest_showcase_title', 'quest_showcase_badges', 'quest_flag_beta' ) as $k ) {
 				delete_user_meta( $user_id, $k );
 			}
-			if ( ! $reset ) {
+			if ( $max ) {
+				self::max_out( $user_id );
+			} elseif ( ! $reset ) {
 				foreach ( self::sample_counts() as $k => $v ) {
 					update_user_meta( $user_id, 'quest_count_' . $k, $v );
 				}
@@ -515,17 +566,70 @@ final class Quest_Badges {
 				update_user_meta( $user_id, 'quest_flag_beta', 1 );
 			}
 		}
-		wp_safe_redirect( admin_url( 'admin.php?page=quest-badges&done=' . ( $reset ? 'reset' : 'sample' ) ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=quest-badges&done=' . ( $reset ? 'reset' : ( $max ? 'max' : 'sample' ) ) ) );
 		exit;
 	}
 
+	/**
+	 * Test tool: push every ladder of the member's role to its top step.
+	 * Account age ("Time on Quest") can't be faked, it follows the real sign-up date.
+	 */
+	private static function max_out( int $user_id ): void {
+		$role  = Quest_Accounts::role_of( $user_id );
+		$xp    = 0;
+		$level = 1;
+		$rank  = 0;
+		$reviews = 50;
+		foreach ( self::ladders_for( $role ) as $ladder ) {
+			$top = max( array_map( fn( $s ) => (float) $s['min'], $ladder['steps'] ) );
+			[ $type, $arg ] = array_pad( explode( ':', $ladder['src'], 2 ), 2, '' );
+			switch ( $type ) {
+				case 'meta':
+					update_user_meta( $user_id, 'quest_count_' . $arg, max( (int) $top, self::count( $user_id, $arg ) ) );
+					break;
+				case 'weeks':
+					update_user_meta( $user_id, 'quest_count_' . $arg, (int) $top * 7 );
+					break;
+				case 'flag':
+					update_user_meta( $user_id, 'quest_flag_' . $arg, 1 );
+					break;
+				case 'xp':
+					$xp = max( $xp, (int) $top );
+					break;
+				case 'level':
+					$level = max( $level, (int) $top );
+					break;
+				case 'rank':
+					$rank = max( $rank, (int) $top );
+					break;
+				case 'mastery':
+					$reviews = max( $reviews, (int) $top );
+					break;
+				case 'overall':
+					update_user_meta( $user_id, 'quest_count_coop_done', max( (int) $top, self::count( $user_id, 'coop_done' ) ) );
+					break;
+			}
+		}
+		$keys  = 'company' === $role
+			? array( 'clear_brief', 'communication', 'fair_feedback', 'deadlines' )
+			: array( 'quality', 'communication', 'speed', 'creativity', 'adaptability', 'professionalism' );
+		$stats = array();
+		foreach ( $keys as $k ) {
+			$stats[ $k ] = array( 'avg' => 20, 'count' => $reviews );
+		}
+		update_user_meta( $user_id, 'quest_stats', $stats );
+		update_user_meta( $user_id, 'quest_xp', max( $xp, Quest_Rewards::xp_for_level( $level ) ) );
+		$ranks = array_values( Quest_Rewards::ranks() );
+		update_user_meta( $user_id, 'quest_rank_points', (int) ( $ranks[ min( $rank, count( $ranks ) - 1 ) ]['min'] ?? 0 ) + 100 );
+	}
+
 	public static function admin_page(): void {
-		$users = get_users( array( 'role__in' => array( 'creator', 'company' ), 'number' => 200, 'fields' => array( 'ID', 'display_name' ) ) );
+		$users = get_users( array( 'number' => 300, 'orderby' => 'display_name', 'fields' => array( 'ID', 'display_name' ) ) );
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Quest Badges', 'quest-core' ); ?></h1>
 			<?php if ( isset( $_GET['done'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
-				<div class="notice notice-success"><p><?php echo 'reset' === $_GET['done'] ? esc_html__( 'Progress reset.', 'quest-core' ) : esc_html__( 'Sample progress added. Open that member’s profile, Stats tab.', 'quest-core' ); // phpcs:ignore ?></p></div>
+				<div class="notice notice-success"><p><?php echo 'reset' === $_GET['done'] ? esc_html__( 'Progress reset.', 'quest-core' ) : ( 'max' === $_GET['done'] ? esc_html__( 'Everything unlocked. Open that member’s profile to see it.', 'quest-core' ) : esc_html__( 'Sample progress added. Open that member’s profile, Stats tab.', 'quest-core' ) ); // phpcs:ignore ?></p></div>
 			<?php endif; ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin:1em 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
 				<input type="hidden" name="action" value="quest_badges_sample">
@@ -533,10 +637,11 @@ final class Quest_Badges {
 				<strong><?php esc_html_e( 'Test tool:', 'quest-core' ); ?></strong>
 				<select name="user_id">
 					<?php foreach ( $users as $u ) : ?>
-						<option value="<?php echo esc_attr( (string) $u->ID ); ?>"><?php echo esc_html( $u->display_name . ' (' . Quest_Accounts::role_of( (int) $u->ID ) . ')' ); ?></option>
+						<option value="<?php echo esc_attr( (string) $u->ID ); ?>"><?php $r = Quest_Accounts::role_of( (int) $u->ID ); echo esc_html( $u->display_name . ' (' . ( in_array( $r, array( 'creator', 'company' ), true ) ? $r : __( 'no Quest profile yet, will become a creator', 'quest-core' ) ) . ')' ); ?></option>
 					<?php endforeach; ?>
 				</select>
 				<button class="button button-primary"><?php esc_html_e( 'Give sample progress', 'quest-core' ); ?></button>
+				<button class="button" name="max" value="1"><?php esc_html_e( 'Unlock everything', 'quest-core' ); ?></button>
 				<button class="button" name="reset" value="1"><?php esc_html_e( 'Reset progress', 'quest-core' ); ?></button>
 			</form>
 			<?php self::gallery(); ?>
@@ -564,7 +669,7 @@ final class Quest_Badges {
 		echo '<h2>' . esc_html__( 'Warning badges', 'quest-core' ) . '</h2><div class="qg-l">';
 		foreach ( array( 'creator', 'company' ) as $role ) {
 			foreach ( self::warning_names( $role ) as $key => $name ) {
-				echo '<div class="qg-b">' . self::warning_art( array( 'name' => $name ), 84 ) . '<strong>' . esc_html( $name ) . '</strong><span>' . esc_html( Quest_Rewards::stat_keys( $role )[ $key ] . ' below 10/20' ) . '</span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+				echo '<div class="qg-b">' . self::warning_art( array( 'name' => $name, 'stat' => Quest_Rewards::stat_keys( $role )[ $key ], 'avg' => 9.0 ), 84 ) . '<strong>' . esc_html( $name ) . '</strong><span>' . esc_html( Quest_Rewards::stat_keys( $role )[ $key ] . ' below 10/20' ) . '</span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 			}
 		}
 		echo '</div><p style="color:#777">' . esc_html__( 'Badge icons by game-icons.net (CC BY 3.0).', 'quest-core' ) . '</p>';

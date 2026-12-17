@@ -113,7 +113,7 @@ $num      = 'number_format_i18n';
 					$b = Quest_Badges::badge( $bid );
 					?>
 					<li>
-						<label class="q-pick" title="<?php echo esc_attr( $b['req'] ); ?>">
+						<label class="q-pick">
 							<input type="checkbox" name="showcase_badges[]" value="<?php echo esc_attr( $bid ); ?>"<?php checked( in_array( $bid, $show_b, true ) ); ?>>
 							<?php echo Quest_Badges::art( $bid, 52 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 							<span><?php echo esc_html( $b['name'] ); ?></span>
@@ -134,7 +134,7 @@ $num      = 'number_format_i18n';
 				<?php foreach ( $held as $bid ) :
 					$b = Quest_Badges::badge( $bid );
 					?>
-					<li class="q-titlechip q-titlechip--<?php echo esc_attr( sanitize_html_class( strtolower( $b['rarity'] ) ) ); ?><?php echo $bid === $show_t ? ' is-current' : ''; ?>" title="<?php echo esc_attr( $b['req'] ); ?>"><?php echo esc_html( $b['name'] ); ?></li>
+					<li class="q-titlechip q-titlechip--<?php echo esc_attr( sanitize_html_class( strtolower( $b['rarity'] ) ) ); ?> q-tier q-tier--<?php echo esc_attr( Quest_Badges::title_tier( $bid ) ); ?><?php echo $bid === $show_t ? ' is-current' : ''; ?>" title="<?php echo esc_attr( $b['req'] ); ?>"><span class="q-tiertext"><?php echo esc_html( $b['name'] ); ?></span></li>
 				<?php endforeach; ?>
 			</ul>
 		<?php else : ?>
@@ -167,8 +167,8 @@ $num      = 'number_format_i18n';
 								$b   = Quest_Badges::badge( $bid );
 								$has = in_array( $bid, $held, true );
 								?>
-								<li class="q-bstep<?php echo $has ? ' is-earned' : ''; ?>" title="<?php echo esc_attr( $b['rarity'] ); ?>">
-									<?php echo Quest_Badges::art( $bid, 64 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+								<li class="q-bstep<?php echo $has ? ' is-earned' : ''; ?>">
+									<?php echo Quest_Badges::art( $bid, 64, $has ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 									<strong><?php echo esc_html( $b['name'] ); ?></strong>
 									<span><?php echo esc_html( $b['req'] ); ?></span>
 								</li>
