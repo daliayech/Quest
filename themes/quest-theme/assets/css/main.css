@@ -1110,3 +1110,27 @@ html[data-theme="dark"] body::before { background-image: linear-gradient(rgba(14
 .q-ptabs .q-tabs__tab:last-child { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
 [dir="rtl"] .q-ptabs .q-tabs__tab:first-child { clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
 [dir="rtl"] .q-ptabs .q-tabs__tab:last-child { clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
+
+/* Profile tab bar as segments: a thin divider between tabs, the open tab filled with the brand gradient,
+   and a light purple wash on hover. */
+.q-ptabs .q-tabs__tab + .q-tabs__tab { border-inline-start: 1px solid var(--q-line); }
+.q-ptabs .q-tabs__tab:hover { background: color-mix(in srgb, var(--q-accent) 12%, var(--q-surface)); color: var(--q-accent); }
+html[data-theme="dark"] .q-ptabs .q-tabs__tab:hover { background: color-mix(in srgb, var(--q-accent) 30%, var(--q-surface)); color: #fff; }
+.q-ptabs .q-tabs__tab.is-active, .q-ptabs .q-tabs__tab.is-active:hover { background: var(--q-grad); color: #fff; }
+.q-ptabs .q-tabs__tab.is-active::after { content: none; }
+.q-ptabs .q-tabs__tab.is-active .q-private { filter: brightness(1.6); }
+
+/* Boxed sections: a light purple wash on hover, along with the gradient edge. */
+.q-panel:hover, .q-stat:hover {
+	background:
+		var(--q-corners),
+		linear-gradient(color-mix(in srgb, var(--q-accent) 7%, var(--q-surface)), color-mix(in srgb, var(--q-accent) 7%, var(--q-surface))) padding-box,
+		var(--q-grad) border-box;
+}
+.q-window__body .q-panel:hover {
+	background:
+		var(--q-corners),
+		linear-gradient(color-mix(in srgb, var(--q-accent) 7%, var(--q-bg)), color-mix(in srgb, var(--q-accent) 7%, var(--q-bg))) padding-box,
+		var(--q-grad) border-box;
+}
+.q-panel, .q-stat { transition: background-color .2s, filter .3s; }
