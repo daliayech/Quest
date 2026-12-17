@@ -120,9 +120,11 @@ if ( $t['pending_n'] ) {
 				</div>
 				<?php if ( $pages > 1 ) : ?>
 					<nav class="q-fin__pager">
-						<?php for ( $p = 1; $p <= $pages; $p++ ) : ?>
+						<?php
+						foreach ( array_unique( array_merge( array( 1 ), range( max( 1, $f['page'] - 3 ), min( $pages, $f['page'] + 3 ) ), array( $pages ) ) ) as $p ) : // first, last and 3 either side
+							?>
 							<a class="q-tabs__link<?php echo $p === $f['page'] ? ' is-active' : ''; ?>" href="<?php echo esc_url( Quest_Finances::url( array( 'period' => $f['period'], 'type' => $f['type'], 'status' => $f['status'], 'pg' => $p ) ) ); ?>"><?php echo esc_html( (string) $p ); ?></a>
-						<?php endfor; ?>
+						<?php endforeach; ?>
 					</nav>
 				<?php endif; ?>
 			<?php else : ?>

@@ -103,7 +103,7 @@ get_header();
 								<a class="q-hbadge" href="#stats"><?php echo Quest_Badges::art( $bid, 34 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
 							<?php endforeach; ?>
 							<?php foreach ( $warnings as $w ) : ?>
-								<a class="q-hbadge q-hbadge--warn" href="#stats"><?php echo Quest_Badges::warning_art( $w, 34 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
+								<a class="q-hbadge q-hbadge--warn" href="#stats"><?php echo Quest_Badges::warning_art( $sees_stats ? $w : array_diff_key( $w, array( 'avg' => 1 ) ), 34 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
 							<?php endforeach; ?>
 						</span>
 					<?php endif; ?>

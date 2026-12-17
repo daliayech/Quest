@@ -96,14 +96,22 @@ final class Quest_Site_Preview {
 		if ( '' !== $xfo && ( str_contains( $xfo, 'deny' ) || str_contains( $xfo, 'sameorigin' ) ) ) {
 			return false;
 		}
-		$csp = (array) wp_remote_retrieve_header( $response, 'content-security-policy' );
+		$csp  = (array) wp_remote_retrieve_header( $response, 'content-security-policy' );
+		$ours = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
 		foreach ( $csp as $policy ) {
-			if ( preg_match( '/frame-ancestors([^;]*)/i', (string) $policy, $m ) ) {
-				$allowed = ' ' . strtolower( trim( $m[1] ) ) . ' ';
-				$ours    = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
-				if ( ! str_contains( $allowed, ' * ' ) && ! str_contains( $allowed, $ours ) ) {
-					return false;
+			if ( ! preg_match( '/frame-ancestors([^;]*)/i', (string) $policy, $m ) ) {
+				continue;
+			}
+			$ok = false;
+			foreach ( preg_split( '/\s+/', strtolower( trim( $m[1] ) ) ) as $source ) {
+				$host = (string) ( wp_parse_url( str_contains( $source, '://' ) ? $source : 'https://' . $source, PHP_URL_HOST ) ?? '' );
+				if ( '*' === $source || $host === $ours || ( str_starts_with( $host, '*.' ) && str_ends_with( $ours, substr( $host, 1 ) ) ) ) {
+					$ok = true; // exact host or a matching *.domain wildcard
+					break;
 				}
+			}
+			if ( ! $ok ) {
+				return false;
 			}
 		}
 		return true;

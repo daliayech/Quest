@@ -411,6 +411,7 @@ final class Quest_Finances {
 		if ( ! empty( $_POST['remove'] ) ) {
 			$wpdb->delete( self::table(), array( 'is_sample' => 1 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		} elseif ( $user_id && '' !== Quest_Accounts::role_of( $user_id ) ) {
+			$wpdb->delete( self::table(), array( 'is_sample' => 1, 'user_id' => $user_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- replace, don't double
 			self::add_samples( $user_id, Quest_Accounts::role_of( $user_id ) );
 		}
 		wp_safe_redirect( admin_url( 'admin.php?page=quest-finances&sample=1' ) );

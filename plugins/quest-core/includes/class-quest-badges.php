@@ -263,6 +263,7 @@ final class Quest_Badges {
 	/** One-time flags such as beta tester: flag( $id, 'beta' ). */
 	public static function flag( int $user_id, string $key, bool $on = true ): void {
 		$on ? update_user_meta( $user_id, 'quest_flag_' . $key, 1 ) : delete_user_meta( $user_id, 'quest_flag_' . $key );
+		unset( self::$held_memo[ $user_id ] );
 	}
 
 	/** The number a ladder's thresholds are compared with. */
@@ -452,7 +453,10 @@ final class Quest_Badges {
 
 	public static function warning_art( array $w, int $size = 64 ): string {
 		/* translators: 1: stat, 2: average */
-		$why = sprintf( __( 'Shows because the %1$s average is %2$s/20. It goes away at 12/20.', 'quest-core' ), $w['stat'] ?? '', number_format_i18n( (float) ( $w['avg'] ?? 0 ), 1 ) );
+		$why = isset( $w['avg'] )
+			? sprintf( __( 'Shows because the %1$s average is %2$s/20. It goes away at 12/20.', 'quest-core' ), $w['stat'] ?? '', number_format_i18n( (float) $w['avg'], 1 ) )
+			/* translators: %s: stat name */
+			: sprintf( __( 'Shows because the %s average is low. It goes away when it improves.', 'quest-core' ), $w['stat'] ?? '' );
 		return self::tip( Quest_Badge_Art::svg( array( 'icon' => '⚠️', 'style' => 'warning', 'name' => $w['name'] ), $size ), $w['name'], $why, __( 'Warning', 'quest-core' ) );
 	}
 

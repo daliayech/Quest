@@ -497,6 +497,14 @@ final class Quest_Profiles {
 			self::notice( 'error', __( 'Add an image, a video link or a website.', 'quest-core' ) );
 			return 'portfolio';
 		}
+		if ( count( Quest_Portfolio::items( $user_id ) ) >= Quest_Portfolio::MAX_ITEMS ) {
+			if ( $image ) {
+				wp_delete_attachment( (int) $image, true );
+			}
+			/* translators: %d: maximum number of portfolio pieces */
+			self::notice( 'error', sprintf( __( 'This piece wasn\'t added. Your portfolio is full (%d pieces): remove one first.', 'quest-core' ), Quest_Portfolio::MAX_ITEMS ) );
+			return 'portfolio';
+		}
 		if ( $link && ! $image && ! $video ) {
 			Quest_Site_Preview::get( $link, true ); // Read the website now so the profile loads fast.
 		}
