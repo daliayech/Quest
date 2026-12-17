@@ -1071,7 +1071,7 @@ html[data-theme="dark"] body::before { background-image: linear-gradient(rgba(14
 .q-profile--minimal .q-profile__id .q-avatar { margin-block-start: 0; align-self: center; }
 @media (max-width: 640px) { .q-profile__actions { margin-block-start: 0; } }
 
-/* XP bar: held in a HUD box with brand lines along the top and bottom edges. */
+/* XP bar: held in a plain cut-corner box. */
 .q-profile__xp {
 	position: relative; margin: 18px 12px 6px; padding: 16px 20px;
 	border: 1px solid var(--q-line); background: var(--q-soft);
@@ -1083,12 +1083,6 @@ html[data-theme="dark"] body::before { background-image: linear-gradient(rgba(14
 	background-size: var(--q-c) var(--q-c); background-position: 0 0, 100% 100%; background-repeat: no-repeat; background-origin: border-box;
 }
 [dir="rtl"] .q-profile__xp { clip-path: polygon(0 0, calc(100% - var(--q-c)) 0, 100% var(--q-c), 100% 100%, var(--q-c) 100%, 0 calc(100% - var(--q-c))); background-image: linear-gradient(to bottom left, transparent calc(50% - .5px), var(--q-line) calc(50% - .5px) calc(50% + 1px), transparent calc(50% + 1px)), linear-gradient(to top right, transparent calc(50% - .5px), var(--q-line) calc(50% - .5px) calc(50% + 1px), transparent calc(50% + 1px)); background-position: 100% 0, 0 100%; }
-.q-profile__xp::before, .q-profile__xp::after {
-	content: ""; position: absolute; inset-inline: -1px; block-size: 2px; pointer-events: none;
-	background: var(--q-grad); box-shadow: 0 0 10px var(--q-glow);
-}
-.q-profile__xp::before { inset-block-start: -1px; }
-.q-profile__xp::after { inset-block-end: -1px; }
 /* Segmented bar: a thin frame around it, and a whole number of segments so none is cut short at the end. */
 .q-profile__xp .q-xp { outline: 1px solid var(--q-line-strong); outline-offset: 3px; margin: 4px; }
 .q-profile__xp .q-xp::after { background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 28 - 2px), var(--q-soft) calc(100% / 28 - 2px) calc(100% / 28)); }
