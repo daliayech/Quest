@@ -4,11 +4,12 @@
 	/* Light theme (default). Dark theme: html[data-theme="dark"] below. */
 	--q-bg: #ffffff;
 	--q-surface: #ffffff;
-	--q-soft: #f2f1fa;
-	--q-text: #0d0c1d;
-	--q-muted: #55536e;
-	--q-line: #dddbea;
-	--q-line-strong: #c9c6dc;
+	--q-soft: #ecebf6;
+	--q-text: #000000;
+	--q-muted: #2e2c44;
+	--q-line: #8e8aa8;
+	--q-line-strong: #4f4b6e;
+	--q-track: #cfcce2;
 	--q-accent: #6f00b4;
 	--q-blue: #1001f3;
 	--q-magenta: #9300a4;
@@ -34,9 +35,10 @@ html[data-theme="dark"] {
 	--q-surface: #0d0b24;
 	--q-soft: #16133a;
 	--q-text: #f1f0ff;
-	--q-muted: #aeaad0;
-	--q-line: #2b2752;
-	--q-line-strong: #3d3870;
+	--q-muted: #cbc8e6;
+	--q-line: #4a4580;
+	--q-line-strong: #6a64a8;
+	--q-track: #2f2a5c;
 	--q-accent: #d49bff;
 	--q-glow: rgba(176, 64, 255, .7);
 	--q-gold-ink: #f5c542;
@@ -511,9 +513,9 @@ a { color: var(--q-accent); }
 .q-fin__type--boosts, .q-fin__type--coins { color: var(--q-gold-ink); }
 .q-fin__type--fees { color: var(--q-bad); }
 .q-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; border: 1px solid var(--q-line-strong); }
-.q-pill--completed { color: var(--q-in); border-color: rgba(94, 230, 161, .4); }
-.q-pill--pending { color: var(--q-gold-ink); border-color: rgba(245, 197, 66, .4); }
-.q-pill--failed { color: var(--q-bad); border-color: rgba(255, 138, 138, .4); }
+.q-pill--completed { color: var(--q-in); border-color: currentColor; }
+.q-pill--pending { color: var(--q-gold-ink); border-color: currentColor; }
+.q-pill--failed { color: var(--q-bad); border-color: currentColor; }
 .q-fin__pager { display: flex; gap: 6px; margin-block-start: 16px; flex-wrap: wrap; }
 
 /* ---------- Profile: one wide card with a Facebook-style tab bar ---------- */
@@ -934,7 +936,7 @@ html[data-theme="dark"] .q-ibtn .q-ico-sun { display: block; }
 @keyframes q-g2 { 1% { transform: translate(4px, 0); clip-path: inset(38% 0 30% 0); } 4% { transform: translate(-2px, 1px); clip-path: inset(4% 0 78% 0); } 7%, 100% { transform: none; clip-path: inset(0 0 100% 0); } }
 
 /* XP bars: segmented gradient. */
-.q-xp { border-radius: 0; background: var(--q-soft); position: relative; block-size: 8px; }
+.q-xp { border-radius: 0; background: var(--q-track); position: relative; block-size: 8px; }
 .q-xp__fill { border-radius: 0; background: var(--q-grad); box-shadow: 0 0 12px var(--q-glow); }
 .q-xp::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 30px, var(--q-bg) 30px 32px); pointer-events: none; }
 .q-statbars__bar { border-radius: 0; background: var(--q-soft); }
