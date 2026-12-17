@@ -949,7 +949,7 @@ html[data-theme="dark"] .q-ibtn .q-ico-sun { display: block; }
 .q-profile__id .q-avatar { align-self: flex-start; margin-block-start: -84px; inline-size: 140px; block-size: 140px; padding: 6px; }
 .q-profile--minimal .q-profile__id .q-avatar { align-self: center; }
 .q-avatar img, .q-avatar__initial { border: 4px solid var(--q-bg); background: var(--q-grad); color: #fff; font-family: var(--q-display); }
-.q-profile__name { font-family: var(--q-display); font-size: clamp(1.7rem, 3.2vw, 2.3rem); font-weight: 700; line-height: 1.1; letter-spacing: .02em; text-transform: none; }
+.q-profile__name { font-family: var(--q-display); font-size: clamp(1.7rem, 3.2vw, 2.3rem); font-weight: 700; line-height: 1.1; letter-spacing: .04em; text-transform: uppercase; }
 .q-profile__occupation { color: var(--q-muted); font-size: 1.05rem; margin-block-start: 6px; }
 .q-profile__title { font-family: var(--q-display); font-size: .85rem; color: var(--q-accent); margin-block-start: 8px; }
 .q-lvl { border: 0; border-radius: 0; background: var(--q-grad); color: #fff; font-family: var(--q-display); font-size: .75rem; padding-inline: 10px; block-size: 28px; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
