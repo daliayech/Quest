@@ -252,6 +252,7 @@ document.querySelectorAll('.q-showcase__form').forEach(function (form) {
 	};
 	const Sound = {
 		blip: () => { tone( 1320, 0.05, 'square', 0, 0.022 ); tone( 1980, 0.04, 'sine', 0.03, 0.018 ); },
+		// Opening a section: a soft two-note glass "tick" (sine tones, gentle attack, filtered), not a sweep.
 		whoosh: () => {
 			if ( ! soundOn() ) {
 				return;
@@ -260,18 +261,30 @@ document.querySelectorAll('.q-showcase__form').forEach(function (form) {
 			if ( ! c ) {
 				return;
 			}
+			if ( c.state === 'suspended' ) {
+				c.resume();
+			}
 			const t = c.currentTime;
-			const o = c.createOscillator();
-			const g = c.createGain();
-			o.type = 'sawtooth';
-			o.frequency.setValueAtTime( 220, t );
-			o.frequency.exponentialRampToValueAtTime( 1400, t + 0.22 );
-			g.gain.setValueAtTime( 0.02, t );
-			g.gain.exponentialRampToValueAtTime( 0.0001, t + 0.26 );
-			o.connect( g );
-			g.connect( c.destination );
-			o.start( t );
-			o.stop( t + 0.27 );
+			const filter = c.createBiquadFilter();
+			filter.type = 'lowpass';
+			filter.frequency.setValueAtTime( 3200, t );
+			filter.connect( c.destination );
+			[ [ 880, 0 ], [ 1318.5, 0.06 ] ].forEach( ( [ freq, at ] ) => {
+				[ 0, 4 ].forEach( ( detune ) => {
+					const o = c.createOscillator();
+					const g = c.createGain();
+					o.type = 'sine';
+					o.frequency.setValueAtTime( freq, t + at );
+					o.detune.setValueAtTime( detune, t + at );
+					g.gain.setValueAtTime( 0.0001, t + at );
+					g.gain.linearRampToValueAtTime( 0.03, t + at + 0.012 );
+					g.gain.exponentialRampToValueAtTime( 0.0001, t + at + 0.32 );
+					o.connect( g );
+					g.connect( filter );
+					o.start( t + at );
+					o.stop( t + at + 0.34 );
+				} );
+			} );
 		},
 		chime: () => { [ 523, 659, 784, 1047, 1319 ].forEach( ( f, i ) => tone( f, 0.4, 'triangle', i * 0.09, 0.045 ) ); },
 	};
