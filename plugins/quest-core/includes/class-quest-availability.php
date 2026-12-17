@@ -51,7 +51,7 @@ final class Quest_Availability {
 		global $wpdb;
 		$table = self::table();
 		return $wpdb->get_results( $wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			"SELECT id, start_date, end_date, status, note, note_public FROM {$table} WHERE user_id = %d AND end_date >= %s ORDER BY start_date ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			"SELECT id, start_date, end_date, status, note, note_public FROM {$table} WHERE user_id = %d AND end_date >= %s ORDER BY id ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$user_id,
 			self::today()
 		) );

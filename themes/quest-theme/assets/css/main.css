@@ -741,7 +741,6 @@ button.q-cal__day:focus-visible { outline: 2px solid var(--q-gold); outline-offs
 .q-hbadge--warn { animation: q-warn 2.4s ease-in-out infinite; }
 @keyframes q-warn { 50% { filter: drop-shadow(0 0 6px rgba(229, 57, 53, .8)); } }
 .q-bart--mythic .q-bart__rays { transform-origin: 50px 56px; animation: q-spin 18s linear infinite; }
-@keyframes q-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .q-bart--mythic .q-bart__rays, .q-hbadge--warn { animation: none; } }
 
 .q-warnbox { border: 1px solid rgba(229, 57, 53, .5); background: linear-gradient(160deg, rgba(229, 57, 53, .12), transparent); }

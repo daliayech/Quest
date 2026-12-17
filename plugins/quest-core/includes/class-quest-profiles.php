@@ -350,14 +350,15 @@ final class Quest_Profiles {
 		$errors = array();
 
 		foreach ( array( 'avatar' => 'quest_avatar', 'banner' => 'quest_banner' ) as $field => $meta ) {
+			// "Remove" runs first, so a new upload in the same save wins over the tick.
+			if ( ! empty( $_POST[ 'remove_' . $field ] ) ) {
+				self::replace_attachment( $user_id, $meta, 0 );
+			}
 			$result = self::upload( $field, self::image_mimes() );
 			if ( is_wp_error( $result ) ) {
 				$errors[] = $result->get_error_message();
 			} elseif ( $result ) {
 				self::replace_attachment( $user_id, $meta, (int) $result );
-			}
-			if ( ! empty( $_POST[ 'remove_' . $field ] ) ) {
-				self::replace_attachment( $user_id, $meta, 0 );
 			}
 		}
 
@@ -420,8 +421,8 @@ final class Quest_Profiles {
 
 		// Years of experience: 0 to 60, or empty.
 		$years = trim( (string) wp_unslash( $_POST['years_experience'] ?? '' ) );
-		if ( '' === $years ) {
-			delete_user_meta( $user_id, 'quest_years_experience' );
+		if ( '' === $years || ! ctype_digit( $years ) ) {
+			delete_user_meta( $user_id, 'quest_years_experience' ); // empty or not a whole number
 		} else {
 			update_user_meta( $user_id, 'quest_years_experience', min( 60, max( 0, (int) $years ) ) );
 		}

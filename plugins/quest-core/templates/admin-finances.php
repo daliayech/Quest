@@ -28,7 +28,7 @@ $cards    = array(
 
 	<p>
 		<?php foreach ( Quest_Finances::periods() as $key => $label ) : ?>
-			<a class="button<?php echo $f['period'] === $key ? ' button-primary' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'period', $key, $base ) ); ?>"><?php echo esc_html( $label ); ?></a>
+			<a class="button<?php echo $f['period'] === $key ? ' button-primary' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'fin_period', $key, $base ) ); ?>"><?php echo esc_html( $label ); ?></a>
 		<?php endforeach; ?>
 	</p>
 

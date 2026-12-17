@@ -15,7 +15,8 @@ $f       = Quest_Finances::filters();
 $t       = Quest_Finances::totals( $uid, $f['period'] );
 $total_n = Quest_Finances::count( $uid, $f );
 $pages   = max( 1, (int) ceil( $total_n / Quest_Finances::PER_PAGE ) );
-$rows    = Quest_Finances::rows( $uid, $f, Quest_Finances::PER_PAGE, ( min( $f['page'], $pages ) - 1 ) * Quest_Finances::PER_PAGE );
+$f['page'] = min( $f['page'], $pages );
+$rows    = Quest_Finances::rows( $uid, $f, Quest_Finances::PER_PAGE, ( $f['page'] - 1 ) * Quest_Finances::PER_PAGE );
 $types   = Quest_Finances::types();
 
 // Summary cards: what matters depends on the account type.

@@ -242,7 +242,7 @@ get_header();
 						?>
 						<?php if ( $industry ) : ?><dt><?php esc_html_e( 'Industry', 'quest-core' ); ?></dt><dd><?php echo esc_html( $industry ); ?></dd><?php endif; ?>
 						<?php if ( $size ) : ?><dt><?php esc_html_e( 'Team size', 'quest-core' ); ?></dt><dd><?php echo esc_html( $size ); ?></dd><?php endif; ?>
-						<?php if ( $website ) : ?><dt><?php esc_html_e( 'Website', 'quest-core' ); ?></dt><dd><a href="<?php echo esc_url( $website ); ?>" rel="nofollow noopener" target="_blank"><?php echo esc_html( wp_parse_url( $website, PHP_URL_HOST ) ); ?></a></dd><?php endif; ?>
+						<?php if ( $website ) : ?><dt><?php esc_html_e( 'Website', 'quest-core' ); ?></dt><dd><a href="<?php echo esc_url( $website ); ?>" rel="nofollow noopener" target="_blank"><?php echo esc_html( wp_parse_url( $website, PHP_URL_HOST ) ?: preg_replace( '#^[a-z]+://#i', '', $website ) ); ?></a></dd><?php endif; ?>
 					<?php endif; ?>
 				</dl>
 				<?php if ( $links ) : ?>
