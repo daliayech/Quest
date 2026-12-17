@@ -84,10 +84,12 @@ get_header();
 
 			<div class="q-profile__names">
 				<h1 class="q-profile__name"><?php echo esc_html( $member->display_name ); ?></h1>
-				<?php if ( $headline ) : ?>
-					<p class="q-profile__headline"><?php echo esc_html( $headline ); ?></p>
-				<?php elseif ( $skills['occupation'] ) : ?>
-					<p class="q-profile__headline"><?php echo esc_html( $skills['occupation']->name ); ?></p>
+				<?php
+				// Under the name: the occupation, or the first specialty if no occupation is set.
+				$job = $skills['occupation'] ? $skills['occupation']->name : ( $skills['specialties'] ? $skills['specialties'][0]->name : '' );
+				?>
+				<?php if ( $job ) : ?>
+					<p class="q-profile__headline q-profile__occupation"><?php echo esc_html( $job ); ?></p>
 				<?php endif; ?>
 				<div class="q-profile__meta">
 					<span class="q-profile__title"><?php echo esc_html( Quest_Profiles::title( $member_id ) ); ?></span>
