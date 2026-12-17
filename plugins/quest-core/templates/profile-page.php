@@ -92,7 +92,7 @@ get_header();
 					<p class="q-profile__headline q-profile__occupation"><?php echo esc_html( $job ); ?></p>
 				<?php endif; ?>
 				<div class="q-profile__meta">
-					<span class="q-profile__title"><?php echo esc_html( Quest_Profiles::title( $member_id ) ); ?></span>
+					<span class="q-profile__title q-tier q-tier--<?php echo esc_attr( 'explorer' === $role ? 'plain' : Quest_Badges::title_tier( Quest_Badges::showcase_title_id( $member_id ) ) ); ?>"><?php echo esc_html( Quest_Profiles::title( $member_id ) ); ?></span>
 					<?php if ( 'plain' !== $border ) : ?>
 						<?php /* translators: %s: rank name, e.g. Gold */ ?>
 						<span class="q-rankchip q-rankchip--<?php echo esc_attr( $border ); ?>"><?php echo esc_html( sprintf( __( '%s rank', 'quest-core' ), Quest_Profiles::border_label( $border ) ) ); ?></span>

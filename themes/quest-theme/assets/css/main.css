@@ -1134,3 +1134,30 @@ html[data-theme="dark"] .q-ptabs .q-tabs__tab:hover { background: color-mix(in s
 		var(--q-grad) border-box;
 }
 .q-panel, .q-stat { transition: background-color .2s, filter .3s; }
+
+/* ---- Title colours by accomplishment tier (0.9.1) ---- */
+.q-tier--iron      { --q-tier: #5f6673; }
+.q-tier--bronze    { --q-tier: #a0561f; }
+.q-tier--silver    { --q-tier: #6f7b8c; }
+.q-tier--gold      { --q-tier: #a87400; }
+.q-tier--platinum  { --q-tier: #0f8a7b; }
+.q-tier--diamond   { --q-tier: #1f6fe0; }
+.q-tier--epic      { --q-tier: #7a3ff0; }
+.q-tier--legendary { --q-tier: #d96a00; }
+html[data-theme="dark"] .q-tier--iron      { --q-tier: #a9b0ba; }
+html[data-theme="dark"] .q-tier--bronze    { --q-tier: #e0a05a; }
+html[data-theme="dark"] .q-tier--silver    { --q-tier: #dfe5ee; }
+html[data-theme="dark"] .q-tier--gold      { --q-tier: #ffd75a; }
+html[data-theme="dark"] .q-tier--platinum  { --q-tier: #4cd6c4; }
+html[data-theme="dark"] .q-tier--diamond   { --q-tier: #62b6ff; }
+html[data-theme="dark"] .q-tier--epic      { --q-tier: #b493ff; }
+html[data-theme="dark"] .q-tier--legendary { --q-tier: #ffb13d; }
+.q-profile__title.q-tier:not(.q-tier--plain):not(.q-tier--mythic),
+.q-titlechip.q-tier:not(.q-tier--plain):not(.q-tier--mythic) { color: var(--q-tier); }
+.q-titlechip.q-tier:not(.q-tier--plain):not(.q-tier--mythic) { border-color: var(--q-tier); --q-edge: var(--q-tier); }
+.q-profile__title.q-tier--mythic,
+.q-titlechip.q-tier--mythic .q-tiertext {
+  background: linear-gradient(90deg, #ff4fc8, #8b6bff, #20c9e0, #3fcf6e, #e0b000);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+html[data-theme="dark"] .q-profile__title.q-tier--mythic { background-image: linear-gradient(90deg, #ff7ad9, #a78bff, #7cf3ff, #9dffb0, #ffe066); }

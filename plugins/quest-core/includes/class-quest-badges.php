@@ -409,6 +409,19 @@ final class Quest_Badges {
 		return 'company' === $role ? __( 'New Guild', 'quest-core' ) : __( 'Newcomer', 'quest-core' );
 	}
 
+	/**
+	 * Colour tier of a title, from how hard its step is: iron, bronze, silver, gold, platinum, diamond,
+	 * then epic, legendary, mythic for the top 3 steps of a ladder. Default titles are 'plain'.
+	 */
+	public static function title_tier( string $id ): string {
+		$b = $id ? self::badge( $id ) : null;
+		if ( ! $b ) {
+			return 'plain';
+		}
+		$style = Quest_Badge_Art::style_for( (int) $b['step'], (int) $b['steps'] );
+		return 'tier' === $style ? strtolower( Quest_Badge_Art::TIER_NAMES[ min( (int) $b['step'], 5 ) ] ) : $style;
+	}
+
 	/** Save the picker: 1 title and up to 5 badges, only from what the member holds. */
 	public static function save_showcase( int $user_id, string $title, array $badges ): void {
 		$held   = self::held( $user_id );

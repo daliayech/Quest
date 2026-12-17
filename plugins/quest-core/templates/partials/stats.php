@@ -134,7 +134,7 @@ $num      = 'number_format_i18n';
 				<?php foreach ( $held as $bid ) :
 					$b = Quest_Badges::badge( $bid );
 					?>
-					<li class="q-titlechip q-titlechip--<?php echo esc_attr( sanitize_html_class( strtolower( $b['rarity'] ) ) ); ?><?php echo $bid === $show_t ? ' is-current' : ''; ?>" title="<?php echo esc_attr( $b['req'] ); ?>"><?php echo esc_html( $b['name'] ); ?></li>
+					<li class="q-titlechip q-titlechip--<?php echo esc_attr( sanitize_html_class( strtolower( $b['rarity'] ) ) ); ?> q-tier q-tier--<?php echo esc_attr( Quest_Badges::title_tier( $bid ) ); ?><?php echo $bid === $show_t ? ' is-current' : ''; ?>" title="<?php echo esc_attr( $b['req'] ); ?>"><span class="q-tiertext"><?php echo esc_html( $b['name'] ); ?></span></li>
 				<?php endforeach; ?>
 			</ul>
 		<?php else : ?>
