@@ -1059,8 +1059,8 @@ html[data-theme="dark"] body::before { background-image: linear-gradient(rgba(14
 	block-size: 26px; padding-inline: 10px; font-size: .72rem; letter-spacing: .06em; white-space: nowrap;
 }
 .q-profile__names { min-inline-size: 0; }
-.q-profile__headline { margin: 6px 0 0; color: var(--q-muted); font-size: 1rem; }
-.q-profile__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-block-start: 12px; }
+.q-profile__headline { margin: 12px 0 0; color: var(--q-text); font-size: 1rem; font-weight: 500; }
+.q-profile__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-block-start: 8px; }
 .q-profile__meta .q-profile__title { margin: 0; font-size: .9rem; font-weight: 700; }
 .q-profile__meta .q-rankchip { padding: 5px 12px; font-size: .7rem; letter-spacing: .08em; }
 .q-profile__meta .q-hbadges { margin: 0; gap: 6px; }
