@@ -251,7 +251,8 @@ document.querySelectorAll('.q-showcase__form').forEach(function (form) {
 		o.stop( t + dur );
 	};
 	const Sound = {
-		blip: () => { tone( 1320, 0.05, 'square', 0, 0.022 ); tone( 1980, 0.04, 'sine', 0.03, 0.018 ); },
+		// Buttons and calendar days: a retro coin pickup, a short note jumping up to a ringing higher one.
+		blip: () => { tone( 987.8, 0.07, 'square', 0, 0.02 ); tone( 1318.5, 0.32, 'square', 0.065, 0.02 ); },
 		// Opening a section: a soft two-note glass "tick" (sine tones, gentle attack, filtered), not a sweep.
 		whoosh: () => {
 			if ( ! soundOn() ) {
