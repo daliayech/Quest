@@ -1104,3 +1104,9 @@ html[data-theme="dark"] body::before { background-image: linear-gradient(rgba(14
 
 /* User asked for one uniform line everywhere: no extra purple corner brackets inside boxes. */
 .q-window::after, .q-daypanel__card::after, .q-card::after { content: none; }
+
+/* Profile tab bar: the end tabs follow the bar's cut corners, so a hover fill never covers the slanted edge. */
+.q-ptabs .q-tabs__tab:first-child { clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px); }
+.q-ptabs .q-tabs__tab:last-child { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
+[dir="rtl"] .q-ptabs .q-tabs__tab:first-child { clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+[dir="rtl"] .q-ptabs .q-tabs__tab:last-child { clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
