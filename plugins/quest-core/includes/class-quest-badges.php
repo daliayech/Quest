@@ -490,14 +490,25 @@ final class Quest_Badges {
 		check_admin_referer( 'quest_badges_sample' );
 		$user_id = absint( $_POST['user_id'] ?? 0 );
 		$reset   = ! empty( $_POST['reset'] );
+		$max     = ! empty( $_POST['max'] );
 		if ( $user_id ) {
 			foreach ( array_keys( self::sample_counts() ) as $k ) {
 				delete_user_meta( $user_id, 'quest_count_' . $k );
 			}
+			foreach ( self::ladders() as $ladder ) {
+				[ $type, $arg ] = array_pad( explode( ':', $ladder['src'], 2 ), 2, '' );
+				if ( in_array( $type, array( 'meta', 'weeks' ), true ) ) {
+					delete_user_meta( $user_id, 'quest_count_' . $arg );
+				} elseif ( 'flag' === $type ) {
+					delete_user_meta( $user_id, 'quest_flag_' . $arg );
+				}
+			}
 			foreach ( array( 'quest_xp', 'quest_rank_points', 'quest_stats', 'quest_warnings', 'quest_showcase_title', 'quest_showcase_badges', 'quest_flag_beta' ) as $k ) {
 				delete_user_meta( $user_id, $k );
 			}
-			if ( ! $reset ) {
+			if ( $max ) {
+				self::max_out( $user_id );
+			} elseif ( ! $reset ) {
 				foreach ( self::sample_counts() as $k => $v ) {
 					update_user_meta( $user_id, 'quest_count_' . $k, $v );
 				}
@@ -515,8 +526,61 @@ final class Quest_Badges {
 				update_user_meta( $user_id, 'quest_flag_beta', 1 );
 			}
 		}
-		wp_safe_redirect( admin_url( 'admin.php?page=quest-badges&done=' . ( $reset ? 'reset' : 'sample' ) ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=quest-badges&done=' . ( $reset ? 'reset' : ( $max ? 'max' : 'sample' ) ) ) );
 		exit;
+	}
+
+	/**
+	 * Test tool: push every ladder of the member's role to its top step.
+	 * Account age ("Time on Quest") can't be faked, it follows the real sign-up date.
+	 */
+	private static function max_out( int $user_id ): void {
+		$role  = Quest_Accounts::role_of( $user_id );
+		$xp    = 0;
+		$level = 1;
+		$rank  = 0;
+		$reviews = 50;
+		foreach ( self::ladders_for( $role ) as $ladder ) {
+			$top = max( array_map( fn( $s ) => (float) $s['min'], $ladder['steps'] ) );
+			[ $type, $arg ] = array_pad( explode( ':', $ladder['src'], 2 ), 2, '' );
+			switch ( $type ) {
+				case 'meta':
+					update_user_meta( $user_id, 'quest_count_' . $arg, max( (int) $top, self::count( $user_id, $arg ) ) );
+					break;
+				case 'weeks':
+					update_user_meta( $user_id, 'quest_count_' . $arg, (int) $top * 7 );
+					break;
+				case 'flag':
+					update_user_meta( $user_id, 'quest_flag_' . $arg, 1 );
+					break;
+				case 'xp':
+					$xp = max( $xp, (int) $top );
+					break;
+				case 'level':
+					$level = max( $level, (int) $top );
+					break;
+				case 'rank':
+					$rank = max( $rank, (int) $top );
+					break;
+				case 'mastery':
+					$reviews = max( $reviews, (int) $top );
+					break;
+				case 'overall':
+					update_user_meta( $user_id, 'quest_count_coop_done', max( (int) $top, self::count( $user_id, 'coop_done' ) ) );
+					break;
+			}
+		}
+		$keys  = 'company' === $role
+			? array( 'clear_brief', 'communication', 'fair_feedback', 'deadlines' )
+			: array( 'quality', 'communication', 'speed', 'creativity', 'adaptability', 'professionalism' );
+		$stats = array();
+		foreach ( $keys as $k ) {
+			$stats[ $k ] = array( 'avg' => 20, 'count' => $reviews );
+		}
+		update_user_meta( $user_id, 'quest_stats', $stats );
+		update_user_meta( $user_id, 'quest_xp', max( $xp, Quest_Rewards::xp_for_level( $level ) ) );
+		$ranks = array_values( Quest_Rewards::ranks() );
+		update_user_meta( $user_id, 'quest_rank_points', (int) ( $ranks[ min( $rank, count( $ranks ) - 1 ) ]['min'] ?? 0 ) + 100 );
 	}
 
 	public static function admin_page(): void {
@@ -525,7 +589,7 @@ final class Quest_Badges {
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Quest Badges', 'quest-core' ); ?></h1>
 			<?php if ( isset( $_GET['done'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
-				<div class="notice notice-success"><p><?php echo 'reset' === $_GET['done'] ? esc_html__( 'Progress reset.', 'quest-core' ) : esc_html__( 'Sample progress added. Open that member’s profile, Stats tab.', 'quest-core' ); // phpcs:ignore ?></p></div>
+				<div class="notice notice-success"><p><?php echo 'reset' === $_GET['done'] ? esc_html__( 'Progress reset.', 'quest-core' ) : ( 'max' === $_GET['done'] ? esc_html__( 'Everything unlocked. Open that member’s profile to see it.', 'quest-core' ) : esc_html__( 'Sample progress added. Open that member’s profile, Stats tab.', 'quest-core' ) ); // phpcs:ignore ?></p></div>
 			<?php endif; ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin:1em 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
 				<input type="hidden" name="action" value="quest_badges_sample">
@@ -537,6 +601,7 @@ final class Quest_Badges {
 					<?php endforeach; ?>
 				</select>
 				<button class="button button-primary"><?php esc_html_e( 'Give sample progress', 'quest-core' ); ?></button>
+				<button class="button" name="max" value="1"><?php esc_html_e( 'Unlock everything', 'quest-core' ); ?></button>
 				<button class="button" name="reset" value="1"><?php esc_html_e( 'Reset progress', 'quest-core' ); ?></button>
 			</form>
 			<?php self::gallery(); ?>
