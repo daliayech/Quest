@@ -491,6 +491,14 @@ final class Quest_Badges {
 		$user_id = absint( $_POST['user_id'] ?? 0 );
 		$reset   = ! empty( $_POST['reset'] );
 		$max     = ! empty( $_POST['max'] );
+		if ( $user_id && ! $reset && ! in_array( Quest_Accounts::role_of( $user_id ), array( 'creator', 'company' ), true ) ) {
+			// Test accounts such as the site admin get the Creator role added (their admin role stays).
+			$user = get_userdata( $user_id );
+			if ( $user ) {
+				$user->add_role( Quest_Roles::CREATOR );
+				update_user_meta( $user_id, Quest_Accounts::META_ONBOARDED, 1 );
+			}
+		}
 		if ( $user_id ) {
 			foreach ( array_keys( self::sample_counts() ) as $k ) {
 				delete_user_meta( $user_id, 'quest_count_' . $k );
@@ -584,7 +592,7 @@ final class Quest_Badges {
 	}
 
 	public static function admin_page(): void {
-		$users = get_users( array( 'role__in' => array( 'creator', 'company' ), 'number' => 200, 'fields' => array( 'ID', 'display_name' ) ) );
+		$users = get_users( array( 'number' => 300, 'orderby' => 'display_name', 'fields' => array( 'ID', 'display_name' ) ) );
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Quest Badges', 'quest-core' ); ?></h1>
@@ -597,7 +605,7 @@ final class Quest_Badges {
 				<strong><?php esc_html_e( 'Test tool:', 'quest-core' ); ?></strong>
 				<select name="user_id">
 					<?php foreach ( $users as $u ) : ?>
-						<option value="<?php echo esc_attr( (string) $u->ID ); ?>"><?php echo esc_html( $u->display_name . ' (' . Quest_Accounts::role_of( (int) $u->ID ) . ')' ); ?></option>
+						<option value="<?php echo esc_attr( (string) $u->ID ); ?>"><?php $r = Quest_Accounts::role_of( (int) $u->ID ); echo esc_html( $u->display_name . ' (' . ( in_array( $r, array( 'creator', 'company' ), true ) ? $r : __( 'no Quest profile yet, will become a creator', 'quest-core' ) ) . ')' ); ?></option>
 					<?php endforeach; ?>
 				</select>
 				<button class="button button-primary"><?php esc_html_e( 'Give sample progress', 'quest-core' ); ?></button>
