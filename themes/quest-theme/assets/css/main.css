@@ -1101,6 +1101,3 @@ html[data-theme="dark"] body::before { background-image: linear-gradient(rgba(14
 .q-edit > .q-tabs { display: flex; flex-wrap: nowrap; gap: 6px; }
 .q-edit > .q-tabs .q-tabs__tab { flex: 1 1 0; text-align: center; }
 @media (max-width: 640px) { .q-edit > .q-tabs { flex-wrap: wrap; } .q-edit > .q-tabs .q-tabs__tab { flex-basis: 40%; } }
-
-/* User asked for one uniform line everywhere: no extra purple corner brackets inside boxes. */
-.q-window::after, .q-daypanel__card::after, .q-card::after { content: none; }
