@@ -174,7 +174,7 @@ final class Quest_Badge_Art {
 	/** Lower step: metal rim in the tier's colour, one pip per step along the bottom. */
 	private static function tier( string $id, int $hue, int $step ): array {
 		[ $hi, $light, $mid, $dark ] = self::METALS[ min( $step, 5 ) ];
-		$n    = $step + 1;
+		$n    = min( $step + 1, 6 ); // at most 6 pips so they always fit
 		$pips = '';
 		for ( $i = 0; $i < $n; $i++ ) {
 			$pips .= sprintf( '<rect x="%.1f" y="79" width="4" height="4" transform="rotate(45 %.1f 81)" fill="%s"/>', 48 + ( $i - ( $n - 1 ) / 2 ) * 7, 50 + ( $i - ( $n - 1 ) / 2 ) * 7, $hi );

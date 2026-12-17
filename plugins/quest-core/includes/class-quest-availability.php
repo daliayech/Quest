@@ -67,8 +67,8 @@ final class Quest_Availability {
 		if ( $end < $start ) {
 			return new WP_Error( 'quest_dates', __( 'The end date must be after the start date.', 'quest-core' ) );
 		}
-		if ( $end->format( 'Y-m-d' ) < self::today() ) {
-			return new WP_Error( 'quest_dates', __( 'Those dates are in the past.', 'quest-core' ) );
+		if ( $start->format( 'Y-m-d' ) < self::today() ) {
+			return new WP_Error( 'quest_dates', __( 'Past days can\'t be changed.', 'quest-core' ) );
 		}
 		if ( $start->diff( $end )->days > self::MAX_RANGE_DAYS ) {
 			return new WP_Error( 'quest_dates', __( 'Pick a range of one year or less.', 'quest-core' ) );
@@ -118,7 +118,11 @@ final class Quest_Availability {
 		$table = self::table();
 		$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$ok    = true;
-		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE user_id = %d AND start_date <= %s AND end_date >= %s", $user_id, $e, $s ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE user_id = %d AND start_date <= %s AND end_date >= %s FOR UPDATE", $user_id, $e, $s ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		if ( null === $rows || '' !== $wpdb->last_error ) {
+			$ok   = false; // the lookup failed: save nothing rather than leave overlaps
+			$rows = array();
+		}
 		foreach ( $rows as $row ) {
 			$ok = $ok && false !== $wpdb->delete( $table, array( 'id' => $row->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$keep = array( 'user_id' => $user_id, 'status' => $row->status, 'note' => $row->note, 'note_public' => $row->note_public, 'created_at' => $row->created_at );
