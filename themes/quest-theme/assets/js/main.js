@@ -215,3 +215,108 @@ document.querySelectorAll('.q-showcase__form').forEach(function (form) {
 	form.addEventListener('change', update);
 	update();
 });
+
+// Theme switch (white by default, dark on request) and UI sounds with a mute button.
+( () => {
+	const root = document.documentElement;
+	const store = ( key, value ) => { try { localStorage.setItem( key, value ); } catch ( e ) {} };
+	let ctx = null;
+	const soundOn = () => root.getAttribute( 'data-sound' ) !== 'off';
+	const audio = () => {
+		if ( ! ctx ) {
+			try { ctx = new ( window.AudioContext || window.webkitAudioContext )(); } catch ( e ) { ctx = null; }
+		}
+		return ctx;
+	};
+	const tone = ( freq, dur, type, at, vol ) => {
+		const c = audio();
+		if ( ! c || ! soundOn() ) {
+			return;
+		}
+		const t = c.currentTime + ( at || 0 );
+		const o = c.createOscillator();
+		const g = c.createGain();
+		o.type = type || 'square';
+		o.frequency.setValueAtTime( freq, t );
+		g.gain.setValueAtTime( vol || 0.03, t );
+		g.gain.exponentialRampToValueAtTime( 0.0001, t + dur );
+		o.connect( g );
+		g.connect( c.destination );
+		o.start( t );
+		o.stop( t + dur );
+	};
+	const Sound = {
+		blip: () => { tone( 1320, 0.05, 'square', 0, 0.022 ); tone( 1980, 0.04, 'sine', 0.03, 0.018 ); },
+		whoosh: () => {
+			const c = audio();
+			if ( ! c || ! soundOn() ) {
+				return;
+			}
+			const t = c.currentTime;
+			const o = c.createOscillator();
+			const g = c.createGain();
+			o.type = 'sawtooth';
+			o.frequency.setValueAtTime( 220, t );
+			o.frequency.exponentialRampToValueAtTime( 1400, t + 0.22 );
+			g.gain.setValueAtTime( 0.02, t );
+			g.gain.exponentialRampToValueAtTime( 0.0001, t + 0.26 );
+			o.connect( g );
+			g.connect( c.destination );
+			o.start( t );
+			o.stop( t + 0.27 );
+		},
+		chime: () => { [ 523, 659, 784, 1047, 1319 ].forEach( ( f, i ) => tone( f, 0.4, 'triangle', i * 0.09, 0.045 ) ); },
+	};
+	window.QuestSound = Sound; // Other scripts (level-up later) can play sounds too.
+
+	document.addEventListener( 'DOMContentLoaded', () => {
+		const themeBtn = document.querySelector( '[data-theme-toggle]' );
+		const soundBtn = document.querySelector( '[data-sound-toggle]' );
+		const sync = () => {
+			if ( themeBtn ) {
+				themeBtn.setAttribute( 'aria-pressed', String( root.getAttribute( 'data-theme' ) === 'dark' ) );
+			}
+			if ( soundBtn ) {
+				soundBtn.setAttribute( 'aria-pressed', String( soundOn() ) );
+			}
+		};
+		sync();
+		if ( themeBtn ) {
+			themeBtn.addEventListener( 'click', () => {
+				const dark = root.getAttribute( 'data-theme' ) !== 'dark';
+				if ( dark ) {
+					root.setAttribute( 'data-theme', 'dark' );
+				} else {
+					root.removeAttribute( 'data-theme' );
+				}
+				store( 'quest-theme', dark ? 'dark' : 'light' );
+				sync();
+			} );
+		}
+		if ( soundBtn ) {
+			soundBtn.addEventListener( 'click', () => {
+				const on = ! soundOn();
+				if ( on ) {
+					root.removeAttribute( 'data-sound' );
+				} else {
+					root.setAttribute( 'data-sound', 'off' );
+				}
+				store( 'quest-sound', on ? 'on' : 'off' );
+				sync();
+			} );
+		}
+
+		// Sounds: a whoosh when a tab opens, a blip on buttons and calendar days.
+		document.addEventListener( 'click', ( e ) => {
+			const el = e.target.closest( 'a, button, [role="tab"], .q-cal__day' );
+			if ( ! el ) {
+				return;
+			}
+			if ( el.matches( '.q-tabs__tab, [role="tab"]' ) ) {
+				Sound.whoosh();
+			} else if ( el.matches( '.q-btn, button, .q-cal__day, .q-ibtn' ) ) {
+				Sound.blip();
+			}
+		} );
+	} );
+} )();

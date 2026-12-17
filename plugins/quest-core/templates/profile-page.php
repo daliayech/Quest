@@ -78,7 +78,7 @@ get_header();
 
 			<div class="q-profile__names">
 				<h1 class="q-profile__name">
-					<?php echo esc_html( $member->display_name ); ?>
+					<span class="q-glitch" data-text="<?php echo esc_attr( $member->display_name ); ?>"><?php echo esc_html( $member->display_name ); ?></span>
 					<?php if ( 'explorer' !== $role ) : ?>
 						<?php /* translators: %d: level number */ ?>
 						<span class="q-lvl" title="<?php echo esc_attr( sprintf( __( 'Level %d', 'quest-core' ), $level ) ); ?>"><span class="screen-reader-text"><?php esc_html_e( 'Level', 'quest-core' ); ?> </span><?php echo esc_html( (string) $level ); ?></span>
