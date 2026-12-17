@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'QUEST_THEME_VERSION', '0.7.0' );
+define( 'QUEST_THEME_VERSION', '0.7.1' );
 
 add_action( 'after_setup_theme', function () {
 	load_theme_textdomain( 'quest-theme', get_template_directory() . '/languages' );
@@ -24,7 +24,7 @@ add_action( 'after_setup_theme', function () {
 add_filter( 'wp_resource_hints', function ( $urls, $relation ) {
 	if ( 'preconnect' === $relation ) {
 		$urls[] = 'https://fonts.googleapis.com';
-		$urls[] = array( 'href' => 'https://fonts.gstatic.com', 'crossorigin' );
+		$urls[] = array( 'href' => 'https://fonts.gstatic.com', 'crossorigin' => 'anonymous' );
 	}
 	return $urls;
 }, 10, 2 );

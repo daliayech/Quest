@@ -117,6 +117,18 @@ get_header();
 				<?php endif; ?>
 			</div>
 		</div>
+
+		<?php if ( 'explorer' !== $role ) :
+			$xp = Quest_Rewards::progress( $member_id );
+			?>
+			<div class="q-profile__xp">
+				<div class="q-xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo esc_attr( (string) $xp['percent'] ); ?>" aria-label="<?php /* translators: %d: next level */ echo esc_attr( sprintf( __( 'Experience to level %d', 'quest-core' ), $xp['level'] + 1 ) ); ?>">
+					<span class="q-xp__fill" style="inline-size: <?php echo esc_attr( (string) $xp['percent'] ); ?>%"></span>
+				</div>
+				<span class="q-profile__xpnum"><strong class="q-num"><?php echo esc_html( number_format_i18n( $xp['xp'] ) ); ?></strong> / <span class="q-num"><?php echo esc_html( number_format_i18n( $xp['to'] ) ); ?></span> XP</span>
+				<span class="q-profile__xpnum"><?php /* translators: 1: XP still needed, 2: next level */ printf( esc_html__( '%1$s XP to level %2$d', 'quest-core' ), '<span class="q-num">' . esc_html( number_format_i18n( $xp['need'] ) ) . '</span>', (int) $xp['level'] + 1 ); ?></span>
+			</div>
+		<?php endif; ?>
 	</header>
 
 	<nav class="q-tabs q-ptabs" role="tablist" aria-label="<?php esc_attr_e( 'Profile sections', 'quest-core' ); ?>">

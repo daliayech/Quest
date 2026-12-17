@@ -229,8 +229,11 @@ document.querySelectorAll('.q-showcase__form').forEach(function (form) {
 		return ctx;
 	};
 	const tone = ( freq, dur, type, at, vol ) => {
+		if ( ! soundOn() ) {
+			return; // Muted: don't even create the audio context.
+		}
 		const c = audio();
-		if ( ! c || ! soundOn() ) {
+		if ( ! c ) {
 			return;
 		}
 		const t = c.currentTime + ( at || 0 );
@@ -248,8 +251,11 @@ document.querySelectorAll('.q-showcase__form').forEach(function (form) {
 	const Sound = {
 		blip: () => { tone( 1320, 0.05, 'square', 0, 0.022 ); tone( 1980, 0.04, 'sine', 0.03, 0.018 ); },
 		whoosh: () => {
+			if ( ! soundOn() ) {
+				return;
+			}
 			const c = audio();
-			if ( ! c || ! soundOn() ) {
+			if ( ! c ) {
 				return;
 			}
 			const t = c.currentTime;

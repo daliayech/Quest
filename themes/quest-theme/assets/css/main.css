@@ -40,11 +40,11 @@ html[data-theme="dark"] {
 	--q-accent: #d49bff;
 	--q-glow: rgba(176, 64, 255, .7);
 	--q-gold-ink: #f5c542;
-	--q-ok: var(--q-in); --q-ok-bg: #0f3326;
-	--q-warn: var(--q-warn); --q-warn-bg: #3a2f10;
-	--q-bad: var(--q-bad); --q-bad-bg: #3a1424;
-	--q-in: var(--q-in);
-	--q-epic: var(--q-epic); --q-legend: var(--q-legend);
+	--q-ok: #5ee6a1; --q-ok-bg: #0f3326;
+	--q-warn: #ffd97d; --q-warn-bg: #3a2f10;
+	--q-bad: #ff9db8; --q-bad-bg: #3a1424;
+	--q-in: #5ee6a1;
+	--q-epic: #d6c4ff; --q-legend: #ffd28a;
 	color-scheme: dark;
 }
 
@@ -835,11 +835,16 @@ html[data-theme="dark"] a:hover { color: #fff; }
 	font-family: var(--q-font); font-weight: 700; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase;
 	transition: filter .25s, transform .15s;
 }
-.q-btn:hover, .q-btn:focus-visible { filter: drop-shadow(0 0 8px rgba(16, 1, 243, .75)) brightness(1.12); outline: none; color: #fff; }
+.q-btn:hover { filter: brightness(1.15) saturate(1.1); color: #fff; }
+/* Cut corners clip anything drawn outside the box, so keyboard focus is an inset ring. */
+.q-btn:focus-visible, .q-ibtn:focus-visible, .q-tabs__tab:focus-visible, .q-tabs__link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--q-cyan), inset 0 0 0 4px var(--q-text); color: #fff; }
+.q-ibtn:focus-visible, .q-ptabs .q-tabs__tab:focus-visible { color: var(--q-text); }
+.q-chip input:focus-visible + span { outline: none; box-shadow: inset 0 0 0 2px var(--q-accent); }
 .q-btn:active { transform: translateY(1px); }
 .q-btn--ghost { background: var(--q-text); color: var(--q-text); position: relative; isolation: isolate; }
 .q-btn--ghost::before { content: ""; position: absolute; inset: 1px; z-index: -1; background: var(--q-bg); clip-path: inherit; }
-.q-btn--ghost:hover, .q-btn--ghost:focus-visible { filter: none; color: var(--q-accent); background: var(--q-grad); }
+.q-btn--ghost:hover { filter: none; color: var(--q-accent); background: var(--q-grad); }
+.q-btn--ghost:focus-visible { color: var(--q-text); }
 .q-btn--danger { background: var(--q-bad-bg); color: var(--q-bad); }
 .q-btn--small { min-block-size: 36px; padding-inline: 14px; }
 .q-edit form.is-dirty button[type="submit"], .q-edit__save.is-dirty { background: linear-gradient(90deg, #fff2b0, #f5c542); color: #3a2800; }
@@ -849,7 +854,7 @@ html[data-theme="dark"] a:hover { color: #fff; }
 .q-cvrow textarea, .q-cvrow input, .q-row--tight input, .q-row--diploma input, .q-daypanel__card textarea, .q-daypanel__card input[type="date"], .q-fin__filters select {
 	border-radius: 0; background: var(--q-soft); border: 1px solid var(--q-line); color: var(--q-text);
 }
-.q-field input:focus, .q-field select:focus, .q-field textarea:focus, .q-daypanel__card textarea:focus { outline: none; border-color: var(--q-accent); box-shadow: 0 0 0 3px var(--q-glow); }
+.q-field input:focus-visible, .q-field select:focus-visible, .q-field textarea:focus-visible, .q-daypanel__card textarea:focus-visible { outline: 2px solid var(--q-accent); outline-offset: 1px; border-color: var(--q-accent); box-shadow: 0 0 0 5px var(--q-glow); }
 .q-chip input:checked + span, .q-tabs__tab.is-active, .q-tabs__link.is-active { background: var(--q-grad); border-color: transparent; color: #fff; }
 .q-choice__card, .q-layout, .q-daychoice, .q-pick { border-radius: 0; }
 
@@ -866,7 +871,7 @@ html[data-theme="dark"] a:hover { color: #fff; }
 .q-account__me { font-weight: 600; }
 .q-account__me img { border: 2px solid var(--q-gold); }
 .q-ibtn { inline-size: 44px; block-size: 44px; display: grid; place-items: center; border: 0; background: var(--q-soft); color: var(--q-text); cursor: pointer; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); transition: color .2s, filter .2s; }
-.q-ibtn:hover, .q-ibtn:focus-visible { color: var(--q-accent); filter: drop-shadow(0 0 6px var(--q-glow)); outline: none; }
+.q-ibtn:hover { color: var(--q-accent); }
 .q-ibtn svg { inline-size: 20px; block-size: 20px; }
 .q-ibtn .q-ico-off, html[data-sound="off"] .q-ibtn .q-ico-on { display: none; }
 html[data-sound="off"] .q-ibtn .q-ico-off { display: block; }
@@ -997,3 +1002,13 @@ html[data-theme="dark"] body::before { background-image: linear-gradient(rgba(14
 	.q-profile__banner, .js .q-tabpanel.is-active, .js .q-tabpanel.is-active::before, .q-glitch::before, .q-glitch::after, body::before, .q-daypanel__card, .q-profile__actions .q-status--now::before { animation: none !important; }
 	.q-glitch::before, .q-glitch::after { display: none; }
 }
+
+/* XP bar under the profile header. */
+.q-profile__xp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 18px 12px 6px; }
+.q-profile__xp .q-xp { flex: 1 1 300px; max-inline-size: none; margin: 0; }
+.q-profile__xp .q-xp__fill { animation: q-fill 1.2s .3s cubic-bezier(.2, .8, .2, 1) both; transform-origin: left; }
+[dir="rtl"] .q-profile__xp .q-xp__fill { transform-origin: right; }
+.q-profile__xpnum { font-size: .9rem; color: var(--q-muted); }
+.q-profile__xpnum strong { color: var(--q-text); }
+@keyframes q-fill { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .q-profile__xp .q-xp__fill { animation: none; } }
