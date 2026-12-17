@@ -7,8 +7,8 @@
 	--q-soft: #ecebf6;
 	--q-text: #000000;
 	--q-muted: #2e2c44;
-	--q-line: #8e8aa8;
-	--q-line-strong: #4f4b6e;
+	--q-line: #a5a2bd;
+	--q-line-strong: #6b6788;
 	--q-track: #cfcce2;
 	--q-accent: #6f00b4;
 	--q-blue: #1001f3;
@@ -797,9 +797,38 @@ html[data-theme="dark"] a:hover { color: #fff; }
 .q-panel, .q-window, .q-card, .q-site, .q-daypanel__card, .q-ptabs { --q-c: var(--q-cut); }
 .q-tag, .q-pill, .q-chip span, .q-titlechip, .q-rankchip, .q-status { --q-c: 5px; }
 
+/* Finish the cut corners: draw the border along each diagonal too. */
+.q-panel, .q-window, .q-card, .q-stat, .q-daypanel__card, .q-site, .q-ptabs, .q-tag, .q-pill, .q-chip span, .q-titlechip, .q-tabs__tab, .q-tabs__link {
+	--q-edge-a: var(--q-edge, var(--q-line)); --q-edge-b: var(--q-edge, var(--q-line));
+	--q-d1: to bottom right; --q-d2: to top left; --q-p1: 0 0; --q-p2: 100% 100%;
+	--q-corners:
+		linear-gradient(var(--q-d1), transparent calc(50% - .5px), var(--q-edge-a) calc(50% - .5px) calc(50% + 1px), transparent calc(50% + 1px)) var(--q-p1) / var(--q-c, 8px) var(--q-c, 8px) no-repeat border-box,
+		linear-gradient(var(--q-d2), transparent calc(50% - .5px), var(--q-edge-b) calc(50% - .5px) calc(50% + 1px), transparent calc(50% + 1px)) var(--q-p2) / var(--q-c, 8px) var(--q-c, 8px) no-repeat border-box;
+}
+[dir="rtl"] :is(.q-panel, .q-window, .q-card, .q-stat, .q-daypanel__card, .q-site, .q-ptabs, .q-tag, .q-pill, .q-chip span, .q-titlechip, .q-tabs__tab, .q-tabs__link) { --q-d1: to bottom left; --q-d2: to top right; --q-p1: 100% 0; --q-p2: 0 100%; }
+/* Small bordered shapes keep their own fill and get the corner lines on top. */
+.q-site, .q-ptabs, .q-tag, .q-pill, .q-chip input:not(:checked) + span, .q-titlechip:not(.q-titlechip--mythic), .q-tabs__tab:not(.is-active), .q-tabs__link:not(.is-active) {
+	background-image: var(--q-corners-img);
+	background-size: var(--q-c, 8px) var(--q-c, 8px);
+	background-position: var(--q-p1), var(--q-p2);
+	background-repeat: no-repeat;
+	background-origin: border-box;
+	--q-corners-img:
+		linear-gradient(var(--q-d1), transparent calc(50% - .5px), var(--q-edge-a) calc(50% - .5px) calc(50% + 1px), transparent calc(50% + 1px)),
+		linear-gradient(var(--q-d2), transparent calc(50% - .5px), var(--q-edge-b) calc(50% - .5px) calc(50% + 1px), transparent calc(50% + 1px));
+}
+.q-ptabs .q-tabs__tab { background-image: none; }
+.q-tag, .q-pill, .q-chip span, .q-titlechip, .q-tabs__tab, .q-tabs__link { --q-edge: var(--q-line-strong); }
+.q-tag { --q-edge: color-mix(in srgb, var(--q-profile-accent, var(--q-accent)) 50%, transparent); }
+.q-tag--quiet { --q-edge: var(--q-line-strong); }
+.q-pill--completed, .q-pill--pending, .q-pill--failed { --q-edge: currentColor; }
+.q-titlechip--epic { --q-edge: #9b6bff; }
+.q-titlechip--legendary { --q-edge: #ffa31a; }
+
 /* Panels: hairline edge that turns into the brand gradient on hover/focus. */
 .q-panel, .q-window, .q-card, .q-stat, .q-daypanel__card {
 	background:
+		var(--q-corners),
 		linear-gradient(var(--q-surface), var(--q-surface)) padding-box,
 		linear-gradient(var(--q-line), var(--q-line)) border-box;
 	border: 1px solid transparent;
@@ -808,16 +837,19 @@ html[data-theme="dark"] a:hover { color: #fff; }
 }
 .q-window__body .q-panel, .q-stats .q-panel, .q-fin .q-stat {
 	background:
+		var(--q-corners),
 		linear-gradient(var(--q-bg), var(--q-bg)) padding-box,
 		linear-gradient(var(--q-line), var(--q-line)) border-box;
 }
 .q-panel:hover, .q-panel:focus-within, .q-card:focus-within, .q-stat:hover {
+	--q-edge-a: #1001f3; --q-edge-b: #9300a4;
 	background:
+		var(--q-corners),
 		linear-gradient(var(--q-surface), var(--q-surface)) padding-box,
 		var(--q-grad) border-box;
 
 }
-.q-window__body .q-panel:hover, .q-window__body .q-panel:focus-within { background: linear-gradient(var(--q-bg), var(--q-bg)) padding-box, var(--q-grad) border-box; }
+.q-window__body .q-panel:hover, .q-window__body .q-panel:focus-within { background: var(--q-corners), linear-gradient(var(--q-bg), var(--q-bg)) padding-box, var(--q-grad) border-box; }
 .q-panel__title { font-family: var(--q-display); font-size: .85rem; letter-spacing: .08em; color: var(--q-text); text-transform: none; }
 
 /* HUD corner brackets on windows and the day panel. */
@@ -945,7 +977,7 @@ html[data-theme="dark"] .q-ibtn .q-ico-sun { display: block; }
 .q-overall__value, .q-stat__value, .q-stats__counters dd { font-family: var(--q-mono); }
 
 /* Profile tab bar: game-menu tabs with a glowing gradient underline. */
-.q-ptabs { background: var(--q-surface); border: 1px solid var(--q-line); box-shadow: none; margin-block: 12px 22px; }
+.q-ptabs { background-color: var(--q-surface); border: 1px solid var(--q-line); box-shadow: none; margin-block: 12px 22px; }
 .q-ptabs .q-tabs__tab { clip-path: none; font-family: var(--q-display); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; padding: 18px 16px 16px; color: var(--q-muted); position: relative; border: 0; }
 .q-ptabs .q-tabs__tab:hover { background: var(--q-soft); color: var(--q-text); }
 .q-ptabs .q-tabs__tab.is-active { background: transparent; color: var(--q-text); }
