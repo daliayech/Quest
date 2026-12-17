@@ -1069,3 +1069,18 @@ html[data-theme="dark"] body::before { background-image: linear-gradient(rgba(14
 /* Segmented bar: a thin frame around it, and a whole number of segments so none is cut short at the end. */
 .q-profile__xp .q-xp { outline: 1px solid var(--q-line-strong); outline-offset: 3px; margin: 4px; }
 .q-profile__xp .q-xp::after { background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 28 - 2px), var(--q-soft) calc(100% / 28 - 2px) calc(100% / 28)); }
+
+/* Badge tooltips (built by main.js). */
+.q-btip { display: inline-grid; place-items: center; cursor: help; }
+.q-btip:focus-visible { outline: 2px solid var(--q-cyan); outline-offset: 2px; }
+.q-tipbox {
+	position: fixed; z-index: 1000; max-inline-size: 260px; padding: 10px 14px;
+	display: grid; gap: 2px; pointer-events: none;
+	background: var(--q-text); color: var(--q-bg); font-size: .85rem; line-height: 1.4;
+	clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+	opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s;
+}
+.q-tipbox.is-on { opacity: 1; transform: none; }
+.q-tipbox strong { font-family: var(--q-display); font-size: .8rem; letter-spacing: .04em; }
+.q-tipbox__kind { font-size: .75rem; opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .q-tipbox { transition: none; } }

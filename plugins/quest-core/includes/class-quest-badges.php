@@ -419,13 +419,31 @@ final class Quest_Badges {
 	}
 
 	/** SVG for a badge id at a size. */
-	public static function art( string $id, int $size = 64 ): string {
+	public static function art( string $id, int $size = 64, ?bool $earned = true ): string {
 		$b = self::badge( $id );
-		return $b ? Quest_Badge_Art::svg( $b, $size ) : '';
+		if ( ! $b ) {
+			return '';
+		}
+		/* translators: %s: what the member did to earn the badge */
+		$how = sprintf( $earned ? __( 'Earned by: %s', 'quest-core' ) : __( 'To earn: %s', 'quest-core' ), $b['req'] );
+		return self::tip( Quest_Badge_Art::svg( $b, $size ), $b['name'], $how, $b['rarity'] );
 	}
 
 	public static function warning_art( array $w, int $size = 64 ): string {
-		return Quest_Badge_Art::svg( array( 'icon' => '⚠️', 'style' => 'warning', 'name' => $w['name'] ), $size );
+		/* translators: 1: stat, 2: average */
+		$why = sprintf( __( 'Shows because the %1$s average is %2$s/20. It goes away at 12/20.', 'quest-core' ), $w['stat'], number_format_i18n( (float) $w['avg'], 1 ) );
+		return self::tip( Quest_Badge_Art::svg( array( 'icon' => '⚠️', 'style' => 'warning', 'name' => $w['name'] ), $size ), $w['name'], $why, __( 'Warning', 'quest-core' ) );
+	}
+
+	/** Wraps badge art so hovering or focusing it shows its name and how it is earned (see main.js). */
+	private static function tip( string $svg, string $name, string $how, string $kind ): string {
+		return sprintf(
+			'<span class="q-btip" tabindex="0" data-tip-name="%1$s" data-tip="%2$s" data-tip-kind="%3$s">%4$s</span>',
+			esc_attr( $name ),
+			esc_attr( $how ),
+			esc_attr( $kind ),
+			$svg
+		);
 	}
 
 	/* ------------------------------------------------------------------ */

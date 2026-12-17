@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'QUEST_THEME_VERSION', '0.7.8' );
+define( 'QUEST_THEME_VERSION', '0.7.9' );
 
 add_action( 'after_setup_theme', function () {
 	load_theme_textdomain( 'quest-theme', get_template_directory() . '/languages' );

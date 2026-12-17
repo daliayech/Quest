@@ -326,3 +326,76 @@ document.querySelectorAll('.q-showcase__form').forEach(function (form) {
 		} );
 	} );
 } )();
+
+/* Badge tooltips: hover or focus a badge to see its name and how it is earned.
+   One floating box on <body>, so panels with cut corners can't clip it. */
+( function () {
+	var box = null;
+	function show( el ) {
+		if ( ! box ) {
+			box = document.createElement( 'div' );
+			box.className = 'q-tipbox';
+			box.setAttribute( 'role', 'tooltip' );
+			box.id = 'q-tipbox';
+			document.body.appendChild( box );
+		}
+		box.textContent = '';
+		var name = document.createElement( 'strong' );
+		name.textContent = el.getAttribute( 'data-tip-name' ) || '';
+		var kind = document.createElement( 'span' );
+		kind.className = 'q-tipbox__kind';
+		kind.textContent = el.getAttribute( 'data-tip-kind' ) || '';
+		var how = document.createElement( 'span' );
+		how.textContent = el.getAttribute( 'data-tip' ) || '';
+		box.appendChild( name );
+		box.appendChild( kind );
+		box.appendChild( how );
+		el.setAttribute( 'aria-describedby', 'q-tipbox' );
+		box.classList.add( 'is-on' );
+		var r = el.getBoundingClientRect();
+		var b = box.getBoundingClientRect();
+		var left = Math.min( Math.max( 8, r.left + r.width / 2 - b.width / 2 ), window.innerWidth - b.width - 8 );
+		var top = r.top - b.height - 10;
+		if ( top < 8 ) {
+			top = r.bottom + 10;
+		}
+		box.style.left = left + 'px';
+		box.style.top = top + 'px';
+	}
+	function hide( el ) {
+		if ( box ) {
+			box.classList.remove( 'is-on' );
+		}
+		if ( el ) {
+			el.removeAttribute( 'aria-describedby' );
+		}
+	}
+	document.addEventListener( 'mouseover', function ( e ) {
+		var el = e.target.closest && e.target.closest( '.q-btip' );
+		if ( el ) {
+			show( el );
+		}
+	} );
+	document.addEventListener( 'mouseout', function ( e ) {
+		var el = e.target.closest && e.target.closest( '.q-btip' );
+		if ( el && ! el.contains( e.relatedTarget ) ) {
+			hide( el );
+		}
+	} );
+	document.addEventListener( 'focusin', function ( e ) {
+		if ( e.target.classList && e.target.classList.contains( 'q-btip' ) ) {
+			show( e.target );
+		}
+	} );
+	document.addEventListener( 'focusout', function ( e ) {
+		if ( e.target.classList && e.target.classList.contains( 'q-btip' ) ) {
+			hide( e.target );
+		}
+	} );
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( 'Escape' === e.key ) {
+			hide( null );
+		}
+	} );
+	window.addEventListener( 'scroll', function () { hide( null ); }, { passive: true } );
+}() );

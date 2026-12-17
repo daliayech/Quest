@@ -88,10 +88,10 @@ get_header();
 							<?php foreach ( $top_badges as $bid ) :
 								$b = Quest_Badges::badge( $bid );
 								?>
-								<a class="q-hbadge" href="#stats" title="<?php echo esc_attr( $b['name'] . ' · ' . $b['rarity'] ); ?>"><?php echo Quest_Badges::art( $bid, 34 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
+								<a class="q-hbadge" href="#stats"><?php echo Quest_Badges::art( $bid, 34 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
 							<?php endforeach; ?>
 							<?php foreach ( $warnings as $w ) : ?>
-								<a class="q-hbadge q-hbadge--warn" href="#stats" title="<?php /* translators: 1: warning name, 2: stat, 3: average */ echo esc_attr( sprintf( __( '%1$s: %2$s average is %3$s/20', 'quest-core' ), $w['name'], $w['stat'], number_format_i18n( $w['avg'], 1 ) ) ); ?>"><?php echo Quest_Badges::warning_art( $w, 34 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
+								<a class="q-hbadge q-hbadge--warn" href="#stats"><?php echo Quest_Badges::warning_art( $w, 34 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
 							<?php endforeach; ?>
 						</span>
 					<?php endif; ?>
