@@ -145,6 +145,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	if ( ! panel ) {
 		return;
 	}
+	// Live at the end of <body> so no tab window (cut corners clip their contents) can cut the pop-up off.
+	document.body.appendChild( panel );
 	const form = panel.querySelector( 'form' );
 	const title = panel.querySelector( '[data-daypanel-title]' );
 	const from = panel.querySelector( '[data-daypanel-from]' );

@@ -857,8 +857,8 @@ html[data-theme="dark"] a:hover { color: #fff; }
 .q-window::after, .q-daypanel__card::after, .q-card::after {
 	content: ""; position: absolute; inset: 8px; pointer-events: none; --c: var(--q-magenta);
 	background:
-		linear-gradient(var(--c), var(--c)) 0 0 / 18px 2px, linear-gradient(var(--c), var(--c)) 0 0 / 2px 18px,
-		linear-gradient(var(--c), var(--c)) 100% 100% / 18px 2px, linear-gradient(var(--c), var(--c)) 100% 100% / 2px 18px;
+		linear-gradient(var(--c), var(--c)) 0 0 / 18px 1px, linear-gradient(var(--c), var(--c)) 0 0 / 1px 18px,
+		linear-gradient(var(--c), var(--c)) 100% 100% / 18px 1px, linear-gradient(var(--c), var(--c)) 100% 100% / 1px 18px;
 	background-repeat: no-repeat;
 }
 .q-daypanel__card::after { --c: var(--q-cyan); }
@@ -985,13 +985,13 @@ html[data-theme="dark"] .q-ibtn .q-ico-sun { display: block; }
 .q-window__bar h2 { font-family: var(--q-display); font-size: .95rem; letter-spacing: .06em; }
 
 /* Hologram beam-in when a tab panel opens. */
-.js .q-tabpanel.is-active, .js .q-window.q-tabpanel.is-active { animation: q-holo .9s cubic-bezier(.2, .8, .2, 1) both; }
+.js .q-tabpanel.is-active, .js .q-window.q-tabpanel.is-active { animation: q-holo .9s cubic-bezier(.2, .8, .2, 1) backwards; transform-origin: top; }
 .js .q-tabpanel.is-active::before {
 	content: ""; position: absolute; inset-inline: 0; inset-block-start: 0; block-size: 2px; z-index: 3; pointer-events: none;
 	background: var(--q-cyan); box-shadow: 0 0 16px 4px rgba(34, 228, 245, .6); animation: q-scan .9s ease-out both;
 }
 .q-tabpanel { position: relative; }
-@keyframes q-holo { 0% { clip-path: inset(0 0 100% 0); opacity: 0; filter: brightness(1.8) hue-rotate(-30deg); } 45% { clip-path: inset(0 0 0 0); opacity: .8; } 55% { opacity: .4; } 66% { opacity: .95; } 75% { opacity: .65; } 100% { clip-path: inset(-20px); opacity: 1; filter: none; } }
+@keyframes q-holo { 0% { transform: scaleY(.02); opacity: 0; filter: brightness(1.8) hue-rotate(-30deg); } 45% { transform: none; opacity: .8; } 55% { opacity: .4; } 66% { opacity: .95; } 75% { opacity: .65; } 100% { transform: none; opacity: 1; filter: none; } }
 @keyframes q-scan { from { inset-block-start: 0; opacity: 1; } to { inset-block-start: 100%; opacity: 0; } }
 
 /* Calendar. */
@@ -1003,7 +1003,7 @@ html[data-theme="dark"] .q-ibtn .q-ico-sun { display: block; }
 .q-cal__day.is-selected { border-color: var(--q-cyan); box-shadow: 0 0 0 2px var(--q-cyan); }
 button.q-cal__day:hover { border-color: var(--q-accent); filter: drop-shadow(0 0 6px var(--q-glow)); }
 .q-daypanel { background: rgba(4, 3, 18, .7); backdrop-filter: blur(4px); }
-.q-daypanel:not([hidden]) .q-daypanel__card { animation: q-holo .7s cubic-bezier(.2, .8, .2, 1) both; }
+.q-daypanel:not([hidden]) .q-daypanel__card { animation: q-holo .7s cubic-bezier(.2, .8, .2, 1) backwards; transform-origin: top; }
 
 /* Status colours. */
 .q-status--now { background: var(--q-ok-bg); color: var(--q-ok); }
@@ -1046,8 +1046,6 @@ html[data-theme="dark"] body::before { background-image: linear-gradient(rgba(14
 @keyframes q-fill { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .q-profile__xp .q-xp__fill { animation: none; } }
 
-/* Tab windows end their beam-in unclipped (square corners), so they get no diagonal corner lines. */
-.q-window { --q-corners: linear-gradient(transparent, transparent); }
 
 /* Profile header row (user's layout): round picture with a level tag, name, one line of headline,
    then title, rank and showcased badges on one line; status and buttons on the right, all centred. */
@@ -1098,3 +1096,8 @@ html[data-theme="dark"] body::before { background-image: linear-gradient(rgba(14
 .q-tipbox strong { font-family: var(--q-display); font-size: .8rem; letter-spacing: .04em; }
 .q-tipbox__kind { font-size: .75rem; opacity: .7; }
 @media (prefers-reduced-motion: reduce) { .q-tipbox { transition: none; } }
+
+/* Edit profile: the section tabs (Basics, About...) share the full width of the box. */
+.q-edit > .q-tabs { display: flex; flex-wrap: nowrap; gap: 6px; }
+.q-edit > .q-tabs .q-tabs__tab { flex: 1 1 0; text-align: center; }
+@media (max-width: 640px) { .q-edit > .q-tabs { flex-wrap: wrap; } .q-edit > .q-tabs .q-tabs__tab { flex-basis: 40%; } }
