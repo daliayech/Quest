@@ -338,18 +338,20 @@ final class Quest_Finances {
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" ); // So Excel reads accents and Arabic correctly.
 		fputcsv( $out, array( 'ID', 'Date', 'Type', 'Description', 'Status', 'Amount (TND)', 'Coins', 'Method', 'Reference' ) );
-		foreach ( self::rows( $user_id, $f, 10000 ) as $r ) {
-			fputcsv( $out, array(
-				$r->id,
-				self::date( $r->created_at ),
-				self::types()[ $r->type ]['label'] ?? $r->type,
-				self::csv_safe( $r->description ),
-				self::statuses()[ $r->status ] ?? $r->status,
-				number_format( (int) $r->amount / self::MINOR, 3, '.', '' ),
-				(int) $r->coins,
-				$r->method,
-				self::csv_safe( $r->reference ),
-			) );
+		for ( $offset = 0; ( $batch = self::rows( $user_id, $f, 1000, $offset ) ); $offset += 1000 ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition
+			foreach ( $batch as $r ) {
+				fputcsv( $out, array(
+					$r->id,
+					self::date( $r->created_at ),
+					self::types()[ $r->type ]['label'] ?? $r->type,
+					self::csv_safe( $r->description ),
+					self::statuses()[ $r->status ] ?? $r->status,
+					number_format( (int) $r->amount / self::MINOR, 3, '.', '' ),
+					(int) $r->coins,
+					$r->method,
+					self::csv_safe( $r->reference ),
+				) );
+			}
 		}
 		fclose( $out );
 		exit;
@@ -391,7 +393,9 @@ final class Quest_Finances {
 		}
 		$f      = self::filters();
 		$totals = self::platform_totals( $f['period'] );
-		$rows   = self::rows( 0, $f, 100 );
+		$pages  = max( 1, (int) ceil( self::count( 0, $f ) / 100 ) );
+		$f['page'] = min( $f['page'], $pages );
+		$rows   = self::rows( 0, $f, 100, ( $f['page'] - 1 ) * 100 );
 		include QUEST_CORE_DIR . 'templates/admin-finances.php';
 	}
 

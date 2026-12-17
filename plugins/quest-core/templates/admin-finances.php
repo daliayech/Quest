@@ -1,6 +1,6 @@
 <?php
 /**
- * wp-admin → Quest Finances. Vars: $f, $totals, $rows.
+ * wp-admin → Quest Finances. Vars: $f, $totals, $rows, $pages.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -72,6 +72,13 @@ $cards    = array(
 			<?php endforeach; ?>
 		</tbody>
 	</table>
+	<?php if ( $pages > 1 ) : ?>
+		<p class="tablenav-pages" style="margin-top:8px;">
+			<?php for ( $p = 1; $p <= $pages; $p++ ) : ?>
+				<a class="button<?php echo $p === $f['page'] ? ' button-primary' : ''; ?>" href="<?php echo esc_url( add_query_arg( array( 'fin_period' => $f['period'], 'fin_type' => $f['type'], 'fin_status' => $f['status'], 'fin_pg' => $p ), $base ) ); ?>"><?php echo esc_html( (string) $p ); ?></a>
+			<?php endfor; ?>
+		</p>
+	<?php endif; ?>
 
 	<h2 style="margin-top:32px;"><?php esc_html_e( 'Try it with sample data', 'quest-core' ); ?></h2>
 	<p class="description"><?php esc_html_e( 'Real payments arrive with Konnect (step 6) and coins and boosts (step 8). Until then you can add example transactions to a member account to see how the pages look, and remove them all later.', 'quest-core' ); ?></p>

@@ -116,31 +116,37 @@ final class Quest_Availability {
 
 		// Trim older rows that overlap the chosen days, keeping their parts outside.
 		$table = self::table();
+		$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$ok    = true;
 		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE user_id = %d AND start_date <= %s AND end_date >= %s", $user_id, $e, $s ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		foreach ( $rows as $row ) {
-			$wpdb->delete( $table, array( 'id' => $row->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$ok = $ok && false !== $wpdb->delete( $table, array( 'id' => $row->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$keep = array( 'user_id' => $user_id, 'status' => $row->status, 'note' => $row->note, 'note_public' => $row->note_public, 'created_at' => $row->created_at );
 			if ( $row->start_date < $s ) {
-				$wpdb->insert( $table, $keep + array( 'start_date' => $row->start_date, 'end_date' => $start->modify( '-1 day' )->format( 'Y-m-d' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$ok = $ok && false !== $wpdb->insert( $table, $keep + array( 'start_date' => $row->start_date, 'end_date' => $start->modify( '-1 day' )->format( 'Y-m-d' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			}
 			if ( $row->end_date > $e ) {
-				$wpdb->insert( $table, $keep + array( 'start_date' => $end->modify( '+1 day' )->format( 'Y-m-d' ), 'end_date' => $row->end_date ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$ok = $ok && false !== $wpdb->insert( $table, $keep + array( 'start_date' => $end->modify( '+1 day' )->format( 'Y-m-d' ), 'end_date' => $row->end_date ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			}
 		}
 
 		$note = mb_substr( trim( $note ), 0, 190 );
-		if ( 'reset' === $status && '' === $note ) {
-			return true; // Back to the usual schedule, nothing to store.
+		if ( $ok && ! ( 'reset' === $status && '' === $note ) ) { // 'reset' with no note: back to the usual schedule, nothing to store.
+			$ok = false !== $wpdb->insert( $table, array( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				'user_id'     => $user_id,
+				'start_date'  => $s,
+				'end_date'    => $e,
+				'status'      => $status, // 'reset' keeps only the note; days() then uses the weekly schedule.
+				'note'        => $note,
+				'note_public' => $public && '' !== $note ? 1 : 0,
+				'created_at'  => current_time( 'mysql', true ),
+			) );
 		}
-		$wpdb->insert( $table, array( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			'user_id'     => $user_id,
-			'start_date'  => $s,
-			'end_date'    => $e,
-			'status'      => $status, // 'reset' keeps only the note; days() then uses the weekly schedule.
-			'note'        => $note,
-			'note_public' => $public && '' !== $note ? 1 : 0,
-			'created_at'  => current_time( 'mysql', true ),
-		) );
+		if ( ! $ok ) {
+			$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			return new WP_Error( 'quest_dates', __( 'Your days could not be saved. Please try again.', 'quest-core' ) );
+		}
+		$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		return true;
 	}
 
