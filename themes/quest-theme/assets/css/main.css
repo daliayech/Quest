@@ -1049,10 +1049,24 @@ html[data-theme="dark"] body::before { background-image: linear-gradient(rgba(14
 /* Tab windows end their beam-in unclipped (square corners), so they get no diagonal corner lines. */
 .q-window { --q-corners: linear-gradient(transparent, transparent); }
 
-/* Profile picture: round, vertically centred in the name row; status and Edit profile centred too. */
-.q-profile__id { align-items: center; }
+/* Profile header row (user's layout): round picture with a level tag, name, one line of headline,
+   then title, rank and showcased badges on one line; status and buttons on the right, all centred. */
+.q-profile__id { align-items: center; gap: 24px; }
+.q-profile__pic { position: relative; flex: none; align-self: center; }
 .q-profile__id .q-avatar { margin-block-start: 0; align-self: center; inline-size: 132px; block-size: 132px; }
-.q-profile__actions { align-self: flex-start; margin-block-start: 0; }
+.q-lvl.q-lvl--tag {
+	position: absolute; inset-block-end: -2px; inset-inline-start: 10px; margin: 0; z-index: 2;
+	block-size: 26px; padding-inline: 10px; font-size: .72rem; letter-spacing: .06em; white-space: nowrap;
+}
+.q-profile__names { min-inline-size: 0; }
+.q-profile__headline { margin: 6px 0 0; color: var(--q-muted); font-size: 1rem; }
+.q-profile__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-block-start: 12px; }
+.q-profile__meta .q-profile__title { margin: 0; font-size: .9rem; font-weight: 700; }
+.q-profile__meta .q-rankchip { padding: 5px 12px; font-size: .7rem; letter-spacing: .08em; }
+.q-profile__meta .q-hbadges { margin: 0; gap: 6px; }
+.q-profile__actions { align-self: center; margin-block-start: 0; margin-inline-start: auto; gap: 14px; }
+.q-profile__actions .q-btn { min-block-size: 46px; }
+@media (max-width: 900px) { .q-profile__id { flex-wrap: wrap; } .q-profile__actions { margin-inline-start: 0; } }
 
 /* XP bar: held in a plain cut-corner box. */
 .q-profile__xp {
