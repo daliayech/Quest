@@ -1068,7 +1068,7 @@ html[data-theme="dark"] body::before { background-image: linear-gradient(rgba(14
 
 /* XP bar: held in a plain cut-corner box. */
 .q-profile__xp {
-	position: relative; margin: 18px 12px 6px; padding: 16px 20px;
+	position: relative; margin: 18px 0 6px; padding: 16px 20px;
 	border: 1px solid var(--q-line); background: var(--q-soft);
 	--q-c: 12px;
 	clip-path: polygon(calc(var(--q-c, 8px) + 1px) -1px, calc(100% + 1px) -1px, calc(100% + 1px) calc(100% - var(--q-c, 8px) - 1px), calc(100% - var(--q-c, 8px) - 1px) calc(100% + 1px), -1px calc(100% + 1px), -1px calc(var(--q-c, 8px) + 1px));
