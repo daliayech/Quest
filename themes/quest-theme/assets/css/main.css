@@ -2261,3 +2261,20 @@ html[data-theme="dark"] .q-qwork > summary { color: var(--q-amber); }
 .q-coopl__card > .q-coopl__item:hover, .q-coopl__card > .q-coopl__item:focus-visible { background: color-mix(in srgb, var(--q-accent) 6%, transparent); }
 .q-coopl__card > .q-qwork { margin: 0 16px; padding: 0; border: 0; border-block-start: 1px solid var(--q-line); background: transparent; }
 .q-file__lock { flex-basis: 100%; }
+
+/* 0.26.1: rainbow (mythic) and showcased title chips draw their edge as a 1px rim
+   that follows the cut corners, so the diagonals join the border (user asked). */
+.q-titlechip--mythic, .q-titlechip.q-tier--mythic, .q-titlechip.is-current {
+	position: relative; isolation: isolate; box-shadow: none;
+	border-color: transparent;
+	background: var(--q-rim, linear-gradient(90deg, #ff7ad9, #7cf3ff, #ffe066)) border-box;
+}
+.q-titlechip.is-current { --q-rim: linear-gradient(var(--q-gold), var(--q-gold)); }
+.q-titlechip--mythic::before, .q-titlechip.q-tier--mythic::before, .q-titlechip.is-current::before {
+	content: ""; position: absolute; inset: 0; z-index: -1; background: var(--q-surface);
+	--k: calc(var(--q-c, 5px) - .586px);
+	clip-path: polygon(var(--k) 0, 100% 0, 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, 0 100%, 0 var(--k));
+}
+[dir="rtl"] :is(.q-titlechip--mythic, .q-titlechip.q-tier--mythic, .q-titlechip.is-current)::before {
+	clip-path: polygon(0 0, calc(100% - var(--k)) 0, 100% var(--k), 100% 100%, var(--k) 100%, 0 calc(100% - var(--k)));
+}
