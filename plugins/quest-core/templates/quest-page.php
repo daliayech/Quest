@@ -165,18 +165,76 @@ get_header();
 					<h2 class="q-panel__title"><?php esc_html_e( 'Objectives', 'quest-core' ); ?></h2>
 					<span class="q-muted q-num"><?php echo esc_html( $done_n . '/' . count( $objs ) ); ?></span>
 				</div>
-				<?php $can_tick = 'active' === $state && ( $is_co || $on_team ); ?>
+				<?php
+				$active  = 'active' === $state;
+				$now_i   = null;
+				foreach ( $objs as $i => $o ) {
+					if ( ! $o['done'] ) {
+						$now_i = $i;
+						break;
+					}
+				}
+				?>
+				<?php if ( $active && $on_team ) : ?>
+					<p class="q-muted q-small q-qpage__note"><?php esc_html_e( 'Send your files on each objective. The company checks them and marks the objective done.', 'quest-core' ); ?></p>
+				<?php elseif ( $active && $is_co ) : ?>
+					<p class="q-muted q-small q-qpage__note"><?php esc_html_e( 'Check what the team sends on each objective, then mark it done to move on.', 'quest-core' ); ?></p>
+				<?php endif; ?>
 				<ol class="q-qobj">
-					<?php foreach ( $objs as $i => $o ) : ?>
-						<li class="q-qobj__item<?php echo $o['done'] ? ' is-done' : ''; ?>">
-							<?php if ( $can_tick ) : ?>
-								<form method="post"><?php echo $nonce( 'coop_tick' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><input type="hidden" name="index" value="<?php echo (int) $i; ?>">
-									<button type="submit" class="q-qobj__box" aria-pressed="<?php echo $o['done'] ? 'true' : 'false'; ?>"><span class="screen-reader-text"><?php echo $o['done'] ? esc_html__( 'Untick', 'quest-core' ) : esc_html__( 'Tick', 'quest-core' ); ?></span></button></form>
-							<?php else : ?>
-								<span class="q-qobj__box" aria-hidden="true"></span>
+					<?php foreach ( $objs as $i => $o ) :
+						$files  = Quest_Quests::objective_files( $o );
+						$status = $o['done'] ? 'done' : ( $files ? 'sent' : ( $i === $now_i ? 'now' : 'todo' ) );
+						$chip   = array(
+							'done' => __( 'Done', 'quest-core' ),
+							'sent' => __( 'Waiting for the company', 'quest-core' ),
+							'now'  => __( 'Up next', 'quest-core' ),
+							'todo' => '',
+						)[ $status ];
+						?>
+						<li class="q-qobj__item q-qobj__item--<?php echo esc_attr( $status ); ?><?php echo $o['done'] ? ' is-done' : ''; ?>" id="objective-<?php echo (int) $i; ?>">
+							<div class="q-qobj__row">
+								<span class="q-qobj__box" aria-hidden="true"><?php echo $o['done'] ? '✓' : esc_html( number_format_i18n( $i + 1 ) ); ?></span>
+								<span class="q-qobj__label"><?php echo esc_html( $o['label'] ); ?></span>
+								<?php if ( $chip && 'draft' !== $state ) : ?><span class="q-qobj__chip"><?php echo esc_html( $chip ); ?></span><?php endif; ?>
+								<?php if ( $active && $is_co ) : ?>
+									<form method="post" class="q-qobj__mark"><?php echo $nonce( 'coop_objective' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><input type="hidden" name="index" value="<?php echo (int) $i; ?>">
+										<?php if ( $o['done'] ) : ?>
+											<button class="q-linkbtn q-small" type="submit" name="do" value="reopen"><?php esc_html_e( 'Reopen', 'quest-core' ); ?></button>
+										<?php else : ?>
+											<button class="q-btn q-btn--amber q-btn--small" type="submit" name="do" value="done"><?php esc_html_e( 'Mark done', 'quest-core' ); ?></button>
+										<?php endif; ?>
+									</form>
+								<?php endif; ?>
+							</div>
+							<?php if ( $files && $is_part ) : ?>
+								<ul class="q-qobj__files">
+									<?php foreach ( $files as $f ) :
+										$fid = (int) $f['id'];
+										?>
+										<li>
+											<a href="<?php echo esc_url( (string) wp_get_attachment_url( $fid ) ); ?>" target="_blank" rel="noopener" download>📎 <?php echo esc_html( wp_basename( (string) get_attached_file( $fid ) ) ); ?></a>
+											<span class="q-muted q-small"><?php echo esc_html( Quest_Quests::name( (int) $f['by'] ) . ' · ' . size_format( (int) @filesize( (string) get_attached_file( $fid ) ) ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors ?></span>
+											<?php if ( $active && ! $o['done'] && (int) $f['by'] === $uid ) : ?>
+												<form method="post" data-confirm="<?php esc_attr_e( 'Remove this file?', 'quest-core' ); ?>"><?php echo $nonce( 'coop_objective' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><input type="hidden" name="index" value="<?php echo (int) $i; ?>"><input type="hidden" name="file" value="<?php echo (int) $fid; ?>">
+													<button class="q-linkbtn q-small" type="submit" name="do" value="unsend"><?php esc_html_e( 'Remove', 'quest-core' ); ?></button></form>
+											<?php endif; ?>
+										</li>
+									<?php endforeach; ?>
+								</ul>
 							<?php endif; ?>
-							<span class="q-qobj__label"><?php echo esc_html( $o['label'] ); ?><?php if ( $o['done'] ) : ?><span class="screen-reader-text"> (<?php esc_html_e( 'done', 'quest-core' ); ?>)</span><?php endif; ?></span>
-							<?php if ( $o['done'] && $o['by'] ) : ?><span class="q-muted q-small"><?php echo esc_html( Quest_Quests::name( (int) $o['by'] ) ); ?></span><?php endif; ?>
+							<?php if ( $active && $on_team && ! $o['done'] && count( $files ) < Quest_Quests::MAX_OBJECTIVE_FILES ) : ?>
+								<details class="q-qobj__send"<?php echo $i === $now_i && ! $files ? ' open' : ''; ?>>
+									<summary><?php echo $files ? esc_html__( '+ Send more files', 'quest-core' ) : esc_html__( '+ Send files for this objective', 'quest-core' ); ?></summary>
+									<form method="post" enctype="multipart/form-data" class="q-qobj__form">
+										<?php echo $nonce( 'coop_objective' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+										<input type="hidden" name="index" value="<?php echo (int) $i; ?>">
+										<label class="q-field"><span class="q-field__label"><?php /* translators: 1: files at once, 2: MB */ echo esc_html( sprintf( __( 'Files (any type, up to %1$d at a time, %2$d MB each)', 'quest-core' ), Quest_Quests::MAX_UPLOAD_AT_ONCE, Quest_Quests::MAX_FILES_MB ) ); ?></span>
+											<input type="file" name="files[]" multiple required></label>
+										<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'Note (optional)', 'quest-core' ); ?></span><input type="text" name="text" maxlength="2000"></label>
+										<button class="q-btn q-btn--amber" type="submit" name="do" value="send"><?php esc_html_e( 'Send files', 'quest-core' ); ?></button>
+									</form>
+								</details>
+							<?php endif; ?>
 						</li>
 					<?php endforeach; ?>
 				</ol>

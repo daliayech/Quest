@@ -31,6 +31,8 @@ final class Quest_Quests {
 	const MAX_ROLES   = 10;
 	const MAX_OBJECTIVES = 20;
 	const MAX_FILES_MB = 50;
+	const MAX_OBJECTIVE_FILES = 20;
+	const MAX_UPLOAD_AT_ONCE  = 5;
 
 	/** States that hold a creator's days on their calendar. */
 	const BOOKING_STATES = array( 'recruiting', 'funded', 'active', 'review', 'disputed' );
@@ -158,7 +160,7 @@ final class Quest_Quests {
 		return is_array( $roles ) ? $roles : array();
 	}
 
-	/** @return array<int, array{label: string, done: bool, by: int, at: string}> */
+	/** @return array<int, array{label: string, done: bool, by: int, at: string, files?: array, sent?: string}> */
 	public static function objectives( int $id ): array {
 		$list = get_post_meta( $id, '_q_objectives', true );
 		return is_array( $list ) ? array_values( $list ) : array();
@@ -542,19 +544,74 @@ final class Quest_Quests {
 		return true;
 	}
 
-	public static function tick( int $id, int $index, int $by ) {
+	/** Company marks an objective done (or reopens it) and the team moves on. */
+	public static function mark_objective( int $id, int $index, int $by, bool $done ) {
 		$list = self::objectives( $id );
 		if ( 'active' !== self::state( $id ) || ! isset( $list[ $index ] ) ) {
-			return new WP_Error( 'quest_state', __( 'Objectives can be ticked while work is in progress.', 'quest-core' ) );
+			return new WP_Error( 'quest_state', __( 'Objectives can be marked done while work is in progress.', 'quest-core' ) );
 		}
-		$done            = ! $list[ $index ]['done'];
-		$list[ $index ]  = array_merge( $list[ $index ], array( 'done' => $done, 'by' => $done ? $by : 0, 'at' => $done ? current_time( 'mysql', true ) : '' ) );
+		$list[ $index ] = array_merge( $list[ $index ], array( 'done' => $done, 'by' => $done ? $by : 0, 'at' => $done ? current_time( 'mysql', true ) : '' ) );
 		update_post_meta( $id, '_q_objectives', $list );
 		self::add_log( $id, $by, $done
-			/* translators: 1: name, 2: objective */
-			? sprintf( __( '%1$s ticked "%2$s".', 'quest-core' ), self::name( $by ), $list[ $index ]['label'] )
-			/* translators: 1: name, 2: objective */
-			: sprintf( __( '%1$s unticked "%2$s".', 'quest-core' ), self::name( $by ), $list[ $index ]['label'] ) );
+			/* translators: %s: objective */
+			? sprintf( __( 'Objective done: "%s".', 'quest-core' ), $list[ $index ]['label'] )
+			/* translators: %s: objective */
+			: sprintf( __( 'Objective reopened: "%s".', 'quest-core' ), $list[ $index ]['label'] ) );
+		return true;
+	}
+
+	/** Files a creator sent for one objective: list of {id, by, at}. */
+	public static function objective_files( array $objective ): array {
+		return array_values( array_filter( (array) ( $objective['files'] ?? array() ), fn( $f ) => ! empty( $f['id'] ) && get_post( (int) $f['id'] ) ) );
+	}
+
+	/** A team member sends files (and an optional note) for an objective. */
+	public static function send_objective_files( int $id, int $index, int $by, array $files, string $note ) {
+		$list = self::objectives( $id );
+		if ( 'active' !== self::state( $id ) || ! isset( $list[ $index ] ) || ! empty( $list[ $index ]['done'] ) ) {
+			return new WP_Error( 'quest_state', __( 'Files can be sent for open objectives while work is in progress.', 'quest-core' ) );
+		}
+		$have = self::objective_files( $list[ $index ] );
+		if ( count( $have ) + count( $files ) > self::MAX_OBJECTIVE_FILES ) {
+			/* translators: %d: number of files */
+			return new WP_Error( 'quest_files', sprintf( __( 'An objective can hold up to %d files.', 'quest-core' ), self::MAX_OBJECTIVE_FILES ) );
+		}
+		foreach ( $files as $fid ) {
+			$have[] = array( 'id' => (int) $fid, 'by' => $by, 'at' => current_time( 'mysql', true ) );
+			wp_update_post( array( 'ID' => (int) $fid, 'post_parent' => $id ) );
+		}
+		$list[ $index ]['files'] = $have;
+		$list[ $index ]['sent']  = current_time( 'mysql', true );
+		update_post_meta( $id, '_q_objectives', $list );
+		$label = $list[ $index ]['label'];
+		/* translators: 1: number of files, 2: objective */
+		$text = sprintf( _n( 'Sent %1$d file for "%2$s".', 'Sent %1$d files for "%2$s".', count( $files ), 'quest-core' ), count( $files ), $label );
+		self::add_log( $id, $by, self::name( $by ) . ': ' . $text );
+		self::add_message( $id, $by, '' !== $note ? $text . "\n\n" . $note : $text );
+		return true;
+	}
+
+	/** The sender takes a file back before the objective is done. */
+	public static function remove_objective_file( int $id, int $index, int $file, int $by ) {
+		$list = self::objectives( $id );
+		if ( ! isset( $list[ $index ] ) || ! empty( $list[ $index ]['done'] ) ) {
+			return new WP_Error( 'quest_state', __( 'That file can\'t be removed now.', 'quest-core' ) );
+		}
+		$keep = array();
+		$gone = false;
+		foreach ( self::objective_files( $list[ $index ] ) as $f ) {
+			if ( (int) $f['id'] === $file && (int) $f['by'] === $by ) {
+				$gone = true;
+				wp_delete_attachment( $file, true );
+				continue;
+			}
+			$keep[] = $f;
+		}
+		if ( ! $gone ) {
+			return new WP_Error( 'quest_files', __( 'You can only remove files you sent.', 'quest-core' ) );
+		}
+		$list[ $index ]['files'] = $keep;
+		update_post_meta( $id, '_q_objectives', $list );
 		return true;
 	}
 
@@ -826,8 +883,9 @@ final class Quest_Quests {
 	/** Overview: the creator's quests being worked on now. */
 	public static function active_for_overview( array $list, int $user_id ): array {
 		$real = array();
-		foreach ( self::for_member( $user_id, array( 'funded', 'active', 'review' ) ) as $post ) {
-			if ( 'creator' === Quest_Accounts::role_of( $user_id ) && ! self::on_team( $post->ID, $user_id ) ) {
+		$labels = self::states();
+		foreach ( self::for_member( $user_id, array( 'recruiting', 'funded', 'active', 'review', 'disputed' ) ) as $post ) {
+			if ( 'creator' === Quest_Accounts::role_of( $user_id ) && ! self::on_team( $post->ID, $user_id ) ) { // Accepted only, not invites.
 				continue;
 			}
 			$s     = self::summary( $post->ID, $user_id );
@@ -844,9 +902,13 @@ final class Quest_Quests {
 				'days_left' => null === $days ? null : max( 0, $days ),
 				'steps'     => array_map( fn( $o ) => $o['label'], $objs ),
 				'done'      => count( array_filter( $objs, fn( $o ) => $o['done'] ) ),
+				'step_done' => array_map( fn( $o ) => (bool) $o['done'], $objs ),
+				'state'     => $labels[ self::state( $post->ID ) ] ?? '',
+				'order'     => array_search( self::state( $post->ID ), array( 'active', 'review', 'disputed', 'funded', 'recruiting' ), true ),
 				'url'       => $s['url'],
 			);
 		}
+		usort( $real, fn( $a, $b ) => $a['order'] <=> $b['order'] ); // Work in progress first, then quests still getting ready.
 		return $real ? $real : $list; // Real quests replace the test tool's sample.
 	}
 
@@ -1129,10 +1191,29 @@ final class Quest_Quests {
 					$done   = __( 'Work started. Good luck, team!', 'quest-core' );
 				}
 				break;
-			case 'coop_tick':
-				if ( $company || $team ) {
-					$result = self::tick( $id, absint( $_POST['index'] ?? -1 ), $uid );
-					$anchor = 'objectives';
+			case 'coop_objective':
+				$index = absint( $_POST['index'] ?? -1 );
+				$anchor = 'objective-' . $index;
+				$what   = sanitize_key( wp_unslash( $_POST['do'] ?? '' ) );
+				if ( $company && in_array( $what, array( 'done', 'reopen' ), true ) ) {
+					$result = self::mark_objective( $id, $index, $uid, 'done' === $what );
+					$done   = 'done' === $what ? __( 'Objective marked done. On to the next one!', 'quest-core' ) : __( 'Objective reopened.', 'quest-core' );
+				} elseif ( $team && 'send' === $what ) {
+					$files = self::upload_many( 'files' );
+					if ( is_wp_error( $files ) ) {
+						$result = $files;
+					} elseif ( ! $files ) {
+						$result = new WP_Error( 'quest_files', __( 'Choose at least one file to send.', 'quest-core' ) );
+					} else {
+						$result = self::send_objective_files( $id, $index, $uid, $files, mb_substr( $text, 0, 2000 ) );
+						if ( is_wp_error( $result ) ) {
+							array_map( fn( $f ) => wp_delete_attachment( $f, true ), $files );
+						}
+						$done = __( 'Files sent. The company marks the objective done when it is happy.', 'quest-core' );
+					}
+				} elseif ( $team && 'unsend' === $what ) {
+					$result = self::remove_objective_file( $id, $index, absint( $_POST['file'] ?? 0 ), $uid );
+					$done   = __( 'File removed.', 'quest-core' );
 				}
 				break;
 			case 'coop_message':
@@ -1217,6 +1298,117 @@ final class Quest_Quests {
 			? __( 'Several creators have that name. Paste the link to their profile instead.', 'quest-core' )
 			/* translators: %s: what was typed */
 			: sprintf( __( 'No creator called “%s”. Check the spelling, or paste the link to their profile.', 'quest-core' ), $text ) );
+	}
+
+	/**
+	 * File types creators can send on objectives: everything WordPress allows,
+	 * plus common design, video, 3D, font and archive formats. Code and
+	 * programs (php, js, html, svg, exe…) stay blocked.
+	 */
+	public static function any_mimes(): array {
+		$extra = array(
+			'psd'     => 'image/vnd.adobe.photoshop',
+			'ai'      => 'application/postscript',
+			'eps'     => 'application/postscript',
+			'indd'    => 'application/x-indesign',
+			'fig'     => 'application/octet-stream',
+			'sketch'  => 'application/octet-stream',
+			'xd'      => 'application/octet-stream',
+			'aep'     => 'application/octet-stream',
+			'prproj'  => 'application/octet-stream',
+			'drp'     => 'application/octet-stream',
+			'blend'   => 'application/octet-stream',
+			'fbx'     => 'application/octet-stream',
+			'obj'     => 'application/octet-stream',
+			'stl'     => 'application/octet-stream',
+			'glb'     => 'model/gltf-binary',
+			'rar'     => 'application/vnd.rar',
+			'7z'      => 'application/x-7z-compressed',
+			'ttf|otf' => 'font/ttf',
+			'woff'    => 'font/woff',
+			'woff2'   => 'font/woff2',
+			'srt|vtt' => 'text/plain',
+			'mkv'     => 'video/x-matroska',
+			'heic'    => 'image/heic',
+			'raw|cr2|nef|arw|dng' => 'image/x-raw',
+		);
+		$all = array_merge( get_allowed_mime_types(), $extra );
+		foreach ( $all as $ext => $type ) {
+			if ( preg_match( '/(^|\|)(php\d?|phtml|phar|js|mjs|html?|svgz?|xml|exe|msi|bat|cmd|sh|com|scr|jar|swf)(\||$)/i', $ext ) ) {
+				unset( $all[ $ext ] );
+			}
+		}
+		return (array) apply_filters( 'quest_objective_mimes', $all );
+	}
+
+	/**
+	 * Up to MAX_UPLOAD_AT_ONCE files from a multiple file field (name="files[]").
+	 *
+	 * @return int[]|WP_Error attachment ids
+	 */
+	private static function upload_many( string $field ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput -- checked in handle_forms(); names sanitised below.
+		$raw = $_FILES[ $field ] ?? null;
+		if ( ! $raw || ! is_array( $raw['name'] ) ) {
+			return array();
+		}
+		if ( ! current_user_can( 'quest_upload' ) ) {
+			return new WP_Error( 'quest_upload', __( 'You can\'t upload files.', 'quest-core' ) );
+		}
+		$names = array_values( array_filter( $raw['name'], 'strlen' ) );
+		if ( count( $names ) > self::MAX_UPLOAD_AT_ONCE ) {
+			/* translators: %d: number of files */
+			return new WP_Error( 'quest_upload', sprintf( __( 'Send up to %d files at a time.', 'quest-core' ), self::MAX_UPLOAD_AT_ONCE ) );
+		}
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		$mimes = self::any_mimes();
+		$ids   = array();
+		$error = null;
+		foreach ( array_keys( $raw['name'] ) as $k ) {
+			if ( '' === (string) $raw['name'][ $k ] ) {
+				continue;
+			}
+			$name = sanitize_file_name( wp_unslash( $raw['name'][ $k ] ) );
+			if ( UPLOAD_ERR_OK !== (int) $raw['error'][ $k ] ) {
+				/* translators: %s: file name */
+				$error = new WP_Error( 'quest_upload', sprintf( __( '“%s” could not be uploaded. It may be too big for the server.', 'quest-core' ), $name ) );
+				break;
+			}
+			if ( (int) $raw['size'][ $k ] > self::MAX_FILES_MB * MB_IN_BYTES ) {
+				/* translators: 1: file name, 2: size in megabytes */
+				$error = new WP_Error( 'quest_upload', sprintf( __( '“%1$s” is too big. Files can be up to %2$d MB.', 'quest-core' ), $name, self::MAX_FILES_MB ) );
+				break;
+			}
+			$check = wp_check_filetype( $name, $mimes );
+			if ( ! $check['type'] ) {
+				/* translators: %s: file name */
+				$error = new WP_Error( 'quest_upload', sprintf( __( '“%s”: that file type isn\'t allowed.', 'quest-core' ), $name ) );
+				break;
+			}
+			$_FILES['quest_one'] = array(
+				'name'     => $name,
+				'type'     => $check['type'],
+				'tmp_name' => $raw['tmp_name'][ $k ],
+				'error'    => (int) $raw['error'][ $k ],
+				'size'     => (int) $raw['size'][ $k ],
+			);
+			// Real-type sniffing rejects many design formats (PSD, AI, FIG…); the extension list above is the gate.
+			$id = media_handle_upload( 'quest_one', 0, array(), array( 'test_form' => false, 'test_type' => false, 'mimes' => $mimes ) );
+			if ( is_wp_error( $id ) ) {
+				$error = $id;
+				break;
+			}
+			$ids[] = (int) $id;
+		}
+		unset( $_FILES['quest_one'] );
+		// phpcs:enable
+		if ( $error ) {
+			array_map( fn( $f ) => wp_delete_attachment( $f, true ), $ids );
+			return $error;
+		}
+		return $ids;
 	}
 
 	/** Optional file on a message or delivery: images, PDF, ZIP or video, up to 50 MB. */

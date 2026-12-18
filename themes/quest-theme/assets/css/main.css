@@ -2151,3 +2151,40 @@ html[data-theme="dark"] .q-finder__free--no { color: #ff8a80; }
 .q-search__list li.is-quest .q-search__pic { border-radius: 0; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
 .q-finder__q input { inline-size: 100%; min-block-size: 46px; padding: 8px 12px; font: inherit; color: var(--q-text); background: var(--q-surface); border: 1px solid var(--q-line-strong); }
 .q-finder__q input:focus { outline: none; border-color: var(--q-accent); box-shadow: 0 0 0 4px var(--q-glow); }
+
+/* 0.21.0: objectives with files from the team, marked done by the company */
+.q-qobj { gap: 8px; }
+.q-qobj__item { display: grid; gap: 8px; align-items: stretch; padding: 10px 12px; background: var(--q-surface); }
+.q-qobj__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.q-qobj__row .q-qobj__label { flex: 1; min-inline-size: 0; font-weight: 600; }
+.q-qobj__item .q-qobj__box { display: grid; place-items: center; inline-size: 28px; block-size: 28px; font-family: var(--q-mono); font-size: .8rem; font-weight: 800; color: var(--q-text); }
+.q-qobj__item.is-done .q-qobj__box { color: #fff; }
+.q-qobj__item.is-done .q-qobj__box::after { content: none; }
+.q-qobj__item.is-done .q-qobj__label { color: var(--q-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.q-qobj__item--now { border-color: var(--q-accent); }
+.q-qobj__item--sent { border-color: var(--q-amber); }
+.q-qobj__chip { padding: 2px 8px; font-size: .75rem; font-weight: 800; border: 1px solid var(--q-line-strong); }
+.q-qobj__item--done .q-qobj__chip { color: #fff; background: var(--q-grad); border-color: transparent; }
+.q-qobj__item--sent .q-qobj__chip { color: #111; background: var(--q-amber); border-color: transparent; }
+.q-qobj__item--now .q-qobj__chip { color: var(--q-accent); border-color: var(--q-accent); }
+html[data-theme="dark"] .q-qobj__item--now .q-qobj__chip { color: var(--q-text); }
+.q-qobj__files { display: grid; gap: 4px; margin: 0; padding: 0 0 0 38px; list-style: none; }
+.q-qobj__files li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.q-qobj__files a { font-weight: 700; overflow-wrap: anywhere; color: var(--q-text); }
+.q-qobj__send { padding-inline-start: 38px; }
+.q-qobj__send summary { cursor: pointer; font-weight: 700; color: var(--q-accent); }
+html[data-theme="dark"] .q-qobj__send summary { color: var(--q-amber); }
+.q-qobj__item .q-qobj__form { display: grid; gap: 8px; margin-block-start: 8px; padding: 10px; background: var(--q-soft); border: 1px dashed var(--q-line-strong); }
+.q-qobj__form input[type="text"] { min-block-size: 40px; padding: 6px 10px; font: inherit; color: var(--q-text); background: var(--q-surface); border: 1px solid var(--q-line-strong); }
+.q-qobj__form .q-btn { justify-self: start; }
+@media (max-width: 520px) { .q-qobj__files, .q-qobj__send { padding-inline-start: 0; } }
+
+/* 0.21.0: Overview shows every co-op quest the creator is on, and their Solo quests */
+.q-ov__state { margin-inline-start: 6px; font-size: .72rem; vertical-align: middle; }
+.q-ov__more { margin-block-start: 14px; padding-block-start: 12px; border-block-start: 1px solid var(--q-line); }
+.q-ov__more ul { display: grid; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.q-ov__more li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.q-ov__more a { font-weight: 700; color: var(--q-text); }
+.q-ov__solo { grid-column: 1 / -1; display: grid; gap: 12px; }
+.q-ov__solo .q-sololaunch { background: var(--q-soft); border: 1px dashed var(--q-line-strong); }
+.q-ov__solo .q-sologrid { margin: 0; }

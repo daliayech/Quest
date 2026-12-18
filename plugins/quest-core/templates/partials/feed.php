@@ -42,15 +42,6 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 				<button type="submit" class="q-btn q-btn--amber"><?php esc_html_e( 'Post', 'quest-core' ); ?></button>
 			</div>
 		</form>
-		<?php if ( Quest_Solo::can_post( $member_id ) ) : ?>
-			<button type="button" class="q-panel q-sololaunch" data-q-open-solo>
-				<span class="q-soloform__icon" aria-hidden="true">⚔</span>
-				<span>
-					<b><?php esc_html_e( 'Post a Solo quest', 'quest-core' ); ?></b>
-					<span class="q-muted q-small"><?php esc_html_e( 'Show a piece of your own work. Other members score it out of 20.', 'quest-core' ); ?></span>
-				</span>
-			</button>
-		<?php endif; ?>
 	<?php endif; ?>
 
 	<?php if ( $is_owner && $posts ) : ?>

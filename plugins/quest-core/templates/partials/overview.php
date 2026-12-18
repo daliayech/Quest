@@ -31,10 +31,13 @@ $day_word = array(
 
 	<?php if ( 'company' !== $role ) : ?>
 	<article class="q-panel q-ov__quest<?php echo $quest ? ' is-live' : ''; ?>">
-		<p class="q-ov__label"><?php esc_html_e( 'Active co-op quest', 'quest-core' ); ?></p>
+		<p class="q-ov__label"><?php esc_html_e( 'Active co-op quest', 'quest-core' ); ?><?php if ( $quest && ! empty( $quest['state'] ) ) : ?> <span class="q-pill q-ov__state"><?php echo esc_html( (string) $quest['state'] ); ?></span><?php endif; ?></p>
 		<?php if ( $quest ) :
 			$steps = array_values( (array) ( $quest['steps'] ?? array() ) );
 			$done  = min( count( $steps ), max( 0, (int) ( $quest['done'] ?? 0 ) ) );
+			// Real quests say which steps are done (the company can mark them in any order).
+			$flags = isset( $quest['step_done'] ) ? array_values( (array) $quest['step_done'] ) : array_map( fn( $i ) => $i < $done, array_keys( $steps ) );
+			$now   = array_search( false, $flags, true );
 			?>
 			<h3 class="q-ov__title"><?php echo esc_html( (string) ( $quest['title'] ?? '' ) ); ?></h3>
 			<p class="q-muted">
@@ -62,7 +65,7 @@ $day_word = array(
 			<?php if ( $steps ) : ?>
 				<ol class="q-steps">
 					<?php foreach ( $steps as $i => $label ) :
-						$state = $i < $done ? 'done' : ( $i === $done ? 'now' : 'todo' );
+						$state = ! empty( $flags[ $i ] ) ? 'done' : ( $i === $now ? 'now' : 'todo' );
 						?>
 						<li class="q-steps__item q-steps__item--<?php echo esc_attr( $state ); ?>">
 							<i aria-hidden="true"><?php echo 'done' === $state ? '✓' : esc_html( number_format_i18n( $i + 1 ) ); ?></i>
@@ -75,7 +78,17 @@ $day_word = array(
 				<div class="q-ov__acts"><a class="q-btn" href="<?php echo esc_url( (string) $quest['url'] ); ?>"><?php esc_html_e( 'Open quest', 'quest-core' ); ?></a></div>
 			<?php endif; ?>
 			<?php if ( count( $quests ) > 1 ) : ?>
-				<p class="q-muted q-small"><?php /* translators: %d: number of other quests */ echo esc_html( sprintf( _n( '+ %d more active quest', '+ %d more active quests', count( $quests ) - 1, 'quest-core' ), count( $quests ) - 1 ) ); ?></p>
+				<div class="q-ov__more">
+					<p class="q-ov__label"><?php /* translators: %d: number of other quests */ echo esc_html( sprintf( _n( '%d more co-op quest', '%d more co-op quests', count( $quests ) - 1, 'quest-core' ), count( $quests ) - 1 ) ); ?></p>
+					<ul>
+						<?php foreach ( array_slice( $quests, 1 ) as $q ) : $q = (array) $q; ?>
+							<li>
+								<?php if ( ! empty( $q['url'] ) ) : ?><a href="<?php echo esc_url( (string) $q['url'] ); ?>"><?php echo esc_html( (string) ( $q['title'] ?? '' ) ); ?></a><?php else : ?><b><?php echo esc_html( (string) ( $q['title'] ?? '' ) ); ?></b><?php endif; ?>
+								<span class="q-muted q-small"><?php echo esc_html( implode( ' · ', array_filter( array( (string) ( $q['company'] ?? '' ), (string) ( $q['state'] ?? '' ) ) ) ) ); ?></span>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				</div>
 			<?php endif; ?>
 		<?php else : ?>
 			<h3 class="q-ov__title"><?php esc_html_e( 'No active quest right now', 'quest-core' ); ?></h3>
@@ -134,5 +147,34 @@ $day_word = array(
 			<p class="q-muted"><?php echo 'company' === $role ? esc_html__( 'Creators rate companies after each co-op quest. The newest review shows here.', 'quest-core' ) : esc_html__( 'Companies review each co-op quest. The newest review shows here.', 'quest-core' ); ?></p>
 		<?php endif; ?>
 	</article>
+
+	<?php if ( 'creator' === $role ) :
+		$solos     = Quest_Solo::for_creator( $member_id, 4 );
+		$solo_all  = count( Quest_Solo::for_creator( $member_id, 200 ) );
+		$can_solo  = $is_owner && Quest_Solo::can_post( $member_id );
+		?>
+	<section class="q-panel q-ov__solo">
+		<div class="q-ov__head">
+			<h3 class="q-panel__title"><?php esc_html_e( 'Solo quests', 'quest-core' ); ?></h3>
+			<?php if ( $solo_all > count( $solos ) ) : ?>
+				<a class="q-muted q-small" href="#quests"><?php /* translators: %d: number of Solo quests */ echo esc_html( sprintf( __( 'See all %d', 'quest-core' ), $solo_all ) ); ?></a>
+			<?php endif; ?>
+		</div>
+		<?php if ( $can_solo ) : ?>
+			<button type="button" class="q-sololaunch" data-q-open-solo>
+				<span class="q-soloform__icon" aria-hidden="true">⚔</span>
+				<span>
+					<b><?php esc_html_e( 'Post a Solo quest', 'quest-core' ); ?></b>
+					<span class="q-muted q-small"><?php esc_html_e( 'Show a piece of your own work. Other members score it out of 20.', 'quest-core' ); ?></span>
+				</span>
+			</button>
+		<?php endif; ?>
+		<?php if ( $solos ) : ?>
+			<?php include __DIR__ . '/solo-grid.php'; ?>
+		<?php elseif ( ! $can_solo ) : ?>
+			<p class="q-muted"><?php esc_html_e( 'No Solo quests yet.', 'quest-core' ); ?></p>
+		<?php endif; ?>
+	</section>
+	<?php endif; ?>
 
 </div>
