@@ -52,6 +52,53 @@ final class Quest_Quests {
 		add_action( 'add_meta_boxes_' . self::POST_TYPE, array( __CLASS__, 'meta_box' ) );
 		add_action( 'admin_post_quest_resolve', array( __CLASS__, 'admin_resolve' ) );
 		add_action( 'wp_ajax_quest_creator_finder', array( __CLASS__, 'ajax_finder' ) );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
+	}
+
+	/** The PDF reader loads on quest pages, to show PDFs sent by the team. */
+	public static function enqueue(): void {
+		if ( get_query_var( 'quest_view' ) && function_exists( 'wp_enqueue_script_module' ) ) {
+			wp_enqueue_script_module( 'quest-pdf-view', QUEST_CORE_URL . 'assets/js/pdf-view.js', array(), QUEST_CORE_VERSION );
+		}
+	}
+
+	/**
+	 * A sent file shown as it is: images as pictures, videos and audio play in place,
+	 * PDFs open in the page reader, anything else as a card with its type and a download button.
+	 * $extra is trusted HTML added to the caption (e.g. a Remove button).
+	 */
+	public static function file_preview( int $id, string $meta = '', string $extra = '' ): string {
+		$url = (string) wp_get_attachment_url( $id );
+		if ( ! $url ) {
+			return '';
+		}
+		$path = (string) get_attached_file( $id );
+		$name = wp_basename( $path );
+		$mime = (string) get_post_mime_type( $id );
+		if ( '' === $mime ) { // Files sent before 0.18.0 were saved without a type.
+			$mime = (string) wp_check_filetype( $name, self::any_mimes() )['type'];
+		}
+		$ext  = strtoupper( (string) pathinfo( $name, PATHINFO_EXTENSION ) );
+		$size = file_exists( $path ) ? size_format( (int) filesize( $path ) ) : '';
+		$open = 'application/pdf' === $mime ? '<a class="q-btn q-btn--ghost q-btn--small" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open', 'quest-core' ) . '</a>' : '';
+		$cap  = '<figcaption class="q-file__cap"><span class="q-file__name">' . esc_html( $name ) . '</span><span class="q-muted q-small">' . esc_html( implode( ' · ', array_filter( array( $meta, $size ) ) ) ) . '</span>'
+			. $open . '<a class="q-btn q-btn--ghost q-btn--small" href="' . esc_url( $url ) . '" download>' . esc_html__( 'Download', 'quest-core' ) . '</a>' . $extra . '</figcaption>';
+
+		if ( in_array( $mime, array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif', 'image/bmp' ), true ) ) {
+			$src = (string) ( wp_get_attachment_image_url( $id, 'large' ) ?: $url );
+			return '<figure class="q-file q-file--image"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener"><img src="' . esc_url( $src ) . '" alt="' . esc_attr( $name ) . '" loading="lazy"></a>' . $cap . '</figure>';
+		}
+		if ( in_array( $mime, array( 'video/mp4', 'video/webm', 'video/ogg', 'video/quicktime' ), true ) ) {
+			return '<figure class="q-file q-file--video"><video src="' . esc_url( $url ) . '" controls playsinline preload="metadata"></video>' . $cap . '</figure>';
+		}
+		if ( str_starts_with( $mime, 'audio/' ) ) {
+			return '<figure class="q-file q-file--audio"><audio src="' . esc_url( $url ) . '" controls preload="metadata"></audio>' . $cap . '</figure>';
+		}
+		if ( 'application/pdf' === $mime ) {
+			return '<figure class="q-file q-file--pdf"><div class="q-pdf q-pdf--preview q-file__pdf" data-pdf="' . esc_url( $url ) . '" data-pdf-pages="3" data-pdf-error="' . esc_attr__( 'This PDF could not be shown here. Use Download instead.', 'quest-core' ) . '"><p class="q-muted q-pdf__status">' . esc_html__( 'Loading PDF…', 'quest-core' ) . '</p></div>'
+				. $cap . '</figure>';
+		}
+		return '<figure class="q-file q-file--other"><span class="q-file__icon" aria-hidden="true">' . esc_html( $ext ? mb_substr( $ext, 0, 5 ) : 'FILE' ) . '</span>' . $cap . '</figure>';
 	}
 
 	public static function rewrite(): void {
@@ -1410,6 +1457,12 @@ final class Quest_Quests {
 			if ( is_wp_error( $id ) ) {
 				$error = $id;
 				break;
+			}
+			// Without type sniffing WordPress leaves the type empty: set it from the extension,
+			// then build image sizes so pictures can show as pictures.
+			wp_update_post( array( 'ID' => (int) $id, 'post_mime_type' => $check['type'] ) );
+			if ( str_starts_with( $check['type'], 'image/' ) || str_starts_with( $check['type'], 'video/' ) ) {
+				wp_update_attachment_metadata( (int) $id, wp_generate_attachment_metadata( (int) $id, (string) get_attached_file( (int) $id ) ) );
 			}
 			$ids[] = (int) $id;
 		}

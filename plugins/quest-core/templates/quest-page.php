@@ -217,20 +217,16 @@ get_header();
 								<?php endif; ?>
 							</div>
 							<?php if ( $files && $is_part ) : ?>
-								<ul class="q-qobj__files">
+								<div class="q-qobj__files">
 									<?php foreach ( $files as $f ) :
-										$fid = (int) $f['id'];
-										?>
-										<li>
-											<a href="<?php echo esc_url( (string) wp_get_attachment_url( $fid ) ); ?>" target="_blank" rel="noopener" download>📎 <?php echo esc_html( wp_basename( (string) get_attached_file( $fid ) ) ); ?></a>
-											<span class="q-muted q-small"><?php echo esc_html( Quest_Quests::name( (int) $f['by'] ) . ' · ' . size_format( (int) @filesize( (string) get_attached_file( $fid ) ) ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors ?></span>
-											<?php if ( $active && ! $o['done'] && (int) $f['by'] === $uid ) : ?>
-												<form method="post" data-confirm="<?php esc_attr_e( 'Remove this file?', 'quest-core' ); ?>"><?php echo $nonce( 'coop_objective' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><input type="hidden" name="index" value="<?php echo (int) $i; ?>"><input type="hidden" name="file" value="<?php echo (int) $fid; ?>">
-													<button class="q-linkbtn q-small" type="submit" name="do" value="unsend"><?php esc_html_e( 'Remove', 'quest-core' ); ?></button></form>
-											<?php endif; ?>
-										</li>
-									<?php endforeach; ?>
-								</ul>
+										$fid    = (int) $f['id'];
+										$remove = '';
+										if ( $active && ! $o['done'] && (int) $f['by'] === $uid ) {
+											$remove = '<form method="post" data-confirm="' . esc_attr__( 'Remove this file?', 'quest-core' ) . '">' . $nonce( 'coop_objective' ) . '<input type="hidden" name="index" value="' . (int) $i . '"><input type="hidden" name="file" value="' . $fid . '"><button class="q-linkbtn q-small" type="submit" name="do" value="unsend">' . esc_html__( 'Remove', 'quest-core' ) . '</button></form>';
+										}
+										echo Quest_Quests::file_preview( $fid, Quest_Quests::name( (int) $f['by'] ), $remove ); // phpcs:ignore WordPress.Security.EscapeOutput
+									endforeach; ?>
+								</div>
 							<?php endif; ?>
 							<?php if ( $active && $on_team && ! $o['done'] && count( $files ) < Quest_Quests::MAX_OBJECTIVE_FILES ) : ?>
 								<details class="q-qobj__send"<?php echo $i === $now_i && ! $files ? ' open' : ''; ?>>
@@ -273,7 +269,7 @@ get_header();
 										<p class="q-qmsg__meta"><b><?php echo esc_html( Quest_Quests::name( $by ) ); ?></b><?php echo $by === $company ? ' · ' . esc_html__( 'Company', 'quest-core' ) : ''; ?> · <time datetime="<?php echo esc_attr( mysql2date( 'c', $m->comment_date_gmt ) ); ?>"><?php echo esc_html( wp_date( 'j M, H:i', strtotime( $m->comment_date_gmt . ' UTC' ) ) ); ?></time><?php if ( $dlv ) : ?> <span class="q-pill q-pill--amber"><?php esc_html_e( 'Final delivery', 'quest-core' ); ?></span><?php endif; ?></p>
 										<div class="q-qmsg__text"><?php echo wp_kses_post( wpautop( make_clickable( esc_html( $m->comment_content ) ) ) ); ?></div>
 										<?php if ( $file && wp_get_attachment_url( $file ) ) : ?>
-											<a class="q-qmsg__file" href="<?php echo esc_url( (string) wp_get_attachment_url( $file ) ); ?>" target="_blank" rel="noopener">📎 <?php echo esc_html( wp_basename( (string) get_attached_file( $file ) ) ); ?></a>
+											<?php echo Quest_Quests::file_preview( $file ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 										<?php endif; ?>
 									</div>
 								</li>

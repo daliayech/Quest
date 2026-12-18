@@ -2229,3 +2229,22 @@ html[data-theme="dark"] .q-rv__scores i { background: linear-gradient(90deg, var
 .q-rvform__scores { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .q-rvform__score > span:first-child { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
 .q-rvform__in input { inline-size: 56px; }
+
+/* 0.24.0: sent files shown as they are (pictures, players, PDF reader, file cards) */
+.q-qobj__files { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; padding-inline-start: 38px; }
+.q-file { display: grid; align-content: start; gap: 0; margin: 0; min-inline-size: 0; background: var(--q-surface); border: 1px solid var(--q-line); }
+.q-file img, .q-file video { display: block; inline-size: 100%; max-block-size: 420px; object-fit: contain; background: #0b0a1a; }
+.q-file > a { display: block; }
+.q-file audio { inline-size: 100%; padding: 10px; }
+.q-file--pdf, .q-file--video { grid-column: 1 / -1; }
+.q-file__pdf { max-block-size: 520px; padding: 10px; background: var(--q-soft); }
+.q-file__cap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 10px; border-block-start: 1px solid var(--q-line); }
+.q-file__name { flex: 1 1 100%; min-inline-size: 0; font-weight: 700; overflow-wrap: anywhere; }
+.q-file__cap .q-btn--small { min-block-size: 32px; }
+.q-file__cap form { display: inline-flex; margin: 0; }
+.q-file--other { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.q-file--other .q-file__cap { border: 0; }
+.q-file__icon { display: grid; place-items: center; inline-size: 64px; block-size: 64px; margin: 10px 0 10px 10px; font-family: var(--q-mono); font-size: .8rem; font-weight: 800; color: #fff; background: var(--q-grad); clip-path: polygon(0 0, 72% 0, 100% 28%, 100% 100%, 0 100%); }
+.q-qmsg__body .q-file { margin-block-start: 8px; max-inline-size: 520px; }
+.q-qmsg__body .q-file--pdf { max-inline-size: none; }
+@media (max-width: 520px) { .q-qobj__files { grid-template-columns: minmax(0, 1fr); padding-inline-start: 0; } }
