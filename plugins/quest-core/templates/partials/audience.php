@@ -1,6 +1,6 @@
 <?php
 /**
- * Audience window: the creator's verified UGC media kit.
+ * Audience window: the member's verified audience kit.
  * Expects from profile-page.php: $member_id, $is_owner, $audience (verified copy or null).
  */
 defined( 'ABSPATH' ) || exit;
@@ -19,6 +19,11 @@ $bars      = function ( array $rows ): void {
 	<p class="q-aud-status q-aud-status--pending"><?php echo $audience ? esc_html__( 'Your new numbers are waiting for review. Everyone still sees the approved ones below.', 'quest-core' ) : esc_html__( 'Your audience is waiting for review. It shows here for everyone once it is approved.', 'quest-core' ); ?></p>
 <?php elseif ( $is_owner && 'rejected' === $status ) : ?>
 	<p class="q-aud-status q-aud-status--rejected"><?php esc_html_e( 'Your last numbers were not approved.', 'quest-core' ); ?> <a href="<?php echo esc_url( Quest_Profiles::edit_url( 'audience' ) ); ?>"><?php esc_html_e( 'See why and send again', 'quest-core' ); ?></a></p>
+<?php endif; ?>
+
+<?php if ( ! $audience && $is_owner && ! Quest_Audience::unlocked( $member_id ) ) : ?>
+	<?php $uid = $member_id; $gate_back = 'profile'; $said_no = 'no' === Quest_Audience::social_answer( $member_id ); include QUEST_CORE_DIR . 'templates/partials/audience-gate.php'; ?>
+	<?php return; ?>
 <?php endif; ?>
 
 <?php if ( ! $audience ) : ?>

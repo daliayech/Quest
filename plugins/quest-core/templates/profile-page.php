@@ -44,15 +44,12 @@ if ( 'explorer' !== $role ) {
 	$windows['stats'] = __( 'Stats', 'quest-core' );
 }
 $windows['feed'] = __( 'Feed', 'quest-core' );
-$audience = 'creator' === $role ? Quest_Audience::verified( $member_id ) : null;
-if ( $audience || ( $is_owner && 'creator' === $role ) ) {
+$audience = Quest_Audience::verified( $member_id );
+if ( $audience || $is_owner ) { // Visitors only see a verified kit; the owner always gets the tab.
 	$windows['audience'] = __( 'Audience', 'quest-core' );
 }
-if ( 'creator' === $role ) {
-	$windows['resume'] = __( 'Resume', 'quest-core' );
-}
 if ( 'explorer' !== $role ) {
-	$windows['portfolio'] = __( 'Portfolio', 'quest-core' );
+	$windows['resume'] = __( 'Resume', 'quest-core' ); // Resume PDF (creators) + portfolio.
 }
 if ( 'creator' === $role ) {
 	$windows['schedule'] = __( 'Schedule', 'quest-core' );
@@ -337,6 +334,7 @@ get_header();
 			<?php endif; ?>
 		</header>
 		<div class="q-window__body">
+			<?php if ( 'creator' === $role ) : ?>
 			<?php if ( $cv_pdf ) : ?>
 				<div class="q-pdf q-pdf--preview" data-pdf="<?php echo esc_url( wp_get_attachment_url( $cv_pdf ) ); ?>" data-pdf-pages="2" data-pdf-error="<?php esc_attr_e( 'This resume could not be shown here. Use Download instead.', 'quest-core' ); ?>">
 					<p class="q-muted q-pdf__status"><?php esc_html_e( 'Loading resume…', 'quest-core' ); ?></p>
@@ -345,15 +343,11 @@ get_header();
 			<?php else : ?>
 				<p class="q-muted"><?php echo $is_owner ? esc_html__( 'No resume yet. Upload a PDF from Edit profile, Resume tab.', 'quest-core' ) : esc_html__( 'No resume uploaded yet.', 'quest-core' ); ?></p>
 			<?php endif; ?>
-		</div>
-	</section>
-	<?php endif; ?>
+			<?php endif; ?>
 
-	<?php if ( isset( $windows['portfolio'] ) ) : ?>
-	<!-- Portfolio window -->
-	<section id="portfolio" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Portfolio', 'quest-core' ); ?></h2></header>
-		<div class="q-window__body">
+			<!-- Portfolio (was its own tab) -->
+			<section class="q-resume__portfolio">
+				<h3 class="q-panel__title"><?php esc_html_e( 'Portfolio', 'quest-core' ); ?></h3>
 				<?php
 				$featured = (string) get_user_meta( $member_id, 'quest_portfolio_site', true );
 				if ( $featured ) :
@@ -398,8 +392,9 @@ get_header();
 						<?php endforeach; ?>
 					</div>
 				<?php elseif ( ! $featured ) : ?>
-					<p class="q-muted"><?php echo $is_owner ? esc_html__( 'Your portfolio is empty. Add your best work from Edit profile.', 'quest-core' ) : esc_html__( 'Nothing here yet.', 'quest-core' ); ?></p>
+					<p class="q-muted"><?php echo $is_owner ? esc_html__( 'Your portfolio is empty. Add your best work from Edit profile, Resume tab.', 'quest-core' ) : esc_html__( 'Nothing here yet.', 'quest-core' ); ?></p>
 				<?php endif; ?>
+			</section>
 		</div>
 	</section>
 	<?php endif; ?>

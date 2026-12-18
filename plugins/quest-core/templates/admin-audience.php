@@ -1,6 +1,6 @@
 <?php
 /**
- * wp-admin → Quest Audience: check creators' audience numbers against their screenshots.
+ * wp-admin → Quest Audience: check members' audience numbers against their screenshots.
  * Vars: $view, $users, $done.
  */
 defined( 'ABSPATH' ) || exit;
@@ -8,8 +8,8 @@ defined( 'ABSPATH' ) || exit;
 $base      = admin_url( 'admin.php?page=quest-audience' );
 $platforms = Quest_Audience::platforms();
 $messages  = array(
-	'approve'  => __( 'Approved. The numbers now show on the creator’s profile and count for their badges.', 'quest-core' ),
-	'reject'   => __( 'Not approved. The creator sees your reason in Edit profile.', 'quest-core' ),
+	'approve'  => __( 'Approved. The numbers now show on the member’s profile (and count for creators’ badges).', 'quest-core' ),
+	'reject'   => __( 'Not approved. The member sees your reason in Edit profile.', 'quest-core' ),
 	'unverify' => __( 'Verification removed. The audience no longer shows on the profile.', 'quest-core' ),
 );
 $tabs      = array(
@@ -20,7 +20,7 @@ $tabs      = array(
 ?>
 <div class="wrap">
 	<h1><?php esc_html_e( 'Quest Audience', 'quest-core' ); ?></h1>
-	<p class="description"><?php esc_html_e( 'UGC creators send their audience numbers with screenshots from each app’s analytics. Open each screenshot, check the numbers match, then approve. Only approved numbers show on profiles and count toward the Verified UGC audience badges.', 'quest-core' ); ?></p>
+	<p class="description"><?php esc_html_e( 'Members (creators, companies and explorers) send their audience numbers with screenshots from each app’s analytics. Open each screenshot, check the numbers match, then approve. Only approved numbers show on profiles and count toward creators’ Verified UGC audience badges.', 'quest-core' ); ?></p>
 
 	<?php if ( isset( $messages[ $done ] ) ) : ?>
 		<div class="notice notice-success is-dismissible"><p><?php echo esc_html( $messages[ $done ] ); ?></p></div>
@@ -33,7 +33,7 @@ $tabs      = array(
 	</h2>
 
 	<?php if ( ! $users ) : ?>
-		<p><?php echo 'pending' === $view ? esc_html__( 'Nothing to check right now.', 'quest-core' ) : esc_html__( 'No creators here yet.', 'quest-core' ); ?></p>
+		<p><?php echo 'pending' === $view ? esc_html__( 'Nothing to check right now.', 'quest-core' ) : esc_html__( 'No one here yet.', 'quest-core' ); ?></p>
 	<?php endif; ?>
 
 	<?php foreach ( $users as $u ) :
