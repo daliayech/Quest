@@ -23,7 +23,12 @@
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <header class="q-header">
-	<a class="q-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/quest-logo.png' ); ?>" alt="" width="38" height="37"><span><?php bloginfo( 'name' ); ?></span></a>
+	<?php
+	// The logo icon is the "Q", so the word next to it drops its first Q and the two read as one word: Q + UEST.
+	$q_name = get_bloginfo( 'name' );
+	$q_word = ( 0 === stripos( $q_name, 'q' ) ) ? mb_substr( $q_name, 1 ) : $q_name;
+	?>
+	<a class="q-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( $q_name ); ?>"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/quest-logo.png' ); ?>" alt="" width="38" height="37"><span aria-hidden="true"><?php echo esc_html( $q_word ); ?></span></a>
 	<?php
 	wp_nav_menu( array(
 		'theme_location' => 'primary',

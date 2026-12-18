@@ -57,10 +57,17 @@ $num      = 'number_format_i18n';
 				<strong class="q-overall__value"><?php echo null === $overall ? '—' : esc_html( (string) $overall ); ?></strong><span class="q-overall__max">/100</span>
 			</div>
 		</div>
-		<ul class="q-statbars">
+		<ul class="q-statbars" data-q-fill>
 			<?php foreach ( $stats as $key => $stat ) : ?>
 				<li>
-					<span class="q-statbars__label"><?php echo esc_html( $stat['label'] ); ?></span>
+					<?php
+					// Good / Great / Perfect, the same steps as the stat titles (16, 18, 20 out of 20, from 5 reviews).
+					$tier = '';
+					if ( $stat['count'] >= 5 ) {
+						$tier = $stat['avg'] >= 20 ? __( 'Perfect', 'quest-core' ) : ( $stat['avg'] >= 18 ? __( 'Great', 'quest-core' ) : ( $stat['avg'] >= 16 ? __( 'Good', 'quest-core' ) : '' ) );
+					}
+					?>
+					<span class="q-statbars__label"><?php echo esc_html( $stat['label'] ); ?><?php if ( $tier ) : ?> <span class="q-statbars__tier"><?php echo esc_html( $tier ); ?></span><?php endif; ?></span>
 					<span class="q-statbars__bar"><span style="inline-size: <?php echo esc_attr( (string) ( $stat['avg'] / Quest_Rewards::STAT_MAX * 100 ) ); ?>%"></span></span>
 					<span class="q-statbars__value"><?php echo $stat['count'] ? esc_html( number_format_i18n( $stat['avg'], 1 ) ) . '<small>/20</small>' : '—'; // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 				</li>

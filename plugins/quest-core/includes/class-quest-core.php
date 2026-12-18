@@ -26,6 +26,7 @@ final class Quest_Core {
 		Quest_Portfolio::init();
 		Quest_Profiles::init();
 		Quest_Finances::init();
+		Quest_Feed::init();
 		Quest_Badges::init();
 	}
 

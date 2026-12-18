@@ -74,6 +74,16 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 					<input type="file" name="banner" accept="image/jpeg,image/png,image/webp,image/gif">
 					<span class="q-field__hint"><?php esc_html_e( 'Wide image, about 1500 × 400. Up to 5 MB.', 'quest-core' ); ?></span>
 				</div>
+				<div class="q-field">
+					<span class="q-field__label"><?php esc_html_e( 'Banner video (optional)', 'quest-core' ); ?></span>
+					<?php $bvideo = Quest_Profiles::banner_video( $uid ); ?>
+					<?php if ( $bvideo ) : ?>
+						<video class="q-thumb q-thumb--wide" src="<?php echo esc_url( $bvideo ); ?>" muted loop playsinline autoplay preload="metadata"></video>
+						<label class="q-check"><input type="checkbox" name="remove_banner_video" value="1"> <span><?php esc_html_e( 'Remove video', 'quest-core' ); ?></span></label>
+					<?php endif; ?>
+					<input type="file" name="banner_video" accept="video/mp4,video/webm">
+					<span class="q-field__hint"><?php esc_html_e( 'A short clip that loops behind your name, with no sound. MP4 or WebM, up to 20 MB. Your banner image shows while it loads.', 'quest-core' ); ?></span>
+				</div>
 			</div>
 
 			<label class="q-field">
