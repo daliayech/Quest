@@ -1598,3 +1598,11 @@ body::before { inset: -64px 0 0 -64px; animation: q-drift-t 14s linear infinite;
    The variables keep their --q-amber names so every rule follows. */
 :root { --q-amber: #b4f000; --q-amber-ink: #4a6a00; --q-on-amber: #121a00; }
 html[data-theme="dark"] { --q-amber: #c6ff2e; --q-amber-ink: #d2ff5c; }
+
+/* 0.13.1: lime touches (user asked) */
+.q-btn--ghost.q-btn--lime { color: var(--q-on-amber); }
+.q-btn--ghost.q-btn--lime::before { background: var(--q-amber); }
+.q-btn--ghost.q-btn--lime:hover, .q-btn--ghost.q-btn--lime:focus-visible { color: var(--q-on-amber); }
+.q-week__day--available b { background: var(--q-amber); }
+.q-week__day--booked b { background: var(--q-grad); border-color: transparent; }
+html:not([data-theme="dark"]) .q-record__item--overall .q-num { color: var(--q-amber); -webkit-text-stroke: 1px var(--q-amber-ink); paint-order: stroke fill; }

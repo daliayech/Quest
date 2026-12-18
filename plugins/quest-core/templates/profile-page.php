@@ -128,7 +128,7 @@ get_header();
 					<span class="q-status q-status--<?php echo esc_attr( $badge['key'] ); ?>"><?php echo esc_html( $badge['label'] ); ?></span>
 				<?php endif; ?>
 				<?php if ( $is_owner ) : ?>
-					<a class="q-btn q-btn--ghost" href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>"><?php esc_html_e( 'Edit profile', 'quest-core' ); ?></a>
+					<a class="q-btn q-btn--ghost q-btn--lime" href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>"><?php esc_html_e( 'Edit profile', 'quest-core' ); ?></a>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -151,7 +151,7 @@ get_header();
 			$overall = Quest_Rewards::overall( Quest_Rewards::stats( $member_id, $role ) );
 			?>
 			<dl class="q-record" aria-label="<?php esc_attr_e( 'Track record', 'quest-core' ); ?>">
-				<div class="q-stat q-record__item">
+				<div class="q-stat q-record__item q-record__item--overall">
 					<dt class="q-stat__label"><?php esc_html_e( 'Overall rating', 'quest-core' ); ?></dt>
 					<dd class="q-stat__value"><?php if ( null === $overall ) : ?>—<?php else : ?><span class="q-num" data-q-count="<?php echo esc_attr( (string) $overall ); ?>"><?php echo esc_html( number_format_i18n( $overall ) ); ?></span><small>/100</small><?php endif; ?></dd>
 				</div>
