@@ -1605,7 +1605,7 @@ html[data-theme="dark"] { --q-amber: #c6ff2e; --q-amber-ink: #d2ff5c; }
 .q-btn--ghost.q-btn--lime:hover, .q-btn--ghost.q-btn--lime:focus-visible { color: var(--q-on-amber); }
 .q-week__day--available b { background: var(--q-amber); }
 .q-week__day--booked b { background: var(--q-grad); border-color: transparent; }
-html:not([data-theme="dark"]) .q-record__item--overall .q-num { color: var(--q-amber); -webkit-text-stroke: 1px var(--q-amber-ink); paint-order: stroke fill; }
+html:not([data-theme="dark"]) .q-record__item--overall .q-num { color: #000; }
 
 /* 0.13.2: six stat scores in the track record row (user asked) */
 .q-record__item--stats { padding-block: 10px; }
