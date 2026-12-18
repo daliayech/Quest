@@ -275,7 +275,11 @@ final class Quest_Quests {
 		if ( null !== self::role_of( $id, $user_id ) ) {
 			return true;
 		}
-		return self::is_open( $id ) && 'cancelled' !== $state;
+		if ( 'cancelled' === $state ) {
+			return false;
+		}
+		// Open quests while recruiting; every quest once it is funded, so anyone can see the work done.
+		return self::is_open( $id ) || in_array( $state, array( 'funded', 'active', 'review', 'completed', 'disputed' ), true );
 	}
 
 	public static function log( int $id ): array {

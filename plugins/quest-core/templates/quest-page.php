@@ -216,7 +216,7 @@ get_header();
 									</form>
 								<?php endif; ?>
 							</div>
-							<?php if ( $files && $is_part ) : ?>
+							<?php if ( $files ) : // Public: anyone can see the work done. ?>
 								<div class="q-qobj__files">
 									<?php foreach ( $files as $f ) :
 										$fid    = (int) $f['id'];

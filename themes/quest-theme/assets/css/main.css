@@ -2248,3 +2248,10 @@ html[data-theme="dark"] .q-rv__scores i { background: linear-gradient(90deg, var
 .q-qmsg__body .q-file { margin-block-start: 8px; max-inline-size: 520px; }
 .q-qmsg__body .q-file--pdf { max-inline-size: none; }
 @media (max-width: 520px) { .q-qobj__files { grid-template-columns: minmax(0, 1fr); padding-inline-start: 0; } }
+
+/* 0.25.0: a quest's objectives and work on the profile Quests tab */
+.q-qwork { margin-block-start: -1px; padding: 0 16px; border: 1px solid var(--q-line); border-block-start: 0; background: var(--q-surface); }
+.q-qwork > summary { display: flex; align-items: baseline; gap: 10px; padding: 10px 0; cursor: pointer; font-weight: 700; color: var(--q-accent); }
+html[data-theme="dark"] .q-qwork > summary { color: var(--q-amber); }
+.q-qwork[open] > summary { border-block-end: 1px solid var(--q-line); margin-block-end: 12px; }
+.q-qwork .q-qobj { padding-block-end: 14px; }

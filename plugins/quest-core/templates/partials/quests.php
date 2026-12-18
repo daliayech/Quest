@@ -66,6 +66,9 @@ $solos    = 'creator' === $role ? Quest_Solo::for_creator( $member_id ) : array(
 						</span>
 						<?php if ( $objs ) : ?><span class="q-coopl__prog q-num" title="<?php esc_attr_e( 'Objectives done', 'quest-core' ); ?>"><?php echo esc_html( $dn . '/' . count( $objs ) ); ?></span><?php endif; ?>
 					</a>
+					<?php if ( 'draft' !== $st && 'recruiting' !== $st ) {
+						include __DIR__ . '/quest-work.php';
+					} ?>
 				</li>
 			<?php endforeach; ?>
 		</ul>
