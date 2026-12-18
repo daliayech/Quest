@@ -544,6 +544,7 @@ final class Quest_Badges {
 			}
 		}
 		if ( $user_id ) {
+			$old_level = Quest_Profiles::level( $user_id );
 			foreach ( array_keys( self::sample_counts() ) as $k ) {
 				delete_user_meta( $user_id, 'quest_count_' . $k );
 			}
@@ -555,7 +556,7 @@ final class Quest_Badges {
 					delete_user_meta( $user_id, 'quest_flag_' . $arg );
 				}
 			}
-			foreach ( array( 'quest_xp', 'quest_rank_points', 'quest_stats', 'quest_warnings', 'quest_showcase_title', 'quest_showcase_badges', 'quest_flag_beta' ) as $k ) {
+			foreach ( array( 'quest_xp', 'quest_rank_points', 'quest_stats', 'quest_warnings', 'quest_showcase_title', 'quest_showcase_badges', 'quest_flag_beta', 'quest_sample_quests', 'quest_sample_review' ) as $k ) {
 				delete_user_meta( $user_id, $k );
 			}
 			if ( $max ) {
@@ -577,9 +578,52 @@ final class Quest_Badges {
 				update_user_meta( $user_id, 'quest_rank_points', 2000 );
 				update_user_meta( $user_id, 'quest_flag_beta', 1 );
 			}
+			if ( ! $reset ) {
+				self::sample_overview( $user_id );
+				// The owner sees the level-up window on their next profile visit.
+				update_user_meta( $user_id, 'quest_seen_level', min( $old_level, max( 1, Quest_Profiles::level( $user_id ) - 1 ) ) );
+			}
 		}
 		wp_safe_redirect( admin_url( 'admin.php?page=quest-badges&done=' . ( $reset ? 'reset' : ( $max ? 'max' : 'sample' ) ) ) );
 		exit;
+	}
+
+	/**
+	 * Test tool: a sample active quest and latest review for the profile Overview,
+	 * until the quest and review modules fill the real ones.
+	 */
+	private static function sample_overview( int $user_id ): void {
+		if ( 'creator' === Quest_Accounts::role_of( $user_id ) ) {
+			update_user_meta(
+				$user_id,
+				'quest_sample_quests',
+				array(
+					array(
+						'title'     => 'Launch video for a fintech app',
+						'company'   => 'Medina Pay',
+						'team'      => 3,
+						'size'      => 'Large quest',
+						'xp'        => 1850,
+						'pay'       => '2,400 TND',
+						'days_left' => 6,
+						'steps'     => array( 'Brief and moodboard', 'Script and storyboard', 'Animatic', 'Final animation', 'Sound and delivery' ),
+						'done'      => 3,
+					),
+				)
+			);
+			$review = array(
+				'from'   => 'Carthage Kicks',
+				'text'   => 'Delivered six UGC clips two days early and the second round of edits took an hour. We are booking them again for the spring drop.',
+				'scores' => array( 'Quality' => 19, 'Speed' => 20, 'Communication' => 18 ),
+			);
+		} else {
+			$review = array(
+				'from'   => 'Lina B.',
+				'text'   => 'Clear brief from day one, quick answers and fair feedback on every round. Paid on time.',
+				'scores' => array( 'Clear brief' => 19, 'Communication' => 18, 'Fair feedback' => 20 ),
+			);
+		}
+		update_user_meta( $user_id, 'quest_sample_review', $review );
 	}
 
 	/**
@@ -641,7 +685,7 @@ final class Quest_Badges {
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Quest Badges', 'quest-core' ); ?></h1>
 			<?php if ( isset( $_GET['done'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
-				<div class="notice notice-success"><p><?php echo 'reset' === $_GET['done'] ? esc_html__( 'Progress reset.', 'quest-core' ) : ( 'max' === $_GET['done'] ? esc_html__( 'Everything unlocked. Open that member’s profile to see it.', 'quest-core' ) : esc_html__( 'Sample progress added. Open that member’s profile, Stats tab.', 'quest-core' ) ); // phpcs:ignore ?></p></div>
+				<div class="notice notice-success"><p><?php echo 'reset' === $_GET['done'] ? esc_html__( 'Progress reset.', 'quest-core' ) : ( 'max' === $_GET['done'] ? esc_html__( 'Everything unlocked. Open that member’s profile to see it (a level-up window plays once).', 'quest-core' ) : esc_html__( 'Sample progress added, with a sample active quest and review on the Overview tab. Open that member’s profile (a level-up window plays once).', 'quest-core' ) ); // phpcs:ignore ?></p></div>
 			<?php endif; ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin:1em 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
 				<input type="hidden" name="action" value="quest_badges_sample">

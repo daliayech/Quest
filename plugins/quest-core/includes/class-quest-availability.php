@@ -185,7 +185,7 @@ final class Quest_Availability {
 		return ( $date && $date->format( 'Y-m-d' ) === $value ) ? $date : null;
 	}
 
-	private static function today(): string {
+	public static function today(): string {
 		return wp_date( 'Y-m-d' );
 	}
 

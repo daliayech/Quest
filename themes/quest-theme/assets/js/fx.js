@@ -151,6 +151,12 @@
 			} );
 		}
 
+		/* ---- Level-up reward window: beams in, the number counts up, sparks burst out in amber ---- */
+		const lu = document.querySelector( '[data-q-levelup]' );
+		if ( lu ) {
+			window.setTimeout( () => levelUp( lu, motion ), motion ? 650 : 0 );
+		}
+
 		/* ---- Shader banner: rain over a neon city; light follows the pointer, fog thickens as you scroll ---- */
 		const cv = document.querySelector( '[data-q-sky]' );
 		if ( cv ) {
@@ -158,6 +164,111 @@
 			startSky( sky );
 		}
 	};
+
+	function levelUp( box, motion ) {
+		const card = box.querySelector( '.q-levelup__card' );
+		const num = box.querySelector( '[data-q-levelup-num]' );
+		const from = parseInt( box.dataset.from, 10 ) || 0;
+		const to = parseInt( box.dataset.to, 10 ) || 0;
+		const back = document.activeElement;
+		const fmt = new Intl.NumberFormat( document.documentElement.lang || undefined );
+
+		document.body.appendChild( box ); // Out of the page layout so nothing can clip it.
+		box.hidden = false;
+		card.focus( { preventScroll: true } );
+		if ( window.QuestSound ) {
+			window.QuestSound.chime();
+		}
+
+		if ( motion && num && to > from ) {
+			const t0 = performance.now() + 550;
+			const dur = Math.min( 1400, 500 + ( to - from ) * 60 );
+			num.textContent = fmt.format( from );
+			const tick = ( now ) => {
+				const p = clamp( ( now - t0 ) / dur, 0, 1 );
+				num.textContent = fmt.format( Math.round( lerp( from, to, easeOut( p ) ) ) );
+				if ( p < 1 ) {
+					requestAnimationFrame( tick );
+				}
+			};
+			requestAnimationFrame( tick );
+		}
+
+		// Sparks fly out from the number once it lands.
+		if ( motion && card.animate ) {
+			window.setTimeout( () => {
+				const ring = box.querySelector( '.q-levelup__num' );
+				const cr = card.getBoundingClientRect();
+				const rr = ring.getBoundingClientRect();
+				const cx = rr.left - cr.left + rr.width / 2;
+				const cy = rr.top - cr.top + rr.height / 2;
+				for ( let i = 0; i < 22; i++ ) {
+					const s = document.createElement( 'span' );
+					s.className = 'q-levelup__spark';
+					s.style.left = cx + 'px';
+					s.style.top = cy + 'px';
+					card.appendChild( s );
+					const a = ( i / 22 ) * Math.PI * 2 + Math.random() * 0.3;
+					const d = map( Math.random(), 0, 1, 80, 190 );
+					s.animate( [
+						{ transform: 'translate(-50%,-50%) scale(1.4)', opacity: 1 },
+						{ transform: `translate(calc(-50% + ${ Math.cos( a ) * d }px), calc(-50% + ${ Math.sin( a ) * d }px)) scale(0)`, opacity: 0 },
+					], { duration: map( Math.random(), 0, 1, 700, 1200 ), easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' } ).onfinish = () => s.remove();
+				}
+			}, 1050 );
+		}
+
+		const close = () => {
+			if ( box.classList.contains( 'is-closing' ) ) {
+				return;
+			}
+			document.removeEventListener( 'keydown', onKey );
+			const done = () => {
+				box.hidden = true;
+				box.classList.remove( 'is-closing' );
+				if ( back && back.focus ) {
+					back.focus( { preventScroll: true } );
+				}
+			};
+			if ( motion ) {
+				box.classList.add( 'is-closing' );
+				window.setTimeout( done, 240 );
+			} else {
+				done();
+			}
+		};
+		const onKey = ( e ) => {
+			if ( 'Escape' === e.key ) {
+				close();
+			} else if ( 'Tab' === e.key ) { // Keep focus inside the window.
+				const f = Array.from( card.querySelectorAll( 'a[href], button' ) );
+				if ( ! f.length ) {
+					return;
+				}
+				const first = f[ 0 ];
+				const last = f[ f.length - 1 ];
+				if ( e.shiftKey && ( document.activeElement === first || document.activeElement === card ) ) {
+					e.preventDefault();
+					last.focus();
+				} else if ( ! e.shiftKey && document.activeElement === last ) {
+					e.preventDefault();
+					first.focus();
+				}
+			}
+		};
+		document.addEventListener( 'keydown', onKey );
+		box.querySelectorAll( '[data-q-levelup-close]' ).forEach( ( b ) => b.addEventListener( 'click', ( e ) => {
+			if ( 'BUTTON' === b.tagName ) {
+				e.preventDefault();
+			}
+			close();
+		} ) );
+		box.addEventListener( 'click', ( e ) => {
+			if ( e.target === box ) {
+				close();
+			}
+		} );
+	}
 
 	const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 	const FS = [
