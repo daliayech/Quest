@@ -42,6 +42,9 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 				<button type="submit" class="q-btn q-btn--amber"><?php esc_html_e( 'Post', 'quest-core' ); ?></button>
 			</div>
 		</form>
+		<?php if ( Quest_Solo::can_post( $member_id ) ) : ?>
+			<?php include QUEST_CORE_DIR . 'templates/partials/solo-form.php'; ?>
+		<?php endif; ?>
 	<?php endif; ?>
 
 	<?php if ( $is_owner && $posts ) : ?>
@@ -71,6 +74,8 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 			$comments = get_comments( array( 'post_id' => $p->ID, 'status' => 'approve', 'orderby' => 'comment_date_gmt', 'order' => 'ASC', 'number' => 50 ) );
 			$n_com    = (int) get_comments_number( $p->ID );
 			$link     = Quest_Feed::permalink( $p );
+			$is_solo  = Quest_Solo::is_solo( $p );
+			$extra    = $is_solo ? count( Quest_Solo::gallery( $p->ID ) ) - 1 : 0;
 			?>
 			<li class="q-post" id="post-<?php echo esc_attr( (string) $p->ID ); ?>" data-q-group="<?php echo $mine ? 'mine' : 'others'; ?>"<?php echo $is_saved ? ' data-q-saved' : ''; ?>>
 				<article class="q-panel">
@@ -83,6 +88,9 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 								<time datetime="<?php echo esc_attr( (string) get_post_time( 'c', true, $p ) ); ?>"><?php /* translators: %s: time span such as "3 hours" */ echo esc_html( sprintf( __( '%s ago', 'quest-core' ), human_time_diff( (int) get_post_time( 'U', true, $p ) ) ) ); ?></time>
 							</span>
 						</span>
+						<?php if ( $is_solo ) : ?>
+							<span class="q-post__kind q-post__kind--solo"><?php esc_html_e( 'Solo quest', 'quest-core' ); ?></span>
+						<?php endif; ?>
 						<?php if ( $viewer && ( $viewer === $author || current_user_can( 'delete_others_posts' ) ) ) : ?>
 							<form method="post" class="q-post__del" data-confirm="<?php esc_attr_e( 'Delete this post for good?', 'quest-core' ); ?>">
 								<input type="hidden" name="post_id" value="<?php echo esc_attr( (string) $p->ID ); ?>">
@@ -91,6 +99,22 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 							</form>
 						<?php endif; ?>
 					</header>
+
+					<?php if ( $is_solo ) :
+						$spec  = Quest_Solo::specialty( $p->ID );
+						$score = Quest_Solo::score( $p->ID );
+						?>
+						<div class="q-post__solo">
+							<h3 class="q-post__title"><a href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( Quest_Solo::title( $p->ID ) ); ?></a></h3>
+							<p class="q-post__tags">
+								<?php if ( $spec ) : ?><span class="q-tag q-tag--strong"><?php echo esc_html( $spec->name ); ?></span><?php endif; ?>
+								<?php foreach ( array_slice( Quest_Solo::tools( $p->ID ), 0, 4 ) as $tool ) : ?><span class="q-tag q-tag--quiet"><?php echo esc_html( $tool ); ?></span><?php endforeach; ?>
+								<?php if ( null !== $score['overall'] ) : ?>
+									<span class="q-pill q-num" title="<?php esc_attr_e( 'Overall score from reviews', 'quest-core' ); ?>"><?php echo esc_html( $score['overall'] ); ?>/100 · <?php /* translators: %d: number of reviews */ echo esc_html( sprintf( _n( '%d review', '%d reviews', $score['count'], 'quest-core' ), $score['count'] ) ); ?></span>
+								<?php endif; ?>
+							</p>
+						</div>
+					<?php endif; ?>
 
 					<?php if ( '' !== trim( $p->post_content ) ) : ?>
 						<div class="q-post__text"><?php echo wp_kses_post( wpautop( esc_html( $p->post_content ) ) ); ?></div>
@@ -102,6 +126,9 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 								<video src="<?php echo esc_url( $media['url'] ); ?>" controls playsinline preload="metadata"></video>
 							<?php else : ?>
 								<img src="<?php echo esc_url( $media['url'] ); ?>" alt="" loading="lazy">
+							<?php endif; ?>
+							<?php if ( $extra > 0 ) : ?>
+								<a class="q-post__more" href="<?php echo esc_url( $link ); ?>"><?php /* translators: %d: number of other images */ echo esc_html( sprintf( _n( '+%d image', '+%d images', $extra, 'quest-core' ), $extra ) ); ?></a>
 							<?php endif; ?>
 						</div>
 					<?php endif; ?>
@@ -128,6 +155,9 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
 								<span><?php esc_html_e( 'Save', 'quest-core' ); ?></span>
 							</button>
+						<?php endif; ?>
+						<?php if ( $is_solo ) : ?>
+							<a class="q-btn q-btn--small q-btn--ghost q-post__open" href="<?php echo esc_url( $link ); ?>"><?php echo Quest_Solo::can_review( $p->ID, $viewer ) ? esc_html__( 'Open and review', 'quest-core' ) : esc_html__( 'Open quest', 'quest-core' ); ?></a>
 						<?php endif; ?>
 					</footer>
 

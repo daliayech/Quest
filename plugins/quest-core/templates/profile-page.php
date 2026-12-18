@@ -44,6 +44,9 @@ if ( 'explorer' !== $role ) {
 	$windows['stats'] = __( 'Stats', 'quest-core' );
 }
 $windows['feed'] = __( 'Feed', 'quest-core' );
+if ( 'creator' === $role ) {
+	$windows['quests'] = __( 'Quests', 'quest-core' ); // Quest log: Solo quests now, Co-op quests later.
+}
 $audience = Quest_Audience::verified( $member_id );
 if ( $audience || $is_owner ) { // Visitors only see a verified kit; the owner always gets the tab.
 	$windows['audience'] = __( 'Audience', 'quest-core' );
@@ -310,6 +313,16 @@ get_header();
 			<?php include QUEST_CORE_DIR . 'templates/partials/feed.php'; ?>
 		</div>
 	</section>
+
+	<?php if ( isset( $windows['quests'] ) ) : ?>
+	<!-- Quests window: the creator's quest log -->
+	<section id="quests" class="q-window q-tabpanel" role="tabpanel">
+		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Quests', 'quest-core' ); ?></h2></header>
+		<div class="q-window__body">
+			<?php include QUEST_CORE_DIR . 'templates/partials/quests.php'; ?>
+		</div>
+	</section>
+	<?php endif; ?>
 
 	<?php if ( isset( $windows['audience'] ) ) : ?>
 	<!-- Audience window: the verified UGC media kit -->

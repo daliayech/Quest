@@ -135,7 +135,7 @@ final class Quest_Rewards {
 		}
 		return array(
 			__( 'Co-op quests', 'quest-core' ) => $get( 'coop_done' ),
-			__( 'Solo quests', 'quest-core' )  => $get( 'solo_done' ),
+			__( 'Solo quests', 'quest-core' )  => $get( 'solo_posts' ),
 			__( 'Snipes won', 'quest-core' )   => $get( 'snipes' ),
 			__( 'Reviews received', 'quest-core' ) => $get( 'reviews' ),
 		);

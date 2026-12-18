@@ -81,15 +81,18 @@ class Quest_Feed {
 
 	/** @return int[] */
 	public static function likes( int $post_id ): array {
-		return array_values( array_map( 'intval', (array) get_post_meta( $post_id, '_quest_likes', true ) ) );
+		return array_values( array_filter( array_map( 'intval', (array) get_post_meta( $post_id, '_quest_likes', true ) ) ) ); // no stray 0 from an empty value
 	}
 
 	public static function saved( int $user_id ): array {
-		return array_values( array_map( 'intval', (array) get_user_meta( $user_id, 'quest_saved_posts', true ) ) );
+		return array_values( array_filter( array_map( 'intval', (array) get_user_meta( $user_id, 'quest_saved_posts', true ) ) ) );
 	}
 
 	/** Link that opens a post on its author's profile. */
 	public static function permalink( WP_Post $post ): string {
+		if ( Quest_Solo::is_solo( $post ) ) {
+			return Quest_Solo::url( $post->ID ); // Solo quests have their own page.
+		}
 		return Quest_Profiles::profile_url( (int) $post->post_author ) . '#post-' . $post->ID;
 	}
 
@@ -119,9 +122,16 @@ class Quest_Feed {
 		}
 		$anchor = call_user_func( array( __CLASS__, $actions[ $action ] ), $user_id );
 
+		// A form can name where to go next (deleting a Solo quest from its own page).
+		$next = wp_validate_redirect( esc_url_raw( wp_unslash( (string) ( $_POST['back'] ?? '' ) ) ), '' );
+		if ( $next ) {
+			wp_safe_redirect( $next );
+			exit;
+		}
 		// Back to where the form was sent from (own profile or someone else's), on the Feed tab.
-		$back = wp_get_referer();
-		$back = $back ? strtok( $back, '#' ) : Quest_Profiles::profile_url( $user_id );
+		// wp_get_referer() is empty when the form posts to its own page, so fall back to that page.
+		$back = wp_get_referer() ?: home_url( wp_unslash( (string) ( $_SERVER['REQUEST_URI'] ?? '/' ) ) );
+		$back = strtok( $back, '#' );
 		wp_safe_redirect( $back . '#' . ( $anchor ? $anchor : 'feed' ) );
 		exit;
 	}
@@ -209,6 +219,11 @@ class Quest_Feed {
 		if ( $media ) {
 			wp_delete_attachment( $media, true );
 		}
+		foreach ( array_map( 'intval', (array) get_post_meta( $post_id, '_q_gallery', true ) ) as $att ) { // Solo quest images.
+			if ( $att ) {
+				wp_delete_attachment( $att, true );
+			}
+		}
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -228,6 +243,9 @@ class Quest_Feed {
 			$likes = self::likes( $post->ID );
 			$likes = $on ? array_values( array_unique( array_merge( $likes, array( $user_id ) ) ) ) : array_values( array_diff( $likes, array( $user_id ) ) );
 			update_post_meta( $post->ID, '_quest_likes', $likes );
+			if ( Quest_Solo::is_solo( $post ) ) { // "Most liked post" badges count Solo quests.
+				Quest_Badges::set_max( (int) $post->post_author, 'best_post_likes', count( $likes ) );
+			}
 			wp_send_json_success( array( 'count' => count( $likes ) ) );
 		}
 		$saved = self::saved( $user_id );

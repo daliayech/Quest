@@ -13,6 +13,10 @@
 
 	const start = () => {
 		if ( ! document.querySelector( '.q-profile' ) ) {
+			// Pages outside profiles (such as a Solo quest page) still need the like, save, share and comment buttons.
+			if ( document.querySelector( '[data-q-feed], form[data-confirm]' ) ) {
+				tools( ! RM.matches );
+			}
 			return;
 		}
 		const motion = ! RM.matches && 'IntersectionObserver' in window;
@@ -181,7 +185,7 @@
 	};
 
 	// Not decoration: filter chips (Manage and Feed) and the Feed's like, comment, share and save buttons.
-	// Likes and saves are not stored yet; they come with the Solo quests step.
+	// Likes and saves are stored through admin-ajax (quest_feed_react).
 	function tools( motion ) {
 		// Post composer: show the chosen photo or video before posting.
 		document.querySelectorAll( '[data-q-compose]' ).forEach( ( form ) => {
@@ -217,6 +221,30 @@
 				b.disabled = true; // No double posts while a video uploads.
 			} );
 		} );
+		// "Post a Solo quest" on the Quests tab: open the Feed tab with the Solo quest form unfolded.
+		document.querySelectorAll( '[data-q-open-solo]' ).forEach( ( a ) => a.addEventListener( 'click', ( e ) => {
+			const tab = document.querySelector( '[data-tab="feed"]' );
+			const form = document.getElementById( 'solo-form' );
+			if ( ! tab || ! form ) {
+				return;
+			}
+			e.preventDefault();
+			tab.click();
+			form.open = true;
+			window.setTimeout( () => {
+				form.scrollIntoView( { block: 'start', behavior: motion ? 'smooth' : 'auto' } );
+				const first = form.querySelector( 'input[name="solo_title"]' );
+				if ( first ) {
+					first.focus( { preventScroll: true } );
+				}
+			}, 50 );
+		} ) );
+		document.querySelectorAll( '[data-q-solo]' ).forEach( ( form ) => form.addEventListener( 'submit', () => {
+			const b = form.querySelector( '[type=submit]' );
+			window.setTimeout( () => {
+				b.disabled = true; // No double posts while images upload.
+			}, 0 );
+		} ) );
 		document.querySelectorAll( 'form[data-confirm]' ).forEach( ( f ) => f.addEventListener( 'submit', ( e ) => {
 			if ( ! window.confirm( f.dataset.confirm ) ) {
 				e.preventDefault();
