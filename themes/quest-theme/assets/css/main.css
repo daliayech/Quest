@@ -1161,3 +1161,110 @@ html[data-theme="dark"] .q-tier--legendary { --q-tier: #ffb13d; }
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 html[data-theme="dark"] .q-profile__title.q-tier--mythic { background-image: linear-gradient(90deg, #ff7ad9, #a78bff, #7cf3ff, #9dffb0, #ffe066); }
+
+/* =====================================================================
+   0.10.0: Blade Runner pass on the profile page.
+   Third colour: signal amber, only for rewards and "what's next".
+   Motion lives in assets/js/fx.js and is off under reduced motion.
+   ===================================================================== */
+:root {
+	--q-amber: #ff8a1f;      /* fills, lines, glows */
+	--q-amber-ink: #a84300;  /* amber text on white (5:1) */
+	--q-on-amber: #1c0b00;   /* text on an amber fill */
+	--q-ease-out: cubic-bezier(.16, 1, .3, 1);
+	--q-ease-io: cubic-bezier(.65, 0, .35, 1);
+}
+html[data-theme="dark"] { --q-amber: #ff9a3c; --q-amber-ink: #ffae5c; }
+
+/* Logo: the icon is the Q, the word finishes it. */
+.q-logo { gap: 3px; }
+
+/* Shader banner (default banner only). The SVG city stays underneath as the fallback. */
+.q-sky { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: none; }
+.q-profile__banner.has-sky .q-sky { display: block; }
+.q-profile__banner.has-sky::before { content: none; }
+.q-profile__banner.has-sky::after {
+	background:
+		linear-gradient(#7cf3ff, #7cf3ff) 12px 12px / 18px 2px no-repeat, linear-gradient(#7cf3ff, #7cf3ff) 12px 12px / 2px 18px no-repeat,
+		linear-gradient(#7cf3ff, #7cf3ff) calc(100% - 12px) calc(100% - 12px) / 18px 2px no-repeat, linear-gradient(#7cf3ff, #7cf3ff) calc(100% - 12px) calc(100% - 12px) / 2px 18px no-repeat;
+}
+
+/* XP: the "to next level" number is the reward colour. */
+.q-profile__xpnum--next .q-num { color: var(--q-amber-ink); font-weight: 700; }
+
+/* Track record under the XP bar. */
+.q-record { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0 0; }
+.q-record__item { margin: 0; padding: 14px 18px; }
+.q-record__item dd { margin: 0; font-family: var(--q-display); font-size: 1.75rem; font-weight: 700; line-height: 1.15; }
+.q-record__item dd small { font-family: var(--q-font); font-size: .9rem; font-weight: 600; color: var(--q-muted); margin-inline-start: 4px; }
+.q-record__item .q-stat__label { font-size: .9rem; }
+@media (max-width: 760px) { .q-record { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Sticky dock: the tab bar sticks to the top; once the header scrolls away it gains a mini identity,
+   the Edit profile button and an amber line that tracks how far down the page you are. */
+.q-dock {
+	position: sticky; inset-block-start: var(--wp-admin--admin-bar--height, 0px); z-index: 15;
+	display: flex; align-items: center; margin-block: 12px 22px; padding-block: 8px;
+	background: color-mix(in srgb, var(--q-bg) 92%, transparent);
+	-webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.q-dock .q-ptabs { flex: 1; margin: 0; min-inline-size: 0; }
+.q-dock__mini {
+	display: flex; align-items: center; gap: 10px; flex: none; overflow: hidden;
+	max-inline-size: 0; margin-inline-end: 0; opacity: 0; transform: translateX(-12px);
+	transition: max-inline-size .5s var(--q-ease-out), margin .5s var(--q-ease-out), opacity .3s, transform .5s var(--q-ease-out);
+}
+.q-dock.is-stuck .q-dock__mini { max-inline-size: 320px; margin-inline-end: 14px; opacity: 1; transform: none; }
+.q-dock__pic { inline-size: 38px; block-size: 38px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--q-grad); color: #fff; font-family: var(--q-display); font-weight: 800; box-shadow: 0 0 0 2px var(--q-line); }
+.q-dock__pic img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.q-dock__pic--gold { box-shadow: 0 0 0 2px #f2c230; }
+.q-dock__who { display: grid; line-height: 1.2; }
+.q-dock__who b { font-family: var(--q-display); font-size: .9rem; text-transform: uppercase; white-space: nowrap; }
+.q-dock__who span { font-family: var(--q-mono); font-size: .75rem; color: var(--q-muted); white-space: nowrap; }
+.q-dock__act { display: none; flex: none; margin-inline-start: 10px; }
+.q-dock.is-stuck .q-dock__act { display: inline-flex; animation: q-dock-in .4s var(--q-ease-out); }
+@keyframes q-dock-in { from { opacity: 0; transform: translateY(6px); } }
+.q-dock__prog { position: absolute; inset-inline: 0; inset-block-end: -1px; block-size: 2px; background: var(--q-amber); transform-origin: left; transform: scaleX(var(--q-sp, 0)); opacity: 0; transition: opacity .3s; }
+[dir="rtl"] .q-dock__prog { transform-origin: right; }
+.q-dock::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: -1px; block-size: 1px; background: var(--q-line); opacity: 0; transition: opacity .3s; }
+.q-dock.is-stuck .q-dock__prog, .q-dock.is-stuck::after { opacity: 1; }
+.q-dock.is-stuck .q-dock__prog { z-index: 1; }
+@media (max-width: 700px) {
+	.q-dock__who, .q-dock.is-stuck .q-dock__act { display: none; }
+	.q-dock.is-stuck .q-dock__mini { max-inline-size: 46px; margin-inline-end: 10px; }
+	/* Phones: the tabs scroll sideways in one row instead of being cut off. */
+	.q-dock .q-ptabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; clip-path: none; }
+	.q-dock .q-ptabs::-webkit-scrollbar { display: none; }
+	.q-dock .q-ptabs .q-tabs__tab { flex: none; }
+}
+@media (max-width: 600px) {
+	.q-ratings .q-statbars { grid-template-columns: minmax(0, 1fr); }
+	.q-ratings .q-statbars li { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+/* Text splitting: window headings rise in letter by letter each time a tab opens. */
+.q-ch { display: inline-block; white-space: pre; }
+.q-fx .q-tabpanel.is-active [data-q-split] .q-ch { animation: q-letter .5s var(--q-ease-out) both; animation-delay: calc(var(--i) * 22ms); }
+@keyframes q-letter { from { opacity: 0; transform: translateY(.4em); } }
+
+/* Stat bars fill when they come into view; Good / Great / Perfect tags in amber. */
+.q-ratings .q-statbars li { grid-template-columns: minmax(0, 210px) 1fr 70px; }
+.q-statbars__tier { display: inline-block; margin-inline-start: 6px; padding: 1px 6px; font-size: .72rem; font-weight: 700; vertical-align: 1px; background: var(--q-amber); color: var(--q-on-amber); }
+.q-fx [data-q-fill] .q-statbars__bar span { transform: scaleX(0); transform-origin: left; transition: transform 1.2s var(--q-ease-out); }
+[dir="rtl"] .q-fx [data-q-fill] .q-statbars__bar span { transform-origin: right; }
+.q-fx [data-q-fill].is-seen .q-statbars__bar span { transform: none; }
+.q-fx [data-q-fill].is-seen li:nth-child(2) .q-statbars__bar span { transition-delay: 70ms; }
+.q-fx [data-q-fill].is-seen li:nth-child(3) .q-statbars__bar span { transition-delay: 140ms; }
+.q-fx [data-q-fill].is-seen li:nth-child(4) .q-statbars__bar span { transition-delay: 210ms; }
+.q-fx [data-q-fill].is-seen li:nth-child(5) .q-statbars__bar span { transition-delay: 280ms; }
+.q-fx [data-q-fill].is-seen li:nth-child(6) .q-statbars__bar span { transition-delay: 350ms; }
+
+/* Portfolio: a soft light follows the pointer across each piece. */
+.q-piece__media { position: relative; }
+.q-piece__media::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(220px circle at var(--q-mx, 50%) var(--q-my, 50%), rgba(255, 255, 255, .28), transparent 60%); }
+.q-piece:hover .q-piece__media::after { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+	.q-dock__mini, .q-dock__prog, .q-dock::after { transition: none; }
+	.q-dock.is-stuck .q-dock__act { animation: none; }
+}

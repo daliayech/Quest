@@ -65,7 +65,11 @@ get_header();
 	<?php endif; ?>
 
 	<header class="q-profile__head">
-		<div class="q-profile__banner" <?php echo $banner ? 'style="background-image:url(' . esc_url( $banner ) . ')"' : ''; ?>></div>
+		<div class="q-profile__banner" <?php echo $banner ? 'style="background-image:url(' . esc_url( $banner ) . ')"' : ''; ?>>
+			<?php if ( ! $banner ) : // Default banner: a live night city drawn by theme JS (WebGL). The SVG city stays as the fallback. ?>
+				<canvas class="q-sky" data-q-sky aria-hidden="true"></canvas>
+			<?php endif; ?>
+		</div>
 
 		<div class="q-profile__id">
 			<div class="q-profile__pic">
@@ -92,7 +96,7 @@ get_header();
 					<p class="q-profile__headline q-profile__occupation"><?php echo esc_html( $job ); ?></p>
 				<?php endif; ?>
 				<div class="q-profile__meta">
-					<span class="q-profile__title q-tier q-tier--<?php echo esc_attr( 'explorer' === $role ? 'plain' : Quest_Badges::title_tier( Quest_Badges::showcase_title_id( $member_id ) ) ); ?>"><?php echo esc_html( Quest_Profiles::title( $member_id ) ); ?></span>
+					<span data-q-decode class="q-profile__title q-tier q-tier--<?php echo esc_attr( 'explorer' === $role ? 'plain' : Quest_Badges::title_tier( Quest_Badges::showcase_title_id( $member_id ) ) ); ?>"><?php echo esc_html( Quest_Profiles::title( $member_id ) ); ?></span>
 					<?php if ( 'plain' !== $border ) : ?>
 						<?php /* translators: %s: rank name, e.g. Gold */ ?>
 						<span class="q-rankchip q-rankchip--<?php echo esc_attr( $border ); ?>"><?php echo esc_html( sprintf( __( '%s rank', 'quest-core' ), Quest_Profiles::border_label( $border ) ) ); ?></span>
@@ -128,21 +132,50 @@ get_header();
 					<span class="q-xp__fill" style="inline-size: <?php echo esc_attr( (string) $xp['percent'] ); ?>%"></span>
 				</div>
 				<span class="q-profile__xpnum"><strong class="q-num"><?php echo esc_html( number_format_i18n( $xp['xp'] ) ); ?></strong> / <span class="q-num"><?php echo esc_html( number_format_i18n( $xp['to'] ) ); ?></span> XP</span>
-				<span class="q-profile__xpnum"><?php /* translators: 1: XP still needed, 2: next level */ printf( esc_html__( '%1$s XP to level %2$d', 'quest-core' ), '<span class="q-num">' . esc_html( number_format_i18n( $xp['need'] ) ) . '</span>', (int) $xp['level'] + 1 ); ?></span>
+				<span class="q-profile__xpnum q-profile__xpnum--next"><?php /* translators: 1: XP still needed, 2: next level */ printf( esc_html__( '%1$s XP to level %2$d', 'quest-core' ), '<span class="q-num">' . esc_html( number_format_i18n( $xp['need'] ) ) . '</span>', (int) $xp['level'] + 1 ); ?></span>
 			</div>
+		<?php endif; ?>
+
+		<?php if ( 'explorer' !== $role && ( $sees_stats || $is_owner ) ) :
+			// Track record: real counters from Quest_Rewards plus the overall rating. Companies see these first when hiring.
+			$record  = Quest_Rewards::counters( $member_id, $role );
+			$overall = Quest_Rewards::overall( Quest_Rewards::stats( $member_id, $role ) );
+			?>
+			<dl class="q-record" aria-label="<?php esc_attr_e( 'Track record', 'quest-core' ); ?>">
+				<div class="q-stat q-record__item">
+					<dt class="q-stat__label"><?php esc_html_e( 'Overall rating', 'quest-core' ); ?></dt>
+					<dd class="q-stat__value"><?php if ( null === $overall ) : ?>—<?php else : ?><span class="q-num" data-q-count="<?php echo esc_attr( (string) $overall ); ?>"><?php echo esc_html( number_format_i18n( $overall ) ); ?></span><small>/100</small><?php endif; ?></dd>
+				</div>
+				<?php foreach ( array_slice( $record, 0, 3, true ) as $label => $value ) : ?>
+					<div class="q-stat q-record__item">
+						<dt class="q-stat__label"><?php echo esc_html( $label ); ?></dt>
+						<dd class="q-stat__value"><span class="q-num" data-q-count="<?php echo esc_attr( (string) (int) $value ); ?>"><?php echo esc_html( number_format_i18n( (int) $value ) ); ?></span></dd>
+					</div>
+				<?php endforeach; ?>
+			</dl>
 		<?php endif; ?>
 	</header>
 
+	<div class="q-dock" data-q-dock>
+	<div class="q-dock__mini" aria-hidden="true">
+		<span class="q-dock__pic q-dock__pic--<?php echo esc_attr( $border ); ?>"><?php if ( $avatar ) : ?><img src="<?php echo esc_url( $avatar ); ?>" alt="" width="38" height="38"><?php else : ?><?php echo esc_html( mb_strtoupper( mb_substr( $member->display_name, 0, 1 ) ) ); ?><?php endif; ?></span>
+		<span class="q-dock__who"><b><?php echo esc_html( $member->display_name ); ?></b><?php if ( 'explorer' !== $role ) : ?><span><?php /* translators: short for "level" */ esc_html_e( 'LV', 'quest-core' ); ?> <?php echo esc_html( (string) $level ); ?><?php if ( 'plain' !== $border ) : ?> · <?php echo esc_html( Quest_Profiles::border_label( $border ) ); ?><?php endif; ?></span><?php endif; ?></span>
+	</div>
 	<nav class="q-tabs q-ptabs" role="tablist" aria-label="<?php esc_attr_e( 'Profile sections', 'quest-core' ); ?>">
 		<?php foreach ( $windows as $key => $label ) : ?>
 			<a class="q-tabs__tab<?php echo 'finances' === $key ? ' q-tabs__tab--private' : ''; ?>" href="#<?php echo esc_attr( $key ); ?>" role="tab" data-tab="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?><?php if ( 'finances' === $key ) : ?> <span class="q-private" title="<?php esc_attr_e( 'Only you can see this', 'quest-core' ); ?>" aria-hidden="true">🔒</span><?php endif; ?></a>
 		<?php endforeach; ?>
 	</nav>
+	<?php if ( $is_owner ) : ?>
+		<a class="q-btn q-dock__act" href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>" tabindex="-1"><?php esc_html_e( 'Edit profile', 'quest-core' ); ?></a>
+	<?php endif; ?>
+	<span class="q-dock__prog" aria-hidden="true"></span>
+	</div>
 
 	<?php if ( isset( $windows['overview'] ) ) : ?>
 	<!-- Overview window -->
 	<section id="overview" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><h2><?php esc_html_e( 'Overview', 'quest-core' ); ?></h2></header>
+		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Overview', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body">
 			<section class="q-panel">
 				<h3 class="q-panel__title"><?php esc_html_e( 'Quest log', 'quest-core' ); ?></h3>
@@ -155,7 +188,7 @@ get_header();
 
 	<!-- About window -->
 	<section id="about" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><h2><?php esc_html_e( 'About', 'quest-core' ); ?></h2></header>
+		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'About', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body q-window__body--grid">
 			<?php if ( $bio ) : ?>
 				<section class="q-panel q-panel--wide">
@@ -243,7 +276,7 @@ get_header();
 	<?php if ( isset( $windows['stats'] ) ) : ?>
 	<!-- Stats window -->
 	<section id="stats" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><h2><?php esc_html_e( 'Stats', 'quest-core' ); ?></h2></header>
+		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Stats', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body">
 			<?php include QUEST_CORE_DIR . 'templates/partials/stats.php'; ?>
 		</div>
@@ -253,7 +286,7 @@ get_header();
 	<?php if ( isset( $windows['portfolio'] ) ) : ?>
 	<!-- Portfolio window -->
 	<section id="portfolio" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><h2><?php esc_html_e( 'Portfolio', 'quest-core' ); ?></h2></header>
+		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Portfolio', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body">
 				<?php
 				$featured = (string) get_user_meta( $member_id, 'quest_portfolio_site', true );
@@ -308,7 +341,7 @@ get_header();
 	<?php if ( isset( $windows['schedule'] ) ) : ?>
 	<!-- Schedule window -->
 	<section id="schedule" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><h2><?php esc_html_e( 'Schedule', 'quest-core' ); ?></h2></header>
+		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Schedule', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body">
 			<?php if ( $badge ) : ?>
 				<p><span class="q-status q-status--<?php echo esc_attr( $badge['key'] ); ?>"><?php echo esc_html( $badge['label'] ); ?></span></p>
@@ -382,7 +415,7 @@ get_header();
 	<!-- CV window -->
 	<section id="resume" class="q-window q-tabpanel" role="tabpanel">
 		<header class="q-window__bar">
-			<h2><?php esc_html_e( 'Resume', 'quest-core' ); ?></h2>
+			<h2 data-q-split><?php esc_html_e( 'Resume', 'quest-core' ); ?></h2>
 			<?php if ( $cv_pdf ) : ?>
 				<div class="q-window__tools">
 					<a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( Quest_Profiles::cv_url( $member_id ) ); ?>"><?php esc_html_e( 'Full page', 'quest-core' ); ?></a>
@@ -405,7 +438,7 @@ get_header();
 	<?php if ( isset( $windows['finances'] ) ) : ?>
 	<!-- Finances window: private to the owner -->
 	<section id="finances" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><h2><?php esc_html_e( 'Finances', 'quest-core' ); ?></h2></header>
+		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Finances', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body">
 			<?php include QUEST_CORE_DIR . 'templates/partials/finances.php'; ?>
 		</div>

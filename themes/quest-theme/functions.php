@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'QUEST_THEME_VERSION', '0.9.11' );
+define( 'QUEST_THEME_VERSION', '0.10.0' );
 
 add_action( 'after_setup_theme', function () {
 	load_theme_textdomain( 'quest-theme', get_template_directory() . '/languages' );
@@ -44,4 +44,6 @@ add_action( 'wp_enqueue_scripts', function () {
 	);
 	wp_enqueue_style( 'quest-main', $uri . '/assets/css/main.css', array( 'quest-fonts' ), QUEST_THEME_VERSION );
 	wp_enqueue_script( 'quest-main', $uri . '/assets/js/main.js', array(), QUEST_THEME_VERSION, array( 'in_footer' => true ) );
+	// Profile motion (shader banner, sticky tab bar, count-ups, letter reveals). Only profile pages have its hooks.
+	wp_enqueue_script( 'quest-fx', $uri . '/assets/js/fx.js', array(), QUEST_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 } );
