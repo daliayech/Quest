@@ -431,3 +431,130 @@ document.querySelectorAll('.q-showcase__form').forEach(function (form) {
 	} );
 	window.addEventListener( 'scroll', function () { hide( null ); }, { passive: true } );
 }() );
+
+// Header search: members appear as you type. Arrow keys move, Enter opens, Escape closes.
+document.addEventListener( 'DOMContentLoaded', () => {
+	const form = document.querySelector( '[data-q-search]' );
+	if ( ! form ) {
+		return;
+	}
+	const input = form.querySelector( 'input[name="q"]' );
+	const list = form.querySelector( '.q-search__list' );
+	let timer = 0;
+	let active = -1;
+	let last = '';
+	let req = 0;
+
+	const items = () => Array.from( list.querySelectorAll( '[role="option"]' ) );
+	const close = () => {
+		list.hidden = true;
+		input.setAttribute( 'aria-expanded', 'false' );
+		input.removeAttribute( 'aria-activedescendant' );
+		active = -1;
+	};
+	const mark = ( i ) => {
+		const all = items();
+		active = all.length ? ( i + all.length ) % all.length : -1;
+		all.forEach( ( el, n ) => el.setAttribute( 'aria-selected', String( n === active ) ) );
+		if ( active >= 0 ) {
+			input.setAttribute( 'aria-activedescendant', all[ active ].id );
+		}
+	};
+	const row = ( m, n ) => {
+		const li = document.createElement( 'li' );
+		li.setAttribute( 'role', 'option' );
+		li.id = 'q-search-opt-' + n;
+		li.setAttribute( 'aria-selected', 'false' );
+		const a = document.createElement( 'a' );
+		a.href = m.url;
+		a.tabIndex = -1;
+		const pic = document.createElement( 'span' );
+		pic.className = 'q-search__pic';
+		if ( m.avatar ) {
+			const img = document.createElement( 'img' );
+			img.src = m.avatar;
+			img.alt = '';
+			pic.append( img );
+		} else {
+			pic.textContent = m.initial;
+		}
+		const txt = document.createElement( 'span' );
+		txt.className = 'q-search__txt';
+		const b = document.createElement( 'b' );
+		b.textContent = m.name;
+		const sub = document.createElement( 'span' );
+		sub.textContent = [ m.type, m.level ? 'LV ' + m.level : '', m.line ].filter( Boolean ).join( ' · ' );
+		txt.append( b, sub );
+		a.append( pic, txt );
+		li.append( a );
+		return li;
+	};
+	const show = ( data ) => {
+		list.textContent = '';
+		( data.items || [] ).forEach( ( m, n ) => list.append( row( m, n ) ) );
+		const foot = document.createElement( 'li' );
+		foot.className = 'q-search__foot';
+		if ( data.items && data.items.length ) {
+			const a = document.createElement( 'a' );
+			a.href = data.more;
+			a.textContent = form.dataset.all + ( data.total ? ' (' + data.total + ')' : '' );
+			foot.append( a );
+		} else {
+			foot.textContent = form.dataset.none;
+		}
+		list.append( foot );
+		list.hidden = false;
+		input.setAttribute( 'aria-expanded', 'true' );
+		active = -1;
+	};
+
+	input.addEventListener( 'input', () => {
+		const q = input.value.trim();
+		window.clearTimeout( timer );
+		if ( q.length < 2 ) {
+			close();
+			last = q;
+			return;
+		}
+		timer = window.setTimeout( () => {
+			if ( q === last && ! list.hidden ) {
+				return;
+			}
+			last = q;
+			const mine = ++req;
+			fetch( form.dataset.ajax + '?action=quest_member_search&q=' + encodeURIComponent( q ), { credentials: 'same-origin' } )
+				.then( ( r ) => r.json() )
+				.then( ( r ) => {
+					if ( mine === req && r && r.success ) { // Ignore answers to older keystrokes.
+						show( r.data );
+					}
+				} )
+				.catch( () => {} );
+		}, 200 );
+	} );
+	input.addEventListener( 'keydown', ( e ) => {
+		if ( list.hidden ) {
+			return;
+		}
+		if ( 'ArrowDown' === e.key || 'ArrowUp' === e.key ) {
+			e.preventDefault();
+			mark( active + ( 'ArrowDown' === e.key ? 1 : -1 ) );
+		} else if ( 'Enter' === e.key && active >= 0 ) {
+			e.preventDefault();
+			window.location.href = items()[ active ].querySelector( 'a' ).href;
+		} else if ( 'Escape' === e.key ) {
+			close();
+		}
+	} );
+	input.addEventListener( 'focus', () => {
+		if ( list.childElementCount && input.value.trim().length >= 2 ) {
+			list.hidden = false;
+			input.setAttribute( 'aria-expanded', 'true' );
+		}
+	} );
+	document.addEventListener( 'click', ( e ) => {
+		if ( ! form.contains( e.target ) ) {
+			close();
+		}
+	} );
+} );

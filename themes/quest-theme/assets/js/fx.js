@@ -13,6 +13,10 @@
 
 	const start = () => {
 		if ( ! document.querySelector( '.q-profile' ) ) {
+			// Pages outside profiles (such as a Solo quest page) still need the like, save, share and comment buttons.
+			if ( document.querySelector( '[data-q-feed], form[data-confirm]' ) ) {
+				tools( ! RM.matches );
+			}
 			return;
 		}
 		const motion = ! RM.matches && 'IntersectionObserver' in window;
@@ -181,7 +185,7 @@
 	};
 
 	// Not decoration: filter chips (Manage and Feed) and the Feed's like, comment, share and save buttons.
-	// Likes and saves are not stored yet; they come with the Solo quests step.
+	// Likes and saves are stored through admin-ajax (quest_feed_react).
 	function tools( motion ) {
 		// Post composer: show the chosen photo or video before posting.
 		document.querySelectorAll( '[data-q-compose]' ).forEach( ( form ) => {
@@ -217,6 +221,42 @@
 				b.disabled = true; // No double posts while a video uploads.
 			} );
 		} );
+		// "Post a Solo quest": every [data-q-open-solo] button opens the pop-up form.
+		const soloBox = document.getElementById( 'solo-form' );
+		if ( soloBox && 'function' === typeof soloBox.showModal ) {
+			let opener = null;
+			const openSolo = ( btn ) => {
+				opener = btn || null;
+				if ( ! soloBox.open ) {
+					soloBox.showModal();
+				}
+				const first = soloBox.querySelector( 'input[name="solo_title"]' );
+				if ( first ) {
+					first.focus();
+				}
+			};
+			document.querySelectorAll( '[data-q-open-solo]' ).forEach( ( btn ) => btn.addEventListener( 'click', () => openSolo( btn ) ) );
+			soloBox.querySelectorAll( '[data-q-close]' ).forEach( ( x ) => x.addEventListener( 'click', () => soloBox.close() ) );
+			soloBox.addEventListener( 'click', ( e ) => {
+				if ( e.target === soloBox ) {
+					soloBox.close(); // A click on the dimmed backdrop closes it.
+				}
+			} );
+			soloBox.addEventListener( 'close', () => {
+				if ( opener && opener.isConnected ) {
+					opener.focus();
+				}
+			} );
+			if ( soloBox.hasAttribute( 'data-q-autopen' ) ) {
+				openSolo( null ); // The form came back with an error: show it again, filled in.
+			}
+		}
+		document.querySelectorAll( '[data-q-solo]' ).forEach( ( form ) => form.addEventListener( 'submit', () => {
+			const b = form.querySelector( '[type=submit]' );
+			window.setTimeout( () => {
+				b.disabled = true; // No double posts while images upload.
+			}, 0 );
+		} ) );
 		document.querySelectorAll( 'form[data-confirm]' ).forEach( ( f ) => f.addEventListener( 'submit', ( e ) => {
 			if ( ! window.confirm( f.dataset.confirm ) ) {
 				e.preventDefault();
