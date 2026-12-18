@@ -1,6 +1,6 @@
 <?php
 /**
- * UGC audience kit: a creator's audience numbers (per platform, countries, ages,
+ * Audience kit: a member's audience numbers (per platform, countries, ages,
  * gender) plus proof screenshots. Quest staff check the screenshots in wp-admin
  * and approve or reject. Only the approved copy is shown on the profile, and its
  * total audience feeds the "Verified UGC audience" badge ladder.
@@ -9,7 +9,8 @@
  * stores and shows the numbers.
  *
  * User meta:
- * - quest_audience           the creator's current numbers (array, see clean()).
+ * - quest_audience           the member's current numbers (array, see clean()).
+ * - quest_has_social       yes / no: answer to "Do you have social media?"; yes unlocks the form.
  * - quest_audience_proofs    attachment ids of the proof screenshots.
  * - quest_audience_status    '' (nothing sent), pending, verified or rejected.
  * - quest_audience_note      reason given by staff when rejected.
@@ -32,7 +33,7 @@ class Quest_Audience {
 		add_action( 'admin_post_quest_audience_review', array( __CLASS__, 'admin_review' ) );
 	}
 
-	/** Platforms a creator can fill in, slug => label. */
+	/** Platforms a member can fill in, slug => label. */
 	public static function platforms(): array {
 		return array(
 			'instagram' => 'Instagram',
@@ -70,7 +71,7 @@ class Quest_Audience {
 	/* Reading                                                             */
 	/* ------------------------------------------------------------------ */
 
-	/** The creator's current numbers (what they last saved). */
+	/** The member's current numbers (what they last saved). */
 	public static function data( int $user_id ): array {
 		return self::clean( (array) get_user_meta( $user_id, 'quest_audience', true ) );
 	}
@@ -165,10 +166,35 @@ class Quest_Audience {
 	/* Saving (Edit profile → Audience)                                    */
 	/* ------------------------------------------------------------------ */
 
+	/** Every account type can have an audience; the form unlocks once they say they use social media. */
+	public static function unlocked( int $user_id ): bool {
+		return 'yes' === get_user_meta( $user_id, 'quest_has_social', true );
+	}
+
+	/** '' (not asked yet), yes or no. */
+	public static function social_answer( int $user_id ): string {
+		$a = (string) get_user_meta( $user_id, 'quest_has_social', true );
+		return in_array( $a, array( 'yes', 'no' ), true ) ? $a : '';
+	}
+
+	/** Answer to "Do you have social media?". Returns the Edit profile tab to go back to. */
+	public static function save_gate( int $user_id ): string {
+		$answer = sanitize_key( wp_unslash( $_POST['has_social'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in Quest_Profiles::handle_forms().
+		if ( in_array( $answer, array( 'yes', 'no' ), true ) ) {
+			update_user_meta( $user_id, 'quest_has_social', $answer );
+			if ( 'yes' === $answer ) {
+				Quest_Profiles::notice( 'success', __( 'Audience unlocked. Add your numbers and screenshots below.', 'quest-core' ) );
+				return 'audience';
+			}
+		}
+		// "No" asked from the profile page goes back there.
+		return 'profile' === sanitize_key( wp_unslash( $_POST['back'] ?? '' ) ) ? 'profile:audience' : 'audience'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	}
+
 	/** Handle the Audience form. Returns the Edit profile tab to go back to. */
 	public static function save( int $user_id ): string {
 		$tab = 'audience';
-		if ( 'creator' !== Quest_Accounts::role_of( $user_id ) ) {
+		if ( ! self::unlocked( $user_id ) ) {
 			return $tab;
 		}
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- checked in Quest_Profiles::handle_forms().
@@ -269,7 +295,7 @@ class Quest_Audience {
 	/* Review (staff)                                                      */
 	/* ------------------------------------------------------------------ */
 
-	/** Approve the creator's current numbers. */
+	/** Approve the member's current numbers. */
 	public static function approve( int $user_id ): void {
 		$data = self::data( $user_id );
 		update_user_meta( $user_id, 'quest_audience_verified', array( 'data' => $data, 'at' => time() ) );
@@ -325,7 +351,7 @@ class Quest_Audience {
 		}
 		$decision = sanitize_key( wp_unslash( $_POST['decision'] ?? '' ) );
 		$note     = sanitize_textarea_field( wp_unslash( $_POST['note'] ?? '' ) );
-		if ( $user_id && 'creator' === Quest_Accounts::role_of( $user_id ) ) {
+		if ( $user_id && '' !== Quest_Accounts::role_of( $user_id ) ) {
 			if ( 'approve' === $decision ) {
 				self::approve( $user_id );
 			} elseif ( in_array( $decision, array( 'reject', 'unverify' ), true ) ) {

@@ -283,6 +283,7 @@ final class Quest_Profiles {
 			'portfolio_delete'     => 'delete_portfolio',
 			'profile_showcase'     => 'save_showcase',
 			'profile_audience'     => 'save_audience',
+			'audience_gate'        => 'save_audience_gate',
 		);
 		if ( ! isset( $actions[ $action ] ) ) {
 			return;
@@ -502,18 +503,18 @@ final class Quest_Profiles {
 		$title = sanitize_text_field( wp_unslash( $_POST['title'] ?? '' ) );
 		if ( mb_strlen( $title ) < 2 ) {
 			self::notice( 'error', __( 'Give your piece a title.', 'quest-core' ) );
-			return 'portfolio';
+			return 'resume';
 		}
 		$image = self::upload( 'image', self::image_mimes(), 8 );
 		if ( is_wp_error( $image ) ) {
 			self::notice( 'error', $image->get_error_message() );
-			return 'portfolio';
+			return 'resume';
 		}
 		$video = esc_url_raw( wp_unslash( $_POST['video'] ?? '' ) );
 		$link  = Quest_Site_Preview::clean_url( wp_unslash( (string) ( $_POST['link'] ?? '' ) ) );
 		if ( ! $image && ! $video && ! $link ) {
 			self::notice( 'error', __( 'Add an image, a video link or a website.', 'quest-core' ) );
-			return 'portfolio';
+			return 'resume';
 		}
 		if ( count( Quest_Portfolio::items( $user_id ) ) >= Quest_Portfolio::MAX_ITEMS ) {
 			if ( $image ) {
@@ -521,7 +522,7 @@ final class Quest_Profiles {
 			}
 			/* translators: %d: maximum number of portfolio pieces */
 			self::notice( 'error', sprintf( __( 'This piece wasn\'t added. Your portfolio is full (%d pieces): remove one first.', 'quest-core' ), Quest_Portfolio::MAX_ITEMS ) );
-			return 'portfolio';
+			return 'resume';
 		}
 		if ( $link && ! $image && ! $video ) {
 			Quest_Site_Preview::get( $link, true ); // Read the website now so the profile loads fast.
@@ -541,10 +542,10 @@ final class Quest_Profiles {
 			}
 			/* translators: %d: maximum number of portfolio pieces */
 			self::notice( 'error', sprintf( __( 'This piece wasn\'t added. Your portfolio is full (%d pieces): remove one first.', 'quest-core' ), Quest_Portfolio::MAX_ITEMS ) );
-			return 'portfolio';
+			return 'resume';
 		}
 		self::notice( 'success', __( 'Added to your portfolio.', 'quest-core' ) );
-		return 'portfolio';
+		return 'resume';
 	}
 
 	private static function save_portfolio_site( int $user_id ): string {
@@ -552,7 +553,7 @@ final class Quest_Profiles {
 		if ( '' === $raw ) {
 			delete_user_meta( $user_id, 'quest_portfolio_site' );
 			self::notice( 'success', __( 'Portfolio website removed.', 'quest-core' ) );
-			return 'portfolio';
+			return 'resume';
 		}
 		if ( ! preg_match( '#^https?://#i', $raw ) ) {
 			$raw = 'https://' . $raw;
@@ -560,7 +561,7 @@ final class Quest_Profiles {
 		$url = Quest_Site_Preview::clean_url( $raw );
 		if ( '' === $url ) {
 			self::notice( 'error', __( 'That website address doesn\'t look right. Try something like https://yourportfolio.com', 'quest-core' ) );
-			return 'portfolio';
+			return 'resume';
 		}
 		$site = Quest_Site_Preview::get( $url, true );
 		update_user_meta( $user_id, 'quest_portfolio_site', $url );
@@ -571,18 +572,22 @@ final class Quest_Profiles {
 		} else {
 			self::notice( 'success', __( 'Website saved. Visitors can now scroll through it on your Portfolio tab.', 'quest-core' ) );
 		}
-		return 'portfolio';
+		return 'resume';
 	}
 
 	private static function delete_portfolio( int $user_id ): string {
 		Quest_Portfolio::delete( $user_id, absint( $_POST['id'] ?? 0 ) );
 		self::notice( 'success', __( 'Removed from your portfolio.', 'quest-core' ) );
-		return 'portfolio';
+		return 'resume';
 	}
 
 	/** Showcase picker on the Stats tab: 1 title and up to 5 badges. */
 	private static function save_audience( int $user_id ): string {
 		return Quest_Audience::save( $user_id );
+	}
+
+	private static function save_audience_gate( int $user_id ): string {
+		return Quest_Audience::save_gate( $user_id );
 	}
 
 	private static function save_showcase( int $user_id ): string {

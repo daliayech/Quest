@@ -1,8 +1,19 @@
 <?php
 /**
- * Edit profile → Audience tab (creators). Vars from profile-edit.php: $uid, $nonce.
+ * Edit profile → Audience tab (every account type). Vars from profile-edit.php: $uid, $nonce.
  */
 defined( 'ABSPATH' ) || exit;
+
+if ( ! Quest_Audience::unlocked( $uid ) ) :
+	$said_no = 'no' === Quest_Audience::social_answer( $uid );
+	?>
+	<!-- Audience (locked until they say they use social media) -->
+	<section id="audience" class="q-card q-tabpanel" role="tabpanel">
+		<?php include QUEST_CORE_DIR . 'templates/partials/audience-gate.php'; ?>
+	</section>
+	<?php
+	return;
+endif;
 
 $aud      = Quest_Audience::data( $uid );
 $status   = Quest_Audience::status( $uid );
@@ -14,7 +25,7 @@ $n_input  = fn( string $name, int $value, string $label, int $max = 0 ) => '<inp
 <!-- Audience -->
 <section id="audience" class="q-card q-tabpanel" role="tabpanel">
 	<h2><?php esc_html_e( 'Your audience', 'quest-core' ); ?></h2>
-	<p class="q-muted"><?php esc_html_e( 'For UGC creators, influencers, streamers and podcasters. Companies look at these numbers when they pick creators. Add your numbers and screenshots from each app’s analytics: Quest checks them, then they show on your profile with a Verified tick.', 'quest-core' ); ?></p>
+	<p class="q-muted"><?php esc_html_e( 'Show how many people follow you. Companies look at creators’ numbers when they pick who to hire, and brands show theirs to attract creators. Add your numbers and screenshots from each app’s analytics: Quest checks them, then they show on your profile with a Verified tick.', 'quest-core' ); ?></p>
 
 	<?php if ( 'pending' === $status ) : ?>
 		<p class="q-aud-status q-aud-status--pending" role="status"><strong><?php esc_html_e( 'Waiting for review.', 'quest-core' ); ?></strong> <?php echo $verified ? esc_html__( 'Your profile shows your last approved numbers until then.', 'quest-core' ) : esc_html__( 'Your audience shows on your profile once it is approved.', 'quest-core' ); ?></p>
