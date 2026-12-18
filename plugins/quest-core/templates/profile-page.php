@@ -148,19 +148,30 @@ get_header();
 		<?php if ( 'explorer' !== $role && ( $sees_stats || $is_owner ) ) :
 			// Track record: real counters from Quest_Rewards plus the overall rating. Companies see these first when hiring.
 			$record  = Quest_Rewards::counters( $member_id, $role );
-			$overall = Quest_Rewards::overall( Quest_Rewards::stats( $member_id, $role ) );
+			$stat_list = Quest_Rewards::stats( $member_id, $role );
+			$overall   = Quest_Rewards::overall( $stat_list );
 			?>
 			<dl class="q-record" aria-label="<?php esc_attr_e( 'Track record', 'quest-core' ); ?>">
 				<div class="q-stat q-record__item q-record__item--overall">
 					<dt class="q-stat__label"><?php esc_html_e( 'Overall rating', 'quest-core' ); ?></dt>
 					<dd class="q-stat__value"><?php if ( null === $overall ) : ?>—<?php else : ?><span class="q-num" data-q-count="<?php echo esc_attr( (string) $overall ); ?>"><?php echo esc_html( number_format_i18n( $overall ) ); ?></span><small>/100</small><?php endif; ?></dd>
 				</div>
-				<?php foreach ( array_slice( $record, 0, 3, true ) as $label => $value ) : ?>
+				<?php foreach ( array_slice( $record, 0, 2, true ) as $label => $value ) : ?>
 					<div class="q-stat q-record__item">
 						<dt class="q-stat__label"><?php echo esc_html( $label ); ?></dt>
 						<dd class="q-stat__value"><span class="q-num" data-q-count="<?php echo esc_attr( (string) (int) $value ); ?>"><?php echo esc_html( number_format_i18n( (int) $value ) ); ?></span></dd>
 					</div>
 				<?php endforeach; ?>
+				<div class="q-stat q-record__item q-record__item--stats">
+					<dt class="q-stat__label"><?php esc_html_e( 'Stats', 'quest-core' ); ?> <small>/20</small></dt>
+					<dd>
+						<ul class="q-minis">
+							<?php foreach ( $stat_list as $s_key => $s ) : ?>
+								<li title="<?php echo esc_attr( $s['label'] ); ?>"><span><?php echo esc_html( $s['label'] ); ?></span><b><?php echo $s['count'] > 0 ? esc_html( number_format_i18n( $s['avg'], 1 ) ) : '—'; ?></b></li>
+							<?php endforeach; ?>
+						</ul>
+					</dd>
+				</div>
 			</dl>
 		<?php endif; ?>
 	</header>

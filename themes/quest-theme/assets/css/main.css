@@ -1606,3 +1606,15 @@ html[data-theme="dark"] { --q-amber: #c6ff2e; --q-amber-ink: #d2ff5c; }
 .q-week__day--available b { background: var(--q-amber); }
 .q-week__day--booked b { background: var(--q-grad); border-color: transparent; }
 html:not([data-theme="dark"]) .q-record__item--overall .q-num { color: var(--q-amber); -webkit-text-stroke: 1px var(--q-amber-ink); paint-order: stroke fill; }
+
+/* 0.13.2: six stat scores in the track record row (user asked) */
+.q-record__item--stats { padding-block: 10px; }
+.q-record__item--stats .q-stat__label small { font-size: .78rem; color: var(--q-muted); }
+.q-record__item--stats dd { font-size: 1rem; }
+.q-minis { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px; }
+.q-minis li { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; min-inline-size: 0; }
+.q-minis span { font-family: var(--q-font); font-size: .74rem; font-weight: 600; color: var(--q-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-minis b { font-family: var(--q-mono); font-size: .95rem; color: var(--q-text); font-variant-numeric: tabular-nums; }
+.q-record { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr); }
+@media (max-width: 760px) { .q-record { grid-template-columns: repeat(2, minmax(0, 1fr)); } .q-record__item--stats { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .q-minis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
