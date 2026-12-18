@@ -179,6 +179,8 @@ get_header();
 					<p class="q-muted q-small q-qpage__note"><?php esc_html_e( 'Send your files on each objective. The company checks them and marks the objective done.', 'quest-core' ); ?></p>
 				<?php elseif ( $active && $is_co ) : ?>
 					<p class="q-muted q-small q-qpage__note"><?php esc_html_e( 'Check what the team sends on each objective, then mark it done to move on.', 'quest-core' ); ?></p>
+				<?php elseif ( in_array( $state, array( 'recruiting', 'funded' ), true ) && ( $on_team || $is_co ) ) : ?>
+					<p class="q-muted q-small q-qpage__note q-qobj__wait"><?php echo $is_co ? esc_html__( 'Once you fund the quest and click “Start the work”, the team can send files of any type (PDF, Word, video, images and more) on each objective.', 'quest-core' ) : esc_html__( 'Once the company starts the work, you can send files of any type (PDF, Word, video, images and more) on each objective here.', 'quest-core' ); ?></p>
 				<?php endif; ?>
 				<ol class="q-qobj">
 					<?php foreach ( $objs as $i => $o ) :
@@ -228,7 +230,7 @@ get_header();
 									<form method="post" enctype="multipart/form-data" class="q-qobj__form">
 										<?php echo $nonce( 'coop_objective' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 										<input type="hidden" name="index" value="<?php echo (int) $i; ?>">
-										<label class="q-field"><span class="q-field__label"><?php /* translators: 1: files at once, 2: MB */ echo esc_html( sprintf( __( 'Files (any type, up to %1$d at a time, %2$d MB each)', 'quest-core' ), Quest_Quests::MAX_UPLOAD_AT_ONCE, Quest_Quests::MAX_FILES_MB ) ); ?></span>
+										<label class="q-field"><span class="q-field__label"><?php /* translators: 1: files at once, 2: MB */ echo esc_html( sprintf( __( 'Files of any type: PDF, Word, Excel, video, images, design files, ZIP… (up to %1$d at a time, %2$d MB each)', 'quest-core' ), Quest_Quests::MAX_UPLOAD_AT_ONCE, Quest_Quests::MAX_FILES_MB ) ); ?></span>
 											<input type="file" name="files[]" multiple required></label>
 										<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'Note (optional)', 'quest-core' ); ?></span><input type="text" name="text" maxlength="2000"></label>
 										<button class="q-btn q-btn--amber" type="submit" name="do" value="send"><?php esc_html_e( 'Send files', 'quest-core' ); ?></button>

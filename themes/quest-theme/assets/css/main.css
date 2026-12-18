@@ -2188,3 +2188,9 @@ html[data-theme="dark"] .q-qobj__send summary { color: var(--q-amber); }
 .q-ov__solo { grid-column: 1 / -1; display: grid; gap: 12px; }
 .q-ov__solo .q-sololaunch { background: var(--q-soft); border: 1px dashed var(--q-line-strong); }
 .q-ov__solo .q-sologrid { margin: 0; }
+
+/* 0.22.0: older Solo quests on the Overview, upload hint on objectives */
+.q-ov__older { display: grid; gap: 10px; }
+.q-ov__olderbtn { justify-self: start; }
+.q-qobj__wait { padding: 8px 12px; border-inline-start: 3px solid var(--q-amber); background: var(--q-soft); }
+.q-ov__older[hidden] { display: none; }

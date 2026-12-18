@@ -149,15 +149,16 @@ $day_word = array(
 	</article>
 
 	<?php if ( 'creator' === $role ) :
-		$solos     = Quest_Solo::for_creator( $member_id, 4 );
-		$solo_all  = count( Quest_Solo::for_creator( $member_id, 200 ) );
+		$solo_list = Quest_Solo::for_creator( $member_id, 60 );
+		$solo_new  = array_slice( $solo_list, 0, 4 );
+		$solo_old  = array_slice( $solo_list, 4 );
 		$can_solo  = $is_owner && Quest_Solo::can_post( $member_id );
 		?>
 	<section class="q-panel q-ov__solo">
 		<div class="q-ov__head">
 			<h3 class="q-panel__title"><?php esc_html_e( 'Solo quests', 'quest-core' ); ?></h3>
-			<?php if ( $solo_all > count( $solos ) ) : ?>
-				<a class="q-muted q-small" href="#quests"><?php /* translators: %d: number of Solo quests */ echo esc_html( sprintf( __( 'See all %d', 'quest-core' ), $solo_all ) ); ?></a>
+			<?php if ( $solo_list ) : ?>
+				<span class="q-muted q-small"><?php /* translators: %d: number of Solo quests */ echo esc_html( sprintf( _n( '%d Solo quest', '%d Solo quests', count( $solo_list ), 'quest-core' ), count( $solo_list ) ) ); ?></span>
 			<?php endif; ?>
 		</div>
 		<?php if ( $can_solo ) : ?>
@@ -169,8 +170,17 @@ $day_word = array(
 				</span>
 			</button>
 		<?php endif; ?>
-		<?php if ( $solos ) : ?>
-			<?php include __DIR__ . '/solo-grid.php'; ?>
+		<?php if ( $solo_new ) : ?>
+			<?php $solos = $solo_new; include __DIR__ . '/solo-grid.php'; ?>
+			<?php if ( $solo_old ) : ?>
+				<div class="q-ov__older" id="q-solo-older" hidden>
+					<p class="q-ov__label"><?php esc_html_e( 'Older Solo quests', 'quest-core' ); ?></p>
+					<?php $solos = $solo_old; include __DIR__ . '/solo-grid.php'; ?>
+				</div>
+				<button type="button" class="q-btn q-btn--ghost q-ov__olderbtn" aria-controls="q-solo-older" aria-expanded="false" data-q-toggle="q-solo-older"
+					data-show="<?php /* translators: %d: number of older Solo quests */ echo esc_attr( sprintf( _n( 'Show %d older Solo quest', 'Show %d older Solo quests', count( $solo_old ), 'quest-core' ), count( $solo_old ) ) ); ?>"
+					data-hide="<?php esc_attr_e( 'Hide older Solo quests', 'quest-core' ); ?>"><?php echo esc_html( sprintf( _n( 'Show %d older Solo quest', 'Show %d older Solo quests', count( $solo_old ), 'quest-core' ), count( $solo_old ) ) ); ?></button>
+			<?php endif; ?>
 		<?php elseif ( ! $can_solo ) : ?>
 			<p class="q-muted"><?php esc_html_e( 'No Solo quests yet.', 'quest-core' ); ?></p>
 		<?php endif; ?>

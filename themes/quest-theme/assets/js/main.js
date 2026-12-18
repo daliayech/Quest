@@ -844,3 +844,19 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		run();
 	} ) );
 }() );
+
+/* 0.22.0: show / hide toggles ([data-q-toggle="id"], e.g. older Solo quests on the Overview). */
+( function () {
+	document.querySelectorAll( '[data-q-toggle]' ).forEach( ( b ) => {
+		const target = document.getElementById( b.dataset.qToggle );
+		if ( ! target ) {
+			return;
+		}
+		b.addEventListener( 'click', () => {
+			const open = target.hidden;
+			target.hidden = ! open;
+			b.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+			b.textContent = open ? b.dataset.hide : b.dataset.show;
+		} );
+	} );
+}() );
