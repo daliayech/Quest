@@ -1605,7 +1605,7 @@ html[data-theme="dark"] { --q-amber: #c6ff2e; --q-amber-ink: #d2ff5c; }
 .q-btn--ghost.q-btn--lime:hover, .q-btn--ghost.q-btn--lime:focus-visible { color: var(--q-on-amber); }
 .q-week__day--available b { background: var(--q-amber); }
 .q-week__day--booked b { background: var(--q-grad); border-color: transparent; }
-html:not([data-theme="dark"]) .q-record__item--overall .q-num { color: #000; }
+html:not([data-theme="dark"]) .q-record__item--overall .q-num { color: var(--q-accent); }
 
 /* 0.13.2: six stat scores in the track record row (user asked) */
 .q-record__item--stats { padding-block: 10px; }
@@ -1624,3 +1624,6 @@ html:not([data-theme="dark"]) .q-record__item--overall .q-num { color: #000; }
 .q-week__day--available b::before { content: ""; position: absolute; inset: 1px; z-index: -1; background: var(--q-amber); clip-path: polygon(4.6px 0, 100% 0, 100% calc(100% - 4.6px), calc(100% - 4.6px) 100%, 0 100%, 0 4.6px); }
 html[data-theme="dark"] .q-week__day--available b { background: var(--q-amber); }
 html[data-theme="dark"] .q-week__day--available b::before { content: none; }
+/* 0.13.5: stat scores purple in light mode, lime in dark (user asked) */
+html:not([data-theme="dark"]) .q-minis b { color: var(--q-accent); }
+html[data-theme="dark"] .q-minis b { color: var(--q-amber); }
