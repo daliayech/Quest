@@ -639,19 +639,6 @@ final class Quest_Badges {
 				array( 'title' => 'Neon type experiments', 'with' => '', 'kind' => 'solo', 'status' => 'done', 'due' => $day( -9 ), 'xp' => 120, 'objectives' => array( array( 'Post the piece', true ), array( 'Collect reviews', true ) ) ),
 			)
 		);
-
-		// Feed tab: your own posts mixed with creators you follow.
-		$t = time();
-		update_user_meta(
-			$user_id,
-			'quest_sample_feed',
-			array(
-				array( 'id' => 's1', 'author' => 'Yasmine K.', 'level' => 18, 'kind' => 'solo', 'title' => 'Rainy Tunis, a 3D night study', 'text' => 'Three nights of lighting tests. Feedback on the fog welcome.', 'when' => $t - 2 * HOUR_IN_SECONDS, 'hue' => 285, 'tags' => array( '3D', 'Lighting' ), 'likes' => 214, 'comments' => 18, 'top_comment' => array( 'author' => 'Omar T.', 'text' => 'The reflections on the wet street are perfect.' ) ),
-				array( 'id' => 's2', 'mine' => true, 'level' => Quest_Profiles::level( $user_id ), 'kind' => 'solo', 'title' => 'Neon type experiments', 'text' => 'Kinetic type loops for a music label pitch.', 'when' => $t - 26 * HOUR_IN_SECONDS, 'hue' => 320, 'tags' => array( 'Motion design', 'Type' ), 'likes' => 96, 'comments' => 7, 'top_comment' => array( 'author' => 'Yasmine K.', 'text' => 'That third loop is hypnotic.' ) ),
-				array( 'id' => 's3', 'author' => 'Omar T.', 'level' => 9, 'kind' => 'coop', 'title' => 'Finished: product launch for Medina Pay', 'text' => 'Co-op quest done with a team of three. 92/100 from the company.', 'when' => $t - 2 * DAY_IN_SECONDS, 'hue' => 230, 'tags' => array( 'Video editing' ), 'likes' => 58, 'comments' => 4 ),
-				array( 'id' => 's4', 'mine' => true, 'level' => Quest_Profiles::level( $user_id ), 'kind' => 'coop', 'title' => 'Finished: logo reveal for Bled Talks', 'text' => 'Short logo sting, delivered a day early.', 'when' => $t - 4 * DAY_IN_SECONDS, 'hue' => 20, 'tags' => array( 'Logo animation' ), 'likes' => 41, 'comments' => 3 ),
-			)
-		);
 	}
 
 	/**

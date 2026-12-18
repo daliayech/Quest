@@ -153,6 +153,19 @@
 
 		tools( motion );
 
+		/* ---- Banner video: plays only while on screen; reduced motion keeps it still ---- */
+		const bv = document.querySelector( '[data-q-bvideo]' );
+		if ( bv ) {
+			const play = () => bv.play().catch( () => {} );
+			if ( RM.matches ) {
+				bv.removeAttribute( 'autoplay' );
+				bv.pause();
+			} else if ( 'IntersectionObserver' in window ) {
+				new IntersectionObserver( ( [ e ] ) => ( e.isIntersecting ? play() : bv.pause() ) ).observe( bv );
+			}
+			RM.addEventListener && RM.addEventListener( 'change', () => ( RM.matches ? bv.pause() : play() ) );
+		}
+
 		/* ---- Level-up reward window: beams in, the number counts up, sparks burst out in amber ---- */
 		const lu = document.querySelector( '[data-q-levelup]' );
 		if ( lu ) {
@@ -170,6 +183,55 @@
 	// Not decoration: filter chips (Manage and Feed) and the Feed's like, comment, share and save buttons.
 	// Likes and saves are not stored yet; they come with the Solo quests step.
 	function tools( motion ) {
+		// Post composer: show the chosen photo or video before posting.
+		document.querySelectorAll( '[data-q-compose]' ).forEach( ( form ) => {
+			const input = form.querySelector( '[data-q-media]' );
+			const box = form.querySelector( '[data-q-preview]' );
+			input.addEventListener( 'change', () => {
+				box.textContent = '';
+				const f = input.files && input.files[ 0 ];
+				box.hidden = ! f;
+				if ( ! f ) {
+					return;
+				}
+				const el = document.createElement( f.type.startsWith( 'video/' ) ? 'video' : 'img' );
+				el.src = URL.createObjectURL( f );
+				if ( 'VIDEO' === el.tagName ) {
+					el.muted = true;
+					el.controls = true;
+				}
+				const x = document.createElement( 'button' );
+				x.type = 'button';
+				x.className = 'q-compose__remove';
+				x.textContent = '×';
+				x.setAttribute( 'aria-label', 'Remove' );
+				x.addEventListener( 'click', () => {
+					input.value = '';
+					box.textContent = '';
+					box.hidden = true;
+				} );
+				box.append( el, x );
+			} );
+			form.addEventListener( 'submit', () => {
+				const b = form.querySelector( '[type=submit]' );
+				b.disabled = true; // No double posts while a video uploads.
+			} );
+		} );
+		document.querySelectorAll( 'form[data-confirm]' ).forEach( ( f ) => f.addEventListener( 'submit', ( e ) => {
+			if ( ! window.confirm( f.dataset.confirm ) ) {
+				e.preventDefault();
+			}
+		} ) );
+		// A shared link (#post-123) opens the Feed tab and scrolls to that post.
+		if ( /^#post-\d+$/.test( location.hash ) ) {
+			const target = document.querySelector( location.hash );
+			const tab = document.querySelector( '[data-tab="feed"]' );
+			if ( target && tab ) {
+				tab.click();
+				window.setTimeout( () => target.scrollIntoView( { block: 'start' } ), 50 );
+			}
+		}
+
 		document.querySelectorAll( '[data-q-filters]' ).forEach( ( bar ) => {
 			const scope = bar.parentElement;
 			const items = Array.from( scope.querySelectorAll( '[data-q-group]' ) );
@@ -184,7 +246,7 @@
 				bar.querySelectorAll( '[data-q-filter]' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b === btn ) ) );
 				let shown = 0;
 				items.forEach( ( it ) => {
-					const on = 'all' === f || it.dataset.qGroup === f;
+					const on = 'all' === f || ( 'saved' === f ? it.hasAttribute( 'data-q-saved' ) : it.dataset.qGroup === f );
 					it.hidden = ! on;
 					shown += on ? 1 : 0;
 				} );
@@ -205,9 +267,22 @@
 				const on = 'true' !== btn.getAttribute( 'aria-pressed' );
 				btn.setAttribute( 'aria-pressed', String( on ) );
 				const out = btn.querySelector( '[data-n-out]' );
-				if ( out ) {
-					out.textContent = fmt.format( ( parseInt( btn.dataset.n, 10 ) || 0 ) + ( on ? 1 : 0 ) );
+				if ( out ) { // Show the change at once; the server's count replaces it.
+					out.textContent = fmt.format( Math.max( 0, ( parseInt( out.textContent.replace( /\D/g, '' ), 10 ) || 0 ) + ( on ? 1 : -1 ) ) );
 				}
+				const item = btn.closest( '.q-post' );
+				if ( 'save' === kind && item ) {
+					item.toggleAttribute( 'data-q-saved', on );
+				}
+				const body = new URLSearchParams( { action: 'quest_feed_react', nonce: feed.dataset.nonce, post_id: btn.dataset.id, kind, on: on ? '1' : '' } );
+				fetch( feed.dataset.ajax, { method: 'POST', credentials: 'same-origin', body } )
+					.then( ( r ) => r.json() )
+					.then( ( r ) => {
+						if ( r && r.success && out && 'count' in r.data ) {
+							out.textContent = fmt.format( r.data.count );
+						}
+					} )
+					.catch( () => {} );
 				if ( on && motion ) {
 					btn.classList.remove( 'is-pop' );
 					void btn.offsetWidth; // Restart the pop.

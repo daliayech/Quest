@@ -251,7 +251,7 @@ final class Quest_Profiles {
 		return (string) ob_get_clean();
 	}
 
-	private static function notice( string $type, string $text ): void {
+	public static function notice( string $type, string $text ): void {
 		set_transient( 'quest_notice_' . get_current_user_id(), array( 'type' => $type, 'text' => $text ), 120 );
 	}
 
@@ -302,13 +302,20 @@ final class Quest_Profiles {
 		exit;
 	}
 
+	/** URL of the member's looping banner video, or '' if none. */
+	public static function banner_video( int $user_id ): string {
+		$id = (int) get_user_meta( $user_id, 'quest_banner_video', true );
+		$url = $id ? wp_get_attachment_url( $id ) : '';
+		return $url ? (string) $url : '';
+	}
+
 	public static function edit_url( string $tab = '' ): string {
 		$url = home_url( '/profile/edit/' );
 		return $tab ? $url . '#' . $tab : $url;
 	}
 
 	/** Upload one image or PDF from a form field. Returns attachment id, 0 if none, or WP_Error. */
-	private static function upload( string $field, array $allowed_mimes, int $max_mb = 5 ) {
+	public static function upload( string $field, array $allowed_mimes, int $max_mb = 5 ) {
 		if ( empty( $_FILES[ $field ]['name'] ) ) {
 			return 0;
 		}
@@ -359,6 +366,16 @@ final class Quest_Profiles {
 			} elseif ( ! empty( $_POST[ 'remove_' . $field ] ) ) {
 				self::replace_attachment( $user_id, $meta, 0 );
 			}
+		}
+
+		// Looping banner video (muted). Same rules: a good upload wins, a rejected one keeps the old video.
+		$video = self::upload( 'banner_video', array( 'video/mp4', 'video/webm' ), 20 );
+		if ( is_wp_error( $video ) ) {
+			$errors[] = $video->get_error_message();
+		} elseif ( $video ) {
+			self::replace_attachment( $user_id, 'quest_banner_video', (int) $video );
+		} elseif ( ! empty( $_POST['remove_banner_video'] ) ) {
+			self::replace_attachment( $user_id, 'quest_banner_video', 0 );
 		}
 
 		$name = sanitize_text_field( wp_unslash( $_POST['display_name'] ?? '' ) );

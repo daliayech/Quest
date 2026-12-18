@@ -69,8 +69,11 @@ get_header();
 	<?php endif; ?>
 
 	<header class="q-profile__head">
-		<div class="q-profile__banner" <?php echo $banner ? 'style="background-image:url(' . esc_url( $banner ) . ')"' : ''; ?>>
-			<?php if ( ! $banner ) : // Default banner: a live night city drawn by theme JS (WebGL). The SVG city stays as the fallback. ?>
+		<?php $bvideo = Quest_Profiles::banner_video( $member_id ); ?>
+		<div class="q-profile__banner<?php echo $bvideo ? ' has-video' : ''; ?>" <?php echo $banner ? 'style="background-image:url(' . esc_url( $banner ) . ')"' : ''; ?>>
+			<?php if ( $bvideo ) : // Looping, muted; fx.js pauses it off screen and for reduced motion. ?>
+				<video class="q-profile__video" data-q-bvideo src="<?php echo esc_url( $bvideo ); ?>" autoplay muted loop playsinline preload="auto"<?php echo $banner ? ' poster="' . esc_url( $banner ) . '"' : ''; ?> aria-hidden="true" tabindex="-1"></video>
+			<?php elseif ( ! $banner ) : // Default banner: a live night city drawn by theme JS (WebGL). The SVG city stays as the fallback. ?>
 				<canvas class="q-sky" data-q-sky aria-hidden="true"></canvas>
 			<?php endif; ?>
 		</div>

@@ -1,119 +1,155 @@
 <?php
 /**
- * Feed window: your quests and other creators' quests, to share and interact with.
- * The owner sees their own posts plus the creators they follow; visitors see only this member's posts.
+ * Feed window: Facebook-style posts with text, a photo or a video.
+ * The owner sees everyone's newest posts and can write; visitors see this member's posts.
  *
  * Expects from profile-page.php: $member, $member_id, $role, $is_owner.
- *
- * The Solo quest and social modules fill the filter quest_profile_feed with a list of arrays:
- * id, author, author_url, level, mine (bool), kind (solo|coop), title, text, when (timestamp),
- * hue (0-360, cover colour), image (URL), tags (list), likes, comments, shares, url,
- * top_comment (array: author, text).
- * Until then the Quest Badges test tool stores a sample feed in user meta.
- * Likes, saves and comments are shown but not stored yet.
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$sample = get_user_meta( $member_id, 'quest_sample_feed', true );
-$posts  = array_values( (array) apply_filters( 'quest_profile_feed', is_array( $sample ) ? $sample : array(), $member_id, $is_owner ) );
-if ( ! $is_owner ) {
-	$posts = array_values( array_filter( $posts, fn( $p ) => ! empty( $p['mine'] ) ) );
-}
-$mine_n = count( array_filter( $posts, fn( $p ) => ! empty( $p['mine'] ) ) );
+$viewer    = get_current_user_id();
+$posts     = Quest_Feed::posts_for( $member_id, $is_owner );
+$saved     = $viewer ? Quest_Feed::saved( $viewer ) : array();
+$can_write = $is_owner && Quest_Feed::can_post( $member_id );
+$first     = strtok( (string) $member->display_name, ' ' );
+$avatar_of = function ( int $uid, string $name ): string {
+	$img = Quest_Profiles::image_url( $uid, 'quest_avatar', 'thumbnail' );
+	return $img
+		? '<img src="' . esc_url( $img ) . '" alt="" width="44" height="44" loading="lazy">'
+		: esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) );
+};
+$nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_nonce', true, false ) . '<input type="hidden" name="quest_action" value="' . esc_attr( $action ) . '">';
 ?>
-<div class="q-feed" data-q-feed>
+<div class="q-feed" data-q-feed data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'quest_feed_react' ) ); ?>">
 
-	<?php if ( $is_owner && 'explorer' !== $role ) : ?>
-		<section class="q-panel q-feed__compose">
-			<span class="q-feed__me" aria-hidden="true"><?php echo esc_html( mb_strtoupper( mb_substr( $member->display_name, 0, 1 ) ) ); ?></span>
-			<div>
-				<h3 class="q-panel__title"><?php esc_html_e( 'Share your work', 'quest-core' ); ?></h3>
-				<p class="q-muted q-small"><?php esc_html_e( 'Add a piece to your portfolio. Soon you can post it as a Solo quest that others review for XP.', 'quest-core' ); ?></p>
+	<?php if ( $can_write ) : ?>
+		<form class="q-panel q-compose" method="post" enctype="multipart/form-data" data-q-compose>
+			<div class="q-compose__top">
+				<span class="q-post__pic" aria-hidden="true"><?php echo $avatar_of( $member_id, $member->display_name ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+				<label class="screen-reader-text" for="q-compose-text"><?php esc_html_e( 'Write a post', 'quest-core' ); ?></label>
+				<textarea id="q-compose-text" name="text" rows="2" maxlength="<?php echo esc_attr( (string) Quest_Feed::MAX_CHARS ); ?>" placeholder="<?php /* translators: %s: first name */ echo esc_attr( sprintf( __( 'What are you working on, %s?', 'quest-core' ), $first ) ); ?>"></textarea>
 			</div>
-			<a class="q-btn q-btn--amber" href="<?php echo esc_url( Quest_Profiles::edit_url( 'portfolio' ) ); ?>"><?php esc_html_e( 'Add work', 'quest-core' ); ?></a>
-		</section>
+			<div class="q-compose__preview" data-q-preview hidden></div>
+			<div class="q-compose__bar">
+				<label class="q-react q-compose__add">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9.5" r="1.5"/></svg>
+					<span><?php esc_html_e( 'Photo or video', 'quest-core' ); ?></span>
+					<input type="file" name="media" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" data-q-media>
+				</label>
+				<span class="q-muted q-small q-compose__hint"><?php /* translators: 1: image MB, 2: video MB */ echo esc_html( sprintf( __( 'Photos up to %1$d MB, videos up to %2$d MB', 'quest-core' ), Quest_Feed::IMAGE_MB, Quest_Feed::VIDEO_MB ) ); ?></span>
+				<?php echo $nonce( 'feed_post' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				<button type="submit" class="q-btn q-btn--amber"><?php esc_html_e( 'Post', 'quest-core' ); ?></button>
+			</div>
+		</form>
 	<?php endif; ?>
 
 	<?php if ( $is_owner && $posts ) : ?>
 		<div class="q-mg__filters" role="group" aria-label="<?php esc_attr_e( 'Show', 'quest-core' ); ?>" data-q-filters="feed" hidden>
 			<button type="button" class="q-fchip" aria-pressed="true" data-q-filter="all"><?php esc_html_e( 'Everything', 'quest-core' ); ?></button>
-			<button type="button" class="q-fchip" aria-pressed="false" data-q-filter="mine"><?php esc_html_e( 'My quests', 'quest-core' ); ?> <span class="q-num"><?php echo esc_html( number_format_i18n( $mine_n ) ); ?></span></button>
-			<button type="button" class="q-fchip" aria-pressed="false" data-q-filter="others"><?php esc_html_e( 'Creators I follow', 'quest-core' ); ?> <span class="q-num"><?php echo esc_html( number_format_i18n( count( $posts ) - $mine_n ) ); ?></span></button>
+			<button type="button" class="q-fchip" aria-pressed="false" data-q-filter="mine"><?php esc_html_e( 'My posts', 'quest-core' ); ?></button>
+			<button type="button" class="q-fchip" aria-pressed="false" data-q-filter="saved"><?php esc_html_e( 'Saved', 'quest-core' ); ?></button>
 		</div>
 	<?php endif; ?>
 
 	<?php if ( ! $posts ) : ?>
 		<section class="q-panel">
 			<h3 class="q-panel__title"><?php esc_html_e( 'Nothing in the feed yet', 'quest-core' ); ?></h3>
-			<p class="q-muted"><?php echo $is_owner ? esc_html__( 'Your Solo quests and finished co-op quests show up here, next to new work from the creators you follow.', 'quest-core' ) : esc_html__( 'Solo quests and finished co-op quests from this member show up here.', 'quest-core' ); ?></p>
+			<p class="q-muted"><?php echo $can_write ? esc_html__( 'Write your first post above. Share progress, a finished piece or a short video.', 'quest-core' ) : esc_html__( 'Posts from this member show up here.', 'quest-core' ); ?></p>
 		</section>
 	<?php else : ?>
 	<ul class="q-posts">
 		<?php foreach ( $posts as $p ) :
-			$p     = (array) $p;
-			$id    = sanitize_html_class( (string) ( $p['id'] ?? md5( (string) ( $p['title'] ?? '' ) ) ) );
-			$mine  = ! empty( $p['mine'] );
-			$name  = $mine ? $member->display_name : (string) ( $p['author'] ?? '' );
-			$when  = ! empty( $p['when'] ) ? (int) $p['when'] : 0;
-			$link  = (string) ( $p['url'] ?? '' );
+			$author   = (int) $p->post_author;
+			$user     = get_userdata( $author );
+			$name     = $user ? $user->display_name : __( 'Former member', 'quest-core' );
+			$mine     = $author === $member_id;
+			$media    = Quest_Feed::media( $p->ID );
+			$likes    = Quest_Feed::likes( $p->ID );
+			$liked    = $viewer && in_array( $viewer, $likes, true );
+			$is_saved = in_array( $p->ID, $saved, true );
+			$comments = get_comments( array( 'post_id' => $p->ID, 'status' => 'approve', 'orderby' => 'comment_date_gmt', 'order' => 'ASC', 'number' => 50 ) );
+			$n_com    = (int) get_comments_number( $p->ID );
+			$link     = Quest_Feed::permalink( $p );
 			?>
-			<li class="q-post" data-q-group="<?php echo $mine ? 'mine' : 'others'; ?>" data-q-post="<?php echo esc_attr( $id ); ?>">
+			<li class="q-post" id="post-<?php echo esc_attr( (string) $p->ID ); ?>" data-q-group="<?php echo $mine ? 'mine' : 'others'; ?>"<?php echo $is_saved ? ' data-q-saved' : ''; ?>>
 				<article class="q-panel">
 					<header class="q-post__head">
-						<span class="q-post__pic" aria-hidden="true"><?php echo esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ); ?></span>
+						<a class="q-post__pic" href="<?php echo esc_url( Quest_Profiles::profile_url( $author ) . '#feed' ); ?>" tabindex="-1" aria-hidden="true"><?php echo $avatar_of( $author, $name ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
 						<span class="q-post__who">
-							<?php if ( ! $mine && ! empty( $p['author_url'] ) ) : ?>
-								<a href="<?php echo esc_url( (string) $p['author_url'] ); ?>"><b><?php echo esc_html( $name ); ?></b></a>
-							<?php else : ?>
-								<b><?php echo esc_html( $name ); ?></b>
-							<?php endif; ?>
+							<a href="<?php echo esc_url( Quest_Profiles::profile_url( $author ) . '#feed' ); ?>"><b><?php echo esc_html( $name ); ?></b></a>
 							<span class="q-muted q-small">
-								<?php if ( ! empty( $p['level'] ) ) : ?><?php /* translators: short for "level" */ esc_html_e( 'LV', 'quest-core' ); ?> <?php echo esc_html( number_format_i18n( (int) $p['level'] ) ); ?> · <?php endif; ?>
-								<?php if ( $when ) : ?><time datetime="<?php echo esc_attr( gmdate( 'c', $when ) ); ?>"><?php /* translators: %s: time span such as "3 hours" */ echo esc_html( sprintf( __( '%s ago', 'quest-core' ), human_time_diff( $when ) ) ); ?></time><?php endif; ?>
+								<?php if ( in_array( Quest_Accounts::role_of( $author ), array( 'creator', 'company' ), true ) ) : ?><?php /* translators: short for "level" */ esc_html_e( 'LV', 'quest-core' ); ?> <?php echo esc_html( number_format_i18n( Quest_Profiles::level( $author ) ) ); ?> · <?php endif; ?>
+								<time datetime="<?php echo esc_attr( (string) get_post_time( 'c', true, $p ) ); ?>"><?php /* translators: %s: time span such as "3 hours" */ echo esc_html( sprintf( __( '%s ago', 'quest-core' ), human_time_diff( (int) get_post_time( 'U', true, $p ) ) ) ); ?></time>
 							</span>
 						</span>
-						<span class="q-post__kind q-post__kind--<?php echo esc_attr( 'coop' === ( $p['kind'] ?? '' ) ? 'coop' : 'solo' ); ?>"><?php echo 'coop' === ( $p['kind'] ?? '' ) ? esc_html__( 'Co-op', 'quest-core' ) : esc_html__( 'Solo', 'quest-core' ); ?></span>
+						<?php if ( $viewer && ( $viewer === $author || current_user_can( 'delete_others_posts' ) ) ) : ?>
+							<form method="post" class="q-post__del" data-confirm="<?php esc_attr_e( 'Delete this post for good?', 'quest-core' ); ?>">
+								<input type="hidden" name="post_id" value="<?php echo esc_attr( (string) $p->ID ); ?>">
+								<?php echo $nonce( 'feed_delete' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+								<button type="submit" class="q-react" title="<?php esc_attr_e( 'Delete post', 'quest-core' ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span class="screen-reader-text"><?php esc_html_e( 'Delete post', 'quest-core' ); ?></span></button>
+							</form>
+						<?php endif; ?>
 					</header>
 
-					<div class="q-post__cover" style="--q-hue: <?php echo esc_attr( (string) (int) ( $p['hue'] ?? 270 ) ); ?>"<?php echo ! empty( $p['image'] ) ? ' data-img' : ''; ?>>
-						<?php if ( ! empty( $p['image'] ) ) : ?>
-							<img src="<?php echo esc_url( (string) $p['image'] ); ?>" alt="" loading="lazy">
-						<?php endif; ?>
-					</div>
-
-					<h3 class="q-post__title"><?php if ( $link ) : ?><a href="<?php echo esc_url( $link ); ?>"><?php endif; ?><?php echo esc_html( (string) ( $p['title'] ?? '' ) ); ?><?php if ( $link ) : ?></a><?php endif; ?></h3>
-					<?php if ( ! empty( $p['text'] ) ) : ?>
-						<p class="q-post__text"><?php echo esc_html( (string) $p['text'] ); ?></p>
+					<?php if ( '' !== trim( $p->post_content ) ) : ?>
+						<div class="q-post__text"><?php echo wp_kses_post( wpautop( esc_html( $p->post_content ) ) ); ?></div>
 					<?php endif; ?>
-					<?php if ( ! empty( $p['tags'] ) ) : ?>
-						<p class="q-post__tags"><?php foreach ( (array) $p['tags'] as $t ) : ?><span class="q-tag q-tag--quiet"><?php echo esc_html( (string) $t ); ?></span><?php endforeach; ?></p>
+
+					<?php if ( $media ) : ?>
+						<div class="q-post__media">
+							<?php if ( 'video' === $media['type'] ) : ?>
+								<video src="<?php echo esc_url( $media['url'] ); ?>" controls playsinline preload="metadata"></video>
+							<?php else : ?>
+								<img src="<?php echo esc_url( $media['url'] ); ?>" alt="" loading="lazy">
+							<?php endif; ?>
+						</div>
 					<?php endif; ?>
 
 					<footer class="q-post__acts">
-						<button type="button" class="q-react" aria-pressed="false" data-q-react="like" data-n="<?php echo esc_attr( (string) (int) ( $p['likes'] ?? 0 ) ); ?>">
-							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
-							<span class="screen-reader-text"><?php esc_html_e( 'Like', 'quest-core' ); ?></span><span class="q-num" data-n-out><?php echo esc_html( number_format_i18n( (int) ( $p['likes'] ?? 0 ) ) ); ?></span>
-						</button>
-						<button type="button" class="q-react" aria-expanded="false" aria-controls="q-c-<?php echo esc_attr( $id ); ?>" data-q-react="comment">
+						<?php if ( $viewer ) : ?>
+							<button type="button" class="q-react" aria-pressed="<?php echo $liked ? 'true' : 'false'; ?>" data-q-react="like" data-id="<?php echo esc_attr( (string) $p->ID ); ?>">
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+								<span class="screen-reader-text"><?php esc_html_e( 'Like', 'quest-core' ); ?></span><span class="q-num" data-n-out><?php echo esc_html( number_format_i18n( count( $likes ) ) ); ?></span>
+							</button>
+						<?php else : ?>
+							<span class="q-react"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="screen-reader-text"><?php esc_html_e( 'Likes', 'quest-core' ); ?></span><span class="q-num"><?php echo esc_html( number_format_i18n( count( $likes ) ) ); ?></span></span>
+						<?php endif; ?>
+						<button type="button" class="q-react" aria-expanded="<?php echo $n_com ? 'true' : 'false'; ?>" aria-controls="q-c-<?php echo esc_attr( (string) $p->ID ); ?>" data-q-react="comment">
 							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
-							<span class="screen-reader-text"><?php esc_html_e( 'Comments', 'quest-core' ); ?></span><span class="q-num"><?php echo esc_html( number_format_i18n( (int) ( $p['comments'] ?? 0 ) ) ); ?></span>
+							<span class="screen-reader-text"><?php esc_html_e( 'Comments', 'quest-core' ); ?></span><span class="q-num"><?php echo esc_html( number_format_i18n( $n_com ) ); ?></span>
 						</button>
-						<button type="button" class="q-react" data-q-react="share" data-url="<?php echo esc_url( $link ? $link : Quest_Profiles::profile_url( $member_id ) . '#feed' ); ?>" data-title="<?php echo esc_attr( (string) ( $p['title'] ?? '' ) ); ?>" data-done="<?php esc_attr_e( 'Link copied', 'quest-core' ); ?>">
+						<button type="button" class="q-react" data-q-react="share" data-url="<?php echo esc_url( $link ); ?>" data-title="<?php echo esc_attr( $name ); ?>" data-done="<?php esc_attr_e( 'Link copied', 'quest-core' ); ?>">
 							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-6 6M20 10H9a5 5 0 0 0-5 5v5"/></svg>
 							<span data-share-label><?php esc_html_e( 'Share', 'quest-core' ); ?></span>
 						</button>
-						<button type="button" class="q-react q-react--save" aria-pressed="false" data-q-react="save">
-							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
-							<span><?php esc_html_e( 'Save', 'quest-core' ); ?></span>
-						</button>
+						<?php if ( $viewer ) : ?>
+							<button type="button" class="q-react q-react--save" aria-pressed="<?php echo $is_saved ? 'true' : 'false'; ?>" data-q-react="save" data-id="<?php echo esc_attr( (string) $p->ID ); ?>">
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+								<span><?php esc_html_e( 'Save', 'quest-core' ); ?></span>
+							</button>
+						<?php endif; ?>
 					</footer>
 
-					<div class="q-post__comments" id="q-c-<?php echo esc_attr( $id ); ?>" hidden>
-						<?php if ( ! empty( $p['top_comment']['text'] ) ) : ?>
-							<p class="q-post__comment"><b><?php echo esc_html( (string) ( $p['top_comment']['author'] ?? '' ) ); ?></b> <?php echo esc_html( (string) $p['top_comment']['text'] ); ?></p>
+					<div class="q-post__comments" id="q-c-<?php echo esc_attr( (string) $p->ID ); ?>"<?php echo $n_com ? '' : ' hidden'; ?>>
+						<?php if ( $comments ) : ?>
+							<ul class="q-comments">
+								<?php foreach ( $comments as $c ) : ?>
+									<li><b><?php echo esc_html( $c->comment_author ); ?></b> <?php echo esc_html( $c->comment_content ); ?> <span class="q-muted q-small"><?php /* translators: %s: time span */ echo esc_html( sprintf( __( '%s ago', 'quest-core' ), human_time_diff( (int) strtotime( $c->comment_date_gmt . ' UTC' ) ) ) ); ?></span></li>
+								<?php endforeach; ?>
+							</ul>
 						<?php endif; ?>
-						<p class="q-muted q-small"><?php esc_html_e( 'Writing comments opens with the Solo quests step.', 'quest-core' ); ?></p>
+						<?php if ( $viewer ) : ?>
+							<form method="post" class="q-comment-form">
+								<input type="hidden" name="post_id" value="<?php echo esc_attr( (string) $p->ID ); ?>">
+								<label class="screen-reader-text" for="q-cf-<?php echo esc_attr( (string) $p->ID ); ?>"><?php esc_html_e( 'Write a comment', 'quest-core' ); ?></label>
+								<input id="q-cf-<?php echo esc_attr( (string) $p->ID ); ?>" type="text" name="comment" maxlength="1000" placeholder="<?php esc_attr_e( 'Write a comment…', 'quest-core' ); ?>" required>
+								<?php echo $nonce( 'feed_comment' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+								<button type="submit" class="q-btn q-btn--small"><?php esc_html_e( 'Send', 'quest-core' ); ?></button>
+							</form>
+						<?php else : ?>
+							<p class="q-muted q-small"><?php esc_html_e( 'Log in to comment.', 'quest-core' ); ?></p>
+						<?php endif; ?>
 					</div>
 				</article>
 			</li>
