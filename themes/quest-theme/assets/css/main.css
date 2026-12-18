@@ -1806,3 +1806,28 @@ html[data-theme="dark"] .q-solocard__nums b { color: var(--q-amber); }
 .q-rev__scores { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .q-rev__text { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 560px) { .q-rev { grid-template-columns: auto minmax(0, 1fr); } .q-rev__del { grid-column: 2; } }
+
+/* 0.16.1: "Post a Solo quest" pop-up, opened from the header, tab bar, Feed and Quests tab (user asked) */
+.q-btn--post span { font-size: 1.15em; line-height: 1; margin-inline-end: 2px; }
+.q-dock__post { margin-inline-start: 10px; }
+.q-dock__post + .q-dock__act { margin-inline-start: 8px; }
+.q-sololaunch { display: flex; align-items: center; gap: 12px; inline-size: 100%; padding: 14px 18px; font: inherit; color: var(--q-text); text-align: start; cursor: pointer; }
+.q-sololaunch > span:last-child { display: grid; gap: 2px; }
+.q-sololaunch::after { content: "+"; margin-inline-start: auto; font-family: var(--q-mono); font-size: 1.4rem; color: var(--q-muted); }
+.q-sololaunch:hover, .q-sololaunch:focus-visible { border-color: var(--q-amber); }
+.q-sololaunch:focus-visible { outline: 2px solid var(--q-amber); outline-offset: 2px; }
+
+.q-dialog { inline-size: min(760px, calc(100vw - 24px)); max-block-size: calc(100dvh - 24px); padding: 0; color: var(--q-text); background: var(--q-surface); border: 1px solid var(--q-line-strong); box-shadow: 0 30px 80px rgba(0, 0, 0, .45); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); overflow: auto; }
+.q-dialog::backdrop { background: rgba(6, 5, 26, .6); backdrop-filter: blur(3px); }
+.q-dialog[open] { animation: q-dialog-in .28s var(--q-ease-out, ease-out); }
+@keyframes q-dialog-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .q-dialog[open] { animation: none; } }
+.q-dialog__head { position: sticky; inset-block-start: 0; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: var(--q-surface); border-block-end: 1px solid var(--q-line); }
+.q-dialog__head > span:nth-child(2) { display: grid; gap: 2px; }
+.q-dialog__close { margin-inline-start: auto; inline-size: 40px; block-size: 40px; flex: none; font-size: 1.6rem; line-height: 1; color: var(--q-text); background: transparent; border: 1px solid var(--q-line-strong); cursor: pointer; }
+.q-dialog__close:hover { border-color: var(--q-amber); }
+.q-dialog__close:focus-visible { outline: 2px solid var(--q-amber); outline-offset: 2px; }
+.q-dialog .q-soloform__form { border-block-start: 0; }
+.q-dialog .q-alert { margin-block: 14px 0; }
+.q-profile__actions { flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 640px) { .q-profile__actions { justify-content: flex-start; } .q-profile__actions .q-btn--post { order: -1; flex-basis: 100%; justify-content: center; } }

@@ -32,6 +32,7 @@ $hobbies   = Quest_Profiles::hobbies( $member_id );
 $diplomas  = Quest_Profiles::diplomas( $member_id );
 $years     = Quest_Profiles::years_experience( $member_id );
 $badge     = 'creator' === $role ? Quest_Availability::badge( $member_id ) : null;
+$can_solo  = $is_owner && Quest_Solo::can_post( $member_id ); // "Post a Solo quest" in the header, tab bar, Feed and Quests tab.
 $place     = implode( ', ', array_filter( array( $city, $country ) ) );
 
 // The windows under the profile header, in order. The first one opens by default.
@@ -133,6 +134,9 @@ get_header();
 				<?php if ( $badge ) : ?>
 					<span class="q-status q-status--<?php echo esc_attr( $badge['key'] ); ?>"><?php echo esc_html( $badge['label'] ); ?></span>
 				<?php endif; ?>
+				<?php if ( $can_solo ) : ?>
+					<button type="button" class="q-btn q-btn--amber q-btn--post" data-q-open-solo><span aria-hidden="true">+</span> <?php esc_html_e( 'Post a Solo quest', 'quest-core' ); ?></button>
+				<?php endif; ?>
 				<?php if ( $is_owner ) : ?>
 					<a class="q-btn q-btn--ghost q-btn--lime" href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>"><?php esc_html_e( 'Edit profile', 'quest-core' ); ?></a>
 				<?php endif; ?>
@@ -192,7 +196,10 @@ get_header();
 			<a class="q-tabs__tab<?php echo in_array( $key, array( 'finances', 'manage' ), true ) ? ' q-tabs__tab--private' : ''; ?>" href="#<?php echo esc_attr( $key ); ?>" role="tab" data-tab="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?><?php if ( in_array( $key, array( 'finances', 'manage' ), true ) ) : ?> <span class="q-private" title="<?php esc_attr_e( 'Only you can see this', 'quest-core' ); ?>" aria-hidden="true">🔒</span><?php endif; ?></a>
 		<?php endforeach; ?>
 	</nav>
-	<?php if ( $is_owner ) : ?>
+	<?php if ( $can_solo ) : ?>
+		<button type="button" class="q-btn q-btn--amber q-dock__act q-dock__post" data-q-open-solo tabindex="-1"><span aria-hidden="true">+</span> <?php esc_html_e( 'Solo quest', 'quest-core' ); ?></button>
+	<?php endif; ?>
+	<?php if ( $is_owner && ! $can_solo ) : // Creators get "+ Solo quest" here instead: the bar has room for one button. ?>
 		<a class="q-btn q-dock__act" href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>" tabindex="-1"><?php esc_html_e( 'Edit profile', 'quest-core' ); ?></a>
 	<?php endif; ?>
 	<span class="q-dock__prog" aria-hidden="true"></span>
@@ -508,6 +515,9 @@ get_header();
 	</section>
 	<?php endif; ?>
 	<?php include QUEST_CORE_DIR . 'templates/partials/levelup.php'; ?>
+	<?php if ( $can_solo ) : ?>
+		<?php include QUEST_CORE_DIR . 'templates/partials/solo-form.php'; ?>
+	<?php endif; ?>
 </div>
 <?php
 get_footer();

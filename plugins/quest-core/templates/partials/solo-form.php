@@ -1,8 +1,10 @@
 <?php
 /**
- * "Post a Solo quest" form, under the Feed composer (creators, on their own profile).
+ * "Post a Solo quest" pop-up (creators, on their own profile). Opened by any
+ * [data-q-open-solo] button: the profile header, the sticky tab bar, the Feed and the Quests tab.
+ * It opens by itself when the form comes back with an error.
  *
- * Expects: $member_id, $nonce (callable).
+ * Expects: $member_id.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,19 +12,24 @@ defined( 'ABSPATH' ) || exit;
 $old    = Quest_Solo::take_old( $member_id );
 $mine   = Quest_Profiles::specialties( $member_id )['specialties'];
 $groups = Quest_Specialties::grouped();
+$nonce  = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_nonce', true, false ) . '<input type="hidden" name="quest_action" value="' . esc_attr( $action ) . '">';
 $picked = (int) ( $old['specialty'] ?? 0 );
 $in_mine = in_array( $picked, array_map( fn( $t ) => (int) $t->term_id, $mine ), true );
 ?>
-<details class="q-panel q-soloform" id="solo-form"<?php echo $old ? ' open' : ''; ?>>
-	<summary class="q-soloform__toggle">
+<dialog class="q-dialog q-soloform" id="solo-form" aria-labelledby="q-solo-heading"<?php echo $old ? ' data-q-autopen' : ''; ?>>
+	<div class="q-dialog__head">
 		<span class="q-soloform__icon" aria-hidden="true">⚔</span>
 		<span>
-			<b><?php esc_html_e( 'Post a Solo quest', 'quest-core' ); ?></b>
+			<b id="q-solo-heading"><?php esc_html_e( 'Post a Solo quest', 'quest-core' ); ?></b>
 			<span class="q-muted q-small"><?php esc_html_e( 'Show a piece of your own work. Other members score it out of 20.', 'quest-core' ); ?></span>
 		</span>
-	</summary>
+		<button type="button" class="q-dialog__close" data-q-close aria-label="<?php esc_attr_e( 'Close', 'quest-core' ); ?>">×</button>
+	</div>
 
 	<form method="post" enctype="multipart/form-data" class="q-soloform__form" data-q-solo>
+		<?php if ( ! empty( $old['error'] ) ) : ?>
+			<p class="q-alert" role="alert"><?php echo esc_html( (string) $old['error'] ); ?> <?php esc_html_e( 'Images and videos need choosing again.', 'quest-core' ); ?></p>
+		<?php endif; ?>
 		<div class="q-field">
 			<label class="q-field__label" for="q-solo-title"><?php esc_html_e( 'Title', 'quest-core' ); ?></label>
 			<input id="q-solo-title" type="text" name="solo_title" maxlength="<?php echo esc_attr( (string) Quest_Solo::MAX_TITLE ); ?>" required value="<?php echo esc_attr( (string) ( $old['title'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'Neon poster series for a music festival', 'quest-core' ); ?>">
@@ -81,4 +88,4 @@ $in_mine = in_array( $picked, array_map( fn( $t ) => (int) $t->term_id, $mine ),
 			<button type="submit" class="q-btn q-btn--amber"><?php esc_html_e( 'Post Solo quest', 'quest-core' ); ?></button>
 		</div>
 	</form>
-</details>
+</dialog>

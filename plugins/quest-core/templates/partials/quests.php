@@ -14,7 +14,7 @@ $solos = Quest_Solo::for_creator( $member_id );
 	<div class="q-qlog__head">
 		<p class="q-muted"><?php /* translators: %d: number of Solo quests */ echo esc_html( sprintf( _n( '%d Solo quest', '%d Solo quests', count( $solos ), 'quest-core' ), count( $solos ) ) ); ?></p>
 		<?php if ( $is_owner && Quest_Solo::can_post( $member_id ) ) : ?>
-			<a class="q-btn q-btn--amber" href="#feed" data-q-open-solo><?php esc_html_e( 'Post a Solo quest', 'quest-core' ); ?></a>
+			<button type="button" class="q-btn q-btn--amber" data-q-open-solo><?php esc_html_e( 'Post a Solo quest', 'quest-core' ); ?></button>
 		<?php endif; ?>
 	</div>
 

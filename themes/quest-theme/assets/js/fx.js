@@ -221,24 +221,36 @@
 				b.disabled = true; // No double posts while a video uploads.
 			} );
 		} );
-		// "Post a Solo quest" on the Quests tab: open the Feed tab with the Solo quest form unfolded.
-		document.querySelectorAll( '[data-q-open-solo]' ).forEach( ( a ) => a.addEventListener( 'click', ( e ) => {
-			const tab = document.querySelector( '[data-tab="feed"]' );
-			const form = document.getElementById( 'solo-form' );
-			if ( ! tab || ! form ) {
-				return;
-			}
-			e.preventDefault();
-			tab.click();
-			form.open = true;
-			window.setTimeout( () => {
-				form.scrollIntoView( { block: 'start', behavior: motion ? 'smooth' : 'auto' } );
-				const first = form.querySelector( 'input[name="solo_title"]' );
-				if ( first ) {
-					first.focus( { preventScroll: true } );
+		// "Post a Solo quest": every [data-q-open-solo] button opens the pop-up form.
+		const soloBox = document.getElementById( 'solo-form' );
+		if ( soloBox && 'function' === typeof soloBox.showModal ) {
+			let opener = null;
+			const openSolo = ( btn ) => {
+				opener = btn || null;
+				if ( ! soloBox.open ) {
+					soloBox.showModal();
 				}
-			}, 50 );
-		} ) );
+				const first = soloBox.querySelector( 'input[name="solo_title"]' );
+				if ( first ) {
+					first.focus();
+				}
+			};
+			document.querySelectorAll( '[data-q-open-solo]' ).forEach( ( btn ) => btn.addEventListener( 'click', () => openSolo( btn ) ) );
+			soloBox.querySelectorAll( '[data-q-close]' ).forEach( ( x ) => x.addEventListener( 'click', () => soloBox.close() ) );
+			soloBox.addEventListener( 'click', ( e ) => {
+				if ( e.target === soloBox ) {
+					soloBox.close(); // A click on the dimmed backdrop closes it.
+				}
+			} );
+			soloBox.addEventListener( 'close', () => {
+				if ( opener && opener.isConnected ) {
+					opener.focus();
+				}
+			} );
+			if ( soloBox.hasAttribute( 'data-q-autopen' ) ) {
+				openSolo( null ); // The form came back with an error: show it again, filled in.
+			}
+		}
 		document.querySelectorAll( '[data-q-solo]' ).forEach( ( form ) => form.addEventListener( 'submit', () => {
 			const b = form.querySelector( '[type=submit]' );
 			window.setTimeout( () => {

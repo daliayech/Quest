@@ -228,7 +228,12 @@ final class Quest_Solo {
 		$tools_raw = sanitize_text_field( wp_unslash( $_POST['solo_tools'] ?? '' ) );
 		$link_raw  = trim( (string) wp_unslash( $_POST['solo_link'] ?? '' ) );
 		$link      = '' === $link_raw ? '' : esc_url_raw( preg_match( '#^https?://#i', $link_raw ) ? $link_raw : 'https://' . $link_raw, array( 'http', 'https' ) );
-		self::keep_old( $user_id, array( 'title' => $title, 'text' => $text, 'specialty' => $specialty, 'tools' => $tools_raw, 'link' => $link_raw ) );
+		$old = array( 'title' => $title, 'text' => $text, 'specialty' => $specialty, 'tools' => $tools_raw, 'link' => $link_raw );
+		// On an error the pop-up opens again, filled in, with the message inside it. Files must be chosen again.
+		$fail = function ( string $message ) use ( $user_id, $old, $back ): string {
+			self::keep_old( $user_id, $old + array( 'error' => $message ) );
+			return $back;
+		};
 
 		$tools = array();
 		foreach ( explode( ',', $tools_raw ) as $tool ) {
@@ -257,8 +262,7 @@ final class Quest_Solo {
 			$errors[] = sprintf( __( 'Add up to %d images.', 'quest-core' ), self::MAX_IMAGES );
 		}
 		if ( $errors ) {
-			Quest_Profiles::notice( 'error', implode( ' ', $errors ) );
-			return $back;
+			return $fail( implode( ' ', $errors ) );
 		}
 
 		// Upload: one video, or up to 6 images.
@@ -280,8 +284,7 @@ final class Quest_Solo {
 				foreach ( $uploaded as $att ) {
 					wp_delete_attachment( $att, true ); // Nothing half-posted.
 				}
-				Quest_Profiles::notice( 'error', $res->get_error_message() );
-				return $back;
+				return $fail( $res->get_error_message() );
 			}
 			$video      = $video || $is_vid;
 			$uploaded[] = (int) $res;
@@ -299,8 +302,7 @@ final class Quest_Solo {
 			foreach ( $uploaded as $att ) {
 				wp_delete_attachment( $att, true );
 			}
-			Quest_Profiles::notice( 'error', __( 'Your Solo quest could not be saved. Please try again.', 'quest-core' ) );
-			return $back;
+			return $fail( __( 'Your Solo quest could not be saved. Please try again.', 'quest-core' ) );
 		}
 		update_post_meta( $post_id, '_quest_kind', 'solo' );
 		update_post_meta( $post_id, '_q_title', $title );
