@@ -483,7 +483,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		const b = document.createElement( 'b' );
 		b.textContent = m.name;
 		const sub = document.createElement( 'span' );
-		sub.textContent = [ m.type, m.level ? 'LV ' + m.level : '', m.line ].filter( Boolean ).join( ' · ' );
+		sub.textContent = [ m.verified ? m.type + ' ✓' : m.type, m.level ? 'LV ' + m.level : '', m.line ].filter( Boolean ).join( ' · ' );
 		txt.append( b, sub );
 		a.append( pic, txt );
 		li.append( a );

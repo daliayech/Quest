@@ -1295,7 +1295,6 @@ html[data-theme="dark"] { --q-amber: #ff9a3c; --q-amber-ink: #d2ff5c; }
 /* --- Overview window ----------------------------------------------- */
 .q-ov { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .q-ov__side { display: grid; gap: 16px; align-content: start; }
-.q-profile--company .q-ov__side { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
 .q-ov__review { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; }
 .q-ov__quote { flex: 1 1 420px; min-inline-size: 0; }
 .q-ov__label { margin: 0; font-size: .9rem; font-weight: 600; color: var(--q-muted); }
@@ -1880,3 +1879,31 @@ html[data-theme="dark"] .q-search__foot a { color: var(--q-amber); }
 .q-previewbar { position: sticky; inset-block-start: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; padding: 10px 20px; background: var(--q-amber); color: var(--q-on-amber); }
 .q-previewbar .q-btn { color: #fff; }
 .q-previewing .q-dock { inset-block-start: 56px; }
+
+/* ------------------------------------------------------------------ */
+/* Company profiles (0.18.0)                                           */
+/* ------------------------------------------------------------------ */
+/* Verified company tick: brand blue badge, white check; lime in dark mode. */
+.q-ctick { display: inline-flex; vertical-align: middle; margin-inline-start: .35em; color: var(--q-blue); line-height: 0; }
+.q-ctick svg { display: block; }
+.q-ctick__mark { fill: #fff; }
+html[data-theme="dark"] .q-ctick { color: var(--q-amber); }
+html[data-theme="dark"] .q-ctick__mark { fill: #0b0a14; }
+.q-profile__name .q-ctick { position: relative; inset-block-start: -.08em; }
+.q-mcard__name .q-ctick { margin-inline-start: .3em; }
+
+.q-ov__wide { grid-column: 1 / -1; }
+.q-ov--company .q-ov__head { margin-block-end: 6px; }
+.q-openq { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.q-openq__item { display: grid; gap: 2px; padding-block-end: 10px; border-block-end: 1px solid var(--q-line); }
+.q-openq__item:last-child { border-block-end: 0; padding-block-end: 0; }
+.q-openq__title { font-family: var(--q-display); font-weight: 700; font-size: 1.05rem; color: inherit; text-decoration: none; }
+.q-openq__title:hover { color: var(--q-blue); }
+html[data-theme="dark"] .q-openq__title:hover { color: var(--q-amber); }
+
+.q-hire { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.q-hire__item { padding: 12px 14px; border: 1px solid var(--q-line); }
+.q-hire__item dt { color: var(--q-muted); font-size: .9rem; }
+.q-hire__item dd { margin: 4px 0 0; font-family: var(--q-mono); font-size: 1.6rem; font-weight: 700; }
+@media (max-width: 700px) { .q-hire { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.q-field__label .q-counter { margin-inline-start: .5em; }

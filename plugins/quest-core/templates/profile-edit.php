@@ -20,8 +20,12 @@ $tabs = array( 'basics' => __( 'Basics', 'quest-core' ) );
 if ( 'creator' === $role ) {
 	$tabs['about'] = __( 'About', 'quest-core' );
 }
+if ( 'company' === $role ) {
+	$tabs['company'] = __( 'Company', 'quest-core' ); // Details, "We hire for" and verification.
+}
 if ( 'explorer' !== $role ) {
-	$tabs['resume'] = __( 'Resume', 'quest-core' ); // Resume PDF (creators) + portfolio.
+	// Resume PDF (creators) + portfolio. Companies only have the portfolio part.
+	$tabs['resume'] = 'company' === $role ? __( 'Portfolio', 'quest-core' ) : __( 'Resume', 'quest-core' );
 }
 $tabs['audience'] = __( 'Audience', 'quest-core' );
 $tabs['look'] = __( 'Look', 'quest-core' );
@@ -168,6 +172,10 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 			<button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save about', 'quest-core' ); ?></button>
 		</form>
 	</section>
+	<?php endif; ?>
+
+	<?php if ( isset( $tabs['company'] ) ) : ?>
+	<?php include QUEST_CORE_DIR . 'templates/partials/company-edit.php'; ?>
 	<?php endif; ?>
 
 	<?php if ( isset( $tabs['resume'] ) ) : ?>

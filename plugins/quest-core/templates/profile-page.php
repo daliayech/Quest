@@ -53,7 +53,7 @@ if ( $audience || $is_owner ) { // Visitors only see a verified kit; the owner a
 	$windows['audience'] = __( 'Audience', 'quest-core' );
 }
 if ( 'explorer' !== $role ) {
-	$windows['resume'] = __( 'Resume', 'quest-core' ); // Resume PDF (creators) + portfolio.
+	$windows['resume'] = 'company' === $role ? __( 'Portfolio', 'quest-core' ) : __( 'Resume', 'quest-core' ); // Resume PDF (creators) + portfolio.
 }
 if ( 'creator' === $role ) {
 	$windows['schedule'] = __( 'Schedule', 'quest-core' );
@@ -103,10 +103,15 @@ get_header();
 			</div>
 
 			<div class="q-profile__names">
-				<h1 class="q-profile__name"><?php echo esc_html( $member->display_name ); ?></h1>
+				<h1 class="q-profile__name"><?php echo esc_html( $member->display_name ); ?><?php echo 'company' === $role ? Quest_Companies::tick( $member_id, 26 ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput ?></h1>
 				<?php
-				// Under the name: the occupation, or the first specialty if no occupation is set.
-				$job = $skills['occupation'] ? $skills['occupation']->name : ( $skills['specialties'] ? $skills['specialties'][0]->name : '' );
+				// Under the name: the occupation, or the first specialty if no occupation is set. Companies: industry and city.
+				if ( 'company' === $role ) {
+					$company = Quest_Companies::details( $member_id );
+					$job     = implode( ' · ', array_filter( array( $company['industry'], $company['city'] ) ) );
+				} else {
+					$job = $skills['occupation'] ? $skills['occupation']->name : ( $skills['specialties'] ? $skills['specialties'][0]->name : '' );
+				}
 				?>
 				<?php if ( $job ) : ?>
 					<p class="q-profile__headline q-profile__occupation"><?php echo esc_html( $job ); ?></p>
@@ -211,7 +216,7 @@ get_header();
 	<section id="overview" class="q-window q-tabpanel" role="tabpanel">
 		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Overview', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body">
-			<?php include QUEST_CORE_DIR . 'templates/partials/overview.php'; ?>
+			<?php include QUEST_CORE_DIR . 'templates/partials/' . ( 'company' === $role ? 'overview-company.php' : 'overview.php' ); ?>
 		</div>
 	</section>
 
@@ -244,6 +249,8 @@ get_header();
 						?>
 						<?php if ( $industry ) : ?><dt><?php esc_html_e( 'Industry', 'quest-core' ); ?></dt><dd><?php echo esc_html( $industry ); ?></dd><?php endif; ?>
 						<?php if ( $size ) : ?><dt><?php esc_html_e( 'Team size', 'quest-core' ); ?></dt><dd><?php echo esc_html( $size ); ?></dd><?php endif; ?>
+						<?php $founded = Quest_Companies::details( $member_id )['founded']; ?>
+						<?php if ( $founded ) : ?><dt><?php esc_html_e( 'Founded', 'quest-core' ); ?></dt><dd class="q-num"><?php echo esc_html( (string) $founded ); ?></dd><?php endif; ?>
 						<?php if ( $website ) : ?><dt><?php esc_html_e( 'Website', 'quest-core' ); ?></dt><dd><a href="<?php echo esc_url( $website ); ?>" rel="nofollow noopener" target="_blank"><?php echo esc_html( wp_parse_url( $website, PHP_URL_HOST ) ?: preg_replace( '#^[a-z]+://#i', '', $website ) ); ?></a></dd><?php endif; ?>
 					<?php endif; ?>
 				</dl>
@@ -264,6 +271,16 @@ get_header();
 						<?php foreach ( $skills['specialties'] as $term ) : ?>
 							<span class="q-tag"><?php echo esc_html( $term->name ); ?></span>
 						<?php endforeach; ?>
+					</div>
+				</section>
+			<?php endif; ?>
+
+			<?php $hires = 'company' === $role ? Quest_Companies::hires( $member_id ) : array(); ?>
+			<?php if ( $hires ) : ?>
+				<section class="q-panel">
+					<h3 class="q-panel__title"><?php esc_html_e( 'We hire for', 'quest-core' ); ?></h3>
+					<div class="q-tags">
+						<?php foreach ( $hires as $term ) : ?><span class="q-tag"><?php echo esc_html( $term->name ); ?></span><?php endforeach; ?>
 					</div>
 				</section>
 			<?php endif; ?>
@@ -346,7 +363,7 @@ get_header();
 	<!-- CV window -->
 	<section id="resume" class="q-window q-tabpanel" role="tabpanel">
 		<header class="q-window__bar">
-			<h2 data-q-split><?php esc_html_e( 'Resume', 'quest-core' ); ?></h2>
+			<h2 data-q-split><?php echo esc_html( $windows['resume'] ); ?></h2>
 			<?php if ( $cv_pdf ) : ?>
 				<div class="q-window__tools">
 					<a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( Quest_Profiles::cv_url( $member_id ) ); ?>"><?php esc_html_e( 'Full page', 'quest-core' ); ?></a>

@@ -89,6 +89,7 @@ final class Quest_Members {
 			'level'  => 'explorer' === $role ? 0 : Quest_Profiles::level( $id ),
 			'rank'   => 'plain' === $border ? '' : Quest_Profiles::border_label( $border ),
 			'border' => $border,
+			'verified' => 'company' === $role && Quest_Companies::is_verified( $id ),
 		);
 	}
 
