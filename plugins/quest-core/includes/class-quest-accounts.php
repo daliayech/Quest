@@ -396,7 +396,7 @@ final class Quest_Accounts {
 		/** Fires when a member finishes or updates onboarding. */
 		do_action( 'quest_onboarding_saved', $user_id, $role );
 
-		wp_safe_redirect( add_query_arg( 'saved', '1', home_url( '/' ) ) );
+		wp_safe_redirect( add_query_arg( 'saved', '1', Quest_Profiles::profile_url( $user_id ) ) );
 		exit;
 	}
 
