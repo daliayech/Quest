@@ -66,8 +66,15 @@ final class Quest_Quests {
 	 * A sent file shown as it is: images as pictures, videos and audio play in place,
 	 * PDFs open in the page reader, anything else as a card with its type and a download button.
 	 * $extra is trusted HTML added to the caption (e.g. a Remove button).
+	 * Without $download (visitors who didn't work on the quest) there are no Open or Download
+	 * buttons, players hide their download option and files that can't be shown stay a card.
 	 */
-	public static function file_preview( int $id, string $meta = '', string $extra = '' ): string {
+	/** Only the company, the team and the Quest staff can download a quest's files. */
+	public static function can_download( int $id, int $user_id ): bool {
+		return $user_id && ( self::is_participant( $id, $user_id ) || user_can( $user_id, 'manage_options' ) );
+	}
+
+	public static function file_preview( int $id, string $meta = '', string $extra = '', bool $download = true ): string {
 		$url = (string) wp_get_attachment_url( $id );
 		if ( ! $url ) {
 			return '';
@@ -80,23 +87,28 @@ final class Quest_Quests {
 		}
 		$ext  = strtoupper( (string) pathinfo( $name, PATHINFO_EXTENSION ) );
 		$size = file_exists( $path ) ? size_format( (int) filesize( $path ) ) : '';
-		$open = 'application/pdf' === $mime ? '<a class="q-btn q-btn--ghost q-btn--small" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open', 'quest-core' ) . '</a>' : '';
+		$open = $download && 'application/pdf' === $mime ? '<a class="q-btn q-btn--ghost q-btn--small" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open', 'quest-core' ) . '</a>' : '';
 		$cap  = '<figcaption class="q-file__cap"><span class="q-file__name">' . esc_html( $name ) . '</span><span class="q-muted q-small">' . esc_html( implode( ' · ', array_filter( array( $meta, $size ) ) ) ) . '</span>'
-			. $open . '<a class="q-btn q-btn--ghost q-btn--small" href="' . esc_url( $url ) . '" download>' . esc_html__( 'Download', 'quest-core' ) . '</a>' . $extra . '</figcaption>';
+			. $open . ( $download ? '<a class="q-btn q-btn--ghost q-btn--small" href="' . esc_url( $url ) . '" download>' . esc_html__( 'Download', 'quest-core' ) . '</a>' : '' ) . $extra . '</figcaption>';
+		$guard = $download ? '' : ' oncontextmenu="return false" draggable="false"';
 
 		if ( in_array( $mime, array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif', 'image/bmp' ), true ) ) {
 			$src = (string) ( wp_get_attachment_image_url( $id, 'large' ) ?: $url );
-			return '<figure class="q-file q-file--image"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener"><img src="' . esc_url( $src ) . '" alt="' . esc_attr( $name ) . '" loading="lazy"></a>' . $cap . '</figure>';
+			$img = '<img src="' . esc_url( $src ) . '" alt="' . esc_attr( $name ) . '" loading="lazy"' . $guard . '>';
+			return '<figure class="q-file q-file--image">' . ( $download ? '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . $img . '</a>' : $img ) . $cap . '</figure>';
 		}
 		if ( in_array( $mime, array( 'video/mp4', 'video/webm', 'video/ogg', 'video/quicktime' ), true ) ) {
-			return '<figure class="q-file q-file--video"><video src="' . esc_url( $url ) . '" controls playsinline preload="metadata"></video>' . $cap . '</figure>';
+			return '<figure class="q-file q-file--video"><video src="' . esc_url( $url ) . '" controls playsinline preload="metadata"' . ( $download ? '' : ' controlslist="nodownload" disablepictureinpicture' ) . $guard . '></video>' . $cap . '</figure>';
 		}
 		if ( str_starts_with( $mime, 'audio/' ) ) {
-			return '<figure class="q-file q-file--audio"><audio src="' . esc_url( $url ) . '" controls preload="metadata"></audio>' . $cap . '</figure>';
+			return '<figure class="q-file q-file--audio"><audio src="' . esc_url( $url ) . '" controls preload="metadata"' . ( $download ? '' : ' controlslist="nodownload"' ) . $guard . '></audio>' . $cap . '</figure>';
 		}
 		if ( 'application/pdf' === $mime ) {
-			return '<figure class="q-file q-file--pdf"><div class="q-pdf q-pdf--preview q-file__pdf" data-pdf="' . esc_url( $url ) . '" data-pdf-pages="3" data-pdf-error="' . esc_attr__( 'This PDF could not be shown here. Use Download instead.', 'quest-core' ) . '"><p class="q-muted q-pdf__status">' . esc_html__( 'Loading PDF…', 'quest-core' ) . '</p></div>'
+			return '<figure class="q-file q-file--pdf"' . $guard . '><div class="q-pdf q-pdf--preview q-file__pdf" data-pdf="' . esc_url( $url ) . '" data-pdf-pages="3" data-pdf-error="' . esc_attr( $download ? __( 'This PDF could not be shown here. Use Download instead.', 'quest-core' ) : __( 'This PDF could not be shown here.', 'quest-core' ) ) . '"><p class="q-muted q-pdf__status">' . esc_html__( 'Loading PDF…', 'quest-core' ) . '</p></div>'
 				. $cap . '</figure>';
+		}
+		if ( ! $download ) {
+			$cap = str_replace( '</figcaption>', '<span class="q-muted q-small q-file__lock">' . esc_html__( 'Only the team and the company can download this file.', 'quest-core' ) . '</span></figcaption>', $cap );
 		}
 		return '<figure class="q-file q-file--other"><span class="q-file__icon" aria-hidden="true">' . esc_html( $ext ? mb_substr( $ext, 0, 5 ) : 'FILE' ) . '</span>' . $cap . '</figure>';
 	}

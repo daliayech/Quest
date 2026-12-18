@@ -224,7 +224,7 @@ get_header();
 										if ( $active && ! $o['done'] && (int) $f['by'] === $uid ) {
 											$remove = '<form method="post" data-confirm="' . esc_attr__( 'Remove this file?', 'quest-core' ) . '">' . $nonce( 'coop_objective' ) . '<input type="hidden" name="index" value="' . (int) $i . '"><input type="hidden" name="file" value="' . $fid . '"><button class="q-linkbtn q-small" type="submit" name="do" value="unsend">' . esc_html__( 'Remove', 'quest-core' ) . '</button></form>';
 										}
-										echo Quest_Quests::file_preview( $fid, Quest_Quests::name( (int) $f['by'] ), $remove ); // phpcs:ignore WordPress.Security.EscapeOutput
+										echo Quest_Quests::file_preview( $fid, Quest_Quests::name( (int) $f['by'] ), $remove, Quest_Quests::can_download( $qid, $uid ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 									endforeach; ?>
 								</div>
 							<?php endif; ?>
