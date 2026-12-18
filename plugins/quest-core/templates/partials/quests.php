@@ -49,8 +49,8 @@ $solos    = 'creator' === $role ? Quest_Solo::for_creator( $member_id ) : array(
 				$objs = Quest_Quests::objectives( $p->ID );
 				$dn   = count( array_filter( $objs, fn( $o ) => $o['done'] ) );
 				?>
-				<li>
-					<a class="q-panel q-coopl__item" href="<?php echo esc_url( Quest_Quests::url( $p->ID ) ); ?>">
+				<li class="q-panel q-coopl__card">
+					<a class="q-coopl__item" href="<?php echo esc_url( Quest_Quests::url( $p->ID ) ); ?>">
 						<span class="q-qstate q-qstate--<?php echo esc_attr( $st ); ?>"><?php echo esc_html( $mine && 'invited' === $mine['status'] && 'recruiting' === $st ? __( 'Invited', 'quest-core' ) : $q_states[ $st ] ); ?></span>
 						<b class="q-coopl__title"><?php echo esc_html( get_the_title( $p ) ); ?></b>
 						<span class="q-muted q-small">

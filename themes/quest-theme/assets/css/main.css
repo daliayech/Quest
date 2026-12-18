@@ -2255,3 +2255,8 @@ html[data-theme="dark"] .q-rv__scores i { background: linear-gradient(90deg, var
 html[data-theme="dark"] .q-qwork > summary { color: var(--q-amber); }
 .q-qwork[open] > summary { border-block-end: 1px solid var(--q-line); margin-block-end: 12px; }
 .q-qwork .q-qobj { padding-block-end: 14px; }
+
+/* 0.25.1: a Co-op quest row and its work box are one card, so the cut corner sits at the real bottom */
+.q-coopl__card { padding: 0; }
+.q-coopl__card > .q-coopl__item:hover, .q-coopl__card > .q-coopl__item:focus-visible { background: color-mix(in srgb, var(--q-accent) 6%, transparent); }
+.q-coopl__card > .q-qwork { margin: 0 16px; padding: 0; border: 0; border-block-start: 1px solid var(--q-line); background: transparent; }
