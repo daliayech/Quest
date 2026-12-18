@@ -1622,3 +1622,5 @@ html:not([data-theme="dark"]) .q-record__item--overall .q-num { color: #000; }
 /* 0.13.4: black 1px frame on the lime "This week" days, diagonal included (user asked) */
 .q-week__day--available b { position: relative; isolation: isolate; background: #000; }
 .q-week__day--available b::before { content: ""; position: absolute; inset: 1px; z-index: -1; background: var(--q-amber); clip-path: polygon(4.6px 0, 100% 0, 100% calc(100% - 4.6px), calc(100% - 4.6px) 100%, 0 100%, 0 4.6px); }
+html[data-theme="dark"] .q-week__day--available b { background: var(--q-amber); }
+html[data-theme="dark"] .q-week__day--available b::before { content: none; }
