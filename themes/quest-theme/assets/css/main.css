@@ -1404,8 +1404,6 @@ html[data-theme="dark"] { --q-amber: #ff9a3c; --q-amber-ink: #ffae5c; }
    A blurred see-through tab dock above them made the browser redraw all of that on
    every scroll frame, which flickered and blanked parts of the tab on some PCs. */
 .q-dock { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--q-bg); }
-/* Badge ladders off screen are skipped until you scroll near them. */
-.q-bladder { content-visibility: auto; contain-intrinsic-size: auto 220px; }
 /* The tab beam-in animates only position and opacity: no full-window colour filter. */
 @keyframes q-holo { 0% { transform: scaleY(.02); opacity: 0; } 45% { transform: none; opacity: .8; } 55% { opacity: .4; } 66% { opacity: .95; } 75% { opacity: .65; } 100% { transform: none; opacity: 1; } }
 
@@ -1526,3 +1524,13 @@ html[data-theme="dark"] { --q-amber: #ff9a3c; --q-amber-ink: #ffae5c; }
 /* Cut corners need a border on the diagonal too, so these small shapes stay square or borderless. */
 .q-mq details, .q-fchip, .q-dl__date { clip-path: none; }
 .q-steps__item i, .q-week__day b { border: 0; }
+/* Stats tab, round 2: no per-badge CSS filters (locked badges are drawn grey by the plugin),
+   and the tall boxes in Stats keep a still background on hover. Their hover state flipped
+   on and off under a resting pointer while scrolling and forced a full redraw each time. */
+.q-bstep:not(.is-earned) .q-bart { filter: none; }
+.q-bstep:not(.is-earned) .q-bart { opacity: .8; }
+.q-panel, .q-stat { transition: background-color .2s; }
+#stats .q-panel--wide:hover, #stats .q-panel--wide:focus-within {
+	background: var(--q-corners), linear-gradient(var(--q-bg), var(--q-bg)) padding-box, linear-gradient(var(--q-line), var(--q-line)) border-box;
+	--q-edge-a: var(--q-line); --q-edge-b: var(--q-line);
+}

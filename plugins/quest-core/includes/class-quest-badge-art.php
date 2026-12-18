@@ -120,8 +120,17 @@ final class Quest_Badge_Art {
 			$glyph = '<use href="#qi-' . $icon . '" x="' . $x . '" y="' . $y . '" width="' . $w . '" height="' . $w . '" fill="' . $fill . '" filter="url(#' . $id . '-s)"/>';
 		}
 		$shadow = '<filter id="' . $id . '-s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.2" stdDeviation="1" flood-color="#000" flood-opacity=".55"/></filter>';
+		$locked = ! empty( $b['locked'] );
+		if ( $locked ) {
+			// Not earned yet: drawn in dim greys here instead of a CSS filter, and without the glyph
+			// shadow. Hundreds of CSS/SVG filters on the Stats tab made scrolling flicker.
+			$glyph  = str_replace( ' filter="url(#' . $id . '-s)"', '', $glyph );
+			$shadow = '';
+			$body   = self::grey( $body );
+			$glyph  = self::grey( $glyph );
+		}
 
-		return sprintf(
+		$out = sprintf(
 			'<svg class="q-bart q-bart--%1$s" width="%2$d" height="%2$d" viewBox="0 0 100 100" role="img" aria-label="%3$s" xmlns="http://www.w3.org/2000/svg"><defs>%4$s</defs>%5$s%6$s</svg>',
 			esc_attr( $style ),
 			$size,
@@ -129,6 +138,27 @@ final class Quest_Badge_Art {
 			$shadow,
 			$body,
 			$glyph
+		);
+		return $locked ? str_replace( 'class="q-bart ', 'class="q-bart q-bart--locked ', $out ) : $out;
+	}
+
+	/** Turn every colour in an SVG fragment into a darkened grey (the "not earned" look). */
+	private static function grey( string $svg ): string {
+		$dim = fn( float $l ): int => (int) round( 20 + $l * 0.5 ); // 0-100 lightness → 20-70.
+		$svg = preg_replace_callback(
+			'/hsl\((\d+) (\d+)% (\d+)%\)/',
+			fn( $m ) => sprintf( 'hsl(0 0%% %d%%)', $dim( (float) $m[3] ) ),
+			$svg
+		);
+		return preg_replace_callback(
+			'/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/',
+			function ( $m ) use ( $dim ) {
+				$hex = 3 === strlen( $m[1] ) ? preg_replace( '/(.)/', '$1$1', $m[1] ) : $m[1];
+				[ $r, $g, $b ] = array_map( 'hexdec', str_split( $hex, 2 ) );
+				$l = ( 0.2126 * $r + 0.7152 * $g + 0.0722 * $b ) / 2.55;
+				return sprintf( 'hsl(0 0%% %d%%)', $dim( $l ) );
+			},
+			$svg
 		);
 	}
 

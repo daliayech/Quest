@@ -448,7 +448,7 @@ final class Quest_Badges {
 		}
 		/* translators: %s: what the member did to earn the badge */
 		$how = sprintf( $earned ? __( 'Earned by: %s', 'quest-core' ) : __( 'To earn: %s', 'quest-core' ), $b['req'] );
-		return self::tip( Quest_Badge_Art::svg( $b, $size ), $b['name'], $how, $b['rarity'] );
+		return self::tip( Quest_Badge_Art::svg( false === $earned ? $b + array( 'locked' => true ) : $b, $size ), $b['name'], $how, $b['rarity'] );
 	}
 
 	public static function warning_art( array $w, int $size = 64 ): string {
