@@ -37,6 +37,14 @@
 		'fallback_cb'    => false,
 	) );
 	?>
+	<?php if ( class_exists( 'Quest_Members' ) ) : ?>
+		<form class="q-search" method="get" action="<?php echo esc_url( Quest_Members::url() ); ?>" role="search" data-q-search data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-all="<?php esc_attr_e( 'See all results', 'quest-theme' ); ?>" data-none="<?php esc_attr_e( 'No members found', 'quest-theme' ); ?>">
+			<label class="screen-reader-text" for="q-search-input"><?php esc_html_e( 'Search members', 'quest-theme' ); ?></label>
+			<svg class="q-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+			<input id="q-search-input" type="search" name="q" autocomplete="off" placeholder="<?php esc_attr_e( 'Search members…', 'quest-theme' ); ?>" role="combobox" aria-expanded="false" aria-controls="q-search-list" aria-autocomplete="list">
+			<ul class="q-search__list" id="q-search-list" role="listbox" hidden></ul>
+		</form>
+	<?php endif; ?>
 	<div class="q-account">
 		<button type="button" class="q-ibtn" data-sound-toggle aria-pressed="true" aria-label="<?php esc_attr_e( 'Sounds on or off', 'quest-theme' ); ?>">
 			<svg class="q-ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>

@@ -139,6 +139,7 @@ get_header();
 				<?php endif; ?>
 				<?php if ( $is_owner ) : ?>
 					<a class="q-btn q-btn--ghost q-btn--lime" href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>"><?php esc_html_e( 'Edit profile', 'quest-core' ); ?></a>
+					<a class="q-btn q-btn--ghost q-btn--viewas" href="<?php echo esc_url( Quest_Members::visitor_url( $member_id ) ); ?>" title="<?php esc_attr_e( 'See your profile as people who are not logged in see it', 'quest-core' ); ?>"><?php esc_html_e( 'View as visitor', 'quest-core' ); ?></a>
 				<?php endif; ?>
 			</div>
 		</div>
