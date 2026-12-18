@@ -484,25 +484,53 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		b.textContent = m.name;
 		const sub = document.createElement( 'span' );
 		sub.textContent = [ m.verified ? m.type + ' ✓' : m.type, m.level ? 'LV ' + m.level : '', m.line ].filter( Boolean ).join( ' · ' );
+		if ( m.quest ) {
+			li.classList.add( 'is-quest' );
+		}
 		txt.append( b, sub );
 		a.append( pic, txt );
 		li.append( a );
 		return li;
 	};
+	const label = ( text ) => {
+		const li = document.createElement( 'li' );
+		li.className = 'q-search__group';
+		li.setAttribute( 'role', 'presentation' );
+		li.textContent = text;
+		return li;
+	};
+	const more = ( href, text ) => {
+		const li = document.createElement( 'li' );
+		li.className = 'q-search__foot';
+		const a = document.createElement( 'a' );
+		a.href = href;
+		a.textContent = text;
+		li.append( a );
+		return li;
+	};
 	const show = ( data ) => {
 		list.textContent = '';
-		( data.items || [] ).forEach( ( m, n ) => list.append( row( m, n ) ) );
-		const foot = document.createElement( 'li' );
-		foot.className = 'q-search__foot';
-		if ( data.items && data.items.length ) {
-			const a = document.createElement( 'a' );
-			a.href = data.more;
-			a.textContent = form.dataset.all + ( data.total ? ' (' + data.total + ')' : '' );
-			foot.append( a );
-		} else {
-			foot.textContent = form.dataset.none;
+		const people = data.items || [];
+		const quests = data.quests || [];
+		let n = 0;
+		if ( quests.length ) {
+			list.append( label( form.dataset.questsLabel || 'Quests' ) );
+			quests.forEach( ( q ) => list.append( row( q, n++ ) ) );
+			list.append( more( data.quest_more, ( form.dataset.allQuests || 'See all quests' ) + ' (' + data.quest_total + ')' ) );
 		}
-		list.append( foot );
+		if ( people.length ) {
+			if ( quests.length ) {
+				list.append( label( form.dataset.membersLabel || 'Members' ) );
+			}
+			people.forEach( ( m ) => list.append( row( m, n++ ) ) );
+			list.append( more( data.more, form.dataset.all + ( data.total ? ' (' + data.total + ')' : '' ) ) );
+		}
+		if ( ! people.length && ! quests.length ) {
+			const foot = document.createElement( 'li' );
+			foot.className = 'q-search__foot';
+			foot.textContent = form.dataset.none;
+			list.append( foot );
+		}
 		list.hidden = false;
 		input.setAttribute( 'aria-expanded', 'true' );
 		active = -1;
@@ -584,4 +612,235 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	};
 	box.addEventListener( 'input', update );
 	update();
+}() );
+
+/* 0.20.0: Co-op objectives as a list you build one by one (quest sheet). */
+( function () {
+	document.querySelectorAll( '[data-q-objlist]' ).forEach( ( box ) => {
+		const list  = box.querySelector( '[data-q-objitems]' );
+		const input = box.querySelector( '[data-q-objnew]' );
+		const add   = box.querySelector( '[data-q-objadd]' );
+		const empty = box.querySelector( '[data-q-objempty]' );
+		const max   = parseInt( box.dataset.max, 10 ) || 12;
+		const btn   = ( cls, attr, label, text ) => {
+			const b = document.createElement( 'button' );
+			b.type = 'button';
+			b.className = cls;
+			b.setAttribute( attr, '' );
+			b.setAttribute( 'aria-label', label );
+			b.textContent = text;
+			return b;
+		};
+		const refresh = () => {
+			const items = list.querySelectorAll( '.q-objlist__item' );
+			items.forEach( ( li, i ) => { li.querySelector( '.q-objlist__n' ).textContent = String( i + 1 ).padStart( 2, '0' ); } );
+			empty.hidden = items.length > 0;
+			const full = items.length >= max;
+			input.disabled = full;
+			add.disabled = full;
+		};
+		const push = () => {
+			const text = input.value.trim();
+			if ( ! text || list.children.length >= max ) {
+				input.focus();
+				return;
+			}
+			const li = document.createElement( 'li' );
+			li.className = 'q-objlist__item';
+			const n = document.createElement( 'span' );
+			n.className = 'q-objlist__n';
+			n.setAttribute( 'aria-hidden', 'true' );
+			const field = document.createElement( 'input' );
+			field.type = 'text';
+			field.name = 'objectives[]';
+			field.maxLength = 160;
+			field.value = text;
+			field.setAttribute( 'aria-label', box.dataset.item || 'Objective' );
+			li.append( n, field,
+				btn( 'q-objlist__btn', 'data-q-objup', box.dataset.up || 'Move up', '↑' ),
+				btn( 'q-objlist__btn', 'data-q-objdown', box.dataset.down || 'Move down', '↓' ),
+				btn( 'q-objlist__btn q-objlist__btn--del', 'data-q-objdel', box.dataset.remove || 'Remove', '×' ) );
+			list.appendChild( li );
+			input.value = '';
+			refresh();
+			if ( ! input.disabled ) {
+				input.focus();
+			}
+		};
+		add.addEventListener( 'click', push );
+		input.addEventListener( 'keydown', ( e ) => {
+			if ( 'Enter' === e.key ) {
+				e.preventDefault();
+				push();
+			}
+		} );
+		list.addEventListener( 'keydown', ( e ) => {
+			if ( 'Enter' === e.key && e.target.matches( 'input' ) ) {
+				e.preventDefault(); // Don't submit the whole sheet from a row.
+			}
+		} );
+		list.addEventListener( 'click', ( e ) => {
+			const b  = e.target.closest( 'button' );
+			const li = b && b.closest( '.q-objlist__item' );
+			if ( ! li ) {
+				return;
+			}
+			if ( b.hasAttribute( 'data-q-objdel' ) ) {
+				const next = li.nextElementSibling || li.previousElementSibling;
+				li.remove();
+				( next ? next.querySelector( 'input' ) : input ).focus();
+			} else if ( b.hasAttribute( 'data-q-objup' ) && li.previousElementSibling ) {
+				list.insertBefore( li, li.previousElementSibling );
+				b.focus();
+			} else if ( b.hasAttribute( 'data-q-objdown' ) && li.nextElementSibling ) {
+				list.insertBefore( li.nextElementSibling, li );
+				b.focus();
+			}
+			refresh();
+		} );
+		refresh();
+	} );
+}() );
+
+/* 0.20.0: generic pop-ups ([data-q-open="id"]) and the Co-op creator finder. */
+( function () {
+	document.querySelectorAll( '[data-q-open]' ).forEach( ( b ) => {
+		const box = document.getElementById( b.dataset.qOpen );
+		if ( box && 'function' === typeof box.showModal ) {
+			b.addEventListener( 'click', () => {
+				box.showModal();
+				const first = box.querySelector( 'input:not([type=hidden]), select, textarea' );
+				if ( first ) {
+					first.focus();
+				}
+			} );
+		}
+	} );
+	document.querySelectorAll( 'dialog.q-finder, dialog.q-addrole' ).forEach( ( box ) => {
+		box.querySelectorAll( '[data-q-close]' ).forEach( ( x ) => x.addEventListener( 'click', () => box.close() ) );
+		box.addEventListener( 'click', ( e ) => { if ( e.target === box ) { box.close(); } } );
+	} );
+
+	const box = document.getElementById( 'q-finder' );
+	if ( ! box || 'function' !== typeof box.showModal ) {
+		return;
+	}
+	const d      = box.dataset;
+	const form   = box.querySelector( '[data-q-finder-form]' );
+	const list   = box.querySelector( '[data-q-finder-list]' );
+	const status = box.querySelector( '[data-q-finder-status]' );
+	const roleEl = box.querySelector( '[data-q-finder-role]' );
+	const invite = box.querySelector( '[data-q-finder-invite]' );
+	let timer = 0;
+	let seq   = 0;
+
+	const el = ( tag, cls, text ) => {
+		const n = document.createElement( tag );
+		if ( cls ) {
+			n.className = cls;
+		}
+		if ( null != text ) {
+			n.textContent = text;
+		}
+		return n;
+	};
+	const card = ( c ) => {
+		const li  = el( 'li', 'q-finder__card' );
+		const pic = el( 'span', 'q-search__pic q-finder__pic' );
+		if ( c.avatar ) {
+			const img = el( 'img' );
+			img.src = c.avatar;
+			img.alt = '';
+			img.loading = 'lazy';
+			pic.appendChild( img );
+		} else {
+			pic.textContent = c.initial;
+		}
+		const body = el( 'div', 'q-finder__body' );
+		const top  = el( 'p', 'q-finder__name' );
+		const a    = el( 'a', '', c.name );
+		a.href = c.url;
+		a.target = '_blank';
+		a.rel = 'noopener';
+		top.append( a, el( 'span', 'q-finder__lv', 'LV ' + c.level ) );
+		if ( c.rank ) {
+			top.appendChild( el( 'span', 'q-rankchip q-rankchip--' + c.border, c.rank ) );
+		}
+		body.appendChild( top );
+		const meta = el( 'p', 'q-finder__meta' );
+		meta.appendChild( el( 'span', 'q-finder__overall', null != c.overall ? c.overall + '/100' : '—/100' ) );
+		c.stats.forEach( ( s ) => meta.appendChild( el( 'span', 'q-finder__stat', s.label + ' ' + s.avg ) ) );
+		meta.appendChild( el( 'span', 'q-finder__stat', d.coop + ' ' + c.coop ) );
+		body.appendChild( meta );
+		if ( c.specialties.length ) {
+			body.appendChild( el( 'p', 'q-finder__spec', c.specialties.join( ' · ' ) ) );
+		}
+		if ( null !== c.free ) {
+			body.appendChild( el( 'p', 'q-finder__free q-finder__free--' + ( c.free ? 'yes' : 'no' ), c.free ? d.free : d.busy ) );
+		}
+		const go = el( 'button', 'q-btn ' + ( c.on_quest ? 'q-btn--ghost' : 'q-btn--amber' ), c.on_quest ? d.on : d.invite );
+		go.type = 'button';
+		if ( c.on_quest ) {
+			go.disabled = true;
+		} else {
+			go.addEventListener( 'click', () => {
+				go.disabled = true;
+				invite.querySelector( '[name=creator_id]' ).value = c.id;
+				invite.submit();
+			} );
+		}
+		li.append( pic, body, go );
+		return li;
+	};
+	const run = () => {
+		const mine = ++seq;
+		const p = new URLSearchParams( new FormData( form ) );
+		p.set( 'action', 'quest_creator_finder' );
+		p.set( 'quest', d.quest );
+		p.set( 'nonce', d.nonce );
+		status.textContent = d.loading;
+		box.setAttribute( 'aria-busy', 'true' );
+		fetch( d.ajax + '?' + p.toString(), { credentials: 'same-origin' } )
+			.then( ( r ) => r.json() )
+			.then( ( res ) => {
+				if ( mine !== seq ) {
+					return;
+				}
+				box.removeAttribute( 'aria-busy' );
+				list.textContent = '';
+				if ( ! res || ! res.success ) {
+					status.textContent = ( res && res.data && res.data.message ) || d.none;
+					return;
+				}
+				const items = res.data.items || [];
+				status.textContent = items.length ? d.count.replace( '%d', res.data.total ) : d.none;
+				items.forEach( ( c ) => list.appendChild( card( c ) ) );
+			} )
+			.catch( () => {
+				if ( mine === seq ) {
+					box.removeAttribute( 'aria-busy' );
+					status.textContent = d.none;
+				}
+			} );
+	};
+	const later = () => {
+		clearTimeout( timer );
+		timer = setTimeout( run, 250 );
+	};
+	form.addEventListener( 'input', later );
+	form.addEventListener( 'change', later );
+	form.addEventListener( 'submit', ( e ) => {
+		e.preventDefault();
+		run();
+	} );
+	document.querySelectorAll( '[data-q-finder]' ).forEach( ( b ) => b.addEventListener( 'click', () => {
+		invite.querySelector( '[name=role]' ).value = b.dataset.qFinder;
+		roleEl.textContent = b.dataset.roleTitle ? '· ' + b.dataset.roleTitle : '';
+		const spec = form.querySelector( '[name=specialty]' );
+		spec.value = b.dataset.roleSpec && '0' !== b.dataset.roleSpec ? b.dataset.roleSpec : '';
+		list.textContent = '';
+		box.showModal();
+		form.querySelector( '[name=q]' ).focus();
+		run();
+	} ) );
 }() );

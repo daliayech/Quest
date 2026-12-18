@@ -99,11 +99,15 @@ final class Quest_Members {
 		if ( mb_strlen( $text ) < 2 ) {
 			wp_send_json_success( array( 'items' => array(), 'more' => '' ) );
 		}
-		$found = self::search( $text, '', 1, self::SUGGEST );
+		$found  = self::search( $text, '', 1, self::SUGGEST );
+		$quests = class_exists( 'Quest_Quests' ) ? Quest_Quests::board( array( 'q' => $text ), 1, 4 ) : array( 'posts' => array(), 'total' => 0 );
 		wp_send_json_success( array(
-			'items' => array_map( array( __CLASS__, 'card' ), $found['users'] ),
-			'total' => $found['total'],
-			'more'  => self::url( array( 'q' => $text ) ),
+			'items'       => array_map( array( __CLASS__, 'card' ), $found['users'] ),
+			'total'       => $found['total'],
+			'more'        => self::url( array( 'q' => $text ) ),
+			'quests'      => array_map( fn( $p ) => Quest_Quests::search_card( $p->ID ), $quests['posts'] ),
+			'quest_total' => $quests['total'],
+			'quest_more'  => class_exists( 'Quest_Quests' ) ? Quest_Quests::board_url( array( 'q' => $text ) ) : '',
 		) );
 	}
 

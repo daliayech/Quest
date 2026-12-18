@@ -49,6 +49,7 @@ final class Quest_Quests {
 		add_action( 'template_redirect', array( __CLASS__, 'handle_forms' ), 6 );
 		add_action( 'add_meta_boxes_' . self::POST_TYPE, array( __CLASS__, 'meta_box' ) );
 		add_action( 'admin_post_quest_resolve', array( __CLASS__, 'admin_resolve' ) );
+		add_action( 'wp_ajax_quest_creator_finder', array( __CLASS__, 'ajax_finder' ) );
 	}
 
 	public static function rewrite(): void {
@@ -980,6 +981,22 @@ final class Quest_Quests {
 		return array( 'posts' => $q->posts, 'total' => (int) $q->found_posts, 'pages' => (int) $q->max_num_pages );
 	}
 
+	/** What a quest shows in the header search suggestions. */
+	public static function search_card( int $id ): array {
+		$company = self::company( $id );
+		$size    = self::size( self::budget( $id ) );
+		return array(
+			'id'      => $id,
+			'name'    => get_the_title( $id ),
+			'url'     => self::url( $id ),
+			'avatar'  => Quest_Profiles::image_url( $company, 'quest_avatar', 'thumbnail' ),
+			'initial' => mb_strtoupper( mb_substr( self::name( $company ), 0, 1 ) ),
+			'type'    => __( 'Co-op quest', 'quest-core' ),
+			'line'    => implode( ' · ', array( self::name( $company ), self::sizes()[ $size ]['label'], Quest_Finances::money( self::budget( $id ) ) ) ),
+			'quest'   => true,
+		);
+	}
+
 	/** Company Overview: its recruiting quests. */
 	public static function open_for_company( array $list, int $company_id ): array {
 		$viewer = get_current_user_id();
@@ -1071,9 +1088,19 @@ final class Quest_Quests {
 				break;
 			case 'coop_invite':
 				if ( $company ) {
-					$who    = self::find_creator( sanitize_text_field( wp_unslash( $_POST['creator'] ?? '' ) ) );
+					$cid    = absint( $_POST['creator_id'] ?? 0 );
+					$who    = $cid ? ( 'creator' === Quest_Accounts::role_of( $cid ) ? $cid : new WP_Error( 'quest_invite', __( 'Only creators can be invited.', 'quest-core' ) ) ) : self::find_creator( sanitize_text_field( wp_unslash( $_POST['creator'] ?? '' ) ) );
 					$result = is_wp_error( $who ) ? $who : self::invite( $id, $rid, $who, $uid );
 					$done   = __( 'Invite sent. The creator can accept or decline from the quest page.', 'quest-core' );
+					$anchor = 'team';
+				}
+				break;
+			case 'coop_add_role':
+				if ( $company ) {
+					$spec   = absint( $_POST['specialty'] ?? 0 );
+					$spec   = ( Quest_Specialties::is_type( $spec, 'specialty' ) || Quest_Specialties::is_type( $spec, 'occupation' ) ) ? $spec : 0;
+					$result = self::add_role( $id, $uid, mb_substr( sanitize_text_field( wp_unslash( $_POST['title'] ?? '' ) ), 0, 80 ), $spec, self::parse_tnd( sanitize_text_field( wp_unslash( $_POST['pay'] ?? '' ) ) ) );
+					$done   = __( 'Role added. Use its + box to find a creator for it.', 'quest-core' );
 					$anchor = 'team';
 				}
 				break;
@@ -1265,7 +1292,9 @@ final class Quest_Quests {
 		}
 		$data['roles'] = array_slice( $data['roles'], 0, self::MAX_ROLES );
 
-		foreach ( preg_split( '/\R/', sanitize_textarea_field( (string) ( $p['objectives'] ?? '' ) ) ) as $line ) {
+		$raw_objs = $p['objectives'] ?? array();
+		$raw_objs = is_array( $raw_objs ) ? array_map( fn( $o ) => sanitize_text_field( (string) $o ), $raw_objs ) : preg_split( '/\R/', sanitize_textarea_field( (string) $raw_objs ) );
+		foreach ( $raw_objs as $line ) {
 			$line = trim( mb_substr( trim( $line, " \t-*•" ), 0, 160 ) );
 			if ( '' !== $line && ! in_array( $line, $data['objectives'], true ) ) {
 				$data['objectives'][] = $line;
@@ -1306,6 +1335,156 @@ final class Quest_Quests {
 		$old = get_transient( 'quest_sheet_old_' . $uid );
 		delete_transient( 'quest_sheet_old_' . $uid );
 		return is_array( $old ) ? $old : array();
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Creator finder (the "+" box on an open role)                        */
+	/* ------------------------------------------------------------------ */
+
+	/** Sort orders for the finder. */
+	public static function finder_sorts(): array {
+		return array(
+			'rating' => __( 'Best rating', 'quest-core' ),
+			'level'  => __( 'Highest level', 'quest-core' ),
+			'coop'   => __( 'Most Co-op quests', 'quest-core' ),
+			'new'    => __( 'Newest', 'quest-core' ),
+		);
+	}
+
+	/**
+	 * Creators matching the finder filters.
+	 *
+	 * @param array $f q, category, specialty, level (min), overall (min /100), stat + stat_min (/20), free (on the quest dates), sort.
+	 */
+	public static function find_creators( int $quest_id, array $f, int $limit = 20 ): array {
+		$args = array( 'role__in' => array( Quest_Roles::CREATOR ), 'number' => 300, 'orderby' => 'registered', 'order' => 'DESC' );
+		if ( '' !== ( $f['q'] ?? '' ) ) {
+			$args['search']         = '*' . $f['q'] . '*';
+			$args['search_columns'] = array( 'display_name', 'user_nicename' );
+		}
+		$users  = ( new WP_User_Query( $args ) )->get_results();
+		$start  = self::start( $quest_id );
+		$end    = self::deadline( $quest_id );
+		$span   = ( $start && $end ) ? (int) ( new DateTimeImmutable( $start ) )->diff( new DateTimeImmutable( $end ) )->days + 1 : 0;
+		$taken  = array_map( fn( $r ) => (int) $r['creator'], array_filter( self::roles( $quest_id ), fn( $r ) => 'open' !== $r['status'] ) );
+		$out    = array();
+		foreach ( $users as $u ) {
+			$id     = (int) $u->ID;
+			$skills = Quest_Profiles::specialties( $id );
+			$terms  = array_merge( $skills['occupation'] ? array( $skills['occupation'] ) : array(), $skills['specialties'] );
+			$ids    = array_map( fn( $t ) => (int) $t->term_id, $terms );
+			$cats   = array_map( fn( $t ) => (int) $t->parent, $terms );
+			if ( ! empty( $f['specialty'] ) && ! in_array( (int) $f['specialty'], $ids, true ) ) {
+				continue;
+			}
+			if ( ! empty( $f['category'] ) && ! in_array( (int) $f['category'], $cats, true ) ) {
+				continue;
+			}
+			$level = Quest_Profiles::level( $id );
+			if ( ! empty( $f['level'] ) && $level < (int) $f['level'] ) {
+				continue;
+			}
+			$stats   = Quest_Rewards::stats( $id, 'creator' );
+			$overall = Quest_Rewards::overall( $stats );
+			if ( ! empty( $f['overall'] ) && ( null === $overall || $overall < (int) $f['overall'] ) ) {
+				continue;
+			}
+			if ( ! empty( $f['stat'] ) && isset( $stats[ $f['stat'] ] ) && ! empty( $f['stat_min'] ) ) {
+				if ( ! $stats[ $f['stat'] ]['count'] || $stats[ $f['stat'] ]['avg'] < (float) $f['stat_min'] ) {
+					continue;
+				}
+			}
+			$free = null;
+			if ( $span > 0 && $span <= 366 ) {
+				$days = Quest_Availability::days( $id, $start, $span );
+				$free = ! array_intersect( array_values( $days ), array( 'booked', 'unavailable' ) );
+				if ( ! empty( $f['free'] ) && ! $free ) {
+					continue;
+				}
+			}
+			$border = Quest_Profiles::border( $id );
+			$top    = $stats;
+			uasort( $top, fn( $a, $b ) => $b['avg'] <=> $a['avg'] );
+			$out[]  = array(
+				'id'          => $id,
+				'name'        => $u->display_name,
+				'url'         => Quest_Profiles::profile_url( $id ),
+				'avatar'      => Quest_Profiles::image_url( $id, 'quest_avatar', 'thumbnail' ),
+				'initial'     => mb_strtoupper( mb_substr( $u->display_name, 0, 1 ) ),
+				'level'       => $level,
+				'xp'          => Quest_Rewards::xp( $id ),
+				'rank'        => 'plain' === $border ? '' : Quest_Profiles::border_label( $border ),
+				'border'      => $border,
+				'overall'     => $overall,
+				'coop'        => (int) get_user_meta( $id, 'quest_count_coop_done', true ),
+				'stats'       => array_values( array_map( fn( $s ) => array( 'label' => $s['label'], 'avg' => round( $s['avg'], 1 ) ), array_slice( array_filter( $top, fn( $s ) => $s['count'] > 0 ), 0, 3 ) ) ),
+				'specialties' => array_slice( array_map( fn( $t ) => $t->name, $terms ), 0, 4 ),
+				'free'        => $free,
+				'on_quest'    => in_array( $id, $taken, true ),
+				'registered'  => strtotime( $u->user_registered ),
+			);
+		}
+		$sort = (string) ( $f['sort'] ?? 'rating' );
+		usort( $out, function ( $a, $b ) use ( $sort ) {
+			switch ( $sort ) {
+				case 'level':
+					return array( $b['level'], $b['xp'] ) <=> array( $a['level'], $a['xp'] );
+				case 'coop':
+					return $b['coop'] <=> $a['coop'];
+				case 'new':
+					return $b['registered'] <=> $a['registered'];
+				default:
+					return array( $b['overall'] ?? -1, $b['level'] ) <=> array( $a['overall'] ?? -1, $a['level'] );
+			}
+		} );
+		return array( 'total' => count( $out ), 'items' => array_slice( $out, 0, $limit ) );
+	}
+
+	public static function ajax_finder(): void {
+		$id  = absint( $_GET['quest'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification
+		$uid = get_current_user_id();
+		if ( ! check_ajax_referer( 'quest_finder_' . $id, 'nonce', false ) || ! self::get( $id ) || ! self::is_company( $id, $uid ) ) {
+			wp_send_json_error( array( 'message' => __( 'You can\'t search for this quest.', 'quest-core' ) ), 403 );
+		}
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- checked above.
+		$stat = sanitize_key( wp_unslash( $_GET['stat'] ?? '' ) );
+		$f    = array(
+			'q'         => mb_substr( trim( sanitize_text_field( wp_unslash( $_GET['q'] ?? '' ) ) ), 0, 60 ),
+			'category'  => absint( $_GET['category'] ?? 0 ),
+			'specialty' => absint( $_GET['specialty'] ?? 0 ),
+			'level'     => min( 200, absint( $_GET['level'] ?? 0 ) ),
+			'overall'   => min( 100, absint( $_GET['overall'] ?? 0 ) ),
+			'stat'      => isset( Quest_Rewards::stat_keys( 'creator' )[ $stat ] ) ? $stat : '',
+			'stat_min'  => min( 20, absint( $_GET['stat_min'] ?? 0 ) ),
+			'free'      => ! empty( $_GET['free'] ),
+			'sort'      => isset( self::finder_sorts()[ sanitize_key( wp_unslash( $_GET['sort'] ?? '' ) ) ] ) ? sanitize_key( wp_unslash( $_GET['sort'] ) ) : 'rating',
+		);
+		// phpcs:enable
+		wp_send_json_success( self::find_creators( $id, $f ) );
+	}
+
+	/** Add another role (one more creator) to a quest that is still a draft or recruiting. */
+	public static function add_role( int $id, int $by, string $title, int $specialty, int $pay ) {
+		if ( ! in_array( self::state( $id ), array( 'draft', 'recruiting' ), true ) ) {
+			return new WP_Error( 'quest_state', __( 'Roles can be added until the quest is funded.', 'quest-core' ) );
+		}
+		$roles = self::roles( $id );
+		if ( count( $roles ) >= self::MAX_ROLES ) {
+			/* translators: %d: maximum roles */
+			return new WP_Error( 'quest_role', sprintf( __( 'A quest can have up to %d roles.', 'quest-core' ), self::MAX_ROLES ) );
+		}
+		if ( mb_strlen( $title ) < 2 ) {
+			return new WP_Error( 'quest_role', __( 'Name the role, e.g. Photographer.', 'quest-core' ) );
+		}
+		if ( $pay <= 0 ) {
+			return new WP_Error( 'quest_role', __( 'Set the pay for the role in TND.', 'quest-core' ) );
+		}
+		$rid           = 'r' . strtolower( wp_generate_password( 8, false, false ) );
+		$roles[ $rid ] = array( 'id' => $rid, 'title' => $title, 'specialty' => $specialty, 'pay' => $pay, 'creator' => 0, 'status' => 'open', 'since' => '' );
+		self::save_roles( $id, $roles );
+		/* translators: 1: role, 2: pay */
+		self::add_log( $id, $by, sprintf( __( 'Added the role %1$s (%2$s).', 'quest-core' ), $title, Quest_Finances::money( $pay ) ) );
+		return $rid;
 	}
 
 	/* ------------------------------------------------------------------ */

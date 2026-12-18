@@ -262,17 +262,20 @@ get_header();
 							<?php else : ?>
 								<span class="q-qrole__open"><?php esc_html_e( 'Open role', 'quest-core' ); ?></span>
 								<?php if ( $is_co && 'recruiting' === $state ) : ?>
-									<form method="post" class="q-qinvite"><?php echo $nonce( 'coop_invite' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><input type="hidden" name="role" value="<?php echo esc_attr( $rid ); ?>">
-										<label><span class="screen-reader-text"><?php esc_html_e( 'Creator name or profile link', 'quest-core' ); ?></span><input type="text" name="creator" required placeholder="<?php esc_attr_e( 'Creator name or profile link', 'quest-core' ); ?>"></label>
-										<button class="q-btn q-btn--small" type="submit"><?php esc_html_e( 'Invite', 'quest-core' ); ?></button>
-									</form>
+									<button type="button" class="q-qadd" data-q-finder="<?php echo esc_attr( $rid ); ?>" data-role-title="<?php echo esc_attr( $r['title'] ); ?>" data-role-spec="<?php echo esc_attr( (string) (int) $r['specialty'] ); ?>">
+										<span class="q-qadd__plus" aria-hidden="true">+</span>
+										<span><?php esc_html_e( 'Add a creator', 'quest-core' ); ?><small><?php esc_html_e( 'Search by name, specialty, level or stats', 'quest-core' ); ?></small></span>
+									</button>
 								<?php endif; ?>
 							<?php endif; ?>
 						</li>
 					<?php endforeach; ?>
 				</ul>
-				<?php if ( $is_co && 'recruiting' === $state ) : ?>
-					<p class="q-muted q-small"><?php esc_html_e( 'Find creators with the search box at the top or on the Members page, then paste their name or profile link.', 'quest-core' ); ?></p>
+				<?php if ( $is_co && in_array( $state, array( 'draft', 'recruiting' ), true ) && count( $roles ) < Quest_Quests::MAX_ROLES ) : ?>
+					<button type="button" class="q-qadd q-qadd--role" data-q-open="q-addrole">
+						<span class="q-qadd__plus" aria-hidden="true">+</span>
+						<span><?php esc_html_e( 'Add another creator', 'quest-core' ); ?><small><?php esc_html_e( 'Adds a new role with its own pay', 'quest-core' ); ?></small></span>
+					</button>
 				<?php endif; ?>
 			</section>
 
@@ -299,6 +302,73 @@ get_header();
 			<?php endif; ?>
 		</aside>
 	</div>
+<?php if ( $is_co && 'recruiting' === $state ) :
+	$groups   = Quest_Specialties::grouped();
+	$c_stats  = Quest_Rewards::stat_keys( 'creator' );
+	?>
+	<dialog class="q-dialog q-finder" id="q-finder" aria-labelledby="q-finder-title"
+		data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-quest="<?php echo (int) $qid; ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'quest_finder_' . $qid ) ); ?>"
+		data-none="<?php esc_attr_e( 'No creator matches. Try fewer filters.', 'quest-core' ); ?>" data-loading="<?php esc_attr_e( 'Searching…', 'quest-core' ); ?>"
+		data-free="<?php esc_attr_e( 'Free on the quest dates', 'quest-core' ); ?>" data-busy="<?php esc_attr_e( 'Busy on some quest days', 'quest-core' ); ?>"
+		data-on="<?php esc_attr_e( 'Already on this quest', 'quest-core' ); ?>" data-invite="<?php esc_attr_e( 'Invite', 'quest-core' ); ?>" data-view="<?php esc_attr_e( 'Profile', 'quest-core' ); ?>"
+		data-coop="<?php esc_attr_e( 'Co-op quests', 'quest-core' ); ?>" data-count="<?php esc_attr_e( '%d creators found', 'quest-core' ); ?>">
+		<div class="q-dialog__head">
+			<h2 id="q-finder-title"><?php esc_html_e( 'Add a creator', 'quest-core' ); ?> <span class="q-muted" data-q-finder-role></span></h2>
+			<button type="button" class="q-ibtn" data-q-close aria-label="<?php esc_attr_e( 'Close', 'quest-core' ); ?>">×</button>
+		</div>
+		<form class="q-finder__filters" data-q-finder-form>
+			<label class="q-field q-finder__q"><span class="q-field__label"><?php esc_html_e( 'Name', 'quest-core' ); ?></span>
+				<input type="search" name="q" placeholder="<?php esc_attr_e( 'Type a creator’s name…', 'quest-core' ); ?>" autocomplete="off"></label>
+			<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'Category', 'quest-core' ); ?></span>
+				<select name="category"><option value=""><?php esc_html_e( 'Any', 'quest-core' ); ?></option>
+					<?php foreach ( $groups as $g ) : ?><option value="<?php echo esc_attr( (string) $g['term']->term_id ); ?>"><?php echo esc_html( $g['term']->name ); ?></option><?php endforeach; ?>
+				</select></label>
+			<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'Specialty', 'quest-core' ); ?></span>
+				<select name="specialty"><option value=""><?php esc_html_e( 'Any', 'quest-core' ); ?></option>
+					<?php foreach ( $groups as $g ) : ?><optgroup label="<?php echo esc_attr( $g['term']->name ); ?>"><?php foreach ( array_merge( $g['occupations'], $g['specialties'] ) as $t ) : ?><option value="<?php echo esc_attr( (string) $t->term_id ); ?>"><?php echo esc_html( $t->name ); ?></option><?php endforeach; ?></optgroup><?php endforeach; ?>
+				</select></label>
+			<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'Level from', 'quest-core' ); ?></span>
+				<input type="number" name="level" min="1" max="200" inputmode="numeric" placeholder="1"></label>
+			<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'Overall from (/100)', 'quest-core' ); ?></span>
+				<input type="number" name="overall" min="0" max="100" inputmode="numeric" placeholder="0"></label>
+			<div class="q-field q-finder__stat"><span class="q-field__label"><?php esc_html_e( 'Stat at least (/20)', 'quest-core' ); ?></span>
+				<span class="q-finder__pair">
+					<select name="stat" aria-label="<?php esc_attr_e( 'Stat', 'quest-core' ); ?>"><option value=""><?php esc_html_e( 'Any stat', 'quest-core' ); ?></option><?php foreach ( $c_stats as $k => $label ) : ?><option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select>
+					<input type="number" name="stat_min" min="0" max="20" inputmode="numeric" placeholder="16" aria-label="<?php esc_attr_e( 'Minimum score', 'quest-core' ); ?>">
+				</span></div>
+			<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'Sort by', 'quest-core' ); ?></span>
+				<select name="sort"><?php foreach ( Quest_Quests::finder_sorts() as $k => $label ) : ?><option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></label>
+			<label class="q-check q-finder__free"><input type="checkbox" name="free" value="1"> <span><?php esc_html_e( 'Only creators free on the quest dates', 'quest-core' ); ?></span></label>
+		</form>
+		<p class="q-muted q-small q-finder__status" role="status" data-q-finder-status></p>
+		<ul class="q-finder__list" data-q-finder-list></ul>
+		<form method="post" hidden data-q-finder-invite>
+			<?php echo $nonce( 'coop_invite' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<input type="hidden" name="role" value="">
+			<input type="hidden" name="creator_id" value="">
+		</form>
+	</dialog>
+<?php endif; ?>
+
+<?php if ( $is_co && in_array( $state, array( 'draft', 'recruiting' ), true ) ) : ?>
+	<dialog class="q-dialog q-addrole" id="q-addrole" aria-labelledby="q-addrole-title">
+		<div class="q-dialog__head">
+			<h2 id="q-addrole-title"><?php esc_html_e( 'Add another creator', 'quest-core' ); ?></h2>
+			<button type="button" class="q-ibtn" data-q-close aria-label="<?php esc_attr_e( 'Close', 'quest-core' ); ?>">×</button>
+		</div>
+		<p class="q-muted"><?php esc_html_e( 'Each creator on a quest has a role and their own pay. Add the role, then use its + box to find the creator.', 'quest-core' ); ?></p>
+		<form method="post" class="q-stack">
+			<?php echo $nonce( 'coop_add_role' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'Role', 'quest-core' ); ?></span><input type="text" name="title" maxlength="80" required placeholder="<?php esc_attr_e( 'e.g. Photographer', 'quest-core' ); ?>"></label>
+			<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'Specialty', 'quest-core' ); ?></span>
+				<select name="specialty"><option value=""><?php esc_html_e( 'Any', 'quest-core' ); ?></option>
+					<?php foreach ( Quest_Specialties::grouped() as $g ) : ?><optgroup label="<?php echo esc_attr( $g['term']->name ); ?>"><?php foreach ( array_merge( $g['occupations'], $g['specialties'] ) as $t ) : ?><option value="<?php echo esc_attr( (string) $t->term_id ); ?>"><?php echo esc_html( $t->name ); ?></option><?php endforeach; ?></optgroup><?php endforeach; ?>
+				</select></label>
+			<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'Pay (TND)', 'quest-core' ); ?></span><input type="text" name="pay" inputmode="decimal" required placeholder="0" class="q-input--short"></label>
+			<button class="q-btn q-btn--amber" type="submit"><?php esc_html_e( 'Add role', 'quest-core' ); ?></button>
+		</form>
+	</dialog>
+<?php endif; ?>
 </div>
 <?php
 get_footer();

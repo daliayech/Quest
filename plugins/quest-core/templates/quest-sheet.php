@@ -136,10 +136,27 @@ get_header();
 		<p class="q-field__hint"><?php esc_html_e( 'Leave a row empty to drop it. Save to get more rows (up to 10).', 'quest-core' ); ?></p>
 
 		<h2 class="q-qsheet__step"><span>4</span> <?php esc_html_e( 'Objectives', 'quest-core' ); ?></h2>
-		<label class="q-field">
-			<span class="q-field__label"><?php esc_html_e( 'One per line. The team ticks them off as they go.', 'quest-core' ); ?></span>
-			<textarea name="objectives" rows="5" placeholder="<?php esc_attr_e( "Script approved\nFirst cut\nFinal video with subtitles", 'quest-core' ); ?>"><?php echo esc_textarea( implode( "\n", (array) $v['objectives'] ) ); ?></textarea>
-		</label>
+		<p class="q-field__hint"><?php esc_html_e( 'Add them one by one, in the order the team works through them. The team ticks each one off as they go.', 'quest-core' ); ?></p>
+		<div class="q-objlist" data-q-objlist data-max="<?php echo esc_attr( (string) Quest_Quests::MAX_OBJECTIVES ); ?>"
+			data-up="<?php esc_attr_e( 'Move up', 'quest-core' ); ?>" data-down="<?php esc_attr_e( 'Move down', 'quest-core' ); ?>" data-remove="<?php esc_attr_e( 'Remove', 'quest-core' ); ?>" data-item="<?php esc_attr_e( 'Objective', 'quest-core' ); ?>">
+			<ol class="q-objlist__items" data-q-objitems>
+				<?php foreach ( (array) $v['objectives'] as $o ) : ?>
+					<li class="q-objlist__item">
+						<span class="q-objlist__n" aria-hidden="true"></span>
+						<input type="text" name="objectives[]" maxlength="160" value="<?php echo esc_attr( (string) $o ); ?>" aria-label="<?php esc_attr_e( 'Objective', 'quest-core' ); ?>">
+						<button type="button" class="q-objlist__btn" data-q-objup aria-label="<?php esc_attr_e( 'Move up', 'quest-core' ); ?>">↑</button>
+						<button type="button" class="q-objlist__btn" data-q-objdown aria-label="<?php esc_attr_e( 'Move down', 'quest-core' ); ?>">↓</button>
+						<button type="button" class="q-objlist__btn q-objlist__btn--del" data-q-objdel aria-label="<?php esc_attr_e( 'Remove', 'quest-core' ); ?>">×</button>
+					</li>
+				<?php endforeach; ?>
+			</ol>
+			<p class="q-objlist__empty q-muted q-small" data-q-objempty<?php echo $v['objectives'] ? ' hidden' : ''; ?>><?php esc_html_e( 'No objectives yet.', 'quest-core' ); ?></p>
+			<div class="q-objlist__add">
+				<label class="screen-reader-text" for="q-objnew"><?php esc_html_e( 'New objective', 'quest-core' ); ?></label>
+				<input type="text" id="q-objnew" name="objectives[]" maxlength="160" data-q-objnew placeholder="<?php esc_attr_e( 'e.g. Script approved', 'quest-core' ); ?>">
+				<button type="button" class="q-btn q-btn--ghost" data-q-objadd><span aria-hidden="true">+</span> <?php esc_html_e( 'Add objective', 'quest-core' ); ?></button>
+			</div>
+		</div>
 
 		<h2 class="q-qsheet__step"><span>5</span> <?php esc_html_e( 'Who can see it', 'quest-core' ); ?></h2>
 		<label class="q-check q-check--big">
