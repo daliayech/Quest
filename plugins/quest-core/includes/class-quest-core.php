@@ -28,6 +28,7 @@ final class Quest_Core {
 		Quest_Finances::init();
 		Quest_Feed::init();
 		Quest_Badges::init();
+		Quest_Audience::init();
 	}
 
 	public function load_textdomain(): void {

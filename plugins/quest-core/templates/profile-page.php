@@ -44,6 +44,10 @@ if ( 'creator' === $role ) {
 	$windows['resume'] = __( 'Resume', 'quest-core' );
 }
 $windows['about'] = __( 'About', 'quest-core' );
+$audience = 'creator' === $role ? Quest_Audience::verified( $member_id ) : null;
+if ( $audience || ( $is_owner && 'creator' === $role ) ) {
+	$windows['audience'] = __( 'Audience', 'quest-core' );
+}
 if ( 'explorer' !== $role ) {
 	$windows['stats']     = __( 'Stats', 'quest-core' );
 	$windows['portfolio'] = __( 'Portfolio', 'quest-core' );
@@ -307,6 +311,16 @@ get_header();
 			<?php endif; ?>
 		</div>
 	</section>
+
+	<?php if ( isset( $windows['audience'] ) ) : ?>
+	<!-- Audience window: the verified UGC media kit -->
+	<section id="audience" class="q-window q-tabpanel" role="tabpanel">
+		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Audience', 'quest-core' ); ?></h2></header>
+		<div class="q-window__body">
+			<?php include QUEST_CORE_DIR . 'templates/partials/audience.php'; ?>
+		</div>
+	</section>
+	<?php endif; ?>
 
 	<?php if ( isset( $windows['stats'] ) ) : ?>
 	<!-- Stats window -->

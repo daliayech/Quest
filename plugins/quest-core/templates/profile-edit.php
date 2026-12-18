@@ -24,7 +24,8 @@ if ( 'explorer' !== $role ) {
 	$tabs['portfolio'] = __( 'Portfolio', 'quest-core' );
 }
 if ( 'creator' === $role ) {
-	$tabs['resume']           = __( 'Resume', 'quest-core' );
+	$tabs['resume']   = __( 'Resume', 'quest-core' );
+	$tabs['audience'] = __( 'Audience', 'quest-core' );
 }
 $tabs['look'] = __( 'Look', 'quest-core' );
 
@@ -267,6 +268,10 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 		<?php endif; ?>
 	</section>
 
+	<?php endif; ?>
+
+	<?php if ( isset( $tabs['audience'] ) ) : ?>
+	<?php include QUEST_CORE_DIR . 'templates/partials/audience-edit.php'; ?>
 	<?php endif; ?>
 
 	<!-- Look -->

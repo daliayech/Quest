@@ -148,7 +148,7 @@ final class Quest_Badges {
 		$l['followers'] = array( $c, 'social', '👥', __( 'Followers', 'quest-core' ), 'meta:followers', false, __( 'Reach %s followers', 'quest-core' ), array( 10 => 'Noticed', 50 => 'Rising', 100 => 'Known', 500 => 'Star', 1000 => 'Celebrity', 5000 => 'Legend of Quest' ) );
 		$l['given']     = array( $c, 'social', '🧐', __( 'Reviews given', 'quest-core' ), 'meta:reviews_given', false, __( 'Write %s fair reviews on others’ Solo quests', 'quest-core' ), array( 10 => 'Critic', 50 => 'Mentor', 100 => 'Judge', 250 => 'Sage' ) );
 		$l['active']    = array( $c, 'social', '📅', __( 'Active streak', 'quest-core' ), 'meta:best_active_streak', false, __( 'Be active %s days in a row', 'quest-core' ), array( 7 => 'Week Warrior', 30 => 'Habit Builder', 100 => 'Unbroken', 365 => 'Year of Fire' ) );
-		$l['ugc']       = array( $c, 'social', '📱', __( 'Verified UGC audience', 'quest-core' ), 'meta:ugc_audience', false, __( 'Verified audience of %s', 'quest-core' ), array( 10000 => 'Micro Creator', 50000 => 'Crowd Mover', 100000 => 'Influencer', 500000 => 'Megaphone', 1000000 => 'Million Club' ) );
+		$l['ugc']       = array( $c, 'social', '📱', __( 'Verified UGC audience', 'quest-core' ), 'meta:ugc_audience', true, __( 'Verified audience of %s', 'quest-core' ), array( 10000 => 'Micro Creator', 50000 => 'Crowd Mover', 100000 => 'Influencer', 500000 => 'Megaphone', 1000000 => 'Million Club' ) );
 		$l['age']       = array( $c, 'social', '🎂', __( 'Time on Quest', 'quest-core' ), 'years', false, __( '%s years on Quest', 'quest-core' ), array( 1 => 'One Year In', 2 => 'Loyal', 3 => 'Old Guard', 5 => 'Elder' ) );
 
 		// Companies.
@@ -258,6 +258,12 @@ final class Quest_Badges {
 			update_user_meta( $user_id, 'quest_count_' . $key, $value );
 			unset( self::$held_memo[ $user_id ] );
 		}
+	}
+
+	/** Set a counter to an exact value that can go down, e.g. a verified audience. */
+	public static function set_count( int $user_id, string $key, int $value ): void {
+		update_user_meta( $user_id, 'quest_count_' . $key, max( 0, $value ) );
+		unset( self::$held_memo[ $user_id ] );
 	}
 
 	/** One-time flags such as beta tester: flag( $id, 'beta' ). */
