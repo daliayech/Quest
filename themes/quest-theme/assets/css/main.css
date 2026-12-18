@@ -1678,3 +1678,12 @@ html[data-theme="dark"] .q-aud__tick { border-color: var(--q-amber); color: var(
 .q-aud-proofs { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
 .q-aud-proof { display: grid; gap: 4px; width: 140px; }
 .q-aud-proof__img { width: 140px; height: 200px; object-fit: cover; border: 1px solid var(--q-line); }
+
+/* Ten profile tabs must fit the bar, also when the docked bar shares the row with the mini identity and
+   Edit profile: tabs shrink their padding before anything is cut off, and the bar scrolls sideways as a
+   last resort instead of hiding the last tab under its edge. */
+.q-ptabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.q-ptabs::-webkit-scrollbar { display: none; }
+.q-ptabs .q-tabs__tab { flex: 1 1 auto; min-inline-size: max-content; white-space: nowrap; padding-inline: clamp(8px, 1vw, 16px); }
+.q-dock.is-stuck .q-ptabs .q-tabs__tab { padding-inline: clamp(6px, .6vw, 12px); letter-spacing: .04em; }
+@media (max-width: 1240px) { .q-dock.is-stuck .q-dock__who { display: none; } .q-dock.is-stuck .q-dock__mini { max-inline-size: 46px; margin-inline-end: 10px; } }
