@@ -1644,7 +1644,7 @@ html[data-theme="dark"] .q-minis b { color: var(--q-amber); }
 html[data-theme="dark"] .q-aud__num { color: var(--q-amber); }
 .q-aud__cap { color: var(--q-muted); }
 .q-aud__tick { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--q-blue); color: var(--q-blue); font-weight: 600; font-size: .9rem; }
-html[data-theme="dark"] .q-aud__tick { border-color: var(--q-cyan); color: var(--q-cyan); }
+html[data-theme="dark"] .q-aud__tick { border-color: var(--q-amber); color: var(--q-amber); }
 
 .q-aud__platforms { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
 .q-aud-plat { padding: 16px 18px; }
