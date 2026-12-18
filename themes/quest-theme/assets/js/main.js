@@ -860,3 +860,19 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		} );
 	} );
 }() );
+
+/* 0.23.0: Co-op review forms show the live average of the scores (/20). */
+( function () {
+	document.querySelectorAll( '[data-q-scores]' ).forEach( ( box ) => {
+		const out = box.parentElement.querySelector( '[data-q-avg]' );
+		if ( ! out ) {
+			return;
+		}
+		const update = () => {
+			const vals = [ ...box.querySelectorAll( 'input' ) ].map( ( i ) => i.value ).filter( ( v ) => '' !== v ).map( Number ).filter( ( v ) => isFinite( v ) );
+			out.textContent = vals.length ? out.dataset.label.replace( '%s', ( vals.reduce( ( a, b ) => a + b, 0 ) / vals.length ).toFixed( 1 ) ) : '';
+		};
+		box.addEventListener( 'input', update );
+		update();
+	} );
+}() );

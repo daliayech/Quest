@@ -137,7 +137,15 @@ get_header();
 		echo '<h2>' . esc_html__( 'Interested?', 'quest-core' ) . '</h2><p>' . esc_html__( 'Companies invite creators to each role. Asking to join with your own offer arrives with trade offers very soon. Meanwhile keep your calendar and specialties up to date.', 'quest-core' ) . '</p>';
 	}
 	if ( 'completed' === $state && $is_part ) {
-		echo '<h2>' . esc_html__( 'Quest completed', 'quest-core' ) . '</h2><p>' . esc_html__( 'Well played. Ratings, XP and payouts arrive in the next steps.', 'quest-core' ) . '</p>';
+		$rv_todo = $is_co
+			? count( array_diff_key( Quest_Coop_Reviews::team( $qid ), Quest_Coop_Reviews::of_creators( $qid ) ) )
+			: (int) ( $on_team && ! isset( Quest_Coop_Reviews::of_company( $qid )[ $uid ] ) );
+		echo '<h2>' . esc_html__( 'Quest completed', 'quest-core' ) . '</h2><p>' . esc_html( $rv_todo
+			? ( $is_co ? __( 'Well played. Now review each creator: a score out of 20 per stat and a short assessment. This sets their XP and rank.', 'quest-core' ) : __( 'Well played. Rate the company to see its review of you and the XP you earned.', 'quest-core' ) )
+			: __( 'Well played. Your reviews are sent. Payouts arrive with Konnect.', 'quest-core' ) ) . '</p>';
+		if ( $rv_todo ) {
+			echo '<div class="q-qnext__acts"><a class="q-btn q-btn--amber" href="#reviews">' . esc_html( $is_co ? __( 'Review the team', 'quest-core' ) : __( 'Rate the company', 'quest-core' ) ) . '</a></div>';
+		}
 	} elseif ( 'disputed' === $state && $is_part ) {
 		echo '<h2>' . esc_html__( 'In dispute', 'quest-core' ) . '</h2><p>' . esc_html__( 'The Quest team is looking at this quest and will contact you.', 'quest-core' ) . '</p>';
 	} elseif ( 'cancelled' === $state ) {
@@ -241,6 +249,10 @@ get_header();
 					<?php endforeach; ?>
 				</ol>
 			</section>
+
+			<?php if ( 'completed' === $state && ( $is_co || $on_team ) ) {
+				include QUEST_CORE_DIR . 'templates/partials/quest-reviews.php';
+			} ?>
 
 			<?php if ( $is_part && 'draft' !== $state ) :
 				$msgs = Quest_Quests::messages( $qid );

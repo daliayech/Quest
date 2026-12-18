@@ -2074,7 +2074,7 @@ html[data-theme="dark"] .q-qrole__open { color: var(--q-amber); }
 .q-coopl__item > .q-muted { grid-area: meta; }
 .q-coopl__prog { grid-area: prog; font-weight: 700; }
 @media (max-width: 560px) { .q-coopl__item { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "state prog" "title title" "meta meta"; justify-items: start; } }
-.q-qfacts .q-pill--amber, .q-qnext .q-pill--amber, .q-qmsg__meta .q-pill { background: var(--q-amber); color: var(--q-on-amber); border-color: var(--q-amber); }
+.q-qfacts .q-pill--amber, .q-qnext .q-pill--amber, .q-qrev .q-pill--amber, .q-qmsg__meta .q-pill { background: var(--q-amber); color: var(--q-on-amber); border-color: var(--q-amber); }
 .q-qpage__note { margin: -6px 0 12px; }
 /* Header: keep one row on wide screens now that it carries Quests too; the search box gives up width first. */
 @media (min-width: 1180px) {
@@ -2194,3 +2194,38 @@ html[data-theme="dark"] .q-qobj__send summary { color: var(--q-amber); }
 .q-ov__olderbtn { justify-self: start; }
 .q-qobj__wait { padding: 8px 12px; border-inline-start: 3px solid var(--q-amber); background: var(--q-soft); }
 .q-ov__older[hidden] { display: none; }
+
+/* 0.23.0: reviews and assessments at the end of a Co-op quest */
+.q-qrev { display: grid; gap: 12px; }
+.q-qrev__list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.q-qrev__item { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--q-line); background: var(--q-surface); }
+.q-qrev__who { display: flex; align-items: center; gap: 10px; margin: 0; flex-wrap: wrap; }
+.q-qrev__who > span:nth-child(2) { display: grid; flex: 1; min-inline-size: 0; }
+.q-qrev__who .q-post__pic { inline-size: 32px; block-size: 32px; font-size: .8rem; }
+.q-qrev__wait { margin: 0; padding: 8px 12px; border-inline-start: 3px solid var(--q-amber); background: var(--q-soft); }
+.q-qrev__earned { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.q-rvform { display: grid; gap: 10px; }
+.q-rvform > .q-field__label { margin: 0; }
+.q-rvform__scores { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.q-rvform__score { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 10px; background: var(--q-soft); border: 1px solid var(--q-line); font-weight: 600; }
+.q-rvform__in { display: flex; align-items: center; gap: 4px; }
+.q-rvform__in input { inline-size: 64px; min-block-size: 38px; padding: 4px 8px; font: inherit; font-family: var(--q-mono); text-align: center; color: var(--q-text); background: var(--q-surface); border: 1px solid var(--q-line-strong); }
+.q-rvform__in input:focus { outline: none; border-color: var(--q-accent); box-shadow: 0 0 0 3px var(--q-glow); }
+.q-rvform__in i { font-style: normal; font-family: var(--q-mono); font-size: .8rem; color: var(--q-muted); }
+.q-rvform__avg { margin: 0; min-block-size: 1.2em; font-family: var(--q-mono); }
+.q-rvform textarea { inline-size: 100%; }
+.q-rvform .q-btn { justify-self: start; }
+.q-rv { display: grid; gap: 8px; }
+.q-rv__from { display: flex; justify-content: space-between; gap: 10px; margin: 0; font-weight: 700; }
+.q-rv__avg { color: var(--q-accent); font-weight: 800; }
+html[data-theme="dark"] .q-rv__avg { color: var(--q-amber); }
+.q-rv__scores { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px 14px; margin: 0; padding: 0; list-style: none; }
+.q-rv__scores li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: baseline; font-size: .88rem; }
+.q-rv__scores i { grid-column: 1 / -1; block-size: 4px; background: linear-gradient(90deg, var(--q-accent) calc(var(--v) * 5%), var(--q-soft) 0); }
+html[data-theme="dark"] .q-rv__scores i { background: linear-gradient(90deg, var(--q-amber) calc(var(--v) * 5%), var(--q-soft) 0); }
+.q-rv__text { margin: 0; padding: 8px 12px; border-inline-start: 3px solid var(--q-accent); background: var(--q-soft); }
+.q-rv__text p { margin: 0 0 6px; }
+.q-rv__text p:last-child { margin: 0; }
+.q-rvform__scores { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.q-rvform__score > span:first-child { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.q-rvform__in input { inline-size: 56px; }

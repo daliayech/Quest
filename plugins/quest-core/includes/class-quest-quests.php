@@ -278,6 +278,17 @@ final class Quest_Quests {
 				$n += ( 'review' === $state || ( 'recruiting' === $state && self::ready_to_fund( $post->ID ) ) || 'funded' === $state ) ? 1 : 0;
 			}
 		}
+		// Reviews still to write on completed quests (the last 60 days).
+		foreach ( self::for_member( $user_id, array( 'completed' ) ) as $post ) {
+			if ( strtotime( $post->post_modified_gmt . ' UTC' ) < time() - 60 * DAY_IN_SECONDS ) {
+				continue;
+			}
+			if ( 'company' === $role ) {
+				$n += array_diff_key( Quest_Coop_Reviews::team( $post->ID ), Quest_Coop_Reviews::of_creators( $post->ID ) ) ? 1 : 0;
+			} elseif ( 'creator' === $role && isset( Quest_Coop_Reviews::team( $post->ID )[ $user_id ] ) ) {
+				$n += isset( Quest_Coop_Reviews::of_company( $post->ID )[ $user_id ] ) ? 0 : 1;
+			}
+		}
 		return $n;
 	}
 
@@ -1245,7 +1256,7 @@ final class Quest_Quests {
 			case 'coop_approve':
 				if ( $company ) {
 					$result = self::approve( $id, $uid );
-					$done   = __( 'Quest completed! Ratings and XP arrive in a later step.', 'quest-core' );
+					$done   = __( 'Quest completed! Now review each creator below.', 'quest-core' );
 				}
 				break;
 			case 'coop_cancel':
