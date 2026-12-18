@@ -558,3 +558,30 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		}
 	} );
 } );
+
+/* Quest sheet: live total and quest size while the company types the role pay. */
+( function () {
+	const box = document.querySelector( '[data-q-roles]' );
+	if ( ! box ) {
+		return;
+	}
+	const total = box.querySelector( '[data-q-total]' );
+	const size  = box.querySelector( '[data-q-size]' );
+	let sizes   = [];
+	try { sizes = JSON.parse( box.querySelector( '[data-q-sizes]' ).textContent ); } catch ( e ) {}
+	const update = () => {
+		let sum = 0;
+		box.querySelectorAll( '[data-q-pay]' ).forEach( ( input ) => {
+			const v = parseFloat( String( input.value ).replace( /\s/g, '' ).replace( ',', '.' ) );
+			if ( isFinite( v ) && v > 0 ) {
+				sum += v;
+			}
+		} );
+		total.textContent = sum ? sum.toLocaleString( undefined, { maximumFractionDigits: 3 } ) + ' TND' : '—';
+		let pick = null;
+		sizes.forEach( ( s ) => { if ( sum >= s.from ) { pick = s; } } );
+		size.textContent = sum && pick ? '· ' + pick.label + ' · +' + pick.xp.toLocaleString() + ' XP' : '';
+	};
+	box.addEventListener( 'input', update );
+	update();
+}() );

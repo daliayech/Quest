@@ -30,6 +30,7 @@ final class Quest_Core {
 		Quest_Solo::init();
 		Quest_Members::init();
 		Quest_Companies::init();
+		Quest_Quests::init();
 		Quest_Badges::init();
 		Quest_Audience::init();
 	}
@@ -50,6 +51,7 @@ final class Quest_Core {
 		Quest_Finances::rewrite();
 		Quest_Solo::rewrite();
 		Quest_Members::rewrite();
+		Quest_Quests::rewrite();
 		Quest_Badges::install();
 		flush_rewrite_rules( false );
 		update_option( 'quest_core_version', QUEST_CORE_VERSION );

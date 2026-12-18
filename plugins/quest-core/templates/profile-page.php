@@ -45,8 +45,8 @@ if ( 'explorer' !== $role ) {
 	$windows['stats'] = __( 'Stats', 'quest-core' );
 }
 $windows['feed'] = __( 'Feed', 'quest-core' );
-if ( 'creator' === $role ) {
-	$windows['quests'] = __( 'Quests', 'quest-core' ); // Quest log: Solo quests now, Co-op quests later.
+if ( 'explorer' !== $role ) {
+	$windows['quests'] = __( 'Quests', 'quest-core' ); // Quest log: Co-op quests, then a creator's Solo quests.
 }
 $audience = Quest_Audience::verified( $member_id );
 if ( $audience || $is_owner ) { // Visitors only see a verified kit; the owner always gets the tab.
@@ -138,6 +138,9 @@ get_header();
 			<div class="q-profile__actions">
 				<?php if ( $badge ) : ?>
 					<span class="q-status q-status--<?php echo esc_attr( $badge['key'] ); ?>"><?php echo esc_html( $badge['label'] ); ?></span>
+				<?php endif; ?>
+				<?php if ( $is_owner && Quest_Quests::can_write( $member_id ) ) : ?>
+					<a class="q-btn q-btn--amber q-btn--post" href="<?php echo esc_url( Quest_Quests::new_url() ); ?>"><span aria-hidden="true">+</span> <?php esc_html_e( 'Post a Co-op quest', 'quest-core' ); ?></a>
 				<?php endif; ?>
 				<?php if ( $can_solo ) : ?>
 					<button type="button" class="q-btn q-btn--amber q-btn--post" data-q-open-solo><span aria-hidden="true">+</span> <?php esc_html_e( 'Post a Solo quest', 'quest-core' ); ?></button>
