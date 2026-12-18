@@ -38,11 +38,11 @@ $place     = implode( ', ', array_filter( array( $city, $country ) ) );
 $windows = array();
 if ( 'explorer' !== $role ) {
 	$windows['overview'] = __( 'Overview', 'quest-core' );
-	if ( $is_owner ) {
-		$windows['manage'] = __( 'Manage', 'quest-core' ); // Private: the owner's quest board.
-	}
 }
 $windows['feed'] = __( 'Feed', 'quest-core' );
+if ( 'creator' === $role ) {
+	$windows['resume'] = __( 'Resume', 'quest-core' );
+}
 $windows['about'] = __( 'About', 'quest-core' );
 if ( 'explorer' !== $role ) {
 	$windows['stats']     = __( 'Stats', 'quest-core' );
@@ -50,7 +50,9 @@ if ( 'explorer' !== $role ) {
 }
 if ( 'creator' === $role ) {
 	$windows['schedule'] = __( 'Schedule', 'quest-core' );
-	$windows['resume']       = __( 'Resume', 'quest-core' );
+}
+if ( $is_owner && 'explorer' !== $role ) {
+	$windows['manage'] = __( 'Manage', 'quest-core' ); // Private: the owner's quest board.
 }
 if ( $is_owner ) {
 	$windows['finances'] = __( 'Finances', 'quest-core' ); // Private: only the owner ever gets this tab.
