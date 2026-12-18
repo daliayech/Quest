@@ -346,7 +346,7 @@ get_header();
 			<?php endif; ?>
 
 			<!-- Portfolio (was its own tab) -->
-			<section class="q-resume__portfolio">
+			<section class="q-panel q-resume__portfolio">
 				<h3 class="q-panel__title"><?php esc_html_e( 'Portfolio', 'quest-core' ); ?></h3>
 				<?php
 				$featured = (string) get_user_meta( $member_id, 'quest_portfolio_site', true );

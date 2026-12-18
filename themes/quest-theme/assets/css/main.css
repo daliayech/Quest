@@ -1693,7 +1693,17 @@ html[data-theme="dark"] .q-aud__tick { border-color: var(--q-amber); color: var(
 .q-aud-gate h2, .q-aud-gate p { margin: 0; }
 .q-aud-gate p { max-width: 62ch; }
 .q-aud-gate__actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.q-resume__portfolio { margin-block-start: 28px; padding-block-start: 22px; border-block-start: 1px solid var(--q-line); }
-.q-resume__portfolio:first-child { margin-block-start: 0; padding-block-start: 0; border: 0; }
+.q-resume__portfolio { margin-block-start: 24px; }
+.q-resume__portfolio:first-child { margin-block-start: 0; }
 .q-edit__part { margin-block-start: 28px; padding-block-start: 22px; border-block-start: 1px solid var(--q-line); }
 .q-edit__part:first-child { margin-block-start: 0; padding-block-start: 0; border: 0; }
+
+/* Website preview: the bar and page fill the box edge to edge and used to cover the diagonal corner
+   lines, so the corners are drawn on a layer above them instead. */
+.q-site { position: relative; overflow: visible; }
+.q-site::after {
+	content: ""; position: absolute; inset: -1px; z-index: 2; pointer-events: none;
+	background-image: var(--q-corners-img); background-size: var(--q-c, 8px) var(--q-c, 8px);
+	background-position: var(--q-p1), var(--q-p2); background-repeat: no-repeat;
+}
+.q-resume__portfolio > :last-child { margin-block-end: 0; }
