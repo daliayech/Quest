@@ -151,6 +151,8 @@
 			} );
 		}
 
+		tools( motion );
+
 		/* ---- Level-up reward window: beams in, the number counts up, sparks burst out in amber ---- */
 		const lu = document.querySelector( '[data-q-levelup]' );
 		if ( lu ) {
@@ -164,6 +166,80 @@
 			startSky( sky );
 		}
 	};
+
+	// Not decoration: filter chips (Manage and Feed) and the Feed's like, comment, share and save buttons.
+	// Likes and saves are not stored yet; they come with the Solo quests step.
+	function tools( motion ) {
+		document.querySelectorAll( '[data-q-filters]' ).forEach( ( bar ) => {
+			const scope = bar.parentElement;
+			const items = Array.from( scope.querySelectorAll( '[data-q-group]' ) );
+			const none = scope.querySelector( '[data-q-none]' );
+			bar.hidden = false;
+			bar.addEventListener( 'click', ( e ) => {
+				const btn = e.target.closest( '[data-q-filter]' );
+				if ( ! btn ) {
+					return;
+				}
+				const f = btn.dataset.qFilter;
+				bar.querySelectorAll( '[data-q-filter]' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b === btn ) ) );
+				let shown = 0;
+				items.forEach( ( it ) => {
+					const on = 'all' === f || it.dataset.qGroup === f;
+					it.hidden = ! on;
+					shown += on ? 1 : 0;
+				} );
+				if ( none ) {
+					none.hidden = shown > 0;
+				}
+			} );
+		} );
+
+		const fmt = new Intl.NumberFormat( root.lang || undefined );
+		document.querySelectorAll( '[data-q-feed]' ).forEach( ( feed ) => feed.addEventListener( 'click', ( e ) => {
+			const btn = e.target.closest( '[data-q-react]' );
+			if ( ! btn ) {
+				return;
+			}
+			const kind = btn.dataset.qReact;
+			if ( 'like' === kind || 'save' === kind ) {
+				const on = 'true' !== btn.getAttribute( 'aria-pressed' );
+				btn.setAttribute( 'aria-pressed', String( on ) );
+				const out = btn.querySelector( '[data-n-out]' );
+				if ( out ) {
+					out.textContent = fmt.format( ( parseInt( btn.dataset.n, 10 ) || 0 ) + ( on ? 1 : 0 ) );
+				}
+				if ( on && motion ) {
+					btn.classList.remove( 'is-pop' );
+					void btn.offsetWidth; // Restart the pop.
+					btn.classList.add( 'is-pop' );
+				}
+				if ( on && window.QuestSound && 'like' === kind ) {
+					window.QuestSound.blip();
+				}
+			} else if ( 'comment' === kind ) {
+				const box = document.getElementById( btn.getAttribute( 'aria-controls' ) );
+				const open = 'true' !== btn.getAttribute( 'aria-expanded' );
+				btn.setAttribute( 'aria-expanded', String( open ) );
+				if ( box ) {
+					box.hidden = ! open;
+				}
+			} else if ( 'share' === kind ) {
+				const url = new URL( btn.dataset.url, location.href ).href;
+				if ( navigator.share ) {
+					navigator.share( { title: btn.dataset.title, url } ).catch( () => {} );
+				} else if ( navigator.clipboard ) {
+					navigator.clipboard.writeText( url ).then( () => {
+						const label = btn.querySelector( '[data-share-label]' );
+						const was = label.textContent;
+						label.textContent = btn.dataset.done;
+						window.setTimeout( () => {
+							label.textContent = was;
+						}, 1800 );
+					} ).catch( () => {} );
+				}
+			}
+		} ) );
+	}
 
 	function levelUp( box, motion ) {
 		const card = box.querySelector( '.q-levelup__card' );

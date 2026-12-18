@@ -556,7 +556,7 @@ final class Quest_Badges {
 					delete_user_meta( $user_id, 'quest_flag_' . $arg );
 				}
 			}
-			foreach ( array( 'quest_xp', 'quest_rank_points', 'quest_stats', 'quest_warnings', 'quest_showcase_title', 'quest_showcase_badges', 'quest_flag_beta', 'quest_sample_quests', 'quest_sample_review' ) as $k ) {
+			foreach ( array( 'quest_xp', 'quest_rank_points', 'quest_stats', 'quest_warnings', 'quest_showcase_title', 'quest_showcase_badges', 'quest_flag_beta', 'quest_sample_quests', 'quest_sample_review', 'quest_sample_manage', 'quest_sample_feed' ) as $k ) {
 				delete_user_meta( $user_id, $k );
 			}
 			if ( $max ) {
@@ -624,6 +624,34 @@ final class Quest_Badges {
 			);
 		}
 		update_user_meta( $user_id, 'quest_sample_review', $review );
+
+		// Manage tab: quests at different stages, deadlines relative to today.
+		$day = fn( int $n ) => wp_date( 'Y-m-d', time() + $n * DAY_IN_SECONDS );
+		$company = 'company' === Quest_Accounts::role_of( $user_id );
+		update_user_meta(
+			$user_id,
+			'quest_sample_manage',
+			array(
+				array( 'title' => 'Launch video for a fintech app', 'with' => $company ? 'Team of 3 creators' : 'Medina Pay', 'kind' => 'coop', 'status' => 'active', 'due' => $day( 6 ), 'xp' => 1850, 'pay' => '2,400 TND', 'objectives' => array( array( 'Brief and moodboard', true ), array( 'Script and storyboard', true ), array( 'Animatic', true ), array( 'Final animation', false ), array( 'Sound and delivery', false ) ) ),
+				array( 'title' => 'Ramadan UGC set, 4 clips', 'with' => $company ? 'Team of 2 creators' : 'Carthage Kicks', 'kind' => 'coop', 'status' => 'active', 'due' => $day( 2 ), 'xp' => 900, 'pay' => '850 TND', 'objectives' => array( array( 'Product received', true ), array( 'Shoot 4 clips', false ), array( 'Edit and captions', false ) ) ),
+				array( 'title' => 'App onboarding illustrations', 'with' => $company ? 'Invited: 1 creator' : 'Souk Digital', 'kind' => 'coop', 'status' => 'invited', 'due' => $day( 14 ), 'xp' => 1500, 'pay' => '1,200 TND', 'objectives' => array( array( 'Accept the offer', false ), array( 'Sketches', false ), array( 'Final set of 6', false ) ) ),
+				array( 'title' => 'Logo reveal for a podcast', 'with' => $company ? 'Team of 1 creator' : 'Bled Talks', 'kind' => 'coop', 'status' => 'review', 'due' => $day( -1 ), 'xp' => 600, 'pay' => '400 TND', 'objectives' => array( array( 'Concept', true ), array( 'Animation', true ), array( 'Delivery', true ) ) ),
+				array( 'title' => 'Neon type experiments', 'with' => '', 'kind' => 'solo', 'status' => 'done', 'due' => $day( -9 ), 'xp' => 120, 'objectives' => array( array( 'Post the piece', true ), array( 'Collect reviews', true ) ) ),
+			)
+		);
+
+		// Feed tab: your own posts mixed with creators you follow.
+		$t = time();
+		update_user_meta(
+			$user_id,
+			'quest_sample_feed',
+			array(
+				array( 'id' => 's1', 'author' => 'Yasmine K.', 'level' => 18, 'kind' => 'solo', 'title' => 'Rainy Tunis, a 3D night study', 'text' => 'Three nights of lighting tests. Feedback on the fog welcome.', 'when' => $t - 2 * HOUR_IN_SECONDS, 'hue' => 285, 'tags' => array( '3D', 'Lighting' ), 'likes' => 214, 'comments' => 18, 'top_comment' => array( 'author' => 'Omar T.', 'text' => 'The reflections on the wet street are perfect.' ) ),
+				array( 'id' => 's2', 'mine' => true, 'level' => Quest_Profiles::level( $user_id ), 'kind' => 'solo', 'title' => 'Neon type experiments', 'text' => 'Kinetic type loops for a music label pitch.', 'when' => $t - 26 * HOUR_IN_SECONDS, 'hue' => 320, 'tags' => array( 'Motion design', 'Type' ), 'likes' => 96, 'comments' => 7, 'top_comment' => array( 'author' => 'Yasmine K.', 'text' => 'That third loop is hypnotic.' ) ),
+				array( 'id' => 's3', 'author' => 'Omar T.', 'level' => 9, 'kind' => 'coop', 'title' => 'Finished: product launch for Medina Pay', 'text' => 'Co-op quest done with a team of three. 92/100 from the company.', 'when' => $t - 2 * DAY_IN_SECONDS, 'hue' => 230, 'tags' => array( 'Video editing' ), 'likes' => 58, 'comments' => 4 ),
+				array( 'id' => 's4', 'mine' => true, 'level' => Quest_Profiles::level( $user_id ), 'kind' => 'coop', 'title' => 'Finished: logo reveal for Bled Talks', 'text' => 'Short logo sting, delivered a day early.', 'when' => $t - 4 * DAY_IN_SECONDS, 'hue' => 20, 'tags' => array( 'Logo animation' ), 'likes' => 41, 'comments' => 3 ),
+			)
+		);
 	}
 
 	/**
