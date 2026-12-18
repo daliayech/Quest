@@ -335,6 +335,8 @@ get_header();
 		</header>
 		<div class="q-window__body">
 			<?php if ( 'creator' === $role ) : ?>
+			<section class="q-panel q-resume__file">
+				<h3 class="q-panel__title"><?php esc_html_e( 'Resume', 'quest-core' ); ?></h3>
 			<?php if ( $cv_pdf ) : ?>
 				<div class="q-pdf q-pdf--preview" data-pdf="<?php echo esc_url( wp_get_attachment_url( $cv_pdf ) ); ?>" data-pdf-pages="2" data-pdf-error="<?php esc_attr_e( 'This resume could not be shown here. Use Download instead.', 'quest-core' ); ?>">
 					<p class="q-muted q-pdf__status"><?php esc_html_e( 'Loading resume…', 'quest-core' ); ?></p>
@@ -343,6 +345,7 @@ get_header();
 			<?php else : ?>
 				<p class="q-muted"><?php echo $is_owner ? esc_html__( 'No resume yet. Upload a PDF from Edit profile, Resume tab.', 'quest-core' ) : esc_html__( 'No resume uploaded yet.', 'quest-core' ); ?></p>
 			<?php endif; ?>
+			</section>
 			<?php endif; ?>
 
 			<!-- Portfolio (was its own tab) -->
