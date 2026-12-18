@@ -117,17 +117,17 @@ final class Quest_Badge_Art {
 		$glyph = '';
 		if ( $icon ) {
 			[ $x, $y, $w ] = $box;
-			$glyph = '<use href="#qi-' . $icon . '" x="' . $x . '" y="' . $y . '" width="' . $w . '" height="' . $w . '" fill="' . $fill . '" filter="url(#' . $id . '-s)"/>';
+			// The glyph's shadow is a dark copy nudged down, not an SVG filter: a page of badges
+			// with a filter each was too heavy to redraw while scrolling (blank areas in Brave/Chrome).
+			$glyph = '<use href="#qi-' . $icon . '" x="' . $x . '" y="' . ( $y + 1.2 ) . '" width="' . $w . '" height="' . $w . '" fill="#000" opacity=".4"/>'
+				. '<use href="#qi-' . $icon . '" x="' . $x . '" y="' . $y . '" width="' . $w . '" height="' . $w . '" fill="' . $fill . '"/>';
 		}
-		$shadow = '<filter id="' . $id . '-s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.2" stdDeviation="1" flood-color="#000" flood-opacity=".55"/></filter>';
+		$shadow = '';
 		$locked = ! empty( $b['locked'] );
 		if ( $locked ) {
-			// Not earned yet: drawn in dim greys here instead of a CSS filter, and without the glyph
-			// shadow. Hundreds of CSS/SVG filters on the Stats tab made scrolling flicker.
-			$glyph  = str_replace( ' filter="url(#' . $id . '-s)"', '', $glyph );
-			$shadow = '';
-			$body   = self::grey( $body );
-			$glyph  = self::grey( $glyph );
+			// Not earned yet: drawn in dim greys here instead of a CSS filter.
+			$body  = self::grey( $body );
+			$glyph = self::grey( $glyph );
 		}
 
 		$out = sprintf(

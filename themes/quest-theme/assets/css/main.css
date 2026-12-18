@@ -1534,3 +1534,13 @@ html[data-theme="dark"] { --q-amber: #ff9a3c; --q-amber-ink: #ffae5c; }
 	background: var(--q-corners), linear-gradient(var(--q-bg), var(--q-bg)) padding-box, linear-gradient(var(--q-line), var(--q-line)) border-box;
 	--q-edge-a: var(--q-line); --q-edge-b: var(--q-line);
 }
+/* Stats tab, round 3: the spinning rays of Mythic badges repainted the whole badge list
+   every frame, so the browser fell behind and left blank areas while scrolling.
+   In lists they now spin only while you point at the badge; the header showcase keeps them. */
+.q-bsteps .q-bart--mythic .q-bart__rays, .q-pickgrid .q-bart--mythic .q-bart__rays, .q-levelup .q-bart--mythic .q-bart__rays { animation-play-state: paused; }
+.q-bstep:hover .q-bart--mythic .q-bart__rays, .q-pick:hover .q-bart--mythic .q-bart__rays { animation-play-state: running; }
+/* The faint drifting grid behind every page moved its background, which repainted the
+   whole screen every frame. It now slides as one layer (transform), which costs nothing. */
+body::before { inset: -64px 0 0 -64px; animation: q-drift-t 14s linear infinite; will-change: transform; }
+@keyframes q-drift-t { to { transform: translate(64px, 64px); } }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
