@@ -282,6 +282,7 @@ final class Quest_Profiles {
 			'portfolio_site'       => 'save_portfolio_site',
 			'portfolio_delete'     => 'delete_portfolio',
 			'profile_showcase'     => 'save_showcase',
+			'profile_audience'     => 'save_audience',
 		);
 		if ( ! isset( $actions[ $action ] ) ) {
 			return;
@@ -580,6 +581,10 @@ final class Quest_Profiles {
 	}
 
 	/** Showcase picker on the Stats tab: 1 title and up to 5 badges. */
+	private static function save_audience( int $user_id ): string {
+		return Quest_Audience::save( $user_id );
+	}
+
 	private static function save_showcase( int $user_id ): string {
 		$title  = sanitize_text_field( wp_unslash( $_POST['showcase_title'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
 		$badges = array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['showcase_badges'] ?? array() ) ); // phpcs:ignore WordPress.Security.NonceVerification

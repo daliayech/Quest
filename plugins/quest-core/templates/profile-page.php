@@ -39,13 +39,19 @@ $windows = array();
 if ( 'explorer' !== $role ) {
 	$windows['overview'] = __( 'Overview', 'quest-core' );
 }
+$windows['about'] = __( 'About', 'quest-core' );
+if ( 'explorer' !== $role ) {
+	$windows['stats'] = __( 'Stats', 'quest-core' );
+}
 $windows['feed'] = __( 'Feed', 'quest-core' );
+$audience = 'creator' === $role ? Quest_Audience::verified( $member_id ) : null;
+if ( $audience || ( $is_owner && 'creator' === $role ) ) {
+	$windows['audience'] = __( 'Audience', 'quest-core' );
+}
 if ( 'creator' === $role ) {
 	$windows['resume'] = __( 'Resume', 'quest-core' );
 }
-$windows['about'] = __( 'About', 'quest-core' );
 if ( 'explorer' !== $role ) {
-	$windows['stats']     = __( 'Stats', 'quest-core' );
 	$windows['portfolio'] = __( 'Portfolio', 'quest-core' );
 }
 if ( 'creator' === $role ) {
@@ -203,24 +209,6 @@ get_header();
 
 	<?php endif; ?>
 
-	<?php if ( isset( $windows['manage'] ) ) : ?>
-	<!-- Manage window: private to the owner -->
-	<section id="manage" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Manage', 'quest-core' ); ?></h2></header>
-		<div class="q-window__body">
-			<?php include QUEST_CORE_DIR . 'templates/partials/manage.php'; ?>
-		</div>
-	</section>
-	<?php endif; ?>
-
-	<!-- Feed window -->
-	<section id="feed" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Feed', 'quest-core' ); ?></h2></header>
-		<div class="q-window__body">
-			<?php include QUEST_CORE_DIR . 'templates/partials/feed.php'; ?>
-		</div>
-	</section>
-
 	<!-- About window -->
 	<section id="about" class="q-window q-tabpanel" role="tabpanel">
 		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'About', 'quest-core' ); ?></h2></header>
@@ -314,6 +302,49 @@ get_header();
 		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Stats', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body">
 			<?php include QUEST_CORE_DIR . 'templates/partials/stats.php'; ?>
+		</div>
+	</section>
+	<?php endif; ?>
+
+	<!-- Feed window -->
+	<section id="feed" class="q-window q-tabpanel" role="tabpanel">
+		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Feed', 'quest-core' ); ?></h2></header>
+		<div class="q-window__body">
+			<?php include QUEST_CORE_DIR . 'templates/partials/feed.php'; ?>
+		</div>
+	</section>
+
+	<?php if ( isset( $windows['audience'] ) ) : ?>
+	<!-- Audience window: the verified UGC media kit -->
+	<section id="audience" class="q-window q-tabpanel" role="tabpanel">
+		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Audience', 'quest-core' ); ?></h2></header>
+		<div class="q-window__body">
+			<?php include QUEST_CORE_DIR . 'templates/partials/audience.php'; ?>
+		</div>
+	</section>
+	<?php endif; ?>
+
+	<?php if ( isset( $windows['resume'] ) ) : ?>
+	<!-- CV window -->
+	<section id="resume" class="q-window q-tabpanel" role="tabpanel">
+		<header class="q-window__bar">
+			<h2 data-q-split><?php esc_html_e( 'Resume', 'quest-core' ); ?></h2>
+			<?php if ( $cv_pdf ) : ?>
+				<div class="q-window__tools">
+					<a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( Quest_Profiles::cv_url( $member_id ) ); ?>"><?php esc_html_e( 'Full page', 'quest-core' ); ?></a>
+					<a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( wp_get_attachment_url( $cv_pdf ) ); ?>" download><?php esc_html_e( 'Download', 'quest-core' ); ?></a>
+				</div>
+			<?php endif; ?>
+		</header>
+		<div class="q-window__body">
+			<?php if ( $cv_pdf ) : ?>
+				<div class="q-pdf q-pdf--preview" data-pdf="<?php echo esc_url( wp_get_attachment_url( $cv_pdf ) ); ?>" data-pdf-pages="2" data-pdf-error="<?php esc_attr_e( 'This resume could not be shown here. Use Download instead.', 'quest-core' ); ?>">
+					<p class="q-muted q-pdf__status"><?php esc_html_e( 'Loading resume…', 'quest-core' ); ?></p>
+				</div>
+				<p class="q-pdf__more"><a class="q-btn" href="<?php echo esc_url( Quest_Profiles::cv_url( $member_id ) ); ?>"><?php esc_html_e( 'Read the full resume', 'quest-core' ); ?></a></p>
+			<?php else : ?>
+				<p class="q-muted"><?php echo $is_owner ? esc_html__( 'No resume yet. Upload a PDF from Edit profile, Resume tab.', 'quest-core' ) : esc_html__( 'No resume uploaded yet.', 'quest-core' ); ?></p>
+			<?php endif; ?>
 		</div>
 	</section>
 	<?php endif; ?>
@@ -446,30 +477,16 @@ get_header();
 	</section>
 	<?php endif; ?>
 
-	<?php if ( isset( $windows['resume'] ) ) : ?>
-	<!-- CV window -->
-	<section id="resume" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar">
-			<h2 data-q-split><?php esc_html_e( 'Resume', 'quest-core' ); ?></h2>
-			<?php if ( $cv_pdf ) : ?>
-				<div class="q-window__tools">
-					<a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( Quest_Profiles::cv_url( $member_id ) ); ?>"><?php esc_html_e( 'Full page', 'quest-core' ); ?></a>
-					<a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( wp_get_attachment_url( $cv_pdf ) ); ?>" download><?php esc_html_e( 'Download', 'quest-core' ); ?></a>
-				</div>
-			<?php endif; ?>
-		</header>
+	<?php if ( isset( $windows['manage'] ) ) : ?>
+	<!-- Manage window: private to the owner -->
+	<section id="manage" class="q-window q-tabpanel" role="tabpanel">
+		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Manage', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body">
-			<?php if ( $cv_pdf ) : ?>
-				<div class="q-pdf q-pdf--preview" data-pdf="<?php echo esc_url( wp_get_attachment_url( $cv_pdf ) ); ?>" data-pdf-pages="2" data-pdf-error="<?php esc_attr_e( 'This resume could not be shown here. Use Download instead.', 'quest-core' ); ?>">
-					<p class="q-muted q-pdf__status"><?php esc_html_e( 'Loading resume…', 'quest-core' ); ?></p>
-				</div>
-				<p class="q-pdf__more"><a class="q-btn" href="<?php echo esc_url( Quest_Profiles::cv_url( $member_id ) ); ?>"><?php esc_html_e( 'Read the full resume', 'quest-core' ); ?></a></p>
-			<?php else : ?>
-				<p class="q-muted"><?php echo $is_owner ? esc_html__( 'No resume yet. Upload a PDF from Edit profile, Resume tab.', 'quest-core' ) : esc_html__( 'No resume uploaded yet.', 'quest-core' ); ?></p>
-			<?php endif; ?>
+			<?php include QUEST_CORE_DIR . 'templates/partials/manage.php'; ?>
 		</div>
 	</section>
 	<?php endif; ?>
+
 	<?php if ( isset( $windows['finances'] ) ) : ?>
 	<!-- Finances window: private to the owner -->
 	<section id="finances" class="q-window q-tabpanel" role="tabpanel">
