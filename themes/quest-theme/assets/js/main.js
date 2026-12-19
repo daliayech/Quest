@@ -877,3 +877,217 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		update();
 	} );
 }() );
+
+// Finances: progress chart. Running total (lines) or amount per day / month (bars).
+// Data comes from Quest_Finances::chart() in data-q-finchart; one y-axis, money in TND.
+document.addEventListener( 'DOMContentLoaded', () => {
+	document.querySelectorAll( '[data-q-finchart]' ).forEach( ( box ) => {
+		let data;
+		try {
+			data = JSON.parse( box.dataset.qFinchart );
+		} catch ( e ) {
+			return;
+		}
+		const plot = box.querySelector( '[data-plot]' );
+		const modes = box.querySelector( '.q-fchart__modes' );
+		const buckets = data.buckets || [];
+		if ( ! plot || ! buckets.length ) {
+			return;
+		}
+		const NS = 'http://www.w3.org/2000/svg';
+		const lang = document.documentElement.lang || undefined;
+		const rtl = document.documentElement.dir === 'rtl';
+		const money = ( m ) => new Intl.NumberFormat( lang, { minimumFractionDigits: 3, maximumFractionDigits: 3 } ).format( m / data.minor ) + ' ' + data.currency;
+		const short = ( m ) => new Intl.NumberFormat( lang, { notation: 'compact', maximumFractionDigits: 1 } ).format( m / data.minor );
+		const keys = data.series.map( ( s ) => s.key );
+		// Running totals per series.
+		const totals = {};
+		keys.forEach( ( k ) => {
+			let run = 0;
+			totals[ k ] = buckets.map( ( b ) => ( run += b.values[ k ] ) );
+		} );
+		let mode = 'total';
+		let active = -1;
+		const tip = document.createElement( 'div' );
+		tip.className = 'q-fchart__tip';
+		tip.hidden = true;
+		plot.style.position = 'relative';
+
+		const el = ( name, attrs, parent ) => {
+			const n = document.createElementNS( NS, name );
+			Object.entries( attrs ).forEach( ( [ k, v ] ) => n.setAttribute( k, v ) );
+			if ( parent ) {
+				parent.appendChild( n );
+			}
+			return n;
+		};
+		// A round step for the y-axis (1, 2 or 5 × 10^n), so gridlines land on round numbers.
+		const niceStep = ( v ) => {
+			const p = Math.pow( 10, Math.floor( Math.log10( v ) ) );
+			const f = v / p;
+			return ( f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10 ) * p;
+		};
+
+		const draw = () => {
+			const W = Math.max( 280, plot.clientWidth );
+			const H = W < 520 ? 220 : 280;
+			const pad = { t: 12, r: 12, b: 28, l: 52 };
+			const iw = W - pad.l - pad.r;
+			const ih = H - pad.t - pad.b;
+			const vals = mode === 'total' ? keys.map( ( k ) => totals[ k ] ) : keys.map( ( k ) => buckets.map( ( b ) => b.values[ k ] ) );
+			const flat = vals.flat();
+			const hi = Math.max( 0, ...flat );
+			const lo = Math.min( 0, ...flat );
+			const stepV = niceStep( ( hi - lo ) / 4 || data.minor * 25 );
+			const top = Math.max( stepV, Math.ceil( hi / stepV ) * stepV );
+			const low = Math.floor( lo / stepV ) * stepV;
+			const span = top - low;
+			const y = ( v ) => pad.t + ih - ( ( v - low ) / span ) * ih;
+			const n = buckets.length;
+			const band = iw / n;
+			const xc = ( i ) => {
+				const x = pad.l + band * i + band / 2;
+				return rtl ? W - x : x;
+			};
+			plot.textContent = '';
+			const svg = el( 'svg', { viewBox: `0 0 ${ W } ${ H }`, class: 'q-fchart__svg', 'aria-hidden': 'true' }, plot );
+			// Gridlines + y labels on each round step.
+			for ( let v = low; v <= top + 1; v += stepV ) {
+				const gy = y( v );
+				el( 'line', { x1: pad.l, x2: W - pad.r, y1: gy, y2: gy, class: 'q-fchart__grid' + ( Math.abs( v ) < 1 ? ' is-zero' : '' ) }, svg );
+				const t = el( 'text', { x: rtl ? W - pad.l + 8 : pad.l - 8, y: gy + 4, class: 'q-fchart__ylab', 'text-anchor': rtl ? 'start' : 'end' }, svg );
+				t.textContent = short( v );
+			}
+			// X labels: thin them so they never collide (about 56px each).
+			const every = Math.max( 1, Math.ceil( n / Math.max( 1, Math.floor( iw / 56 ) ) ) );
+			buckets.forEach( ( b, i ) => {
+				if ( i % every && i !== n - 1 ) {
+					return;
+				}
+				if ( i === n - 1 && i % every && ( n - 1 ) % every < every / 2 ) {
+					return;
+				}
+				const t = el( 'text', { x: xc( i ), y: H - 8, class: 'q-fchart__xlab', 'text-anchor': 'middle' }, svg );
+				t.textContent = b.label;
+			} );
+			// Marks.
+			if ( mode === 'total' ) {
+				keys.forEach( ( k, s ) => {
+					const pts = totals[ k ].map( ( v, i ) => [ xc( i ), y( v ) ] );
+					if ( s === 0 ) {
+						const area = 'M' + pts.map( ( p ) => p.join( ',' ) ).join( 'L' ) + `L${ pts[ n - 1 ][ 0 ] },${ y( Math.max( 0, low ) ) }L${ pts[ 0 ][ 0 ] },${ y( Math.max( 0, low ) ) }Z`;
+						el( 'path', { d: area, class: 'q-fchart__area' }, svg );
+					}
+					el( 'path', { d: 'M' + pts.map( ( p ) => p.join( ',' ) ).join( 'L' ), class: `q-fchart__line q-fchart__line--${ s }` }, svg );
+					// End marker + direct label on the last point.
+					const last = pts[ n - 1 ];
+					el( 'circle', { cx: last[ 0 ], cy: last[ 1 ], r: 4, class: `q-fchart__dot q-fchart__dot--${ s }` }, svg );
+				} );
+			} else {
+				const gap = 2;
+				const bw = Math.max( 2, Math.min( 28, ( band - 6 ) / keys.length - gap ) );
+				keys.forEach( ( k, s ) => {
+					buckets.forEach( ( b, i ) => {
+						const v = b.values[ k ];
+						if ( ! v ) {
+							return;
+						}
+						const x0 = xc( i ) - ( keys.length * ( bw + gap ) - gap ) / 2 + s * ( bw + gap );
+						const y0 = y( Math.max( 0, v ) );
+						const h = Math.max( 1, Math.abs( y( v ) - y( 0 ) ) );
+						const r = Math.min( 4, bw / 2, h );
+						// Rounded at the data end, square on the baseline.
+						const d = v >= 0
+							? `M${ x0 },${ y0 + h }V${ y0 + r }Q${ x0 },${ y0 } ${ x0 + r },${ y0 }H${ x0 + bw - r }Q${ x0 + bw },${ y0 } ${ x0 + bw },${ y0 + r }V${ y0 + h }Z`
+							: `M${ x0 },${ y0 }V${ y0 + h - r }Q${ x0 },${ y0 + h } ${ x0 + r },${ y0 + h }H${ x0 + bw - r }Q${ x0 + bw },${ y0 + h } ${ x0 + bw },${ y0 + h - r }V${ y0 }Z`;
+						el( 'path', { d, class: `q-fchart__bar q-fchart__bar--${ s }` }, svg );
+					} );
+				} );
+			}
+			// Crosshair (moved on hover / keys).
+			const cross = el( 'line', { x1: 0, x2: 0, y1: pad.t, y2: pad.t + ih, class: 'q-fchart__cross', visibility: 'hidden' }, svg );
+			const hit = el( 'rect', { x: pad.l, y: 0, width: iw, height: H, fill: 'transparent' }, svg );
+			const show = ( i ) => {
+				active = i;
+				if ( i < 0 ) {
+					tip.hidden = true;
+					cross.setAttribute( 'visibility', 'hidden' );
+					return;
+				}
+				const b = buckets[ i ];
+				cross.setAttribute( 'x1', xc( i ) );
+				cross.setAttribute( 'x2', xc( i ) );
+				cross.setAttribute( 'visibility', 'visible' );
+				tip.textContent = '';
+				const h = document.createElement( 'b' );
+				h.textContent = b.long;
+				tip.appendChild( h );
+				data.series.forEach( ( s, si ) => {
+					const row = document.createElement( 'span' );
+					row.className = 'q-fchart__tiprow';
+					const key = document.createElement( 'i' );
+					key.className = `q-fchart__key q-fchart__key--${ si }`;
+					const txt = document.createElement( 'span' );
+					txt.textContent = `${ s.name }: ${ money( b.values[ s.key ] ) } · ${ data.i18n.total } ${ money( totals[ s.key ][ i ] ) }`;
+					row.append( key, txt );
+					tip.appendChild( row );
+				} );
+				tip.hidden = false;
+				const px = ( xc( i ) / W ) * plot.clientWidth;
+				const tw = tip.offsetWidth;
+				tip.style.left = Math.min( Math.max( 0, px - tw / 2 ), plot.clientWidth - tw ) + 'px';
+			};
+			const at = ( ev ) => {
+				const r = svg.getBoundingClientRect();
+				let x = ( ( ev.clientX - r.left ) / r.width ) * W;
+				x = rtl ? W - x : x;
+				return Math.max( 0, Math.min( n - 1, Math.floor( ( x - pad.l ) / band ) ) );
+			};
+			hit.addEventListener( 'pointermove', ( ev ) => show( at( ev ) ) );
+			hit.addEventListener( 'pointerdown', ( ev ) => show( at( ev ) ) );
+			svg.addEventListener( 'pointerleave', () => show( -1 ) );
+			plot.appendChild( tip );
+			plot._show = show;
+			if ( active >= 0 ) {
+				show( Math.min( active, n - 1 ) );
+			}
+		};
+
+		plot.addEventListener( 'keydown', ( ev ) => {
+			const fwd = rtl ? 'ArrowLeft' : 'ArrowRight';
+			const back = rtl ? 'ArrowRight' : 'ArrowLeft';
+			if ( ev.key !== fwd && ev.key !== back && ev.key !== 'Escape' ) {
+				return;
+			}
+			ev.preventDefault();
+			if ( ev.key === 'Escape' ) {
+				plot._show( -1 );
+				return;
+			}
+			const next = active < 0 ? buckets.length - 1 : active + ( ev.key === fwd ? 1 : -1 );
+			plot._show( Math.max( 0, Math.min( buckets.length - 1, next ) ) );
+		} );
+		plot.addEventListener( 'blur', () => plot._show && plot._show( -1 ) );
+
+		if ( modes ) {
+			modes.hidden = false;
+			modes.addEventListener( 'click', ( ev ) => {
+				const btn = ev.target.closest( '[data-mode]' );
+				if ( ! btn ) {
+					return;
+				}
+				mode = btn.dataset.mode;
+				modes.querySelectorAll( '[data-mode]' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b === btn ) ) );
+				draw();
+			} );
+		}
+		// Draw now if visible, and again whenever the box changes size (tab opened, window resized).
+		let last = 0;
+		new ResizeObserver( () => {
+			if ( plot.clientWidth && plot.clientWidth !== last ) {
+				last = plot.clientWidth;
+				draw();
+			}
+		} ).observe( plot );
+	} );
+} );

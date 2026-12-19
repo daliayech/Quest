@@ -483,7 +483,7 @@ a { color: var(--q-accent); }
 /* ---------- Finances ---------- */
 .q-account__link { color: var(--q-text); text-decoration: none; font-weight: 600; }
 .q-account__link:hover { color: var(--q-gold-ink); }
-.q-fin { display: grid; gap: 20px; }
+.q-fin { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .q-fin__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
 .q-fin__head h1 { margin: 0; }
 .q-fin__head p { margin: 4px 0 0; }
@@ -2301,3 +2301,37 @@ p.q-contact { display: block; }
 
 /* Track record (overall, counters, stats /20) at the top of the Overview tab. */
 .q-window__body > .q-record { margin: 0 0 16px; }
+
+/* Finances progress chart. Series colours validated for colour blindness (light + dark). */
+.q-fchart { --q-s0: #6f00b4; --q-s1: #5a8200; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+html[data-theme="dark"] .q-fchart { --q-s0: #b56cf0; --q-s1: #7aa810; }
+.q-fchart__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 16px; }
+.q-fchart__head .q-panel__title { margin: 0 0 4px; }
+.q-fchart__big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
+.q-fchart__big .q-num { font-size: 1.6rem; font-weight: 700; color: var(--q-text); }
+.q-fchart__modes { display: flex; gap: 8px; }
+.q-fchart__modes[hidden] { display: none; }
+.q-fchart__legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: .9rem; }
+.q-fchart__legend li { display: inline-flex; align-items: center; gap: 8px; }
+.q-fchart__key { display: inline-block; inline-size: 14px; block-size: 4px; border-radius: 2px; background: var(--q-s0); flex: none; }
+.q-fchart__key--1 { background: var(--q-s1); }
+.q-fchart__plot { min-block-size: 220px; outline-offset: 4px; touch-action: pan-y; }
+.q-fchart__plot:focus-visible { outline: 2px solid var(--q-accent); }
+.q-fchart__svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+.q-fchart__grid { stroke: var(--q-line); stroke-width: 1; opacity: .55; }
+.q-fchart__grid.is-zero { opacity: 1; stroke: var(--q-line-strong); }
+.q-fchart__ylab, .q-fchart__xlab { fill: var(--q-muted); font-family: var(--q-mono, monospace); font-size: 11px; }
+.q-fchart__line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; stroke: var(--q-s0); }
+.q-fchart__line--1 { stroke: var(--q-s1); }
+.q-fchart__area { fill: var(--q-s0); opacity: .1; }
+.q-fchart__dot { fill: var(--q-s0); stroke: var(--q-surface); stroke-width: 2; }
+.q-fchart__dot--1 { fill: var(--q-s1); }
+.q-fchart__bar { fill: var(--q-s0); }
+.q-fchart__bar--1 { fill: var(--q-s1); }
+.q-fchart__cross { stroke: var(--q-line-strong); stroke-width: 1; stroke-dasharray: 3 3; }
+.q-fchart__tip { position: absolute; inset-block-start: 0; z-index: 2; display: grid; gap: 4px; max-inline-size: min(340px, 100%); padding: 8px 10px; font-size: .85rem; color: var(--q-text); background: var(--q-surface); border: 1px solid var(--q-line-strong); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); pointer-events: none; }
+.q-fchart__tip[hidden] { display: none; }
+.q-fchart__tiprow { display: flex; align-items: center; gap: 8px; }
+.q-fchart__empty { margin: 0; }
+.q-fchart__table summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+.q-fchart__table .q-fin__tablewrap { margin-block-start: 8px; max-block-size: 320px; overflow: auto; }
