@@ -9,10 +9,10 @@
 defined( 'ABSPATH' ) || exit;
 
 $viewer    = get_current_user_id();
-$posts     = Quest_Feed::posts_for( $member_id, $is_owner );
+$posts     = isset( $feed_posts ) ? $feed_posts : Quest_Feed::posts_for( $member_id, $is_owner ); // The Feed page passes everyone's posts.
 $saved     = $viewer ? Quest_Feed::saved( $viewer ) : array();
 $can_write = $is_owner && Quest_Feed::can_post( $member_id );
-$first     = strtok( (string) $member->display_name, ' ' );
+$first     = $member ? strtok( (string) $member->display_name, ' ' ) : '';
 $avatar_of = function ( int $uid, string $name ): string {
 	$img = Quest_Profiles::image_url( $uid, 'quest_avatar', 'thumbnail' );
 	return $img

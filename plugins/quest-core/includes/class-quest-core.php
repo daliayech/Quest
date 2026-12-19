@@ -53,6 +53,7 @@ final class Quest_Core {
 		Quest_Solo::rewrite();
 		Quest_Members::rewrite();
 		Quest_Quests::rewrite();
+		Quest_Feed::rewrite();
 		Quest_Badges::install();
 		flush_rewrite_rules( false );
 		update_option( 'quest_core_version', QUEST_CORE_VERSION );

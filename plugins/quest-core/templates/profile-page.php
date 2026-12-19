@@ -44,7 +44,9 @@ $windows['about'] = __( 'About', 'quest-core' );
 if ( 'explorer' !== $role ) {
 	$windows['stats'] = __( 'Stats', 'quest-core' );
 }
-$windows['feed'] = __( 'Feed', 'quest-core' );
+if ( is_user_logged_in() ) { // Feeds are for accounts only; visitors with no account don't see them.
+	$windows['feed'] = __( 'Feed', 'quest-core' );
+}
 if ( 'explorer' !== $role ) {
 	$windows['quests'] = __( 'Quests', 'quest-core' ); // Quest log: Co-op quests, then a creator's Solo quests.
 }
@@ -334,6 +336,7 @@ get_header();
 	</section>
 	<?php endif; ?>
 
+	<?php if ( isset( $windows['feed'] ) ) : ?>
 	<!-- Feed window -->
 	<section id="feed" class="q-window q-tabpanel" role="tabpanel">
 		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Feed', 'quest-core' ); ?></h2></header>
@@ -341,6 +344,7 @@ get_header();
 			<?php include QUEST_CORE_DIR . 'templates/partials/feed.php'; ?>
 		</div>
 	</section>
+	<?php endif; ?>
 
 	<?php if ( isset( $windows['quests'] ) ) : ?>
 	<!-- Quests window: the creator's quest log -->

@@ -1476,12 +1476,12 @@ html[data-theme="dark"] { --q-amber: #ff9a3c; --q-amber-ink: #d2ff5c; }
 }
 
 /* --- 0.12.0: Feed tab ----------------------------------------------- */
-.q-feed { display: grid; gap: 16px; max-inline-size: 760px; margin-inline: auto; }
+.q-feed { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-inline-size: 760px; margin-inline: auto; }
 .q-feed__compose { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; }
 .q-feed__compose .q-panel__title { margin: 0 0 2px; }
 .q-feed__compose p { margin: 0; }
 .q-feed__me, .q-post__pic { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%; background: var(--q-grad); color: #fff; font-family: var(--q-display); font-weight: 800; flex: none; }
-.q-posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.q-posts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .q-post .q-panel { padding: 18px; }
 .q-post__head { display: flex; align-items: center; gap: 12px; }
 .q-post__who { display: grid; min-inline-size: 0; flex: 1; line-height: 1.3; }
@@ -1852,8 +1852,8 @@ html[dir="rtl"] .q-search input { padding: 8px 38px 8px 12px; }
 html[data-theme="dark"] .q-search__foot a { color: var(--q-amber); }
 @media (max-width: 760px) { .q-search { order: 3; flex-basis: 100%; } }
 
-.q-members { display: grid; gap: 20px; }
-.q-members__head { display: grid; gap: 14px; }
+.q-members { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.q-members__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .q-members__head h1 { margin: 0; font-family: var(--q-display); }
 .q-members__head p { margin: 0; }
 .q-members__form { display: flex; gap: 8px; max-inline-size: 620px; }
@@ -2278,3 +2278,7 @@ html[data-theme="dark"] .q-qwork > summary { color: var(--q-amber); }
 [dir="rtl"] :is(.q-titlechip--mythic, .q-titlechip.q-tier--mythic, .q-titlechip.is-current)::before {
 	clip-path: polygon(0 0, calc(100% - var(--k)) 0, 100% var(--k), 100% 100%, var(--k) 100%, 0 calc(100% - var(--k)));
 }
+
+/* Feed page (/community/): everyone's posts, signed-in accounts only. */
+.q-community { max-inline-size: 760px; margin-inline: auto; }
+.q-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }

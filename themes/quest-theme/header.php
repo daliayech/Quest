@@ -59,6 +59,9 @@
 			?>
 			<a class="q-account__link q-questlink" href="<?php echo esc_url( Quest_Quests::board_url() ); ?>"><?php esc_html_e( 'Quests', 'quest-theme' ); ?><?php if ( $q_wait ) : ?> <span class="q-count" title="<?php esc_attr_e( 'Quests waiting for you', 'quest-theme' ); ?>"><?php echo esc_html( number_format_i18n( $q_wait ) ); ?><span class="screen-reader-text"> <?php esc_html_e( 'waiting for you', 'quest-theme' ); ?></span></span><?php endif; ?></a>
 		<?php endif; ?>
+		<?php if ( is_user_logged_in() && class_exists( 'Quest_Feed' ) ) : ?>
+			<a class="q-account__link" href="<?php echo esc_url( Quest_Feed::community_url() ); ?>"><?php esc_html_e( 'Feed', 'quest-theme' ); ?></a>
+		<?php endif; ?>
 		<?php if ( is_user_logged_in() ) : ?>
 			<?php if ( class_exists( 'Quest_Profiles' ) ) : ?>
 				<a class="q-account__me" href="<?php echo esc_url( Quest_Profiles::profile_url( get_current_user_id() ) ); ?>">
