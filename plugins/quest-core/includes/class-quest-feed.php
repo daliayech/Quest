@@ -21,6 +21,68 @@ class Quest_Feed {
 		add_action( 'template_redirect', array( __CLASS__, 'handle_forms' ), 6 );
 		add_action( 'wp_ajax_quest_feed_react', array( __CLASS__, 'ajax_react' ) );
 		add_action( 'before_delete_post', array( __CLASS__, 'delete_media' ) );
+		add_action( 'init', array( __CLASS__, 'rewrite' ) );
+		add_filter( 'query_vars', fn( $vars ) => array_merge( $vars, array( self::PAGE_VAR ) ) );
+		add_action( 'template_redirect', array( __CLASS__, 'members_only' ), 1 );
+		add_filter( 'template_include', array( __CLASS__, 'template_include' ) );
+		add_filter( 'pre_get_document_title', array( __CLASS__, 'document_title' ) );
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Community feed: everyone's posts, for signed-in members, /community/ */
+	/* ------------------------------------------------------------------ */
+
+	const PAGE_VAR = 'quest_community';
+
+	public static function rewrite(): void {
+		add_rewrite_rule( '^community/?$', 'index.php?' . self::PAGE_VAR . '=1', 'top' );
+	}
+
+	public static function community_url( array $args = array() ): string {
+		return add_query_arg( array_filter( $args ), home_url( '/community/' ) );
+	}
+
+	/** The Feed page is for accounts only (Explorers included): visitors go to Log in. */
+	public static function members_only(): void {
+		if ( get_query_var( self::PAGE_VAR ) && ! is_user_logged_in() ) {
+			wp_safe_redirect( add_query_arg( 'redirect_to', rawurlencode( self::community_url() ), Quest_Accounts::url( 'login' ) ) );
+			exit;
+		}
+	}
+
+	public static function template_include( string $template ): string {
+		if ( ! get_query_var( self::PAGE_VAR ) ) {
+			return $template;
+		}
+		status_header( 200 );
+		return locate_template( 'quest/community.php' ) ?: QUEST_CORE_DIR . 'templates/community-page.php';
+	}
+
+	public static function document_title( string $title ): string {
+		return get_query_var( self::PAGE_VAR ) ? __( 'Feed', 'quest-core' ) . ' · ' . get_bloginfo( 'name' ) : $title;
+	}
+
+	/**
+	 * Everyone's posts, newest first: creators and companies, or one of the two.
+	 *
+	 * @return array{posts: WP_Post[], total: int}
+	 */
+	public static function community( string $type = '', int $page = 1 ): array {
+		$roles = array( 'creator' => Quest_Roles::CREATOR, 'company' => Quest_Roles::COMPANY );
+		$ids   = get_users( array( 'role__in' => isset( $roles[ $type ] ) ? array( $roles[ $type ] ) : array_values( $roles ), 'fields' => 'ID' ) );
+		if ( ! $ids ) {
+			return array( 'posts' => array(), 'total' => 0 );
+		}
+		$q = new WP_Query( array(
+			'post_type'      => self::POST_TYPE,
+			'post_status'    => 'publish',
+			'author__in'     => array_map( 'intval', $ids ),
+			'posts_per_page' => self::PAGE_SIZE,
+			'paged'          => max( 1, $page ),
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		) );
+		return array( 'posts' => $q->posts, 'total' => (int) $q->found_posts );
 	}
 
 	public static function register(): void {

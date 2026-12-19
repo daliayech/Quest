@@ -45,7 +45,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		history.replaceState( null, '', '#' + t.dataset.tab );
 		show( t.dataset.tab );
 	} ) );
-	show( location.hash.slice( 1 ) );
+	// Old links to the Manage tab open Quests, which replaced it.
+	show( 'manage' === location.hash.slice( 1 ) ? 'quests' : location.hash.slice( 1 ) );
 
 	// Picking a custom colour selects the "custom" option.
 	const custom = document.querySelector( '[data-accent-custom]' );
@@ -483,26 +484,54 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		const b = document.createElement( 'b' );
 		b.textContent = m.name;
 		const sub = document.createElement( 'span' );
-		sub.textContent = [ m.type, m.level ? 'LV ' + m.level : '', m.line ].filter( Boolean ).join( ' · ' );
+		sub.textContent = [ m.verified ? m.type + ' ✓' : m.type, m.level ? 'LV ' + m.level : '', m.line ].filter( Boolean ).join( ' · ' );
+		if ( m.quest ) {
+			li.classList.add( 'is-quest' );
+		}
 		txt.append( b, sub );
 		a.append( pic, txt );
 		li.append( a );
 		return li;
 	};
+	const label = ( text ) => {
+		const li = document.createElement( 'li' );
+		li.className = 'q-search__group';
+		li.setAttribute( 'role', 'presentation' );
+		li.textContent = text;
+		return li;
+	};
+	const more = ( href, text ) => {
+		const li = document.createElement( 'li' );
+		li.className = 'q-search__foot';
+		const a = document.createElement( 'a' );
+		a.href = href;
+		a.textContent = text;
+		li.append( a );
+		return li;
+	};
 	const show = ( data ) => {
 		list.textContent = '';
-		( data.items || [] ).forEach( ( m, n ) => list.append( row( m, n ) ) );
-		const foot = document.createElement( 'li' );
-		foot.className = 'q-search__foot';
-		if ( data.items && data.items.length ) {
-			const a = document.createElement( 'a' );
-			a.href = data.more;
-			a.textContent = form.dataset.all + ( data.total ? ' (' + data.total + ')' : '' );
-			foot.append( a );
-		} else {
-			foot.textContent = form.dataset.none;
+		const people = data.items || [];
+		const quests = data.quests || [];
+		let n = 0;
+		if ( quests.length ) {
+			list.append( label( form.dataset.questsLabel || 'Quests' ) );
+			quests.forEach( ( q ) => list.append( row( q, n++ ) ) );
+			list.append( more( data.quest_more, ( form.dataset.allQuests || 'See all quests' ) + ' (' + data.quest_total + ')' ) );
 		}
-		list.append( foot );
+		if ( people.length ) {
+			if ( quests.length ) {
+				list.append( label( form.dataset.membersLabel || 'Members' ) );
+			}
+			people.forEach( ( m ) => list.append( row( m, n++ ) ) );
+			list.append( more( data.more, form.dataset.all + ( data.total ? ' (' + data.total + ')' : '' ) ) );
+		}
+		if ( ! people.length && ! quests.length ) {
+			const foot = document.createElement( 'li' );
+			foot.className = 'q-search__foot';
+			foot.textContent = form.dataset.none;
+			list.append( foot );
+		}
 		list.hidden = false;
 		input.setAttribute( 'aria-expanded', 'true' );
 		active = -1;
@@ -556,5 +585,509 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		if ( ! form.contains( e.target ) ) {
 			close();
 		}
+	} );
+} );
+
+/* Quest sheet: live total and quest size while the company types the role pay. */
+( function () {
+	const box = document.querySelector( '[data-q-roles]' );
+	if ( ! box ) {
+		return;
+	}
+	const total = box.querySelector( '[data-q-total]' );
+	const size  = box.querySelector( '[data-q-size]' );
+	let sizes   = [];
+	try { sizes = JSON.parse( box.querySelector( '[data-q-sizes]' ).textContent ); } catch ( e ) {}
+	const update = () => {
+		let sum = 0;
+		box.querySelectorAll( '[data-q-pay]' ).forEach( ( input ) => {
+			const v = parseFloat( String( input.value ).replace( /\s/g, '' ).replace( ',', '.' ) );
+			if ( isFinite( v ) && v > 0 ) {
+				sum += v;
+			}
+		} );
+		total.textContent = sum ? sum.toLocaleString( undefined, { maximumFractionDigits: 3 } ) + ' TND' : '—';
+		let pick = null;
+		sizes.forEach( ( s ) => { if ( sum >= s.from ) { pick = s; } } );
+		size.textContent = sum && pick ? '· ' + pick.label + ' · +' + pick.xp.toLocaleString() + ' XP' : '';
+	};
+	box.addEventListener( 'input', update );
+	update();
+}() );
+
+/* 0.20.0: Co-op objectives as a list you build one by one (quest sheet). */
+( function () {
+	document.querySelectorAll( '[data-q-objlist]' ).forEach( ( box ) => {
+		const list  = box.querySelector( '[data-q-objitems]' );
+		const input = box.querySelector( '[data-q-objnew]' );
+		const add   = box.querySelector( '[data-q-objadd]' );
+		const empty = box.querySelector( '[data-q-objempty]' );
+		const max   = parseInt( box.dataset.max, 10 ) || 12;
+		const btn   = ( cls, attr, label, text ) => {
+			const b = document.createElement( 'button' );
+			b.type = 'button';
+			b.className = cls;
+			b.setAttribute( attr, '' );
+			b.setAttribute( 'aria-label', label );
+			b.textContent = text;
+			return b;
+		};
+		const refresh = () => {
+			const items = list.querySelectorAll( '.q-objlist__item' );
+			items.forEach( ( li, i ) => { li.querySelector( '.q-objlist__n' ).textContent = String( i + 1 ).padStart( 2, '0' ); } );
+			empty.hidden = items.length > 0;
+			const full = items.length >= max;
+			input.disabled = full;
+			add.disabled = full;
+		};
+		const push = () => {
+			const text = input.value.trim();
+			if ( ! text || list.children.length >= max ) {
+				input.focus();
+				return;
+			}
+			const li = document.createElement( 'li' );
+			li.className = 'q-objlist__item';
+			const n = document.createElement( 'span' );
+			n.className = 'q-objlist__n';
+			n.setAttribute( 'aria-hidden', 'true' );
+			const field = document.createElement( 'input' );
+			field.type = 'text';
+			field.name = 'objectives[]';
+			field.maxLength = 160;
+			field.value = text;
+			field.setAttribute( 'aria-label', box.dataset.item || 'Objective' );
+			li.append( n, field,
+				btn( 'q-objlist__btn', 'data-q-objup', box.dataset.up || 'Move up', '↑' ),
+				btn( 'q-objlist__btn', 'data-q-objdown', box.dataset.down || 'Move down', '↓' ),
+				btn( 'q-objlist__btn q-objlist__btn--del', 'data-q-objdel', box.dataset.remove || 'Remove', '×' ) );
+			list.appendChild( li );
+			input.value = '';
+			refresh();
+			if ( ! input.disabled ) {
+				input.focus();
+			}
+		};
+		add.addEventListener( 'click', push );
+		input.addEventListener( 'keydown', ( e ) => {
+			if ( 'Enter' === e.key ) {
+				e.preventDefault();
+				push();
+			}
+		} );
+		list.addEventListener( 'keydown', ( e ) => {
+			if ( 'Enter' === e.key && e.target.matches( 'input' ) ) {
+				e.preventDefault(); // Don't submit the whole sheet from a row.
+			}
+		} );
+		list.addEventListener( 'click', ( e ) => {
+			const b  = e.target.closest( 'button' );
+			const li = b && b.closest( '.q-objlist__item' );
+			if ( ! li ) {
+				return;
+			}
+			if ( b.hasAttribute( 'data-q-objdel' ) ) {
+				const next = li.nextElementSibling || li.previousElementSibling;
+				li.remove();
+				( next ? next.querySelector( 'input' ) : input ).focus();
+			} else if ( b.hasAttribute( 'data-q-objup' ) && li.previousElementSibling ) {
+				list.insertBefore( li, li.previousElementSibling );
+				b.focus();
+			} else if ( b.hasAttribute( 'data-q-objdown' ) && li.nextElementSibling ) {
+				list.insertBefore( li.nextElementSibling, li );
+				b.focus();
+			}
+			refresh();
+		} );
+		refresh();
+	} );
+}() );
+
+/* 0.20.0: generic pop-ups ([data-q-open="id"]) and the Co-op creator finder. */
+( function () {
+	document.querySelectorAll( '[data-q-open]' ).forEach( ( b ) => {
+		const box = document.getElementById( b.dataset.qOpen );
+		if ( box && 'function' === typeof box.showModal ) {
+			b.addEventListener( 'click', () => {
+				box.showModal();
+				const first = box.querySelector( 'input:not([type=hidden]), select, textarea' );
+				if ( first ) {
+					first.focus();
+				}
+			} );
+		}
+	} );
+	document.querySelectorAll( 'dialog.q-finder, dialog.q-addrole' ).forEach( ( box ) => {
+		box.querySelectorAll( '[data-q-close]' ).forEach( ( x ) => x.addEventListener( 'click', () => box.close() ) );
+		box.addEventListener( 'click', ( e ) => { if ( e.target === box ) { box.close(); } } );
+	} );
+
+	const box = document.getElementById( 'q-finder' );
+	if ( ! box || 'function' !== typeof box.showModal ) {
+		return;
+	}
+	const d      = box.dataset;
+	const form   = box.querySelector( '[data-q-finder-form]' );
+	const list   = box.querySelector( '[data-q-finder-list]' );
+	const status = box.querySelector( '[data-q-finder-status]' );
+	const roleEl = box.querySelector( '[data-q-finder-role]' );
+	const invite = box.querySelector( '[data-q-finder-invite]' );
+	let timer = 0;
+	let seq   = 0;
+
+	const el = ( tag, cls, text ) => {
+		const n = document.createElement( tag );
+		if ( cls ) {
+			n.className = cls;
+		}
+		if ( null != text ) {
+			n.textContent = text;
+		}
+		return n;
+	};
+	const card = ( c ) => {
+		const li  = el( 'li', 'q-finder__card' );
+		const pic = el( 'span', 'q-search__pic q-finder__pic' );
+		if ( c.avatar ) {
+			const img = el( 'img' );
+			img.src = c.avatar;
+			img.alt = '';
+			img.loading = 'lazy';
+			pic.appendChild( img );
+		} else {
+			pic.textContent = c.initial;
+		}
+		const body = el( 'div', 'q-finder__body' );
+		const top  = el( 'p', 'q-finder__name' );
+		const a    = el( 'a', '', c.name );
+		a.href = c.url;
+		a.target = '_blank';
+		a.rel = 'noopener';
+		top.append( a, el( 'span', 'q-finder__lv', 'LV ' + c.level ) );
+		if ( c.rank ) {
+			top.appendChild( el( 'span', 'q-rankchip q-rankchip--' + c.border, c.rank ) );
+		}
+		body.appendChild( top );
+		const meta = el( 'p', 'q-finder__meta' );
+		meta.appendChild( el( 'span', 'q-finder__overall', null != c.overall ? c.overall + '/100' : '—/100' ) );
+		c.stats.forEach( ( s ) => meta.appendChild( el( 'span', 'q-finder__stat', s.label + ' ' + s.avg ) ) );
+		meta.appendChild( el( 'span', 'q-finder__stat', d.coop + ' ' + c.coop ) );
+		body.appendChild( meta );
+		if ( c.specialties.length ) {
+			body.appendChild( el( 'p', 'q-finder__spec', c.specialties.join( ' · ' ) ) );
+		}
+		if ( null !== c.free ) {
+			body.appendChild( el( 'p', 'q-finder__free q-finder__free--' + ( c.free ? 'yes' : 'no' ), c.free ? d.free : d.busy ) );
+		}
+		const go = el( 'button', 'q-btn ' + ( c.on_quest ? 'q-btn--ghost' : 'q-btn--amber' ), c.on_quest ? d.on : d.invite );
+		go.type = 'button';
+		if ( c.on_quest ) {
+			go.disabled = true;
+		} else {
+			go.addEventListener( 'click', () => {
+				go.disabled = true;
+				invite.querySelector( '[name=creator_id]' ).value = c.id;
+				invite.submit();
+			} );
+		}
+		li.append( pic, body, go );
+		return li;
+	};
+	const run = () => {
+		const mine = ++seq;
+		const p = new URLSearchParams( new FormData( form ) );
+		p.set( 'action', 'quest_creator_finder' );
+		p.set( 'quest', d.quest );
+		p.set( 'nonce', d.nonce );
+		status.textContent = d.loading;
+		box.setAttribute( 'aria-busy', 'true' );
+		fetch( d.ajax + '?' + p.toString(), { credentials: 'same-origin' } )
+			.then( ( r ) => r.json() )
+			.then( ( res ) => {
+				if ( mine !== seq ) {
+					return;
+				}
+				box.removeAttribute( 'aria-busy' );
+				list.textContent = '';
+				if ( ! res || ! res.success ) {
+					status.textContent = ( res && res.data && res.data.message ) || d.none;
+					return;
+				}
+				const items = res.data.items || [];
+				status.textContent = items.length ? d.count.replace( '%d', res.data.total ) : d.none;
+				items.forEach( ( c ) => list.appendChild( card( c ) ) );
+			} )
+			.catch( () => {
+				if ( mine === seq ) {
+					box.removeAttribute( 'aria-busy' );
+					status.textContent = d.none;
+				}
+			} );
+	};
+	const later = () => {
+		clearTimeout( timer );
+		timer = setTimeout( run, 250 );
+	};
+	form.addEventListener( 'input', later );
+	form.addEventListener( 'change', later );
+	form.addEventListener( 'submit', ( e ) => {
+		e.preventDefault();
+		run();
+	} );
+	document.querySelectorAll( '[data-q-finder]' ).forEach( ( b ) => b.addEventListener( 'click', () => {
+		invite.querySelector( '[name=role]' ).value = b.dataset.qFinder;
+		roleEl.textContent = b.dataset.roleTitle ? '· ' + b.dataset.roleTitle : '';
+		const spec = form.querySelector( '[name=specialty]' );
+		spec.value = b.dataset.roleSpec && '0' !== b.dataset.roleSpec ? b.dataset.roleSpec : '';
+		list.textContent = '';
+		box.showModal();
+		form.querySelector( '[name=q]' ).focus();
+		run();
+	} ) );
+}() );
+
+/* 0.22.0: show / hide toggles ([data-q-toggle="id"], e.g. older Solo quests on the Overview). */
+( function () {
+	document.querySelectorAll( '[data-q-toggle]' ).forEach( ( b ) => {
+		const target = document.getElementById( b.dataset.qToggle );
+		if ( ! target ) {
+			return;
+		}
+		b.addEventListener( 'click', () => {
+			const open = target.hidden;
+			target.hidden = ! open;
+			b.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+			b.textContent = open ? b.dataset.hide : b.dataset.show;
+		} );
+	} );
+}() );
+
+/* 0.23.0: Co-op review forms show the live average of the scores (/20). */
+( function () {
+	document.querySelectorAll( '[data-q-scores]' ).forEach( ( box ) => {
+		const out = box.parentElement.querySelector( '[data-q-avg]' );
+		if ( ! out ) {
+			return;
+		}
+		const update = () => {
+			const vals = [ ...box.querySelectorAll( 'input' ) ].map( ( i ) => i.value ).filter( ( v ) => '' !== v ).map( Number ).filter( ( v ) => isFinite( v ) );
+			out.textContent = vals.length ? out.dataset.label.replace( '%s', ( vals.reduce( ( a, b ) => a + b, 0 ) / vals.length ).toFixed( 1 ) ) : '';
+		};
+		box.addEventListener( 'input', update );
+		update();
+	} );
+}() );
+
+// Finances: progress chart. Running total (lines) or amount per day / month (bars).
+// Data comes from Quest_Finances::chart() in data-q-finchart; one y-axis, money in TND.
+document.addEventListener( 'DOMContentLoaded', () => {
+	document.querySelectorAll( '[data-q-finchart]' ).forEach( ( box ) => {
+		let data;
+		try {
+			data = JSON.parse( box.dataset.qFinchart );
+		} catch ( e ) {
+			return;
+		}
+		const plot = box.querySelector( '[data-plot]' );
+		const modes = box.querySelector( '.q-fchart__modes' );
+		const buckets = data.buckets || [];
+		if ( ! plot || ! buckets.length ) {
+			return;
+		}
+		const NS = 'http://www.w3.org/2000/svg';
+		const lang = document.documentElement.lang || undefined;
+		const rtl = document.documentElement.dir === 'rtl';
+		const money = ( m ) => new Intl.NumberFormat( lang, { minimumFractionDigits: 3, maximumFractionDigits: 3 } ).format( m / data.minor ) + ' ' + data.currency;
+		const short = ( m ) => new Intl.NumberFormat( lang, { notation: 'compact', maximumFractionDigits: 1 } ).format( m / data.minor );
+		const keys = data.series.map( ( s ) => s.key );
+		// Running totals per series.
+		const totals = {};
+		keys.forEach( ( k ) => {
+			let run = 0;
+			totals[ k ] = buckets.map( ( b ) => ( run += b.values[ k ] ) );
+		} );
+		let mode = 'total';
+		let active = -1;
+		const tip = document.createElement( 'div' );
+		tip.className = 'q-fchart__tip';
+		tip.hidden = true;
+		plot.style.position = 'relative';
+
+		const el = ( name, attrs, parent ) => {
+			const n = document.createElementNS( NS, name );
+			Object.entries( attrs ).forEach( ( [ k, v ] ) => n.setAttribute( k, v ) );
+			if ( parent ) {
+				parent.appendChild( n );
+			}
+			return n;
+		};
+		// A round step for the y-axis (1, 2 or 5 × 10^n), so gridlines land on round numbers.
+		const niceStep = ( v ) => {
+			const p = Math.pow( 10, Math.floor( Math.log10( v ) ) );
+			const f = v / p;
+			return ( f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10 ) * p;
+		};
+
+		const draw = () => {
+			const W = Math.max( 280, plot.clientWidth );
+			const H = W < 520 ? 220 : 280;
+			const pad = { t: 12, r: 12, b: 28, l: 52 };
+			const iw = W - pad.l - pad.r;
+			const ih = H - pad.t - pad.b;
+			const vals = mode === 'total' ? keys.map( ( k ) => totals[ k ] ) : keys.map( ( k ) => buckets.map( ( b ) => b.values[ k ] ) );
+			const flat = vals.flat();
+			const hi = Math.max( 0, ...flat );
+			const lo = Math.min( 0, ...flat );
+			const stepV = niceStep( ( hi - lo ) / 4 || data.minor * 25 );
+			const top = Math.max( stepV, Math.ceil( hi / stepV ) * stepV );
+			const low = Math.floor( lo / stepV ) * stepV;
+			const span = top - low;
+			const y = ( v ) => pad.t + ih - ( ( v - low ) / span ) * ih;
+			const n = buckets.length;
+			const band = iw / n;
+			const xc = ( i ) => {
+				const x = pad.l + band * i + band / 2;
+				return rtl ? W - x : x;
+			};
+			plot.textContent = '';
+			const svg = el( 'svg', { viewBox: `0 0 ${ W } ${ H }`, class: 'q-fchart__svg', 'aria-hidden': 'true' }, plot );
+			// Gridlines + y labels on each round step.
+			for ( let v = low; v <= top + 1; v += stepV ) {
+				const gy = y( v );
+				el( 'line', { x1: pad.l, x2: W - pad.r, y1: gy, y2: gy, class: 'q-fchart__grid' + ( Math.abs( v ) < 1 ? ' is-zero' : '' ) }, svg );
+				const t = el( 'text', { x: rtl ? W - pad.l + 8 : pad.l - 8, y: gy + 4, class: 'q-fchart__ylab', 'text-anchor': rtl ? 'start' : 'end' }, svg );
+				t.textContent = short( v );
+			}
+			// X labels: thin them so they never collide (about 56px each).
+			const every = Math.max( 1, Math.ceil( n / Math.max( 1, Math.floor( iw / 56 ) ) ) );
+			buckets.forEach( ( b, i ) => {
+				if ( i % every && i !== n - 1 ) {
+					return;
+				}
+				if ( i === n - 1 && i % every && ( n - 1 ) % every < every / 2 ) {
+					return;
+				}
+				const t = el( 'text', { x: xc( i ), y: H - 8, class: 'q-fchart__xlab', 'text-anchor': 'middle' }, svg );
+				t.textContent = b.label;
+			} );
+			// Marks.
+			if ( mode === 'total' ) {
+				keys.forEach( ( k, s ) => {
+					const pts = totals[ k ].map( ( v, i ) => [ xc( i ), y( v ) ] );
+					if ( s === 0 ) {
+						const area = 'M' + pts.map( ( p ) => p.join( ',' ) ).join( 'L' ) + `L${ pts[ n - 1 ][ 0 ] },${ y( Math.max( 0, low ) ) }L${ pts[ 0 ][ 0 ] },${ y( Math.max( 0, low ) ) }Z`;
+						el( 'path', { d: area, class: 'q-fchart__area' }, svg );
+					}
+					el( 'path', { d: 'M' + pts.map( ( p ) => p.join( ',' ) ).join( 'L' ), class: `q-fchart__line q-fchart__line--${ s }` }, svg );
+					// End marker + direct label on the last point.
+					const last = pts[ n - 1 ];
+					el( 'circle', { cx: last[ 0 ], cy: last[ 1 ], r: 4, class: `q-fchart__dot q-fchart__dot--${ s }` }, svg );
+				} );
+			} else {
+				const gap = 2;
+				const bw = Math.max( 2, Math.min( 28, ( band - 6 ) / keys.length - gap ) );
+				keys.forEach( ( k, s ) => {
+					buckets.forEach( ( b, i ) => {
+						const v = b.values[ k ];
+						if ( ! v ) {
+							return;
+						}
+						const x0 = xc( i ) - ( keys.length * ( bw + gap ) - gap ) / 2 + s * ( bw + gap );
+						const y0 = y( Math.max( 0, v ) );
+						const h = Math.max( 1, Math.abs( y( v ) - y( 0 ) ) );
+						const r = Math.min( 4, bw / 2, h );
+						// Rounded at the data end, square on the baseline.
+						const d = v >= 0
+							? `M${ x0 },${ y0 + h }V${ y0 + r }Q${ x0 },${ y0 } ${ x0 + r },${ y0 }H${ x0 + bw - r }Q${ x0 + bw },${ y0 } ${ x0 + bw },${ y0 + r }V${ y0 + h }Z`
+							: `M${ x0 },${ y0 }V${ y0 + h - r }Q${ x0 },${ y0 + h } ${ x0 + r },${ y0 + h }H${ x0 + bw - r }Q${ x0 + bw },${ y0 + h } ${ x0 + bw },${ y0 + h - r }V${ y0 }Z`;
+						el( 'path', { d, class: `q-fchart__bar q-fchart__bar--${ s }` }, svg );
+					} );
+				} );
+			}
+			// Crosshair (moved on hover / keys).
+			const cross = el( 'line', { x1: 0, x2: 0, y1: pad.t, y2: pad.t + ih, class: 'q-fchart__cross', visibility: 'hidden' }, svg );
+			const hit = el( 'rect', { x: pad.l, y: 0, width: iw, height: H, fill: 'transparent' }, svg );
+			const show = ( i ) => {
+				active = i;
+				if ( i < 0 ) {
+					tip.hidden = true;
+					cross.setAttribute( 'visibility', 'hidden' );
+					return;
+				}
+				const b = buckets[ i ];
+				cross.setAttribute( 'x1', xc( i ) );
+				cross.setAttribute( 'x2', xc( i ) );
+				cross.setAttribute( 'visibility', 'visible' );
+				tip.textContent = '';
+				const h = document.createElement( 'b' );
+				h.textContent = b.long;
+				tip.appendChild( h );
+				data.series.forEach( ( s, si ) => {
+					const row = document.createElement( 'span' );
+					row.className = 'q-fchart__tiprow';
+					const key = document.createElement( 'i' );
+					key.className = `q-fchart__key q-fchart__key--${ si }`;
+					const txt = document.createElement( 'span' );
+					txt.textContent = `${ s.name }: ${ money( b.values[ s.key ] ) } · ${ data.i18n.total } ${ money( totals[ s.key ][ i ] ) }`;
+					row.append( key, txt );
+					tip.appendChild( row );
+				} );
+				tip.hidden = false;
+				const px = ( xc( i ) / W ) * plot.clientWidth;
+				const tw = tip.offsetWidth;
+				tip.style.left = Math.min( Math.max( 0, px - tw / 2 ), plot.clientWidth - tw ) + 'px';
+			};
+			const at = ( ev ) => {
+				const r = svg.getBoundingClientRect();
+				let x = ( ( ev.clientX - r.left ) / r.width ) * W;
+				x = rtl ? W - x : x;
+				return Math.max( 0, Math.min( n - 1, Math.floor( ( x - pad.l ) / band ) ) );
+			};
+			hit.addEventListener( 'pointermove', ( ev ) => show( at( ev ) ) );
+			hit.addEventListener( 'pointerdown', ( ev ) => show( at( ev ) ) );
+			svg.addEventListener( 'pointerleave', () => show( -1 ) );
+			plot.appendChild( tip );
+			plot._show = show;
+			if ( active >= 0 ) {
+				show( Math.min( active, n - 1 ) );
+			}
+		};
+
+		plot.addEventListener( 'keydown', ( ev ) => {
+			const fwd = rtl ? 'ArrowLeft' : 'ArrowRight';
+			const back = rtl ? 'ArrowRight' : 'ArrowLeft';
+			if ( ev.key !== fwd && ev.key !== back && ev.key !== 'Escape' ) {
+				return;
+			}
+			ev.preventDefault();
+			if ( ev.key === 'Escape' ) {
+				plot._show( -1 );
+				return;
+			}
+			const next = active < 0 ? buckets.length - 1 : active + ( ev.key === fwd ? 1 : -1 );
+			plot._show( Math.max( 0, Math.min( buckets.length - 1, next ) ) );
+		} );
+		plot.addEventListener( 'blur', () => plot._show && plot._show( -1 ) );
+
+		if ( modes ) {
+			modes.hidden = false;
+			modes.addEventListener( 'click', ( ev ) => {
+				const btn = ev.target.closest( '[data-mode]' );
+				if ( ! btn ) {
+					return;
+				}
+				mode = btn.dataset.mode;
+				modes.querySelectorAll( '[data-mode]' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b === btn ) ) );
+				draw();
+			} );
+		}
+		// Draw now if visible, and again whenever the box changes size (tab opened, window resized).
+		let last = 0;
+		new ResizeObserver( () => {
+			if ( plot.clientWidth && plot.clientWidth !== last ) {
+				last = plot.clientWidth;
+				draw();
+			}
+		} ).observe( plot );
 	} );
 } );

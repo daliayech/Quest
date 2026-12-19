@@ -76,6 +76,7 @@ const startAll = () => requestAnimationFrame( () => viewers.forEach( start ) );
 startAll();
 document.addEventListener( 'DOMContentLoaded', startAll ); // after the windows are set up
 window.addEventListener( 'hashchange', startAll );
+document.addEventListener( 'toggle', startAll, true ); // a <details> box was opened
 
 // Windows open by tab: draw a CV once its window becomes visible.
 document.addEventListener( 'click', ( e ) => {

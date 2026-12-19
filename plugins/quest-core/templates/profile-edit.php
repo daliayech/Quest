@@ -20,8 +20,12 @@ $tabs = array( 'basics' => __( 'Basics', 'quest-core' ) );
 if ( 'creator' === $role ) {
 	$tabs['about'] = __( 'About', 'quest-core' );
 }
+if ( 'company' === $role ) {
+	$tabs['company'] = __( 'Company', 'quest-core' ); // Details, "We hire for" and verification.
+}
 if ( 'explorer' !== $role ) {
-	$tabs['resume'] = __( 'Resume', 'quest-core' ); // Resume PDF (creators) + portfolio.
+	// Resume PDF (creators) + portfolio. Companies only have the portfolio part.
+	$tabs['resume'] = 'company' === $role ? __( 'Portfolio', 'quest-core' ) : __( 'Resume', 'quest-core' );
 }
 $tabs['audience'] = __( 'Audience', 'quest-core' );
 $tabs['look'] = __( 'Look', 'quest-core' );
@@ -99,6 +103,23 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 				<textarea name="bio" rows="5" maxlength="1500"><?php echo esc_textarea( (string) get_user_meta( $uid, 'description', true ) ); ?></textarea>
 			</label>
 
+			<?php if ( in_array( $role, array( 'creator', 'company' ), true ) ) : $contact = Quest_Profiles::contact( $uid ); ?>
+				<fieldset class="q-field">
+					<legend class="q-field__label"><?php esc_html_e( 'Contact (optional)', 'quest-core' ); ?></legend>
+					<div class="q-contact-edit">
+						<label class="q-field">
+							<span class="q-field__label"><?php esc_html_e( 'Phone number', 'quest-core' ); ?></span>
+							<input type="tel" name="contact_phone" maxlength="25" autocomplete="tel" placeholder="+216 22 123 456" value="<?php echo esc_attr( $contact['phone'] ); ?>">
+						</label>
+						<label class="q-field">
+							<span class="q-field__label"><?php esc_html_e( 'Email', 'quest-core' ); ?></span>
+							<input type="email" name="contact_email" maxlength="100" autocomplete="email" value="<?php echo esc_attr( $contact['email'] ); ?>">
+						</label>
+					</div>
+					<span class="q-field__hint"><?php esc_html_e( 'Shown with your bio to people signed in to Quest, never to visitors without an account. The email can be different from the one you sign in with. Leave a box empty to hide it.', 'quest-core' ); ?></span>
+				</fieldset>
+			<?php endif; ?>
+
 			<fieldset class="q-field">
 				<legend class="q-field__label"><?php esc_html_e( 'Links (Instagram, Behance, website…)', 'quest-core' ); ?></legend>
 				<?php for ( $i = 0; $i < 6; $i++ ) : ?>
@@ -168,6 +189,10 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 			<button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save about', 'quest-core' ); ?></button>
 		</form>
 	</section>
+	<?php endif; ?>
+
+	<?php if ( isset( $tabs['company'] ) ) : ?>
+	<?php include QUEST_CORE_DIR . 'templates/partials/company-edit.php'; ?>
 	<?php endif; ?>
 
 	<?php if ( isset( $tabs['resume'] ) ) : ?>

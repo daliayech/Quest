@@ -18,6 +18,7 @@ $pages   = max( 1, (int) ceil( $total_n / Quest_Finances::PER_PAGE ) );
 $f['page'] = min( $f['page'], $pages );
 $rows    = Quest_Finances::rows( $uid, $f, Quest_Finances::PER_PAGE, ( $f['page'] - 1 ) * Quest_Finances::PER_PAGE );
 $types   = Quest_Finances::types();
+$chart   = Quest_Finances::chart( $uid, $f['period'] );
 
 // Summary cards: what matters depends on the account type.
 $cards = array();
@@ -60,6 +61,70 @@ if ( $t['pending_n'] ) {
 			</div>
 		<?php endforeach; ?>
 	</div>
+
+
+	<?php
+	// Progress chart: running total (default) or amount per day / month / year.
+	$c_names = array(
+		'earned' => __( 'Earned (after fees)', 'quest-core' ),
+		'paid'   => __( 'Paid to your bank', 'quest-core' ),
+		'spent'  => __( 'Spent', 'quest-core' ),
+	);
+	$c_unit  = array( 'day' => __( 'Per day', 'quest-core' ), 'month' => __( 'Per month', 'quest-core' ), 'year' => __( 'Per year', 'quest-core' ) );
+	$c_sum   = array_fill_keys( $chart['series'], 0 );
+	foreach ( $chart['buckets'] as $b ) {
+		foreach ( $b['values'] as $k => $v ) {
+			$c_sum[ $k ] += $v;
+		}
+	}
+	$c_main  = $chart['series'][0];
+	$c_data  = array(
+		'unit'     => $chart['unit'],
+		'currency' => Quest_Finances::CURRENCY,
+		'minor'    => Quest_Finances::MINOR,
+		'series'   => array_map( fn( $k ) => array( 'key' => $k, 'name' => $c_names[ $k ] ), $chart['series'] ),
+		'buckets'  => $chart['buckets'],
+		'i18n'     => array( 'total' => __( 'Total so far', 'quest-core' ), 'in' => __( 'In this period', 'quest-core' ) ),
+	);
+	?>
+	<section class="q-panel q-fchart" data-q-finchart="<?php echo esc_attr( wp_json_encode( $c_data ) ); ?>">
+		<header class="q-fchart__head">
+			<div>
+				<h3 class="q-panel__title"><?php echo 'earned' === $c_main ? esc_html__( 'Your earnings', 'quest-core' ) : esc_html__( 'Your spending', 'quest-core' ); ?> · <?php echo esc_html( Quest_Finances::periods()[ $f['period'] ] ); ?></h3>
+				<p class="q-fchart__big"><span class="q-num"><?php echo esc_html( Quest_Finances::money( max( 0, $c_sum[ $c_main ] ) ) ); ?></span>
+					<?php if ( 'earned' === $c_main ) : ?><span class="q-muted q-small"><?php /* translators: %s: amount */ echo esc_html( sprintf( __( '%s paid to your bank', 'quest-core' ), Quest_Finances::money( $c_sum['paid'] ) ) ); ?></span><?php endif; ?>
+				</p>
+			</div>
+			<div class="q-fchart__modes" role="group" aria-label="<?php esc_attr_e( 'Chart view', 'quest-core' ); ?>" hidden>
+				<button type="button" class="q-fchip" aria-pressed="true" data-mode="total"><?php esc_html_e( 'Running total', 'quest-core' ); ?></button>
+				<button type="button" class="q-fchip" aria-pressed="false" data-mode="each"><?php echo esc_html( $c_unit[ $chart['unit'] ] ); ?></button>
+			</div>
+		</header>
+		<?php if ( count( $chart['series'] ) > 1 ) : ?>
+			<ul class="q-fchart__legend">
+				<?php foreach ( $chart['series'] as $i => $k ) : ?>
+					<li><i class="q-fchart__key q-fchart__key--<?php echo esc_attr( (string) $i ); ?>" aria-hidden="true"></i><?php echo esc_html( $c_names[ $k ] ); ?></li>
+				<?php endforeach; ?>
+			</ul>
+		<?php endif; ?>
+		<div class="q-fchart__plot" data-plot tabindex="0" role="img" aria-label="<?php esc_attr_e( 'Chart of your money over time. Use the left and right arrow keys to read each point. The same numbers are in the table below.', 'quest-core' ); ?>"></div>
+		<?php if ( ! array_filter( $c_sum ) ) : ?>
+			<p class="q-muted q-small q-fchart__empty"><?php echo 'earned' === $c_main ? esc_html__( 'Nothing earned in this period yet. Finished Co-op quests will make this line climb.', 'quest-core' ) : esc_html__( 'Nothing spent in this period.', 'quest-core' ); ?></p>
+		<?php endif; ?>
+		<details class="q-fchart__table">
+			<summary><?php esc_html_e( 'Show as a table', 'quest-core' ); ?></summary>
+			<div class="q-fin__tablewrap">
+				<table class="q-fin__table">
+					<thead><tr><th><?php esc_html_e( 'When', 'quest-core' ); ?></th><?php foreach ( $chart['series'] as $k ) : ?><th class="q-num"><?php echo esc_html( $c_names[ $k ] ); ?></th><?php endforeach; ?></tr></thead>
+					<tbody>
+						<?php foreach ( $chart['buckets'] as $b ) : ?>
+							<tr><td><?php echo esc_html( $b['long'] ); ?></td><?php foreach ( $chart['series'] as $k ) : ?><td class="q-num"><?php echo $b['values'][ $k ] ? esc_html( Quest_Finances::money( $b['values'][ $k ] ) ) : '—'; ?></td><?php endforeach; ?></tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
+		</details>
+	</section>
 
 	<section class="q-panel q-fin__list">
 		<header class="q-fin__listhead">

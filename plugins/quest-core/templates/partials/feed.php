@@ -9,10 +9,10 @@
 defined( 'ABSPATH' ) || exit;
 
 $viewer    = get_current_user_id();
-$posts     = Quest_Feed::posts_for( $member_id, $is_owner );
+$posts     = isset( $feed_posts ) ? $feed_posts : Quest_Feed::posts_for( $member_id, $is_owner ); // The Feed page passes everyone's posts.
 $saved     = $viewer ? Quest_Feed::saved( $viewer ) : array();
 $can_write = $is_owner && Quest_Feed::can_post( $member_id );
-$first     = strtok( (string) $member->display_name, ' ' );
+$first     = $member ? strtok( (string) $member->display_name, ' ' ) : '';
 $avatar_of = function ( int $uid, string $name ): string {
 	$img = Quest_Profiles::image_url( $uid, 'quest_avatar', 'thumbnail' );
 	return $img
@@ -42,15 +42,6 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 				<button type="submit" class="q-btn q-btn--amber"><?php esc_html_e( 'Post', 'quest-core' ); ?></button>
 			</div>
 		</form>
-		<?php if ( Quest_Solo::can_post( $member_id ) ) : ?>
-			<button type="button" class="q-panel q-sololaunch" data-q-open-solo>
-				<span class="q-soloform__icon" aria-hidden="true">⚔</span>
-				<span>
-					<b><?php esc_html_e( 'Post a Solo quest', 'quest-core' ); ?></b>
-					<span class="q-muted q-small"><?php esc_html_e( 'Show a piece of your own work. Other members score it out of 20.', 'quest-core' ); ?></span>
-				</span>
-			</button>
-		<?php endif; ?>
 	<?php endif; ?>
 
 	<?php if ( $is_owner && $posts ) : ?>

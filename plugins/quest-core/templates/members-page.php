@@ -53,7 +53,7 @@ get_header();
 					<a class="q-mcard" href="<?php echo esc_url( $m['url'] ); ?>">
 						<span class="q-mcard__pic q-dock__pic--<?php echo esc_attr( $m['border'] ); ?>"><?php if ( $m['avatar'] ) : ?><img src="<?php echo esc_url( $m['avatar'] ); ?>" alt="" width="56" height="56" loading="lazy"><?php else : ?><?php echo esc_html( $m['initial'] ); ?><?php endif; ?></span>
 						<span class="q-mcard__body">
-							<b class="q-mcard__name"><?php echo esc_html( $m['name'] ); ?></b>
+							<b class="q-mcard__name"><?php echo esc_html( $m['name'] ); ?><?php echo $m['verified'] ? Quest_Companies::tick( $m['id'], 16 ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput ?></b>
 							<?php if ( $m['line'] ) : ?><span class="q-mcard__line"><?php echo esc_html( $m['line'] ); ?></span><?php endif; ?>
 							<span class="q-mcard__meta">
 								<span class="q-mcard__type q-mcard__type--<?php echo esc_attr( $m['role'] ); ?>"><?php echo esc_html( $m['type'] ); ?></span>

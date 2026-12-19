@@ -265,6 +265,89 @@ final class Quest_Finances {
 		return $t;
 	}
 
+	/**
+	 * Data for the progress chart on the Finances tab: one bucket per day (week, 30 days)
+	 * or month (this year, all time; years when all time spans more than 3 years).
+	 * Completed transactions only, in the site's time zone.
+	 *
+	 * Creators get two series: "earned" (quest earnings after fees) and "paid" (bank payouts).
+	 * Companies and Explorers get "spent" (quests, coins, boosts and paid features, less refunds).
+	 *
+	 * @return array{unit: string, series: string[], buckets: array<int, array{key: string, label: string, long: string, values: array<string,int>}>}
+	 */
+	public static function chart( int $user_id, string $period = 'all' ): array {
+		global $wpdb;
+		$table  = self::table();
+		$where  = self::where( $user_id, array( 'period' => $period, 'status' => 'completed' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows   = $wpdb->get_results( "SELECT type, amount, created_at FROM {$table} WHERE {$where} ORDER BY created_at ASC" );
+		$tz     = wp_timezone();
+		$now    = new DateTimeImmutable( 'now', $tz );
+		$series = 'creator' === Quest_Accounts::role_of( $user_id ) ? array( 'earned', 'paid' ) : array( 'spent' );
+
+		// Pick the bucket size and the first bucket.
+		$first = $rows ? ( new DateTimeImmutable( $rows[0]->created_at, new DateTimeZone( 'UTC' ) ) )->setTimezone( $tz ) : $now;
+		switch ( $period ) {
+			case 'week':
+				$unit  = 'day';
+				$start = new DateTimeImmutable( self::since( 'week' ), new DateTimeZone( 'UTC' ) );
+				$start = $start->setTimezone( $tz )->setTime( 0, 0 );
+				$end   = min( $start->modify( '+6 days' ), $now->setTime( 0, 0 ) ); // no empty future days
+				break;
+			case '30d':
+				$unit  = 'day';
+				$start = $now->setTime( 0, 0 )->modify( '-29 days' );
+				$end   = $now->setTime( 0, 0 );
+				break;
+			case 'year':
+				$unit  = 'month';
+				$start = $now->setDate( (int) $now->format( 'Y' ), 1, 1 )->setTime( 0, 0 );
+				$end   = $now->setDate( (int) $now->format( 'Y' ), (int) $now->format( 'n' ), 1 )->setTime( 0, 0 );
+				break;
+			default:
+				$months = ( (int) $now->format( 'Y' ) - (int) $first->format( 'Y' ) ) * 12 + (int) $now->format( 'n' ) - (int) $first->format( 'n' );
+				$unit   = $months > 36 ? 'year' : 'month';
+				$start  = 'year' === $unit ? $first->setDate( (int) $first->format( 'Y' ), 1, 1 ) : $first->setDate( (int) $first->format( 'Y' ), (int) $first->format( 'n' ), 1 );
+				$start  = $start->setTime( 0, 0 );
+				// At least 6 months on the axis, so a new account still gets a readable chart.
+				$floor  = $now->setDate( (int) $now->format( 'Y' ), (int) $now->format( 'n' ), 1 )->setTime( 0, 0 )->modify( '-5 months' );
+				$start  = 'month' === $unit && $start > $floor ? $floor : $start;
+				$end    = 'year' === $unit ? $now->setDate( (int) $now->format( 'Y' ), 1, 1 )->setTime( 0, 0 ) : $now->setDate( (int) $now->format( 'Y' ), (int) $now->format( 'n' ), 1 )->setTime( 0, 0 );
+		}
+		$fmt  = array( 'day' => 'Y-m-d', 'month' => 'Y-m', 'year' => 'Y' );
+		$step = array( 'day' => '+1 day', 'month' => '+1 month', 'year' => '+1 year' );
+
+		$buckets = array();
+		for ( $d = $start; $d <= $end; $d = $d->modify( $step[ $unit ] ) ) {
+			$key             = $d->format( $fmt[ $unit ] );
+			$ts              = $d->setTime( 12, 0 )->getTimestamp();
+			$buckets[ $key ] = array(
+				'key'    => $key,
+				'label'  => 'day' === $unit ? ( 'week' === $period ? wp_date( 'D', $ts ) : wp_date( 'j M', $ts ) ) : ( 'month' === $unit ? wp_date( 'M', $ts ) . ( 'all' === $period ? ' ' . wp_date( 'y', $ts ) : '' ) : wp_date( 'Y', $ts ) ),
+				'long'   => 'day' === $unit ? wp_date( 'l j F Y', $ts ) : ( 'month' === $unit ? wp_date( 'F Y', $ts ) : wp_date( 'Y', $ts ) ),
+				'values' => array_fill_keys( $series, 0 ),
+			);
+		}
+
+		foreach ( $rows as $r ) {
+			$key = ( new DateTimeImmutable( $r->created_at, new DateTimeZone( 'UTC' ) ) )->setTimezone( $tz )->format( $fmt[ $unit ] );
+			if ( ! isset( $buckets[ $key ] ) ) {
+				continue;
+			}
+			$amount = (int) $r->amount;
+			if ( in_array( 'earned', $series, true ) ) {
+				if ( in_array( $r->type, array( 'quest_earning', 'platform_fee' ), true ) ) {
+					$buckets[ $key ]['values']['earned'] += $amount; // fees are negative
+				} elseif ( 'payout' === $r->type ) {
+					$buckets[ $key ]['values']['paid'] += -$amount;
+				}
+			} elseif ( in_array( $r->type, array( 'quest_payment', 'coin_purchase', 'boost', 'paid_feature', 'refund' ), true ) ) {
+				$buckets[ $key ]['values']['spent'] += -$amount; // refunds are positive, so they lower spending
+			}
+		}
+		return array( 'unit' => $unit, 'series' => $series, 'buckets' => array_values( $buckets ) );
+	}
+
 	/* ------------------------------------------------------------------ */
 	/* Display helpers                                                     */
 	/* ------------------------------------------------------------------ */

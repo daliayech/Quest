@@ -44,22 +44,21 @@ $windows['about'] = __( 'About', 'quest-core' );
 if ( 'explorer' !== $role ) {
 	$windows['stats'] = __( 'Stats', 'quest-core' );
 }
-$windows['feed'] = __( 'Feed', 'quest-core' );
-if ( 'creator' === $role ) {
-	$windows['quests'] = __( 'Quests', 'quest-core' ); // Quest log: Solo quests now, Co-op quests later.
+if ( is_user_logged_in() ) { // Feeds are for accounts only; visitors with no account don't see them.
+	$windows['feed'] = __( 'Feed', 'quest-core' );
+}
+if ( 'explorer' !== $role && is_user_logged_in() ) {
+	$windows['quests'] = __( 'Quests', 'quest-core' ); // One tab for all quests (was Quests + Manage); accounts only.
 }
 $audience = Quest_Audience::verified( $member_id );
 if ( $audience || $is_owner ) { // Visitors only see a verified kit; the owner always gets the tab.
 	$windows['audience'] = __( 'Audience', 'quest-core' );
 }
 if ( 'explorer' !== $role ) {
-	$windows['resume'] = __( 'Resume', 'quest-core' ); // Resume PDF (creators) + portfolio.
+	$windows['resume'] = 'company' === $role ? __( 'Portfolio', 'quest-core' ) : __( 'Resume', 'quest-core' ); // Resume PDF (creators) + portfolio.
 }
 if ( 'creator' === $role ) {
 	$windows['schedule'] = __( 'Schedule', 'quest-core' );
-}
-if ( $is_owner && 'explorer' !== $role ) {
-	$windows['manage'] = __( 'Manage', 'quest-core' ); // Private: the owner's quest board.
 }
 if ( $is_owner ) {
 	$windows['finances'] = __( 'Finances', 'quest-core' ); // Private: only the owner ever gets this tab.
@@ -103,10 +102,15 @@ get_header();
 			</div>
 
 			<div class="q-profile__names">
-				<h1 class="q-profile__name"><?php echo esc_html( $member->display_name ); ?></h1>
+				<h1 class="q-profile__name"><?php echo esc_html( $member->display_name ); ?><?php echo 'company' === $role ? Quest_Companies::tick( $member_id, 26 ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput ?></h1>
 				<?php
-				// Under the name: the occupation, or the first specialty if no occupation is set.
-				$job = $skills['occupation'] ? $skills['occupation']->name : ( $skills['specialties'] ? $skills['specialties'][0]->name : '' );
+				// Under the name: the occupation, or the first specialty if no occupation is set. Companies: industry and city.
+				if ( 'company' === $role ) {
+					$company = Quest_Companies::details( $member_id );
+					$job     = implode( ' · ', array_filter( array( $company['industry'], $company['city'] ) ) );
+				} else {
+					$job = $skills['occupation'] ? $skills['occupation']->name : ( $skills['specialties'] ? $skills['specialties'][0]->name : '' );
+				}
 				?>
 				<?php if ( $job ) : ?>
 					<p class="q-profile__headline q-profile__occupation"><?php echo esc_html( $job ); ?></p>
@@ -134,57 +138,19 @@ get_header();
 				<?php if ( $badge ) : ?>
 					<span class="q-status q-status--<?php echo esc_attr( $badge['key'] ); ?>"><?php echo esc_html( $badge['label'] ); ?></span>
 				<?php endif; ?>
+				<?php if ( $is_owner && Quest_Quests::can_write( $member_id ) ) : ?>
+					<a class="q-btn q-btn--amber q-btn--post" href="<?php echo esc_url( Quest_Quests::new_url() ); ?>"><span aria-hidden="true">+</span> <?php esc_html_e( 'Post a Co-op quest', 'quest-core' ); ?></a>
+				<?php endif; ?>
 				<?php if ( $can_solo ) : ?>
 					<button type="button" class="q-btn q-btn--amber q-btn--post" data-q-open-solo><span aria-hidden="true">+</span> <?php esc_html_e( 'Post a Solo quest', 'quest-core' ); ?></button>
 				<?php endif; ?>
 				<?php if ( $is_owner ) : ?>
 					<a class="q-btn q-btn--ghost q-btn--lime" href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>"><?php esc_html_e( 'Edit profile', 'quest-core' ); ?></a>
-					<a class="q-btn q-btn--ghost q-btn--viewas" href="<?php echo esc_url( Quest_Members::visitor_url( $member_id ) ); ?>" title="<?php esc_attr_e( 'See your profile as people who are not logged in see it', 'quest-core' ); ?>"><?php esc_html_e( 'View as visitor', 'quest-core' ); ?></a>
 				<?php endif; ?>
 			</div>
 		</div>
 
-		<?php if ( 'explorer' !== $role ) :
-			$xp = Quest_Rewards::progress( $member_id );
-			?>
-			<div class="q-profile__xp">
-				<div class="q-xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo esc_attr( (string) $xp['percent'] ); ?>" aria-label="<?php /* translators: %d: next level */ echo esc_attr( sprintf( __( 'Experience to level %d', 'quest-core' ), $xp['level'] + 1 ) ); ?>">
-					<span class="q-xp__fill" style="inline-size: <?php echo esc_attr( (string) $xp['percent'] ); ?>%"></span>
-				</div>
-				<span class="q-profile__xpnum"><strong class="q-num"><?php echo esc_html( number_format_i18n( $xp['xp'] ) ); ?></strong> / <span class="q-num"><?php echo esc_html( number_format_i18n( $xp['to'] ) ); ?></span> XP</span>
-				<span class="q-profile__xpnum q-profile__xpnum--next"><?php /* translators: 1: XP still needed, 2: next level */ printf( esc_html__( '%1$s XP to level %2$d', 'quest-core' ), '<span class="q-num">' . esc_html( number_format_i18n( $xp['need'] ) ) . '</span>', (int) $xp['level'] + 1 ); ?></span>
-			</div>
-		<?php endif; ?>
 
-		<?php if ( 'explorer' !== $role && ( $sees_stats || $is_owner ) ) :
-			// Track record: real counters from Quest_Rewards plus the overall rating. Companies see these first when hiring.
-			$record  = Quest_Rewards::counters( $member_id, $role );
-			$stat_list = Quest_Rewards::stats( $member_id, $role );
-			$overall   = Quest_Rewards::overall( $stat_list );
-			?>
-			<dl class="q-record" aria-label="<?php esc_attr_e( 'Track record', 'quest-core' ); ?>">
-				<div class="q-stat q-record__item q-record__item--overall">
-					<dt class="q-stat__label"><?php esc_html_e( 'Overall rating', 'quest-core' ); ?></dt>
-					<dd class="q-stat__value"><?php if ( null === $overall ) : ?>—<?php else : ?><span class="q-num" data-q-count="<?php echo esc_attr( (string) $overall ); ?>"><?php echo esc_html( number_format_i18n( $overall ) ); ?></span><small>/100</small><?php endif; ?></dd>
-				</div>
-				<?php foreach ( array_slice( $record, 0, 2, true ) as $label => $value ) : ?>
-					<div class="q-stat q-record__item">
-						<dt class="q-stat__label"><?php echo esc_html( $label ); ?></dt>
-						<dd class="q-stat__value"><span class="q-num" data-q-count="<?php echo esc_attr( (string) (int) $value ); ?>"><?php echo esc_html( number_format_i18n( (int) $value ) ); ?></span></dd>
-					</div>
-				<?php endforeach; ?>
-				<div class="q-stat q-record__item q-record__item--stats">
-					<dt class="q-stat__label"><?php esc_html_e( 'Stats', 'quest-core' ); ?> <small>/20</small></dt>
-					<dd>
-						<ul class="q-minis">
-							<?php foreach ( $stat_list as $s_key => $s ) : ?>
-								<li title="<?php echo esc_attr( $s['label'] ); ?>"><span><?php echo esc_html( $s['label'] ); ?></span><b><?php echo $s['count'] > 0 ? esc_html( number_format_i18n( $s['avg'], 1 ) ) : '—'; ?></b></li>
-							<?php endforeach; ?>
-						</ul>
-					</dd>
-				</div>
-			</dl>
-		<?php endif; ?>
 	</header>
 
 	<div class="q-dock" data-q-dock>
@@ -194,7 +160,7 @@ get_header();
 	</div>
 	<nav class="q-tabs q-ptabs" role="tablist" aria-label="<?php esc_attr_e( 'Profile sections', 'quest-core' ); ?>">
 		<?php foreach ( $windows as $key => $label ) : ?>
-			<a class="q-tabs__tab<?php echo in_array( $key, array( 'finances', 'manage' ), true ) ? ' q-tabs__tab--private' : ''; ?>" href="#<?php echo esc_attr( $key ); ?>" role="tab" data-tab="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?><?php if ( in_array( $key, array( 'finances', 'manage' ), true ) ) : ?> <span class="q-private" title="<?php esc_attr_e( 'Only you can see this', 'quest-core' ); ?>" aria-hidden="true">🔒</span><?php endif; ?></a>
+			<a class="q-tabs__tab<?php echo 'finances' === $key ? ' q-tabs__tab--private' : ''; ?>" href="#<?php echo esc_attr( $key ); ?>" role="tab" data-tab="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?><?php if ( 'finances' === $key ) : ?> <span class="q-private" title="<?php esc_attr_e( 'Only you can see this', 'quest-core' ); ?>" aria-hidden="true">🔒</span><?php endif; ?></a>
 		<?php endforeach; ?>
 	</nav>
 	<?php if ( $can_solo ) : ?>
@@ -211,7 +177,36 @@ get_header();
 	<section id="overview" class="q-window q-tabpanel" role="tabpanel">
 		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Overview', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body">
-			<?php include QUEST_CORE_DIR . 'templates/partials/overview.php'; ?>
+			<?php if ( 'explorer' !== $role && ( $sees_stats || $is_owner ) ) :
+				// Track record (top of Overview): real counters from Quest_Rewards plus the overall rating. Companies see these first when hiring.
+				$record  = Quest_Rewards::counters( $member_id, $role );
+				$stat_list = Quest_Rewards::stats( $member_id, $role );
+				$overall   = Quest_Rewards::overall( $stat_list );
+				?>
+				<dl class="q-record" aria-label="<?php esc_attr_e( 'Track record', 'quest-core' ); ?>">
+					<div class="q-stat q-record__item q-record__item--overall">
+						<dt class="q-stat__label"><?php esc_html_e( 'Overall rating', 'quest-core' ); ?></dt>
+						<dd class="q-stat__value"><?php if ( null === $overall ) : ?>—<?php else : ?><span class="q-num" data-q-count="<?php echo esc_attr( (string) $overall ); ?>"><?php echo esc_html( number_format_i18n( $overall ) ); ?></span><small>/100</small><?php endif; ?></dd>
+					</div>
+					<?php foreach ( array_slice( $record, 0, 2, true ) as $label => $value ) : ?>
+						<div class="q-stat q-record__item">
+							<dt class="q-stat__label"><?php echo esc_html( $label ); ?></dt>
+							<dd class="q-stat__value"><span class="q-num" data-q-count="<?php echo esc_attr( (string) (int) $value ); ?>"><?php echo esc_html( number_format_i18n( (int) $value ) ); ?></span></dd>
+						</div>
+					<?php endforeach; ?>
+					<div class="q-stat q-record__item q-record__item--stats">
+						<dt class="q-stat__label"><?php esc_html_e( 'Stats', 'quest-core' ); ?> <small>/20</small></dt>
+						<dd>
+							<ul class="q-minis">
+								<?php foreach ( $stat_list as $s_key => $s ) : ?>
+									<li title="<?php echo esc_attr( $s['label'] ); ?>"><span><?php echo esc_html( $s['label'] ); ?></span><b><?php echo $s['count'] > 0 ? esc_html( number_format_i18n( $s['avg'], 1 ) ) : '—'; ?></b></li>
+								<?php endforeach; ?>
+							</ul>
+						</dd>
+					</div>
+				</dl>
+			<?php endif; ?>
+			<?php include QUEST_CORE_DIR . 'templates/partials/' . ( 'company' === $role ? 'overview-company.php' : 'overview.php' ); ?>
 		</div>
 	</section>
 
@@ -221,10 +216,12 @@ get_header();
 	<section id="about" class="q-window q-tabpanel" role="tabpanel">
 		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'About', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body q-window__body--grid">
-			<?php if ( $bio ) : ?>
+			<?php $q_has_contact = (bool) array_filter( Quest_Profiles::contact( $member_id ) ); ?>
+			<?php if ( $bio || $q_has_contact ) : ?>
 				<section class="q-panel q-panel--wide">
 					<h3 class="q-panel__title"><?php echo 'company' === $role ? esc_html__( 'About us', 'quest-core' ) : esc_html__( 'About me', 'quest-core' ); ?></h3>
-					<div class="q-bio"><?php echo wp_kses_post( wpautop( esc_html( $bio ) ) ); ?></div>
+					<?php if ( $bio ) : ?><div class="q-bio"><?php echo wp_kses_post( wpautop( esc_html( $bio ) ) ); ?></div><?php endif; ?>
+					<?php include QUEST_CORE_DIR . 'templates/partials/contact.php'; ?>
 				</section>
 			<?php endif; ?>
 
@@ -244,6 +241,8 @@ get_header();
 						?>
 						<?php if ( $industry ) : ?><dt><?php esc_html_e( 'Industry', 'quest-core' ); ?></dt><dd><?php echo esc_html( $industry ); ?></dd><?php endif; ?>
 						<?php if ( $size ) : ?><dt><?php esc_html_e( 'Team size', 'quest-core' ); ?></dt><dd><?php echo esc_html( $size ); ?></dd><?php endif; ?>
+						<?php $founded = Quest_Companies::details( $member_id )['founded']; ?>
+						<?php if ( $founded ) : ?><dt><?php esc_html_e( 'Founded', 'quest-core' ); ?></dt><dd class="q-num"><?php echo esc_html( (string) $founded ); ?></dd><?php endif; ?>
 						<?php if ( $website ) : ?><dt><?php esc_html_e( 'Website', 'quest-core' ); ?></dt><dd><a href="<?php echo esc_url( $website ); ?>" rel="nofollow noopener" target="_blank"><?php echo esc_html( wp_parse_url( $website, PHP_URL_HOST ) ?: preg_replace( '#^[a-z]+://#i', '', $website ) ); ?></a></dd><?php endif; ?>
 					<?php endif; ?>
 				</dl>
@@ -264,6 +263,16 @@ get_header();
 						<?php foreach ( $skills['specialties'] as $term ) : ?>
 							<span class="q-tag"><?php echo esc_html( $term->name ); ?></span>
 						<?php endforeach; ?>
+					</div>
+				</section>
+			<?php endif; ?>
+
+			<?php $hires = 'company' === $role ? Quest_Companies::hires( $member_id ) : array(); ?>
+			<?php if ( $hires ) : ?>
+				<section class="q-panel">
+					<h3 class="q-panel__title"><?php esc_html_e( 'We hire for', 'quest-core' ); ?></h3>
+					<div class="q-tags">
+						<?php foreach ( $hires as $term ) : ?><span class="q-tag"><?php echo esc_html( $term->name ); ?></span><?php endforeach; ?>
 					</div>
 				</section>
 			<?php endif; ?>
@@ -314,6 +323,7 @@ get_header();
 	</section>
 	<?php endif; ?>
 
+	<?php if ( isset( $windows['feed'] ) ) : ?>
 	<!-- Feed window -->
 	<section id="feed" class="q-window q-tabpanel" role="tabpanel">
 		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Feed', 'quest-core' ); ?></h2></header>
@@ -321,6 +331,7 @@ get_header();
 			<?php include QUEST_CORE_DIR . 'templates/partials/feed.php'; ?>
 		</div>
 	</section>
+	<?php endif; ?>
 
 	<?php if ( isset( $windows['quests'] ) ) : ?>
 	<!-- Quests window: the creator's quest log -->
@@ -346,7 +357,7 @@ get_header();
 	<!-- CV window -->
 	<section id="resume" class="q-window q-tabpanel" role="tabpanel">
 		<header class="q-window__bar">
-			<h2 data-q-split><?php esc_html_e( 'Resume', 'quest-core' ); ?></h2>
+			<h2 data-q-split><?php echo esc_html( $windows['resume'] ); ?></h2>
 			<?php if ( $cv_pdf ) : ?>
 				<div class="q-window__tools">
 					<a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( Quest_Profiles::cv_url( $member_id ) ); ?>"><?php esc_html_e( 'Full page', 'quest-core' ); ?></a>
@@ -492,16 +503,6 @@ get_header();
 					</form>
 				</div>
 			<?php endif; ?>
-		</div>
-	</section>
-	<?php endif; ?>
-
-	<?php if ( isset( $windows['manage'] ) ) : ?>
-	<!-- Manage window: private to the owner -->
-	<section id="manage" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Manage', 'quest-core' ); ?></h2></header>
-		<div class="q-window__body">
-			<?php include QUEST_CORE_DIR . 'templates/partials/manage.php'; ?>
 		</div>
 	</section>
 	<?php endif; ?>

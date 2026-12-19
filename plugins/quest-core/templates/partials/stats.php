@@ -27,26 +27,6 @@ $num      = 'number_format_i18n';
 <?php else : ?>
 <div class="q-stats">
 
-	<!-- Level and XP -->
-	<section class="q-panel q-stats__xp">
-		<div class="q-stats__lvl q-lvl q-lvl--big"><?php echo esc_html( (string) $prog['level'] ); ?></div>
-		<div class="q-stats__xpinfo">
-			<h3 class="q-panel__title"><?php /* translators: %d: level */ echo esc_html( sprintf( __( 'Level %d', 'quest-core' ), $prog['level'] ) ); ?> · <?php echo esc_html( $current ); ?></h3>
-			<div class="q-xp q-xp--big" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo esc_attr( (string) $prog['percent'] ); ?>"><span class="q-xp__fill" style="inline-size: <?php echo esc_attr( (string) $prog['percent'] ); ?>%"></span></div>
-			<p class="q-stats__xpline">
-				<strong><?php echo esc_html( $num( $prog['xp'] ) ); ?> XP</strong>
-				<span class="q-muted">
-					<?php /* translators: 1: XP still needed, 2: next level */ echo esc_html( sprintf( __( '%1$s XP to level %2$d', 'quest-core' ), $num( $prog['need'] ), $prog['level'] + 1 ) ); ?>
-				</span>
-			</p>
-		</div>
-		<dl class="q-stats__counters">
-			<?php foreach ( $counters as $label => $value ) : ?>
-				<div><dt><?php echo esc_html( $label ); ?></dt><dd><?php echo esc_html( $num( $value ) ); ?></dd></div>
-			<?php endforeach; ?>
-		</dl>
-	</section>
-
 	<!-- Ratings -->
 	<section class="q-panel q-panel--wide q-ratings">
 		<?php $overall = Quest_Rewards::overall( $stats ); ?>
@@ -77,6 +57,71 @@ $num      = 'number_format_i18n';
 			<p class="q-muted q-small"><?php echo 'company' === $role ? esc_html__( 'After each Co-op quest, the creators score every stat out of 20. Ratings appear here after the first one.', 'quest-core' ) : esc_html__( 'After each Co-op quest, the company scores every stat out of 20. Each stat shows its average, and Overall combines them into a score out of 100.', 'quest-core' ); ?></p>
 		<?php endif; ?>
 	</section>
+
+	<!-- Level and XP -->
+	<section class="q-panel q-stats__xp">
+		<div class="q-stats__lvl q-lvl q-lvl--big"><?php echo esc_html( (string) $prog['level'] ); ?></div>
+		<div class="q-stats__xpinfo">
+			<h3 class="q-panel__title"><?php /* translators: %d: level */ echo esc_html( sprintf( __( 'Level %d', 'quest-core' ), $prog['level'] ) ); ?> · <?php echo esc_html( $current ); ?></h3>
+			<div class="q-xp q-xp--big" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo esc_attr( (string) $prog['percent'] ); ?>"><span class="q-xp__fill" style="inline-size: <?php echo esc_attr( (string) $prog['percent'] ); ?>%"></span></div>
+			<p class="q-stats__xpline">
+				<strong><?php echo esc_html( $num( $prog['xp'] ) ); ?> XP</strong>
+				<span class="q-muted">
+					<?php /* translators: 1: XP still needed, 2: next level */ echo esc_html( sprintf( __( '%1$s XP to level %2$d', 'quest-core' ), $num( $prog['need'] ), $prog['level'] + 1 ) ); ?>
+				</span>
+			</p>
+		</div>
+		<dl class="q-stats__counters">
+			<?php foreach ( $counters as $label => $value ) : ?>
+				<div><dt><?php echo esc_html( $label ); ?></dt><dd><?php echo esc_html( $num( $value ) ); ?></dd></div>
+			<?php endforeach; ?>
+		</dl>
+	</section>
+
+	<?php if ( $rank ) : ?>
+	<!-- Rank -->
+	<section class="q-panel q-panel--wide q-rank">
+		<h3 class="q-panel__title"><?php esc_html_e( 'Rank', 'quest-core' ); ?></h3>
+		<div class="q-rank__now">
+			<span class="q-avatar q-avatar--<?php echo esc_attr( $rank['rank'] ); ?> q-avatar--tiny q-avatar--mid" aria-hidden="true"></span>
+			<div class="q-rank__info">
+				<strong class="q-rank__name"><?php echo esc_html( $rank['label'] ); ?></strong>
+				<span class="q-muted">
+					<?php /* translators: %s: rank points */ echo esc_html( sprintf( __( '%s rank points', 'quest-core' ), number_format_i18n( $rank['points'] ) ) ); ?>
+					<?php if ( $rank['next'] ) : ?>
+						· <?php /* translators: 1: points needed, 2: next rank */ echo esc_html( sprintf( __( '%1$s more to reach %2$s', 'quest-core' ), number_format_i18n( $rank['need'] ), $rank['next_label'] ) ); ?>
+					<?php else : ?>
+						· <?php esc_html_e( 'Top rank reached', 'quest-core' ); ?>
+					<?php endif; ?>
+				</span>
+				<div class="q-xp q-xp--big"><span class="q-xp__fill q-rank__fill--<?php echo esc_attr( $rank['rank'] ); ?>" style="inline-size: <?php echo esc_attr( (string) $rank['percent'] ); ?>%"></span></div>
+			</div>
+		</div>
+
+		<ol class="q-rankladder">
+			<?php foreach ( Quest_Rewards::ranks() as $key => $r ) :
+				$reached = $rank['points'] >= $r['min'];
+				?>
+				<li class="<?php echo $reached ? 'is-earned' : ''; ?><?php echo $key === $rank['rank'] ? ' is-current' : ''; ?>">
+					<span class="q-avatar q-avatar--<?php echo esc_attr( $key ); ?> q-avatar--tiny" aria-hidden="true"></span>
+					<strong><?php echo esc_html( $r['label'] ); ?></strong>
+					<span class="q-muted q-small"><?php /* translators: %s: points */ echo esc_html( sprintf( __( '%s pts', 'quest-core' ), number_format_i18n( $r['min'] ) ) ); ?></span>
+				</li>
+			<?php endforeach; ?>
+		</ol>
+
+		<details class="q-rank__how">
+			<summary><?php esc_html_e( 'How rank points work', 'quest-core' ); ?></summary>
+			<p class="q-small"><?php esc_html_e( 'Every review moves your rank points, based on the average of its scores out of 20. Good reviews add points, weak ones take points away, so you can be promoted or demoted. Scores in between are shared out, for example 17/20 gives +21.', 'quest-core' ); ?></p>
+			<ul class="q-rank__table">
+				<?php foreach ( array_reverse( Quest_Rewards::RANK_POINTS, true ) as $stars => $pts ) : ?>
+					<li><span><span class="q-stars"><?php echo esc_html( str_repeat( '★', $stars ) . str_repeat( '☆', 5 - $stars ) ); ?></span> <span class="q-muted q-small"><?php /* translators: %d: score out of 20 */ echo esc_html( sprintf( __( 'average %d/20', 'quest-core' ), ( $stars - 1 ) * 5 ) ); ?></span></span><strong class="<?php echo $pts > 0 ? 'is-in' : ( $pts < 0 ? 'is-out' : '' ); ?>"><?php echo esc_html( ( $pts > 0 ? '+' : ( $pts < 0 ? '−' : '' ) ) . abs( $pts ) ); ?></strong></li>
+				<?php endforeach; ?>
+			</ul>
+			<p class="q-muted q-small"><?php esc_html_e( 'Co-op reviews from the company count fully. Reviews on Solo quests from other creators and companies count one fifth. Explorer reviews do not change your rank.', 'quest-core' ); ?></p>
+		</details>
+	</section>
+	<?php endif; ?>
 
 	<?php if ( $warnings ) : ?>
 	<!-- Warnings -->
@@ -191,49 +236,5 @@ $num      = 'number_format_i18n';
 		<p class="q-muted q-small q-credit"><?php echo wp_kses( __( 'Badge icons by <a href="https://game-icons.net" rel="noopener" target="_blank">game-icons.net</a> (CC BY 3.0).', 'quest-core' ), array( 'a' => array( 'href' => true, 'rel' => true, 'target' => true ) ) ); ?></p>
 	</section>
 
-	<?php if ( $rank ) : ?>
-	<!-- Rank -->
-	<section class="q-panel q-panel--wide q-rank">
-		<h3 class="q-panel__title"><?php esc_html_e( 'Rank', 'quest-core' ); ?></h3>
-		<div class="q-rank__now">
-			<span class="q-avatar q-avatar--<?php echo esc_attr( $rank['rank'] ); ?> q-avatar--tiny q-avatar--mid" aria-hidden="true"></span>
-			<div class="q-rank__info">
-				<strong class="q-rank__name"><?php echo esc_html( $rank['label'] ); ?></strong>
-				<span class="q-muted">
-					<?php /* translators: %s: rank points */ echo esc_html( sprintf( __( '%s rank points', 'quest-core' ), number_format_i18n( $rank['points'] ) ) ); ?>
-					<?php if ( $rank['next'] ) : ?>
-						· <?php /* translators: 1: points needed, 2: next rank */ echo esc_html( sprintf( __( '%1$s more to reach %2$s', 'quest-core' ), number_format_i18n( $rank['need'] ), $rank['next_label'] ) ); ?>
-					<?php else : ?>
-						· <?php esc_html_e( 'Top rank reached', 'quest-core' ); ?>
-					<?php endif; ?>
-				</span>
-				<div class="q-xp q-xp--big"><span class="q-xp__fill q-rank__fill--<?php echo esc_attr( $rank['rank'] ); ?>" style="inline-size: <?php echo esc_attr( (string) $rank['percent'] ); ?>%"></span></div>
-			</div>
-		</div>
-
-		<ol class="q-rankladder">
-			<?php foreach ( Quest_Rewards::ranks() as $key => $r ) :
-				$reached = $rank['points'] >= $r['min'];
-				?>
-				<li class="<?php echo $reached ? 'is-earned' : ''; ?><?php echo $key === $rank['rank'] ? ' is-current' : ''; ?>">
-					<span class="q-avatar q-avatar--<?php echo esc_attr( $key ); ?> q-avatar--tiny" aria-hidden="true"></span>
-					<strong><?php echo esc_html( $r['label'] ); ?></strong>
-					<span class="q-muted q-small"><?php /* translators: %s: points */ echo esc_html( sprintf( __( '%s pts', 'quest-core' ), number_format_i18n( $r['min'] ) ) ); ?></span>
-				</li>
-			<?php endforeach; ?>
-		</ol>
-
-		<details class="q-rank__how">
-			<summary><?php esc_html_e( 'How rank points work', 'quest-core' ); ?></summary>
-			<p class="q-small"><?php esc_html_e( 'Every review moves your rank points, based on the average of its scores out of 20. Good reviews add points, weak ones take points away, so you can be promoted or demoted. Scores in between are shared out, for example 17/20 gives +21.', 'quest-core' ); ?></p>
-			<ul class="q-rank__table">
-				<?php foreach ( array_reverse( Quest_Rewards::RANK_POINTS, true ) as $stars => $pts ) : ?>
-					<li><span><span class="q-stars"><?php echo esc_html( str_repeat( '★', $stars ) . str_repeat( '☆', 5 - $stars ) ); ?></span> <span class="q-muted q-small"><?php /* translators: %d: score out of 20 */ echo esc_html( sprintf( __( 'average %d/20', 'quest-core' ), ( $stars - 1 ) * 5 ) ); ?></span></span><strong class="<?php echo $pts > 0 ? 'is-in' : ( $pts < 0 ? 'is-out' : '' ); ?>"><?php echo esc_html( ( $pts > 0 ? '+' : ( $pts < 0 ? '−' : '' ) ) . abs( $pts ) ); ?></strong></li>
-				<?php endforeach; ?>
-			</ul>
-			<p class="q-muted q-small"><?php esc_html_e( 'Co-op reviews from the company count fully. Reviews on Solo quests from other creators and companies count one fifth. Explorer reviews do not change your rank.', 'quest-core' ); ?></p>
-		</details>
-	</section>
-	<?php endif; ?>
 </div>
 <?php endif; ?>
