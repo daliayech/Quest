@@ -107,6 +107,7 @@ $day_word = array(
 			<?php else : ?>
 				<p class="q-muted"><?php esc_html_e( 'No bio yet.', 'quest-core' ); ?></p>
 			<?php endif; ?>
+			<?php include QUEST_CORE_DIR . 'templates/partials/contact.php'; ?>
 		</article>
 
 		<?php if ( $week ) : ?>

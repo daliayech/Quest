@@ -103,6 +103,23 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 				<textarea name="bio" rows="5" maxlength="1500"><?php echo esc_textarea( (string) get_user_meta( $uid, 'description', true ) ); ?></textarea>
 			</label>
 
+			<?php if ( in_array( $role, array( 'creator', 'company' ), true ) ) : $contact = Quest_Profiles::contact( $uid ); ?>
+				<fieldset class="q-field">
+					<legend class="q-field__label"><?php esc_html_e( 'Contact (optional)', 'quest-core' ); ?></legend>
+					<div class="q-contact-edit">
+						<label class="q-field">
+							<span class="q-field__label"><?php esc_html_e( 'Phone number', 'quest-core' ); ?></span>
+							<input type="tel" name="contact_phone" maxlength="25" autocomplete="tel" placeholder="+216 22 123 456" value="<?php echo esc_attr( $contact['phone'] ); ?>">
+						</label>
+						<label class="q-field">
+							<span class="q-field__label"><?php esc_html_e( 'Email', 'quest-core' ); ?></span>
+							<input type="email" name="contact_email" maxlength="100" autocomplete="email" value="<?php echo esc_attr( $contact['email'] ); ?>">
+						</label>
+					</div>
+					<span class="q-field__hint"><?php esc_html_e( 'Shown with your bio to people signed in to Quest, never to visitors without an account. The email can be different from the one you sign in with. Leave a box empty to hide it.', 'quest-core' ); ?></span>
+				</fieldset>
+			<?php endif; ?>
+
 			<fieldset class="q-field">
 				<legend class="q-field__label"><?php esc_html_e( 'Links (Instagram, Behance, website…)', 'quest-core' ); ?></legend>
 				<?php for ( $i = 0; $i < 6; $i++ ) : ?>

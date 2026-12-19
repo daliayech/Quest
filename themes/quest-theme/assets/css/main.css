@@ -150,7 +150,7 @@ a { color: var(--q-accent); }
 .q-field__hint { display: block; color: var(--q-muted); font-size: .85rem; margin-block: 4px 8px; }
 .q-field__error { color: var(--q-bad); font-size: .9rem; margin-block: 6px 0; }
 .q-field input[type="text"],
-.q-field input[type="email"],
+.q-field input[type="email"], .q-field input[type="tel"],
 .q-field input[type="password"],
 .q-field input[type="url"],
 .q-field select {
@@ -884,7 +884,7 @@ html[data-theme="dark"] a:hover { color: #fff; }
 .q-edit form.is-dirty button[type="submit"], .q-edit__save.is-dirty { background: linear-gradient(90deg, #fff2b0, #f5c542); color: #3a2800; }
 
 /* Fields. */
-.q-field input[type="text"], .q-field input[type="email"], .q-field input[type="password"], .q-field input[type="url"], .q-field input[type="number"], .q-field input[type="date"], .q-field select, .q-field textarea,
+.q-field input[type="text"], .q-field input[type="email"], .q-field input[type="tel"], .q-field input[type="password"], .q-field input[type="url"], .q-field input[type="number"], .q-field input[type="date"], .q-field select, .q-field textarea,
 .q-cvrow textarea, .q-cvrow input, .q-row--tight input, .q-row--diploma input, .q-daypanel__card textarea, .q-daypanel__card input[type="date"], .q-fin__filters select {
 	border-radius: 0; background: var(--q-soft); border: 1px solid var(--q-line); color: var(--q-text);
 }
@@ -2282,3 +2282,12 @@ html[data-theme="dark"] .q-qwork > summary { color: var(--q-amber); }
 /* Feed page (/community/): everyone's posts, signed-in accounts only. */
 .q-community { max-inline-size: 760px; margin-inline: auto; }
 .q-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+
+/* Contact under the bio (signed-in accounts only). */
+.q-contact { list-style: none; margin: 12px 0 0; padding: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px 18px; border-block-start: 1px solid var(--q-line); }
+.q-contact li { display: inline-flex; align-items: center; gap: 8px; min-inline-size: 0; }
+.q-contact svg { inline-size: 16px; block-size: 16px; flex: none; color: var(--q-accent); }
+.q-contact a { color: var(--q-text); font-weight: 600; overflow-wrap: anywhere; }
+.q-contact a:hover { color: var(--q-accent); }
+p.q-contact { display: block; }
+.q-contact-edit { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }

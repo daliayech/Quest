@@ -311,6 +311,29 @@ final class Quest_Profiles {
 		return $url ? (string) $url : '';
 	}
 
+	/**
+	 * Contact details a creator or company chose to show: phone and email.
+	 * Only signed-in accounts see them (see partials/contact.php).
+	 *
+	 * @return array{phone: string, email: string}
+	 */
+	public static function contact( int $user_id ): array {
+		if ( ! in_array( Quest_Accounts::role_of( $user_id ), array( 'creator', 'company' ), true ) ) {
+			return array( 'phone' => '', 'email' => '' );
+		}
+		return array(
+			'phone' => (string) get_user_meta( $user_id, 'quest_contact_phone', true ),
+			'email' => (string) get_user_meta( $user_id, 'quest_contact_email', true ),
+		);
+	}
+
+	/** Keeps digits, spaces and + - ( ) . so "+216 22 123 456" stays readable. */
+	public static function clean_phone( string $phone ): string {
+		$phone = trim( preg_replace( '/[^0-9+\-\s().]/', '', $phone ) );
+		$phone = preg_replace( '/\s+/', ' ', $phone );
+		return preg_match_all( '/\d/', $phone ) >= 6 ? mb_substr( $phone, 0, 25 ) : '';
+	}
+
 	public static function edit_url( string $tab = '' ): string {
 		$url = home_url( '/profile/edit/' );
 		return $tab ? $url . '#' . $tab : $url;
@@ -390,6 +413,24 @@ final class Quest_Profiles {
 
 		update_user_meta( $user_id, 'quest_headline', sanitize_text_field( wp_unslash( $_POST['headline'] ?? '' ) ) );
 		update_user_meta( $user_id, 'description', sanitize_textarea_field( wp_unslash( $_POST['bio'] ?? '' ) ) );
+
+		// Contact shown on the profile (creators and companies). Can differ from the sign-in email.
+		if ( in_array( Quest_Accounts::role_of( $user_id ), array( 'creator', 'company' ), true ) ) {
+			$raw_phone = sanitize_text_field( wp_unslash( $_POST['contact_phone'] ?? '' ) );
+			$phone     = self::clean_phone( $raw_phone );
+			if ( '' !== $raw_phone && '' === $phone ) {
+				$errors[] = __( 'That phone number looks too short. Use digits, with + for the country code.', 'quest-core' );
+			} else {
+				update_user_meta( $user_id, 'quest_contact_phone', $phone );
+			}
+			$raw_email = trim( (string) wp_unslash( $_POST['contact_email'] ?? '' ) );
+			$email     = sanitize_email( $raw_email );
+			if ( '' !== $raw_email && ! is_email( $email ) ) {
+				$errors[] = __( 'That contact email doesn\'t look right.', 'quest-core' );
+			} else {
+				update_user_meta( $user_id, 'quest_contact_email', $email );
+			}
+		}
 
 		$links  = array();
 		$labels = (array) wp_unslash( $_POST['link_label'] ?? array() );

@@ -74,6 +74,7 @@ $c_status = Quest_Companies::status( $member_id );
 			<?php else : ?>
 				<p class="q-muted"><?php esc_html_e( 'No description yet.', 'quest-core' ); ?></p>
 			<?php endif; ?>
+			<?php include QUEST_CORE_DIR . 'templates/partials/contact.php'; ?>
 		</article>
 
 		<article class="q-panel">
