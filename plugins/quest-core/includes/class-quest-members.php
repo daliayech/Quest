@@ -1,7 +1,7 @@
 <?php
 /**
  * Finding members: the search box in the site header (live suggestions),
- * the Members page at /members/?q=…&type=…, and "View as visitor" on your own profile.
+ * the Members page at /members/?q=…&type=….
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -13,7 +13,6 @@ final class Quest_Members {
 	const SUGGEST   = 6;
 
 	/** Set while the owner looks at their own profile as a visitor. */
-	private static int $previewer = 0;
 
 	public static function init(): void {
 		add_action( 'init', array( __CLASS__, 'rewrite' ) );
@@ -22,9 +21,6 @@ final class Quest_Members {
 		add_filter( 'pre_get_document_title', array( __CLASS__, 'document_title' ) );
 		add_action( 'wp_ajax_quest_member_search', array( __CLASS__, 'ajax_search' ) );
 		add_action( 'wp_ajax_nopriv_quest_member_search', array( __CLASS__, 'ajax_search' ) );
-		add_action( 'template_redirect', array( __CLASS__, 'visitor_view' ), 1 );
-		add_action( 'wp_body_open', array( __CLASS__, 'visitor_bar' ) );
-		add_filter( 'body_class', fn( $c ) => self::$previewer ? array_merge( $c, array( 'q-previewing' ) ) : $c );
 	}
 
 	public static function rewrite(): void {
@@ -125,42 +121,5 @@ final class Quest_Members {
 
 	public static function document_title( string $title ): string {
 		return get_query_var( self::QUERY_VAR ) ? __( 'Members', 'quest-core' ) . ' · ' . get_bloginfo( 'name' ) : $title;
-	}
-
-	/* ------------------------------------------------------------------ */
-	/* View as visitor                                                     */
-	/* ------------------------------------------------------------------ */
-
-	public static function visitor_url( int $user_id ): string {
-		return add_query_arg( 'view', 'visitor', Quest_Profiles::profile_url( $user_id ) );
-	}
-
-	/**
-	 * /u/{you}/?view=visitor: the page is drawn as if nobody were logged in,
-	 * so the owner sees exactly what the public sees. Only for your own profile.
-	 */
-	public static function visitor_view(): void {
-		if ( 'visitor' !== ( $_GET['view'] ?? '' ) || ! is_user_logged_in() || ! get_query_var( Quest_Profiles::QUERY_VAR ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- read-only view.
-			return;
-		}
-		$member = Quest_Profiles::viewed_member();
-		if ( ! $member || get_current_user_id() !== $member->ID ) {
-			return;
-		}
-		self::$previewer = $member->ID;
-		nocache_headers();
-		wp_set_current_user( 0 );
-	}
-
-	public static function visitor_bar(): void {
-		if ( ! self::$previewer ) {
-			return;
-		}
-		?>
-		<div class="q-previewbar" role="status">
-			<span><b><?php esc_html_e( 'Visitor view.', 'quest-core' ); ?></b> <?php esc_html_e( 'This is your profile as people who are not logged in see it.', 'quest-core' ); ?></span>
-			<a class="q-btn q-btn--small" href="<?php echo esc_url( Quest_Profiles::profile_url( self::$previewer ) ); ?>"><?php esc_html_e( 'Back to my view', 'quest-core' ); ?></a>
-		</div>
-		<?php
 	}
 }

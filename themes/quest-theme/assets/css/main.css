@@ -1876,9 +1876,6 @@ html[data-theme="dark"] .q-search__foot a { color: var(--q-amber); }
 .q-mcard__type--company { background: var(--q-grad); color: #fff; border-color: transparent; }
 .q-mcard__type--creator { background: var(--q-amber); color: var(--q-on-amber); border-color: transparent; }
 
-.q-previewbar { position: sticky; inset-block-start: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; padding: 10px 20px; background: var(--q-amber); color: var(--q-on-amber); }
-.q-previewbar .q-btn { color: #fff; }
-.q-previewing .q-dock { inset-block-start: 56px; }
 
 /* ------------------------------------------------------------------ */
 /* Company profiles (0.18.0)                                           */
