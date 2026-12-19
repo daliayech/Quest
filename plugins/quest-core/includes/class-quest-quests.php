@@ -944,60 +944,6 @@ final class Quest_Quests {
 	}
 
 	/** Manage tab: the real quests come after any sample ones from the test tool. */
-	/**
-	 * Co-op quests shown on a member's profile. The owner sees everything they are on
-	 * (drafts and invites too); others see quests from Funded on, plus a company's open
-	 * recruiting quests. Cancelled quests are left out.
-	 *
-	 * @return WP_Post[]
-	 */
-	public static function profile_quests( int $member_id, bool $is_owner ): array {
-		$role = Quest_Accounts::role_of( $member_id );
-		$out  = array();
-		foreach ( self::for_member( $member_id ) as $p ) {
-			$st = self::state( $p->ID );
-			if ( 'cancelled' === $st ) {
-				continue;
-			}
-			if ( ! $is_owner ) {
-				$public = in_array( $st, array( 'funded', 'active', 'review', 'completed', 'disputed' ), true )
-					&& ( 'company' === $role || self::on_team( $p->ID, $member_id ) );
-				$public = $public || ( 'company' === $role && 'recruiting' === $st && self::is_open( $p->ID ) );
-				if ( ! $public ) {
-					continue;
-				}
-			}
-			$out[] = $p;
-		}
-		return $out;
-	}
-
-	/**
-	 * Quest totals for the profile header: open, due within 7 days, awaiting review, completed.
-	 *
-	 * @param WP_Post[] $posts From profile_quests().
-	 * @return array{open:int, soon:int, review:int, done:int}
-	 */
-	public static function profile_totals( array $posts ): array {
-		$today = new DateTimeImmutable( Quest_Availability::today(), wp_timezone() );
-		$count = array( 'open' => 0, 'soon' => 0, 'review' => 0, 'done' => 0 );
-		foreach ( $posts as $p ) {
-			$st    = self::state( $p->ID );
-			$group = 'review' === $st ? 'review' : ( 'completed' === $st ? 'done' : 'open' );
-			++$count[ $group ];
-			$due = self::deadline( $p->ID );
-			if ( 'open' === $group && $due ) {
-				try {
-					$days = (int) $today->diff( new DateTimeImmutable( $due, wp_timezone() ) )->format( '%r%a' );
-					$count['soon'] += $days <= 7 ? 1 : 0;
-				} catch ( Exception $e ) {
-					continue;
-				}
-			}
-		}
-		return $count;
-	}
-
 	public static function manage_list( array $list, int $user_id ): array {
 		foreach ( self::for_member( $user_id ) as $post ) {
 			if ( 'cancelled' === self::state( $post->ID ) ) {

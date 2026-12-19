@@ -1,7 +1,7 @@
 <?php
 /**
  * Quests window: one tab for the member's quests (it replaced the old Manage tab).
- * Filters and upcoming deadlines (the totals sit under the XP bar), then Co-op quests (creators and companies),
+ * Totals, filters and upcoming deadlines, then Co-op quests (creators and companies),
  * then a creator's Solo quests. Signed-in accounts see it; pay shows to the owner only,
  * and actions (editing, approving, sending files) stay on each quest's own page.
  *
@@ -10,7 +10,24 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$coop     = Quest_Quests::profile_quests( (int) $member_id, (bool) $is_owner );
+// Co-op: the owner sees everything they are on (drafts and invites too); visitors see
+// quests from Funded on, plus a company's open recruiting quests.
+$coop = array();
+foreach ( Quest_Quests::for_member( $member_id ) as $p ) {
+	$st = Quest_Quests::state( $p->ID );
+	if ( 'cancelled' === $st ) {
+		continue;
+	}
+	if ( ! $is_owner ) {
+		$public = in_array( $st, array( 'funded', 'active', 'review', 'completed', 'disputed' ), true )
+			&& ( 'company' === $role || Quest_Quests::on_team( $p->ID, $member_id ) );
+		$public = $public || ( 'company' === $role && 'recruiting' === $st && Quest_Quests::is_open( $p->ID ) );
+		if ( ! $public ) {
+			continue;
+		}
+	}
+	$coop[] = $p;
+}
 $q_states = Quest_Quests::states();
 $q_sizes  = Quest_Quests::sizes();
 $solos    = 'creator' === $role ? Quest_Solo::for_creator( $member_id ) : array();
@@ -69,6 +86,12 @@ $q_when = function ( ?int $days ): string {
 };
 ?>
 <div class="q-qlog">
+	<dl class="q-record q-mg__sum">
+		<div class="q-stat q-record__item"><dt class="q-stat__label"><?php esc_html_e( 'Open quests', 'quest-core' ); ?></dt><dd><span class="q-num" data-q-count="<?php echo esc_attr( (string) $q_count['open'] ); ?>"><?php echo esc_html( number_format_i18n( $q_count['open'] ) ); ?></span></dd></div>
+		<div class="q-stat q-record__item q-mg__sum--soon"><dt class="q-stat__label"><?php esc_html_e( 'Due in 7 days', 'quest-core' ); ?></dt><dd><span class="q-num" data-q-count="<?php echo esc_attr( (string) $q_count['soon'] ); ?>"><?php echo esc_html( number_format_i18n( $q_count['soon'] ) ); ?></span></dd></div>
+		<div class="q-stat q-record__item"><dt class="q-stat__label"><?php esc_html_e( 'Awaiting review', 'quest-core' ); ?></dt><dd><span class="q-num" data-q-count="<?php echo esc_attr( (string) $q_count['review'] ); ?>"><?php echo esc_html( number_format_i18n( $q_count['review'] ) ); ?></span></dd></div>
+		<div class="q-stat q-record__item"><dt class="q-stat__label"><?php esc_html_e( 'Completed', 'quest-core' ); ?></dt><dd><span class="q-num" data-q-count="<?php echo esc_attr( (string) $q_count['done'] ); ?>"><?php echo esc_html( number_format_i18n( $q_count['done'] ) ); ?></span></dd></div>
+	</dl>
 
 	<div class="q-mg__grid">
 	<section class="q-mg__main" aria-label="<?php esc_attr_e( 'Co-op quests', 'quest-core' ); ?>">

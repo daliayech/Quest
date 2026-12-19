@@ -163,52 +163,6 @@ get_header();
 			</div>
 		<?php endif; ?>
 
-		<?php if ( 'explorer' !== $role && is_user_logged_in() && class_exists( 'Quest_Quests' ) ) :
-			// Quest totals under the XP bar: the same quests the Quests tab lists for this viewer.
-			$q_tot = Quest_Quests::profile_totals( Quest_Quests::profile_quests( $member_id, $is_owner ) );
-			$q_tot_items = array(
-				'open'   => __( 'Open quests', 'quest-core' ),
-				'soon'   => __( 'Due in 7 days', 'quest-core' ),
-				'review' => __( 'Awaiting review', 'quest-core' ),
-				'done'   => __( 'Completed', 'quest-core' ),
-			);
-			?>
-			<dl class="q-record q-mg__sum q-profile__quests" aria-label="<?php esc_attr_e( 'Quests', 'quest-core' ); ?>">
-				<?php foreach ( $q_tot_items as $k => $label ) : ?>
-					<div class="q-stat q-record__item<?php echo 'soon' === $k ? ' q-mg__sum--soon' : ''; ?>"><dt class="q-stat__label"><?php echo esc_html( $label ); ?></dt><dd><a class="q-num" href="#quests" data-q-count="<?php echo esc_attr( (string) $q_tot[ $k ] ); ?>"><?php echo esc_html( number_format_i18n( $q_tot[ $k ] ) ); ?></a></dd></div>
-				<?php endforeach; ?>
-			</dl>
-		<?php endif; ?>
-
-		<?php if ( 'explorer' !== $role && ( $sees_stats || $is_owner ) ) :
-			// Track record: real counters from Quest_Rewards plus the overall rating. Companies see these first when hiring.
-			$record  = Quest_Rewards::counters( $member_id, $role );
-			$stat_list = Quest_Rewards::stats( $member_id, $role );
-			$overall   = Quest_Rewards::overall( $stat_list );
-			?>
-			<dl class="q-record" aria-label="<?php esc_attr_e( 'Track record', 'quest-core' ); ?>">
-				<div class="q-stat q-record__item q-record__item--overall">
-					<dt class="q-stat__label"><?php esc_html_e( 'Overall rating', 'quest-core' ); ?></dt>
-					<dd class="q-stat__value"><?php if ( null === $overall ) : ?>—<?php else : ?><span class="q-num" data-q-count="<?php echo esc_attr( (string) $overall ); ?>"><?php echo esc_html( number_format_i18n( $overall ) ); ?></span><small>/100</small><?php endif; ?></dd>
-				</div>
-				<?php foreach ( array_slice( $record, 0, 2, true ) as $label => $value ) : ?>
-					<div class="q-stat q-record__item">
-						<dt class="q-stat__label"><?php echo esc_html( $label ); ?></dt>
-						<dd class="q-stat__value"><span class="q-num" data-q-count="<?php echo esc_attr( (string) (int) $value ); ?>"><?php echo esc_html( number_format_i18n( (int) $value ) ); ?></span></dd>
-					</div>
-				<?php endforeach; ?>
-				<div class="q-stat q-record__item q-record__item--stats">
-					<dt class="q-stat__label"><?php esc_html_e( 'Stats', 'quest-core' ); ?> <small>/20</small></dt>
-					<dd>
-						<ul class="q-minis">
-							<?php foreach ( $stat_list as $s_key => $s ) : ?>
-								<li title="<?php echo esc_attr( $s['label'] ); ?>"><span><?php echo esc_html( $s['label'] ); ?></span><b><?php echo $s['count'] > 0 ? esc_html( number_format_i18n( $s['avg'], 1 ) ) : '—'; ?></b></li>
-							<?php endforeach; ?>
-						</ul>
-					</dd>
-				</div>
-			</dl>
-		<?php endif; ?>
 	</header>
 
 	<div class="q-dock" data-q-dock>
@@ -235,6 +189,35 @@ get_header();
 	<section id="overview" class="q-window q-tabpanel" role="tabpanel">
 		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Overview', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body">
+			<?php if ( 'explorer' !== $role && ( $sees_stats || $is_owner ) ) :
+				// Track record (top of Overview): real counters from Quest_Rewards plus the overall rating. Companies see these first when hiring.
+				$record  = Quest_Rewards::counters( $member_id, $role );
+				$stat_list = Quest_Rewards::stats( $member_id, $role );
+				$overall   = Quest_Rewards::overall( $stat_list );
+				?>
+				<dl class="q-record" aria-label="<?php esc_attr_e( 'Track record', 'quest-core' ); ?>">
+					<div class="q-stat q-record__item q-record__item--overall">
+						<dt class="q-stat__label"><?php esc_html_e( 'Overall rating', 'quest-core' ); ?></dt>
+						<dd class="q-stat__value"><?php if ( null === $overall ) : ?>—<?php else : ?><span class="q-num" data-q-count="<?php echo esc_attr( (string) $overall ); ?>"><?php echo esc_html( number_format_i18n( $overall ) ); ?></span><small>/100</small><?php endif; ?></dd>
+					</div>
+					<?php foreach ( array_slice( $record, 0, 2, true ) as $label => $value ) : ?>
+						<div class="q-stat q-record__item">
+							<dt class="q-stat__label"><?php echo esc_html( $label ); ?></dt>
+							<dd class="q-stat__value"><span class="q-num" data-q-count="<?php echo esc_attr( (string) (int) $value ); ?>"><?php echo esc_html( number_format_i18n( (int) $value ) ); ?></span></dd>
+						</div>
+					<?php endforeach; ?>
+					<div class="q-stat q-record__item q-record__item--stats">
+						<dt class="q-stat__label"><?php esc_html_e( 'Stats', 'quest-core' ); ?> <small>/20</small></dt>
+						<dd>
+							<ul class="q-minis">
+								<?php foreach ( $stat_list as $s_key => $s ) : ?>
+									<li title="<?php echo esc_attr( $s['label'] ); ?>"><span><?php echo esc_html( $s['label'] ); ?></span><b><?php echo $s['count'] > 0 ? esc_html( number_format_i18n( $s['avg'], 1 ) ) : '—'; ?></b></li>
+								<?php endforeach; ?>
+							</ul>
+						</dd>
+					</div>
+				</dl>
+			<?php endif; ?>
 			<?php include QUEST_CORE_DIR . 'templates/partials/' . ( 'company' === $role ? 'overview-company.php' : 'overview.php' ); ?>
 		</div>
 	</section>
