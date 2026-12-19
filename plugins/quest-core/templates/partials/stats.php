@@ -27,6 +27,37 @@ $num      = 'number_format_i18n';
 <?php else : ?>
 <div class="q-stats">
 
+	<!-- Ratings -->
+	<section class="q-panel q-panel--wide q-ratings">
+		<?php $overall = Quest_Rewards::overall( $stats ); ?>
+		<div class="q-ratings__head">
+			<h3 class="q-panel__title"><?php echo 'company' === $role ? esc_html__( 'Ratings from creators', 'quest-core' ) : esc_html__( 'Ratings from companies', 'quest-core' ); ?></h3>
+			<div class="q-overall<?php echo null === $overall ? ' is-empty' : ''; ?>">
+				<span class="q-overall__label"><?php esc_html_e( 'Overall', 'quest-core' ); ?></span>
+				<strong class="q-overall__value"><?php echo null === $overall ? '—' : esc_html( (string) $overall ); ?></strong><span class="q-overall__max">/100</span>
+			</div>
+		</div>
+		<ul class="q-statbars" data-q-fill>
+			<?php foreach ( $stats as $key => $stat ) : ?>
+				<li>
+					<?php
+					// Good / Great / Perfect, the same steps as the stat titles (16, 18, 20 out of 20, from 5 reviews).
+					$tier = '';
+					if ( $stat['count'] >= 5 ) {
+						$tier = $stat['avg'] >= 20 ? __( 'Perfect', 'quest-core' ) : ( $stat['avg'] >= 18 ? __( 'Great', 'quest-core' ) : ( $stat['avg'] >= 16 ? __( 'Good', 'quest-core' ) : '' ) );
+					}
+					?>
+					<span class="q-statbars__label"><?php echo esc_html( $stat['label'] ); ?><?php if ( $tier ) : ?> <span class="q-statbars__tier"><?php echo esc_html( $tier ); ?></span><?php endif; ?></span>
+					<span class="q-statbars__bar"><span style="inline-size: <?php echo esc_attr( (string) ( $stat['avg'] / Quest_Rewards::STAT_MAX * 100 ) ); ?>%"></span></span>
+					<span class="q-statbars__value"><?php echo $stat['count'] ? esc_html( number_format_i18n( $stat['avg'], 1 ) ) . '<small>/20</small>' : '—'; // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+		<?php if ( ! $rated ) : ?>
+			<p class="q-muted q-small"><?php echo 'company' === $role ? esc_html__( 'After each Co-op quest, the creators score every stat out of 20. Ratings appear here after the first one.', 'quest-core' ) : esc_html__( 'After each Co-op quest, the company scores every stat out of 20. Each stat shows its average, and Overall combines them into a score out of 100.', 'quest-core' ); ?></p>
+		<?php endif; ?>
+	</section>
+
 	<!-- Level and XP -->
 	<section class="q-panel q-stats__xp">
 		<div class="q-stats__lvl q-lvl q-lvl--big"><?php echo esc_html( (string) $prog['level'] ); ?></div>
@@ -91,37 +122,6 @@ $num      = 'number_format_i18n';
 		</details>
 	</section>
 	<?php endif; ?>
-
-	<!-- Ratings -->
-	<section class="q-panel q-panel--wide q-ratings">
-		<?php $overall = Quest_Rewards::overall( $stats ); ?>
-		<div class="q-ratings__head">
-			<h3 class="q-panel__title"><?php echo 'company' === $role ? esc_html__( 'Ratings from creators', 'quest-core' ) : esc_html__( 'Ratings from companies', 'quest-core' ); ?></h3>
-			<div class="q-overall<?php echo null === $overall ? ' is-empty' : ''; ?>">
-				<span class="q-overall__label"><?php esc_html_e( 'Overall', 'quest-core' ); ?></span>
-				<strong class="q-overall__value"><?php echo null === $overall ? '—' : esc_html( (string) $overall ); ?></strong><span class="q-overall__max">/100</span>
-			</div>
-		</div>
-		<ul class="q-statbars" data-q-fill>
-			<?php foreach ( $stats as $key => $stat ) : ?>
-				<li>
-					<?php
-					// Good / Great / Perfect, the same steps as the stat titles (16, 18, 20 out of 20, from 5 reviews).
-					$tier = '';
-					if ( $stat['count'] >= 5 ) {
-						$tier = $stat['avg'] >= 20 ? __( 'Perfect', 'quest-core' ) : ( $stat['avg'] >= 18 ? __( 'Great', 'quest-core' ) : ( $stat['avg'] >= 16 ? __( 'Good', 'quest-core' ) : '' ) );
-					}
-					?>
-					<span class="q-statbars__label"><?php echo esc_html( $stat['label'] ); ?><?php if ( $tier ) : ?> <span class="q-statbars__tier"><?php echo esc_html( $tier ); ?></span><?php endif; ?></span>
-					<span class="q-statbars__bar"><span style="inline-size: <?php echo esc_attr( (string) ( $stat['avg'] / Quest_Rewards::STAT_MAX * 100 ) ); ?>%"></span></span>
-					<span class="q-statbars__value"><?php echo $stat['count'] ? esc_html( number_format_i18n( $stat['avg'], 1 ) ) . '<small>/20</small>' : '—'; // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
-				</li>
-			<?php endforeach; ?>
-		</ul>
-		<?php if ( ! $rated ) : ?>
-			<p class="q-muted q-small"><?php echo 'company' === $role ? esc_html__( 'After each Co-op quest, the creators score every stat out of 20. Ratings appear here after the first one.', 'quest-core' ) : esc_html__( 'After each Co-op quest, the company scores every stat out of 20. Each stat shows its average, and Overall combines them into a score out of 100.', 'quest-core' ); ?></p>
-		<?php endif; ?>
-	</section>
 
 	<?php if ( $warnings ) : ?>
 	<!-- Warnings -->

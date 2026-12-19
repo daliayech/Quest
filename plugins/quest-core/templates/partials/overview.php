@@ -153,7 +153,7 @@ $day_word = array(
 		$solo_list = Quest_Solo::for_creator( $member_id, 60 );
 		$solo_new  = array_slice( $solo_list, 0, 4 );
 		$solo_old  = array_slice( $solo_list, 4 );
-		$can_solo  = $is_owner && Quest_Solo::can_post( $member_id );
+		$can_solo  = $is_owner && Quest_Solo::can_post( $member_id ); // Showcase only: posting is from the header button.
 		?>
 	<section class="q-panel q-ov__solo">
 		<div class="q-ov__head">
@@ -162,15 +162,6 @@ $day_word = array(
 				<span class="q-muted q-small"><?php /* translators: %d: number of Solo quests */ echo esc_html( sprintf( _n( '%d Solo quest', '%d Solo quests', count( $solo_list ), 'quest-core' ), count( $solo_list ) ) ); ?></span>
 			<?php endif; ?>
 		</div>
-		<?php if ( $can_solo ) : ?>
-			<button type="button" class="q-sololaunch" data-q-open-solo>
-				<span class="q-soloform__icon" aria-hidden="true">⚔</span>
-				<span>
-					<b><?php esc_html_e( 'Post a Solo quest', 'quest-core' ); ?></b>
-					<span class="q-muted q-small"><?php esc_html_e( 'Show a piece of your own work. Other members score it out of 20.', 'quest-core' ); ?></span>
-				</span>
-			</button>
-		<?php endif; ?>
 		<?php if ( $solo_new ) : ?>
 			<?php $solos = $solo_new; include __DIR__ . '/solo-grid.php'; ?>
 			<?php if ( $solo_old ) : ?>
@@ -182,7 +173,9 @@ $day_word = array(
 					data-show="<?php /* translators: %d: number of older Solo quests */ echo esc_attr( sprintf( _n( 'Show %d older Solo quest', 'Show %d older Solo quests', count( $solo_old ), 'quest-core' ), count( $solo_old ) ) ); ?>"
 					data-hide="<?php esc_attr_e( 'Hide older Solo quests', 'quest-core' ); ?>"><?php echo esc_html( sprintf( _n( 'Show %d older Solo quest', 'Show %d older Solo quests', count( $solo_old ), 'quest-core' ), count( $solo_old ) ) ); ?></button>
 			<?php endif; ?>
-		<?php elseif ( ! $can_solo ) : ?>
+		<?php elseif ( $can_solo ) : ?>
+			<p class="q-muted"><?php esc_html_e( 'No Solo quests yet. Use "Post a Solo quest" at the top of your profile to show your own work here.', 'quest-core' ); ?></p>
+		<?php else : ?>
 			<p class="q-muted"><?php esc_html_e( 'No Solo quests yet.', 'quest-core' ); ?></p>
 		<?php endif; ?>
 	</section>
