@@ -45,6 +45,16 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		history.replaceState( null, '', '#' + t.dataset.tab );
 		show( t.dataset.tab );
 	} ) );
+	// Links elsewhere on the page that point at a tab (#quests, ...) open that tab.
+	document.addEventListener( 'click', ( e ) => {
+		const a = e.target.closest( 'a[href^="#"]:not(.q-tabs__tab)' );
+		const tab = a && tabs.find( ( t ) => '#' + t.dataset.tab === a.getAttribute( 'href' ) );
+		if ( tab ) {
+			e.preventDefault();
+			tab.click();
+			tab.scrollIntoView( { block: 'nearest' } );
+		}
+	} );
 	// Old links to the Manage tab open Quests, which replaced it.
 	show( 'manage' === location.hash.slice( 1 ) ? 'quests' : location.hash.slice( 1 ) );
 

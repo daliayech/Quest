@@ -163,6 +163,23 @@ get_header();
 			</div>
 		<?php endif; ?>
 
+		<?php if ( 'explorer' !== $role && is_user_logged_in() && class_exists( 'Quest_Quests' ) ) :
+			// Quest totals under the XP bar: the same quests the Quests tab lists for this viewer.
+			$q_tot = Quest_Quests::profile_totals( Quest_Quests::profile_quests( $member_id, $is_owner ) );
+			$q_tot_items = array(
+				'open'   => __( 'Open quests', 'quest-core' ),
+				'soon'   => __( 'Due in 7 days', 'quest-core' ),
+				'review' => __( 'Awaiting review', 'quest-core' ),
+				'done'   => __( 'Completed', 'quest-core' ),
+			);
+			?>
+			<dl class="q-record q-mg__sum q-profile__quests" aria-label="<?php esc_attr_e( 'Quests', 'quest-core' ); ?>">
+				<?php foreach ( $q_tot_items as $k => $label ) : ?>
+					<div class="q-stat q-record__item<?php echo 'soon' === $k ? ' q-mg__sum--soon' : ''; ?>"><dt class="q-stat__label"><?php echo esc_html( $label ); ?></dt><dd><a class="q-num" href="#quests" data-q-count="<?php echo esc_attr( (string) $q_tot[ $k ] ); ?>"><?php echo esc_html( number_format_i18n( $q_tot[ $k ] ) ); ?></a></dd></div>
+				<?php endforeach; ?>
+			</dl>
+		<?php endif; ?>
+
 		<?php if ( 'explorer' !== $role && ( $sees_stats || $is_owner ) ) :
 			// Track record: real counters from Quest_Rewards plus the overall rating. Companies see these first when hiring.
 			$record  = Quest_Rewards::counters( $member_id, $role );

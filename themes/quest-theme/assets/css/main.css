@@ -2298,3 +2298,8 @@ p.q-contact { display: block; }
 .q-qlog .q-qlog__head .q-qlog__sub { margin: 0; }
 .q-dl__what a { color: inherit; text-decoration: none; }
 .q-dl__what a:hover b { color: var(--q-accent); }
+
+/* Quest totals under the XP bar (moved from the Quests tab). */
+.q-profile__quests { margin-block-start: 12px; }
+.q-profile__quests dd a { color: inherit; text-decoration: none; }
+.q-profile__quests dd a:hover, .q-profile__quests dd a:focus-visible { color: var(--q-accent); }
