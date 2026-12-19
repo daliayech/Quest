@@ -2332,3 +2332,100 @@ html[data-theme="dark"] .q-fchart { --q-s0: #b56cf0; --q-s1: #7aa810; }
 .q-fchart__empty { margin: 0; }
 .q-fchart__table summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
 .q-fchart__table .q-fin__tablewrap { margin-block-start: 8px; max-block-size: 320px; overflow: auto; }
+
+/* 0.36.0: trades on Co-op quests (counter-offers and pitches). */
+.q-trades { display: grid; gap: 12px; margin-block-end: 20px; }
+.q-trades > .q-muted { margin: -6px 0 0; }
+.q-trades__sub { margin: 8px 0 0; font-size: 1rem; }
+.q-trade { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--q-line); min-inline-size: 0; }
+.q-trade--yours { border-color: var(--q-accent); background: linear-gradient(90deg, color-mix(in srgb, var(--q-accent) 6%, transparent), transparent 70%); }
+html[data-theme="dark"] .q-trade--yours { border-color: var(--q-amber); background: linear-gradient(90deg, color-mix(in srgb, var(--q-amber) 6%, transparent), transparent 70%); }
+.q-trade__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.q-trade__who { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; min-inline-size: 0; }
+.q-trade__who .q-post__pic { inline-size: 36px; block-size: 36px; flex: none; }
+.q-trade__who > span:last-child { display: grid; line-height: 1.25; }
+.q-trade__who small { font-size: .78rem; }
+.q-trade__role { font-weight: 700; }
+.q-trade__state { margin-inline-start: auto; font-size: .78rem; font-weight: 700; color: var(--q-muted); }
+.q-trade__state--you { color: var(--q-accent); }
+html[data-theme="dark"] .q-trade__state--you { color: var(--q-amber); }
+.q-trade__log { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.q-trade__offer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 12px; border-inline-start: 3px solid var(--q-line); }
+.q-trade__offer--creator { border-inline-start-color: var(--q-blue); }
+.q-trade__offer--company { border-inline-start-color: var(--q-accent); }
+.q-trade__offer:not(.is-current) { opacity: .72; }
+.q-trade__offer.is-current { background: color-mix(in srgb, var(--q-text) 4%, transparent); }
+.q-trade__by { font-weight: 600; font-size: .9rem; }
+.q-trade__terms { display: flex; gap: 8px; align-items: baseline; justify-self: end; }
+.q-trade__pay { font-weight: 700; }
+.q-trade__offer:not(.is-current) .q-trade__pay { text-decoration: line-through; text-decoration-thickness: 1px; }
+.q-trade__due { font-size: .85rem; color: var(--q-muted); }
+.q-trade__msg { grid-column: 1 / -1; margin: 4px 0 0; font-size: .9rem; overflow-wrap: anywhere; white-space: pre-line; }
+.q-trade__samples { display: grid; gap: 6px; }
+.q-trade__samples ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.q-trade__samples a { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 1px solid var(--q-line); color: inherit; text-decoration: none; font-size: .85rem; max-inline-size: 240px; }
+.q-trade__samples a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-trade__samples img { inline-size: 48px; block-size: 36px; object-fit: cover; flex: none; }
+.q-trade__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.q-trade__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.q-trade__acts form { margin: 0; }
+.q-trade__counter > summary { list-style: none; cursor: pointer; }
+.q-trade__counter > summary::-webkit-details-marker { display: none; }
+.q-trade__counter[open] { flex-basis: 100%; order: 5; }
+.q-trade__form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-block-start: 10px; }
+.q-trade__form .q-field { margin: 0; }
+.q-trade__note { flex: 1 1 260px; }
+.q-trade__note textarea { inline-size: 100%; }
+.q-qrole__status a { color: inherit; }
+.q-qrole__status--you { color: var(--q-accent) !important; }
+html[data-theme="dark"] .q-qrole__status--you { color: var(--q-amber) !important; }
+.q-qrole__pitches { font-size: .85rem; font-weight: 700; color: var(--q-accent); }
+html[data-theme="dark"] .q-qrole__pitches { color: var(--q-amber); }
+.q-qrole .q-btn--small { justify-self: start; }
+.q-pitch { inline-size: min(640px, calc(100vw - 24px)); }
+.q-pitch__solos { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.q-pitch__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-block-start: 6px; }
+.q-pitch__solo { position: relative; display: grid; gap: 4px; padding: 6px; border: 1px solid var(--q-line); cursor: pointer; font-size: .82rem; min-inline-size: 0; }
+.q-pitch__solo span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-pitch__solo img, .q-pitch__blank { inline-size: 100%; aspect-ratio: 3 / 2; block-size: auto; object-fit: cover; display: grid; place-items: center; background: color-mix(in srgb, var(--q-accent) 10%, transparent); color: var(--q-accent); }
+.q-pitch__solo input { position: absolute; inset-block-start: 10px; inset-inline-start: 10px; }
+.q-pitch__solo:has(input:checked) { border-color: var(--q-accent); outline: 1px solid var(--q-accent); }
+.q-pitch__solo:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+
+/* 0.36.0: Quests tab: full-width Co-op list, deadline inside each card (Upcoming deadlines box removed). */
+.q-coopl__item { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "state title due prog" "state meta due prog"; }
+.q-coopl__due { grid-area: due; display: flex; align-items: center; gap: 10px; }
+.q-coopl__due .q-dl__date { inline-size: 46px; block-size: 46px; }
+.q-coopl__when { display: grid; font-size: .82rem; line-height: 1.3; }
+.q-coopl__left { font-weight: 700; }
+.q-coopl__due.q-dl__item--soon .q-coopl__left { color: var(--q-amber-ink); }
+.q-coopl__due.q-dl__item--late .q-coopl__left { color: var(--q-bad); }
+@media (max-width: 560px) {
+	.q-coopl__item { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "state prog" "title title" "meta meta" "due due"; }
+	.q-coopl__due { margin-block-start: 6px; }
+}
+.q-pitch > p, .q-pitch > form { margin: 0; padding: 14px 18px; }
+.q-pitch > form { padding-block-start: 0; display: grid; gap: 14px; }
+.q-pitch .q-trade__form { margin: 0; }
+.q-pitch textarea { inline-size: 100%; }
+.q-pitch > form > .q-btn { justify-self: start; }
+
+/* 0.36.0: Overview Solo cards with like, comment, share and save. */
+.q-sologrid--social .q-solocard { display: flex; flex-direction: column; background: var(--q-surface); border: 1px solid var(--q-line); clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); transition: border-color .2s; }
+.q-sologrid--social .q-solocard:hover, .q-sologrid--social .q-solocard:focus-within { border-color: var(--q-amber); }
+.q-sologrid--social .q-solocard__link { flex: 1; border: 0; clip-path: none; background: transparent; }
+.q-sologrid--social .q-solocard__link:hover { transform: none; }
+.q-solocard__acts { margin: 0; padding: 8px 10px; gap: 2px; justify-content: space-between; }
+.q-solocard__acts .q-react { padding-inline: 8px; }
+.q-solocard__comments { padding: 0 12px 12px; display: grid; gap: 8px; font-size: .88rem; }
+.q-solocard__comments[hidden] { display: none; }
+.q-solocard__comments .q-comments { margin: 0; }
+.q-solocard__comments .q-comment-form { display: flex; gap: 6px; }
+.q-solocard__comments .q-comment-form input[type=text] { flex: 1; min-inline-size: 0; }
+.q-sologrid--social { align-items: start; }
+.q-sologrid--social .q-solocard__link { align-content: start; }
+.q-solocard__comments .q-comments li { overflow-wrap: anywhere; }
+.q-solocard__comments .q-comment-form { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0; }
+.q-solocard__comments .q-comment-form input[type=text] { inline-size: auto; flex: 1 1 0; min-inline-size: 0; }
+.q-solocard__comments .q-comment-form .q-btn { flex: none; padding-inline: 10px; }
+.q-solocard__comments { grid-template-columns: minmax(0, 1fr); }

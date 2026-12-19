@@ -272,6 +272,27 @@
 			}
 		}
 
+		// After commenting on an Overview Solo card (#solo-123): show it with its comments open.
+		if ( /^#solo-\d+$/.test( location.hash ) ) {
+			const card = document.querySelector( location.hash );
+			if ( card ) {
+				const older = card.closest( '[hidden]' );
+				if ( older && older.id ) {
+					const toggle = document.querySelector( '[data-q-toggle="' + older.id + '"]' );
+					if ( toggle ) {
+						toggle.click();
+					}
+				}
+				const btn = card.querySelector( '[data-q-react="comment"]' );
+				const box = btn && document.getElementById( btn.getAttribute( 'aria-controls' ) );
+				if ( box ) {
+					btn.setAttribute( 'aria-expanded', 'true' );
+					box.hidden = false;
+				}
+				window.setTimeout( () => card.scrollIntoView( { block: 'center' } ), 50 );
+			}
+		}
+
 		document.querySelectorAll( '[data-q-filters]' ).forEach( ( bar ) => {
 			const scope = bar.parentElement;
 			const items = Array.from( scope.querySelectorAll( '[data-q-group]' ) );

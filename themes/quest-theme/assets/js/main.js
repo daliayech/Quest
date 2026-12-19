@@ -717,10 +717,41 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			} );
 		}
 	} );
-	document.querySelectorAll( 'dialog.q-finder, dialog.q-addrole' ).forEach( ( box ) => {
+	document.querySelectorAll( 'dialog.q-finder, dialog.q-addrole, dialog.q-pitch' ).forEach( ( box ) => {
 		box.querySelectorAll( '[data-q-close]' ).forEach( ( x ) => x.addEventListener( 'click', () => box.close() ) );
 		box.addEventListener( 'click', ( e ) => { if ( e.target === box ) { box.close(); } } );
 	} );
+
+	// Pitch pop-up: a role's button picks that role; the price follows the role's pay; max 3 samples.
+	const pitch = document.getElementById( 'q-pitch' );
+	if ( pitch ) {
+		const sel = pitch.querySelector( '[data-q-pitch-select]' );
+		const pay = pitch.querySelector( '[data-q-pitch-pay]' );
+		const fillPay = () => {
+			const o = sel && sel.selectedOptions[ 0 ];
+			if ( o && pay ) {
+				pay.value = o.dataset.pay || '';
+			}
+		};
+		if ( sel ) {
+			sel.addEventListener( 'change', fillPay );
+		}
+		document.querySelectorAll( '[data-q-pitch-role]' ).forEach( ( b ) => b.addEventListener( 'click', () => {
+			if ( sel ) {
+				sel.value = b.dataset.qPitchRole;
+				fillPay();
+			}
+		} ) );
+		const grid = pitch.querySelector( '[data-q-pitch-solos]' );
+		if ( grid ) {
+			const max   = parseInt( grid.dataset.max, 10 ) || 3;
+			const boxes = Array.from( grid.querySelectorAll( 'input[type=checkbox]' ) );
+			grid.addEventListener( 'change', () => {
+				const full = boxes.filter( ( c ) => c.checked ).length >= max;
+				boxes.forEach( ( c ) => { c.disabled = full && ! c.checked; } );
+			} );
+		}
+	}
 
 	const box = document.getElementById( 'q-finder' );
 	if ( ! box || 'function' !== typeof box.showModal ) {
