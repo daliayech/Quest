@@ -45,7 +45,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		history.replaceState( null, '', '#' + t.dataset.tab );
 		show( t.dataset.tab );
 	} ) );
-	show( location.hash.slice( 1 ) );
+	// Old links to the Manage tab open Quests, which replaced it.
+	show( 'manage' === location.hash.slice( 1 ) ? 'quests' : location.hash.slice( 1 ) );
 
 	// Picking a custom colour selects the "custom" option.
 	const custom = document.querySelector( '[data-accent-custom]' );

@@ -50,7 +50,7 @@ get_header();
 	<?php endif; ?>
 
 	<header class="q-qpage__head">
-		<p class="q-solopage__crumb"><a href="<?php echo esc_url( $is_part ? Quest_Profiles::profile_url( $uid ) . '#manage' : Quest_Quests::board_url() ); ?>">← <?php echo $is_part ? esc_html__( 'My quests', 'quest-core' ) : esc_html__( 'Quest board', 'quest-core' ); ?></a></p>
+		<p class="q-solopage__crumb"><a href="<?php echo esc_url( $is_part ? Quest_Profiles::profile_url( $uid ) . '#quests' : Quest_Quests::board_url() ); ?>">← <?php echo $is_part ? esc_html__( 'My quests', 'quest-core' ) : esc_html__( 'Quest board', 'quest-core' ); ?></a></p>
 		<p class="q-qpage__chips">
 			<span class="q-qstate q-qstate--<?php echo esc_attr( $state ); ?>"><?php echo esc_html( $states[ $state ] ); ?></span>
 			<span class="q-post__kind"><?php esc_html_e( 'Co-op quest', 'quest-core' ); ?></span>

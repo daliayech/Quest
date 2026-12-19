@@ -47,8 +47,8 @@ if ( 'explorer' !== $role ) {
 if ( is_user_logged_in() ) { // Feeds are for accounts only; visitors with no account don't see them.
 	$windows['feed'] = __( 'Feed', 'quest-core' );
 }
-if ( 'explorer' !== $role ) {
-	$windows['quests'] = __( 'Quests', 'quest-core' ); // Quest log: Co-op quests, then a creator's Solo quests.
+if ( 'explorer' !== $role && is_user_logged_in() ) {
+	$windows['quests'] = __( 'Quests', 'quest-core' ); // One tab for all quests (was Quests + Manage); accounts only.
 }
 $audience = Quest_Audience::verified( $member_id );
 if ( $audience || $is_owner ) { // Visitors only see a verified kit; the owner always gets the tab.
@@ -59,9 +59,6 @@ if ( 'explorer' !== $role ) {
 }
 if ( 'creator' === $role ) {
 	$windows['schedule'] = __( 'Schedule', 'quest-core' );
-}
-if ( $is_owner && 'explorer' !== $role ) {
-	$windows['manage'] = __( 'Manage', 'quest-core' ); // Private: the owner's quest board.
 }
 if ( $is_owner ) {
 	$windows['finances'] = __( 'Finances', 'quest-core' ); // Private: only the owner ever gets this tab.
@@ -204,7 +201,7 @@ get_header();
 	</div>
 	<nav class="q-tabs q-ptabs" role="tablist" aria-label="<?php esc_attr_e( 'Profile sections', 'quest-core' ); ?>">
 		<?php foreach ( $windows as $key => $label ) : ?>
-			<a class="q-tabs__tab<?php echo in_array( $key, array( 'finances', 'manage' ), true ) ? ' q-tabs__tab--private' : ''; ?>" href="#<?php echo esc_attr( $key ); ?>" role="tab" data-tab="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?><?php if ( in_array( $key, array( 'finances', 'manage' ), true ) ) : ?> <span class="q-private" title="<?php esc_attr_e( 'Only you can see this', 'quest-core' ); ?>" aria-hidden="true">🔒</span><?php endif; ?></a>
+			<a class="q-tabs__tab<?php echo 'finances' === $key ? ' q-tabs__tab--private' : ''; ?>" href="#<?php echo esc_attr( $key ); ?>" role="tab" data-tab="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?><?php if ( 'finances' === $key ) : ?> <span class="q-private" title="<?php esc_attr_e( 'Only you can see this', 'quest-core' ); ?>" aria-hidden="true">🔒</span><?php endif; ?></a>
 		<?php endforeach; ?>
 	</nav>
 	<?php if ( $can_solo ) : ?>
@@ -518,16 +515,6 @@ get_header();
 					</form>
 				</div>
 			<?php endif; ?>
-		</div>
-	</section>
-	<?php endif; ?>
-
-	<?php if ( isset( $windows['manage'] ) ) : ?>
-	<!-- Manage window: private to the owner -->
-	<section id="manage" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Manage', 'quest-core' ); ?></h2></header>
-		<div class="q-window__body">
-			<?php include QUEST_CORE_DIR . 'templates/partials/manage.php'; ?>
 		</div>
 	</section>
 	<?php endif; ?>

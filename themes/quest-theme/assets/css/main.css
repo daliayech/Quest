@@ -2291,3 +2291,10 @@ html[data-theme="dark"] .q-qwork > summary { color: var(--q-amber); }
 .q-contact a:hover { color: var(--q-accent); }
 p.q-contact { display: block; }
 .q-contact-edit { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+/* Quests tab (merged with the old Manage tab): status line under each Co-op card. */
+.q-coopl__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0; padding: 0 16px 12px; color: var(--q-muted); }
+.q-coopl__meta b { color: var(--q-text); }
+.q-qlog .q-qlog__head .q-qlog__sub { margin: 0; }
+.q-dl__what a { color: inherit; text-decoration: none; }
+.q-dl__what a:hover b { color: var(--q-accent); }
