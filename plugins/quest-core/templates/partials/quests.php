@@ -1,7 +1,7 @@
 <?php
 /**
  * Quests window: one tab for the member's quests (it replaced the old Manage tab).
- * Totals, filters and upcoming deadlines, then Co-op quests (creators and companies),
+ * Totals and filters, then Co-op quests (each with its own deadline; creators and companies),
  * then a creator's Solo quests. Signed-in accounts see it; pay shows to the owner only,
  * and actions (editing, approving, sending files) stay on each quest's own page.
  *
@@ -67,8 +67,6 @@ foreach ( $q_info as $i ) {
 	++$q_count[ $i['group'] ];
 	$q_count['soon'] += ( null !== $i['days'] && $i['days'] <= 7 ) ? 1 : 0;
 }
-$q_upcoming = array_filter( $q_info, fn( $i ) => null !== $i['days'] );
-uasort( $q_upcoming, fn( $a, $b ) => $a['days'] <=> $b['days'] );
 
 $q_when = function ( ?int $days ): string {
 	if ( null === $days ) {
@@ -93,7 +91,6 @@ $q_when = function ( ?int $days ): string {
 		<div class="q-stat q-record__item"><dt class="q-stat__label"><?php esc_html_e( 'Completed', 'quest-core' ); ?></dt><dd><span class="q-num" data-q-count="<?php echo esc_attr( (string) $q_count['done'] ); ?>"><?php echo esc_html( number_format_i18n( $q_count['done'] ) ); ?></span></dd></div>
 	</dl>
 
-	<div class="q-mg__grid">
 	<section class="q-mg__main" aria-label="<?php esc_attr_e( 'Co-op quests', 'quest-core' ); ?>">
 	<div class="q-qlog__head">
 		<h3 class="q-qlog__sub"><?php esc_html_e( 'Co-op quests', 'quest-core' ); ?></h3>
@@ -134,15 +131,21 @@ $q_when = function ( ?int $days ): string {
 								$mine ? $mine['title'] : '',
 								/* translators: %s: Small, Medium, Large or Epic */
 								sprintf( __( '%s quest', 'quest-core' ), $q_sizes[ $sz ]['label'] ),
-								$info['due'] ? wp_date( 'j M Y', ( new DateTimeImmutable( $info['due'] . ' 12:00', wp_timezone() ) )->getTimestamp() ) : '',
 							) ) ) );
 							?>
 						</span>
+						<?php if ( $info['due'] ) :
+							$due_ts = ( new DateTimeImmutable( $info['due'] . ' 12:00', wp_timezone() ) )->getTimestamp();
+							?>
+							<span class="q-coopl__due q-dl__item--<?php echo esc_attr( null !== $info['days'] ? $urg : 'calm' ); ?>">
+								<span class="q-dl__date" aria-hidden="true"><b class="q-num"><?php echo esc_html( wp_date( 'j', $due_ts ) ); ?></b><?php echo esc_html( wp_date( 'M', $due_ts ) ); ?></span>
+								<span class="q-coopl__when"><span class="q-muted"><?php esc_html_e( 'Deadline', 'quest-core' ); ?></span> <b><?php echo esc_html( wp_date( 'j M Y', $due_ts ) ); ?></b><?php if ( null !== $info['days'] ) : ?><span class="q-coopl__left"><?php echo esc_html( $q_when( $info['days'] ) ); ?></span><?php endif; ?></span>
+							</span>
+						<?php endif; ?>
 						<?php if ( $objs ) : ?><span class="q-coopl__prog q-num" title="<?php esc_attr_e( 'Objectives done', 'quest-core' ); ?>"><?php echo esc_html( $dn . '/' . count( $objs ) ); ?></span><?php endif; ?>
 					</a>
-					<?php if ( null !== $info['days'] || $info['next'] || $pay ) : ?>
+					<?php if ( $info['next'] || $pay ) : ?>
 						<p class="q-coopl__meta q-small">
-							<?php if ( null !== $info['days'] && in_array( $st, array( 'funded', 'active' ), true ) ) : ?><span class="q-mq__due q-mq__due--<?php echo esc_attr( $urg ); ?>"><?php echo esc_html( $q_when( $info['days'] ) ); ?></span><?php endif; ?>
 							<?php if ( $info['next'] ) : ?><span><?php esc_html_e( 'Next:', 'quest-core' ); ?> <b><?php echo esc_html( $info['next'] ); ?></b></span><?php endif; ?>
 							<?php if ( $pay ) : ?><span title="<?php esc_attr_e( 'Only you can see this', 'quest-core' ); ?>"><?php echo 'company' === $role ? esc_html__( 'Budget:', 'quest-core' ) : esc_html__( 'Your pay:', 'quest-core' ); ?> <b class="q-num"><?php echo esc_html( Quest_Finances::money( $pay ) ); ?></b> <span aria-hidden="true">🔒</span></span><?php endif; ?>
 						</p>
@@ -167,25 +170,6 @@ $q_when = function ( ?int $days ): string {
 	<?php endif; ?>
 	</section>
 
-	<aside class="q-panel q-mg__side">
-		<h3 class="q-panel__title"><?php esc_html_e( 'Upcoming deadlines', 'quest-core' ); ?></h3>
-		<?php if ( $q_upcoming ) : ?>
-			<ol class="q-dl">
-				<?php foreach ( $q_upcoming as $qid => $i ) :
-					$urg = $i['late'] ? 'late' : ( $i['days'] <= 3 ? 'soon' : 'calm' );
-					$ts  = ( new DateTimeImmutable( $i['due'] . ' 12:00', wp_timezone() ) )->getTimestamp();
-					?>
-					<li class="q-dl__item q-dl__item--<?php echo esc_attr( $urg ); ?>">
-						<span class="q-dl__date"><b class="q-num"><?php echo esc_html( wp_date( 'j', $ts ) ); ?></b><?php echo esc_html( wp_date( 'M', $ts ) ); ?></span>
-						<span class="q-dl__what"><a href="<?php echo esc_url( Quest_Quests::url( $qid ) ); ?>"><b><?php echo esc_html( get_the_title( $qid ) ); ?></b></a><span><?php echo esc_html( $q_when( $i['days'] ) ); ?></span></span>
-					</li>
-				<?php endforeach; ?>
-			</ol>
-		<?php else : ?>
-			<p class="q-muted"><?php esc_html_e( 'No deadlines coming up.', 'quest-core' ); ?></p>
-		<?php endif; ?>
-	</aside>
-	</div>
 
 	<?php if ( 'creator' === $role ) : ?>
 	<h3 class="q-qlog__sub"><?php esc_html_e( 'Solo quests', 'quest-core' ); ?></h3>

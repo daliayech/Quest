@@ -163,11 +163,11 @@ $day_word = array(
 			<?php endif; ?>
 		</div>
 		<?php if ( $solo_new ) : ?>
-			<?php $solos = $solo_new; include __DIR__ . '/solo-grid.php'; ?>
+			<?php $solos = $solo_new; $solo_social = true; include __DIR__ . '/solo-grid.php'; ?>
 			<?php if ( $solo_old ) : ?>
 				<div class="q-ov__older" id="q-solo-older" hidden>
 					<p class="q-ov__label"><?php esc_html_e( 'Older Solo quests', 'quest-core' ); ?></p>
-					<?php $solos = $solo_old; include __DIR__ . '/solo-grid.php'; ?>
+					<?php $solos = $solo_old; $solo_social = true; include __DIR__ . '/solo-grid.php'; ?>
 				</div>
 				<button type="button" class="q-btn q-btn--ghost q-ov__olderbtn" aria-controls="q-solo-older" aria-expanded="false" data-q-toggle="q-solo-older"
 					data-show="<?php /* translators: %d: number of older Solo quests */ echo esc_attr( sprintf( _n( 'Show %d older Solo quest', 'Show %d older Solo quests', count( $solo_old ), 'quest-core' ), count( $solo_old ) ) ); ?>"

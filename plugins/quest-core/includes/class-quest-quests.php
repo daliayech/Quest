@@ -335,10 +335,10 @@ final class Quest_Quests {
 		foreach ( self::for_member( $user_id, array( 'recruiting', 'funded', 'review' ) ) as $post ) {
 			$state = self::state( $post->ID );
 			if ( 'creator' === $role ) {
-				$mine = self::role_of( $post->ID, $user_id );
-				$n   += ( $mine && 'invited' === $mine['status'] ) ? 1 : 0;
+				$n += Quest_Trades::waiting( $post->ID, $user_id ); // offers waiting for the creator's answer
 			} elseif ( 'company' === $role ) {
 				$n += ( 'review' === $state || ( 'recruiting' === $state && self::ready_to_fund( $post->ID ) ) || 'funded' === $state ) ? 1 : 0;
+				$n += Quest_Trades::waiting( $post->ID, $user_id ); // counter-offers and pitches to answer
 			}
 		}
 		// Reviews still to write on completed quests (the last 60 days).
@@ -384,7 +384,7 @@ final class Quest_Quests {
 	}
 
 	/** Keep the _q_member rows in step with the roles. */
-	private static function save_roles( int $id, array $roles ): void {
+	public static function save_roles( int $id, array $roles ): void {
 		update_post_meta( $id, '_q_roles', $roles );
 		update_post_meta( $id, '_q_budget', array_sum( array_map( fn( $r ) => (int) $r['pay'], $roles ) ) );
 		delete_post_meta( $id, '_q_member' );
@@ -514,7 +514,7 @@ final class Quest_Quests {
 		return $out;
 	}
 
-	/** Company invites a creator to an open role. 5b turns this into a trade window. */
+	/** Company invites a creator to an open role, at the role's pay: this opens a trade. */
 	public static function invite( int $id, string $rid, int $creator_id, int $by ) {
 		$roles = self::roles( $id );
 		if ( 'recruiting' !== self::state( $id ) || ! isset( $roles[ $rid ] ) ) {
@@ -529,33 +529,36 @@ final class Quest_Quests {
 		if ( null !== self::role_of( $id, $creator_id ) ) {
 			return new WP_Error( 'quest_role', __( 'This creator is already on this quest.', 'quest-core' ) );
 		}
-		$roles[ $rid ] = array_merge( $roles[ $rid ], array( 'creator' => $creator_id, 'status' => 'invited', 'since' => current_time( 'mysql', true ) ) );
+		$now           = current_time( 'mysql', true );
+		$roles[ $rid ] = array_merge( $roles[ $rid ], array(
+			'creator' => $creator_id,
+			'status'  => 'invited',
+			'since'   => $now,
+			// The company's opening offer: the creator accepts, counters or declines (Quest_Trades).
+			'offers'  => array( array( 'by' => 'company', 'pay' => (int) $roles[ $rid ]['pay'], 'due' => '', 'note' => '', 'at' => $now ) ),
+			'origin'  => 'invite',
+		) );
 		self::save_roles( $id, $roles );
+		// One open trade per creator per quest: an invite replaces their open pitch.
+		$pitches = Quest_Trades::pitches( $id );
+		foreach ( $pitches as $pid => $p ) {
+			if ( (int) $p['creator'] === $creator_id && 'open' === $p['status'] ) {
+				$pitches[ $pid ]['status'] = 'countered';
+				update_post_meta( $id, '_q_pitches', $pitches );
+			}
+		}
 		/* translators: 1: creator name, 2: role */
 		self::add_log( $id, $by, sprintf( __( 'Invited %1$s as %2$s.', 'quest-core' ), self::name( $creator_id ), $roles[ $rid ]['title'] ) );
 		return true;
 	}
 
-	/** The invited creator answers. */
+	/** The invited creator answers the offer on the table: accept or decline. */
 	public static function respond( int $id, int $creator_id, bool $accept ) {
-		$roles = self::roles( $id );
-		$mine  = self::role_of( $id, $creator_id );
+		$mine = self::role_of( $id, $creator_id );
 		if ( 'recruiting' !== self::state( $id ) || ! $mine || 'invited' !== $mine['status'] ) {
 			return new WP_Error( 'quest_state', __( 'This invite is no longer open.', 'quest-core' ) );
 		}
-		$rid = $mine['id'];
-		if ( $accept ) {
-			$roles[ $rid ]['status'] = 'accepted';
-			$roles[ $rid ]['since']  = current_time( 'mysql', true );
-			/* translators: 1: creator name, 2: role */
-			self::add_log( $id, $creator_id, sprintf( __( '%1$s accepted the role %2$s.', 'quest-core' ), self::name( $creator_id ), $roles[ $rid ]['title'] ) );
-		} else {
-			$roles[ $rid ] = array_merge( $roles[ $rid ], array( 'creator' => 0, 'status' => 'open', 'since' => '' ) );
-			/* translators: 1: creator name, 2: role */
-			self::add_log( $id, $creator_id, sprintf( __( '%1$s declined the role %2$s.', 'quest-core' ), self::name( $creator_id ), $roles[ $rid ]['title'] ) );
-		}
-		self::save_roles( $id, $roles );
-		return true;
+		return $accept ? Quest_Trades::accept( $id, $mine['id'], $creator_id ) : Quest_Trades::decline( $id, $mine['id'], $creator_id );
 	}
 
 	/** Free a role before work starts: the company withdraws an invite or removes a creator, or the creator leaves. */
@@ -565,6 +568,7 @@ final class Quest_Quests {
 			return new WP_Error( 'quest_state', __( 'Roles can only change before work starts.', 'quest-core' ) );
 		}
 		$who = (int) $roles[ $rid ]['creator'];
+		unset( $roles[ $rid ]['offers'], $roles[ $rid ]['origin'], $roles[ $rid ]['due'] );
 		$roles[ $rid ] = array_merge( $roles[ $rid ], array( 'creator' => 0, 'status' => 'open', 'since' => '' ) );
 		self::save_roles( $id, $roles );
 		$text = $by === $who
@@ -1346,7 +1350,7 @@ final class Quest_Quests {
 	}
 
 	/** Role ids are letters and digits ("r" + random). */
-	private static function clean_rid( string $raw ): string {
+	public static function clean_rid( string $raw ): string {
 		return substr( (string) preg_replace( '/[^A-Za-z0-9]/', '', $raw ), 0, 20 );
 	}
 
