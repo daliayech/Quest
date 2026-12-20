@@ -35,7 +35,8 @@ get_header();
 
 	<form class="q-board__filters" method="get" action="<?php echo esc_url( Quest_Quests::board_url() ); ?>">
 		<label class="q-field q-board__q"><span class="screen-reader-text"><?php esc_html_e( 'Search quests', 'quest-core' ); ?></span>
-			<input type="search" name="q" value="<?php echo esc_attr( $f['q'] ); ?>" placeholder="<?php esc_attr_e( 'Search quests…', 'quest-core' ); ?>"></label>
+			<svg class="q-board__qicon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+			<input type="search" name="q" value="<?php echo esc_attr( $f['q'] ); ?>" placeholder="<?php esc_attr_e( 'Search quests by title or description…', 'quest-core' ); ?>"></label>
 		<label class="q-field"><span class="screen-reader-text"><?php esc_html_e( 'Category', 'quest-core' ); ?></span>
 			<select name="category">
 				<option value=""><?php esc_html_e( 'All categories', 'quest-core' ); ?></option>
@@ -50,6 +51,56 @@ get_header();
 		<button class="q-btn" type="submit"><?php esc_html_e( 'Filter', 'quest-core' ); ?></button>
 		<?php if ( $filter ) : ?><a class="q-small" href="<?php echo esc_url( Quest_Quests::board_url() ); ?>"><?php esc_html_e( 'Clear', 'quest-core' ); ?></a><?php endif; ?>
 	</form>
+
+	<?php
+	// The viewer's own quests that the board leaves out, with the reason (drafts, invite-only, pitches).
+	$hidden = array();
+	if ( $uid ) {
+		foreach ( Quest_Quests::for_member( $uid, array( 'draft', 'recruiting', 'pitch' ) ) as $hp ) {
+			$hs = Quest_Quests::state( $hp->ID );
+			if ( 'recruiting' !== $hs || ! Quest_Quests::is_open( $hp->ID ) ) {
+				$hidden[] = $hp;
+			}
+		}
+	}
+	if ( $hidden ) :
+		$is_co    = Quest_Quests::can_write( $uid );
+		$verified = $is_co && Quest_Companies::can_post_coop( $uid );
+		?>
+		<details class="q-panel q-board__mine" open>
+			<summary><b><?php /* translators: %d: number of quests */ echo esc_html( sprintf( _n( 'Your %d quest not on the board', 'Your %d quests not on the board', count( $hidden ), 'quest-core' ), count( $hidden ) ) ); ?></b>
+				<span class="q-muted q-small"><?php esc_html_e( 'Only you and the creators on them can see these.', 'quest-core' ); ?></span></summary>
+			<ul class="q-board__minelist">
+				<?php foreach ( $hidden as $hp ) :
+					$hs     = Quest_Quests::state( $hp->ID );
+					$open_n = count( array_filter( Quest_Quests::roles( $hp->ID ), fn( $r ) => 'open' === $r['status'] ) );
+					if ( 'draft' === $hs ) {
+						$why = ( ! $is_co || $verified ) ? __( 'Draft: not published yet. Open the sheet and click “Save and publish”.', 'quest-core' ) : __( 'Draft: your company must be verified before you can publish it.', 'quest-core' );
+					} elseif ( 'pitch' === $hs ) {
+						$why = __( 'Project pitch: waiting for an answer.', 'quest-core' );
+					} else {
+						$why = $is_co ? __( 'Invite only. To list it, open the sheet and tick “Show on the quest board”.', 'quest-core' ) : __( 'Invite only: you were invited to it.', 'quest-core' );
+					}
+					?>
+					<li>
+						<span class="q-board__minemain">
+							<a href="<?php echo esc_url( Quest_Quests::url( $hp->ID ) ); ?>"><b><?php echo esc_html( get_the_title( $hp ) ); ?></b></a>
+							<span class="q-tag q-tag--quiet"><?php echo esc_html( Quest_Quests::states()[ $hs ] ?? $hs ); ?></span>
+							<?php if ( $open_n ) : ?><span class="q-small q-muted"><?php /* translators: %d: open roles */ echo esc_html( sprintf( _n( '%d role open', '%d roles open', $open_n, 'quest-core' ), $open_n ) ); ?></span><?php endif; ?>
+							<span class="q-small q-board__minewhy"><?php echo esc_html( $why ); ?></span>
+						</span>
+						<?php if ( $is_co && in_array( $hs, array( 'draft', 'recruiting' ), true ) ) : ?>
+							<?php if ( 'draft' === $hs && ! $verified ) : ?>
+								<a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( Quest_Profiles::edit_url( 'company' ) ); ?>"><?php esc_html_e( 'Verify company', 'quest-core' ); ?></a>
+							<?php else : ?>
+								<a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( Quest_Quests::url( $hp->ID, 'edit' ) ); ?>"><?php esc_html_e( 'Edit sheet', 'quest-core' ); ?></a>
+							<?php endif; ?>
+						<?php endif; ?>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		</details>
+	<?php endif; ?>
 
 	<p class="q-muted" role="status">
 		<?php /* translators: %s: number of quests */ echo esc_html( sprintf( _n( '%s open quest', '%s open quests', $res['total'], 'quest-core' ), number_format_i18n( $res['total'] ) ) ); ?>
