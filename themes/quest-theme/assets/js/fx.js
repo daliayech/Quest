@@ -247,7 +247,7 @@
 					opener.focus();
 				}
 			} );
-			if ( soloBox.hasAttribute( 'data-q-autopen' ) ) {
+			if ( soloBox.hasAttribute( 'data-q-autopen' ) || '#post-solo' === window.location.hash ) { // #post-solo: the Showcase's "Show your own work" link.
 				openSolo( null ); // The form came back with an error: show it again, filled in.
 			}
 		}
