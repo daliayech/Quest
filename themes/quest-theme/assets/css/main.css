@@ -2491,7 +2491,7 @@ body:has(.q-rail) { padding-inline-start: var(--q-rail); }
 .q-menu__toggle { display: inline-grid; place-items: center; min-inline-size: 36px; min-block-size: 36px; border: 1px solid transparent; color: var(--q-text); }
 .q-menu__toggle:hover, .q-menu[open] .q-menu__toggle { border-color: var(--q-line); background: var(--q-soft); }
 .q-menu__caret { display: block; }
-a.q-account__me:hover span { text-decoration: underline; text-underline-offset: 3px; }
+a.q-account__me, a.q-account__me:hover, a.q-account__me:focus, a.q-account__me span { color: var(--q-text); text-decoration: none; background: none; box-shadow: none; }
 .q-menu > summary::-webkit-details-marker { display: none; }
 .q-menu__caret { inline-size: 16px; block-size: 16px; transition: transform .2s; }
 .q-menu[open] .q-menu__caret { transform: rotate(180deg); }
