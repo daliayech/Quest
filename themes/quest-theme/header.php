@@ -22,6 +22,22 @@
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
+<?php // The Quest mark as reusable SVG: q-mark-q is the letter alone (home hologram), q-mark the full app icon (tutorial). ?>
+<svg class="q-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+	<defs>
+		<linearGradient id="q-mark-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1001f3"/><stop offset=".55" stop-color="#6f00b4"/><stop offset="1" stop-color="#9300a4"/></linearGradient>
+		<symbol id="q-mark-q" viewBox="0 0 300 290">
+			<g fill="none" stroke="currentColor" stroke-width="17" stroke-linecap="round"><path d="M245.2 190A108 108 0 1 0 175.1 245.8"/><path d="M250 271C222 256 192 246 184 222C176 198 200 180 222 188C244 196 266 216 284 236"/></g>
+		</symbol>
+		<symbol id="q-mark-frame" viewBox="0 0 300 290">
+			<rect x="6" y="4" width="288" height="282" rx="62" fill="none" stroke="currentColor" stroke-width="5"/>
+		</symbol>
+		<symbol id="q-mark" viewBox="0 0 300 290">
+			<rect x="6" y="4" width="288" height="282" rx="62" fill="url(#q-mark-grad)"/>
+			<use href="#q-mark-q" color="#fff"/>
+		</symbol>
+	</defs>
+</svg>
 <header class="q-header">
 	<?php
 	// The logo icon is the "Q", so the word next to it drops its first Q and the two read as one word: Q + UEST.
@@ -46,6 +62,11 @@
 		</form>
 	<?php endif; ?>
 	<div class="q-account">
+		<?php if ( class_exists( 'Quest_Tutorial' ) ) : // Opens the tutorial pop-up again (it also opens by itself after the first sign-in). ?>
+			<button type="button" class="q-ibtn q-ibtn--help" data-q-tutorial-open aria-controls="q-tutorial" aria-label="<?php esc_attr_e( 'How Quest works (tutorial)', 'quest-theme' ); ?>" title="<?php esc_attr_e( 'How Quest works', 'quest-theme' ); ?>">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><path d="M12 17.6h.01"/></svg>
+			</button>
+		<?php endif; ?>
 		<button type="button" class="q-ibtn" data-sound-toggle aria-pressed="true" aria-label="<?php esc_attr_e( 'Sounds on or off', 'quest-theme' ); ?>">
 			<svg class="q-ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>
 			<svg class="q-ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
@@ -91,6 +112,14 @@
 <?php
 // Left icon rail: Quests (every open quest on the board), the Showcase (creators' work) and the Feed (everyone's posts).
 $q_rail = array();
+// Home sits at the top: what Quest is and how it works.
+$q_rail['home'] = array(
+	'url'   => home_url( '/' ),
+	'label' => __( 'Home', 'quest-theme' ),
+	'count' => 0,
+	'on'    => is_front_page(),
+	'icon'  => '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h5v-6h4v6h5V9"/>',
+);
 if ( class_exists( 'Quest_Quests' ) ) {
 	$q_rail['quests'] = array(
 		'url'   => Quest_Quests::board_url(),

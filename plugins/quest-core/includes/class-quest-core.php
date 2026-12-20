@@ -40,6 +40,7 @@ final class Quest_Core {
 		Quest_Changes::init();
 		Quest_Follows::init();
 		Quest_Messages::init();
+		Quest_Tutorial::init();
 		Quest_Badges::init();
 		Quest_Audience::init();
 	}

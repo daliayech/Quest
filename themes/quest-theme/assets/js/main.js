@@ -1661,3 +1661,74 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		} );
 	} );
 }() );
+
+/* 0.48.0: tutorial pop-up. The "?" button in the top bar (and "Take the tour" on Home) opens it;
+   it also opens by itself once after the first sign-in, and the server remembers that it was shown. */
+( function () {
+	const box = document.querySelector( '[data-q-tutorial]' );
+	if ( ! box || 'function' !== typeof box.showModal ) {
+		return;
+	}
+	const steps = Array.from( box.querySelectorAll( '[data-q-tut-step]' ) );
+	const dots  = Array.from( box.querySelectorAll( '[data-q-tut-go]' ) );
+	const prev  = box.querySelector( '[data-q-tut-prev]' );
+	const next  = box.querySelector( '[data-q-tut-next]' );
+	const sound = ( name ) => window.QuestSound && window.QuestSound[ name ] && window.QuestSound[ name ]();
+	let at = 0;
+	let opener = null;
+
+	const go = ( i ) => {
+		at = Math.max( 0, Math.min( steps.length - 1, i ) );
+		steps.forEach( ( s, n ) => { s.hidden = n !== at; } );
+		dots.forEach( ( d, n ) => ( n === at ? d.setAttribute( 'aria-current', 'step' ) : d.removeAttribute( 'aria-current' ) ) );
+		box.setAttribute( 'aria-labelledby', 'q-tut-title-' + at );
+		prev.hidden = at === 0;
+		next.textContent = at === steps.length - 1 ? next.dataset.done : next.dataset.next;
+	};
+	const open = ( from ) => {
+		opener = from || document.activeElement;
+		go( 0 );
+		box.showModal();
+		next.focus();
+		sound( 'whoosh' );
+	};
+
+	next.addEventListener( 'click', () => {
+		if ( at === steps.length - 1 ) {
+			box.close();
+			sound( 'chime' );
+		} else {
+			go( at + 1 );
+			sound( 'blip' );
+		}
+	} );
+	prev.addEventListener( 'click', () => { go( at - 1 ); sound( 'blip' ); } );
+	dots.forEach( ( d ) => d.addEventListener( 'click', () => { go( parseInt( d.dataset.qTutGo, 10 ) ); sound( 'blip' ); } ) );
+	box.querySelectorAll( '[data-q-tut-close]' ).forEach( ( x ) => x.addEventListener( 'click', () => box.close() ) );
+	box.addEventListener( 'click', ( e ) => { if ( e.target === box ) { box.close(); } } );
+	box.addEventListener( 'keydown', ( e ) => {
+		const rtl = document.documentElement.dir === 'rtl';
+		if ( e.key === ( rtl ? 'ArrowLeft' : 'ArrowRight' ) ) {
+			e.preventDefault();
+			go( at + 1 );
+		} else if ( e.key === ( rtl ? 'ArrowRight' : 'ArrowLeft' ) ) {
+			e.preventDefault();
+			go( at - 1 );
+		}
+	} );
+	box.addEventListener( 'close', () => {
+		if ( opener && document.contains( opener ) && 'function' === typeof opener.focus ) {
+			opener.focus();
+		}
+	} );
+	document.querySelectorAll( '[data-q-tutorial-open]' ).forEach( ( b ) => b.addEventListener( 'click', () => open( b ) ) );
+
+	// First visit after signing up: open once, and tell the server so it never pops up again.
+	if ( box.hasAttribute( 'data-q-tutorial-auto' ) ) {
+		const body = new FormData();
+		body.append( 'action', 'quest_tutorial_seen' );
+		body.append( 'nonce', box.dataset.nonce );
+		fetch( box.dataset.ajax, { method: 'POST', body, credentials: 'same-origin' } ).catch( () => {} );
+		window.setTimeout( () => open( null ), 700 );
+	}
+}() );
