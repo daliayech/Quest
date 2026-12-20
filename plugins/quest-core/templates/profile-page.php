@@ -144,9 +144,6 @@ get_header();
 				<?php if ( $can_solo ) : ?>
 					<button type="button" class="q-btn q-btn--amber q-btn--post" data-q-open-solo><span aria-hidden="true">+</span> <?php esc_html_e( 'Post a Solo quest', 'quest-core' ); ?></button>
 				<?php endif; ?>
-				<?php if ( $is_owner ) : ?>
-					<a class="q-btn q-btn--ghost q-btn--lime" href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>"><?php esc_html_e( 'Edit profile', 'quest-core' ); ?></a>
-				<?php endif; ?>
 				<?php $can_pitch = ! $is_owner && 'company' === $role && 'creator' === Quest_Accounts::role_of( get_current_user_id() ); ?>
 				<?php if ( $can_pitch ) : ?>
 					<button type="button" class="q-btn q-btn--amber" data-q-open="q-pitchproj"><?php esc_html_e( 'Pitch a project', 'quest-core' ); ?></button>
@@ -169,9 +166,6 @@ get_header();
 	</nav>
 	<?php if ( $can_solo ) : ?>
 		<button type="button" class="q-btn q-btn--amber q-dock__act q-dock__post" data-q-open-solo tabindex="-1"><span aria-hidden="true">+</span> <?php esc_html_e( 'Solo quest', 'quest-core' ); ?></button>
-	<?php endif; ?>
-	<?php if ( $is_owner && ! $can_solo ) : // Creators get "+ Solo quest" here instead: the bar has room for one button. ?>
-		<a class="q-btn q-dock__act" href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>" tabindex="-1"><?php esc_html_e( 'Edit profile', 'quest-core' ); ?></a>
 	<?php endif; ?>
 	<span class="q-dock__prog" aria-hidden="true"></span>
 	</div>

@@ -57,10 +57,14 @@
 		<?php if ( is_user_logged_in() ) :
 			$q_me = get_current_user_id();
 			?>
-			<details class="q-menu" data-q-menu>
-				<summary class="q-account__me" aria-label="<?php esc_attr_e( 'Account menu', 'quest-theme' ); ?>">
+			<?php if ( class_exists( 'Quest_Profiles' ) ) : // Name and picture open your profile; the arrow opens the menu. ?>
+				<a class="q-account__me" href="<?php echo esc_url( Quest_Profiles::profile_url( $q_me ) ); ?>">
 					<?php echo get_avatar( $q_me, 32 ); ?>
 					<span><?php echo esc_html( wp_get_current_user()->display_name ); ?></span>
+				</a>
+			<?php endif; ?>
+			<details class="q-menu" data-q-menu>
+				<summary class="q-menu__toggle" aria-label="<?php esc_attr_e( 'Account menu', 'quest-theme' ); ?>">
 					<svg class="q-menu__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
 				</summary>
 				<ul class="q-menu__list">
