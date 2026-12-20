@@ -214,7 +214,7 @@ get_header();
 	<section id="about" class="q-window q-tabpanel" role="tabpanel">
 		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'About', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body q-window__body--grid">
-			<?php $q_has_contact = (bool) array_filter( Quest_Profiles::contact( $member_id ) ); ?>
+			<?php $q_has_contact = (bool) ( array_filter( Quest_Profiles::contact( $member_id ) ) || $links || Quest_Socials::get( $member_id ) ); ?>
 			<?php if ( $bio || $q_has_contact ) : ?>
 				<section class="q-panel q-panel--wide">
 					<h3 class="q-panel__title"><?php echo 'company' === $role ? esc_html__( 'About us', 'quest-core' ) : esc_html__( 'About me', 'quest-core' ); ?></h3>
@@ -244,13 +244,6 @@ get_header();
 						<?php if ( $website ) : ?><dt><?php esc_html_e( 'Website', 'quest-core' ); ?></dt><dd><a href="<?php echo esc_url( $website ); ?>" rel="nofollow noopener" target="_blank"><?php echo esc_html( wp_parse_url( $website, PHP_URL_HOST ) ?: preg_replace( '#^[a-z]+://#i', '', $website ) ); ?></a></dd><?php endif; ?>
 					<?php endif; ?>
 				</dl>
-				<?php if ( $links ) : ?>
-					<ul class="q-links">
-						<?php foreach ( $links as $link ) : ?>
-							<li><a href="<?php echo esc_url( $link['url'] ); ?>" rel="nofollow noopener" target="_blank"><?php echo esc_html( $link['label'] ); ?></a></li>
-						<?php endforeach; ?>
-					</ul>
-				<?php endif; ?>
 			</section>
 
 			<?php if ( $skills['occupation'] || $skills['specialties'] ) : ?>

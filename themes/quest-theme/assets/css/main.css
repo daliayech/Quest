@@ -2510,3 +2510,22 @@ html[data-theme="dark"] .q-menu__list a:hover { color: var(--q-amber); }
 	.q-rail__item.is-on::before { inset-block: auto -4px; inset-inline: 10px; inline-size: auto; block-size: 3px; }
 	.q-menu > summary span { display: none; }
 }
+
+/* 0.42.0: social media + websites with the bio. */
+.q-links2 { margin-block-start: 12px; padding-block-start: 12px; border-block-start: 1px solid var(--q-line); display: grid; gap: 12px; }
+.q-links2 + .q-contact { margin-block-start: 12px; }
+.q-socials { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.q-social { display: grid; place-items: center; inline-size: 40px; block-size: 40px; color: var(--q-text); background: var(--q-soft); border: 1px solid var(--q-line); text-decoration: none; transition: color .15s, border-color .15s, background-color .15s; }
+.q-social:hover, .q-social:focus-visible { color: #fff; background: var(--q-grad); border-color: transparent; }
+.q-social:focus-visible { outline: 2px solid var(--q-accent); outline-offset: 2px; }
+.q-sites { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.q-sites li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-inline-size: 0; }
+.q-sites svg { inline-size: 16px; block-size: 16px; flex: none; color: var(--q-accent); }
+.q-sites a { color: var(--q-text); font-weight: 600; overflow-wrap: anywhere; }
+.q-sites a:hover { color: var(--q-accent); }
+.q-sites__host { overflow-wrap: anywhere; }
+.q-social-edit { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-block-start: 6px; }
+.q-social-edit__row { display: flex; align-items: stretch; }
+.q-social-edit__icon { display: grid; place-items: center; inline-size: 44px; flex: none; border: 1px solid var(--q-line); border-inline-end: 0; background: var(--q-surface); color: var(--q-text); }
+.q-social-edit__row input { flex: 1; min-inline-size: 0; padding: 10px 12px; font: inherit; color: var(--q-text); background: var(--q-soft); border: 1px solid var(--q-line); border-radius: 0; }
+.q-social-edit__row input:focus-visible { outline: 2px solid var(--q-accent); outline-offset: 1px; border-color: var(--q-accent); }

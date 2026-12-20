@@ -121,10 +121,26 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 			<?php endif; ?>
 
 			<fieldset class="q-field">
-				<legend class="q-field__label"><?php esc_html_e( 'Links (Instagram, Behance, website…)', 'quest-core' ); ?></legend>
+				<legend class="q-field__label"><?php esc_html_e( 'Social media (optional)', 'quest-core' ); ?></legend>
+				<span class="q-field__hint"><?php esc_html_e( 'Paste the link to your profile, or just your @name. Shown with your bio. Leave a box empty to hide it.', 'quest-core' ); ?></span>
+				<?php $q_socials = Quest_Socials::get( $uid ); ?>
+				<div class="q-social-edit">
+					<?php foreach ( Quest_Socials::platforms() as $slug => $p ) : ?>
+						<label class="q-social-edit__row">
+							<span class="q-social-edit__icon q-social--<?php echo esc_attr( $slug ); ?>"><?php echo Quest_Socials::icon( $slug, 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+							<span class="screen-reader-text"><?php echo esc_html( $p[0] ); ?></span>
+							<input type="text" name="social_<?php echo esc_attr( $slug ); ?>" maxlength="200" autocomplete="off" spellcheck="false" dir="ltr" placeholder="<?php echo esc_attr( $p[0] . ': @name' ); ?>" value="<?php echo esc_attr( $q_socials[ $slug ] ?? '' ); ?>">
+						</label>
+					<?php endforeach; ?>
+				</div>
+			</fieldset>
+
+			<fieldset class="q-field">
+				<legend class="q-field__label"><?php esc_html_e( 'Websites (optional, up to 6)', 'quest-core' ); ?></legend>
+				<span class="q-field__hint"><?php esc_html_e( 'Your site, shop, portfolio… Give each one a short name. Shown with your bio.', 'quest-core' ); ?></span>
 				<?php for ( $i = 0; $i < 6; $i++ ) : ?>
 					<div class="q-row q-row--tight">
-						<input type="text" name="link_label[]" placeholder="<?php esc_attr_e( 'Label', 'quest-core' ); ?>" value="<?php echo esc_attr( $links[ $i ]['label'] ?? '' ); ?>">
+						<input type="text" name="link_label[]" maxlength="40" placeholder="<?php esc_attr_e( 'Name, e.g. My shop', 'quest-core' ); ?>" value="<?php echo esc_attr( $links[ $i ]['label'] ?? '' ); ?>">
 						<input type="url" name="link_url[]" placeholder="https://" value="<?php echo esc_attr( $links[ $i ]['url'] ?? '' ); ?>">
 					</div>
 				<?php endfor; ?>

@@ -8,13 +8,37 @@
 defined( 'ABSPATH' ) || exit;
 
 $q_contact = Quest_Profiles::contact( (int) $member_id );
-if ( '' === $q_contact['phone'] && '' === $q_contact['email'] ) {
-	if ( ! empty( $is_owner ) && in_array( Quest_Accounts::role_of( (int) $member_id ), array( 'creator', 'company' ), true ) ) {
-		echo '<p class="q-contact q-muted q-small"><a href="' . esc_url( Quest_Profiles::edit_url() ) . '">' . esc_html__( 'Add a phone number or email', 'quest-core' ) . '</a></p>';
+$q_socials = Quest_Socials::get( (int) $member_id );
+$q_sites   = Quest_Profiles::links( (int) $member_id );
+$q_reach   = '' !== $q_contact['phone'] || '' !== $q_contact['email'];
+if ( ! $q_reach && ! $q_socials && ! $q_sites ) {
+	if ( ! empty( $is_owner ) ) {
+		echo '<p class="q-contact q-muted q-small"><a href="' . esc_url( Quest_Profiles::edit_url() ) . '">' . esc_html__( 'Add your social media, websites or contact details', 'quest-core' ) . '</a></p>';
 	}
 	return;
 }
 ?>
+<?php if ( $q_socials || $q_sites ) : ?>
+	<div class="q-links2">
+		<?php if ( $q_socials ) : ?>
+			<ul class="q-socials" aria-label="<?php esc_attr_e( 'Social media', 'quest-core' ); ?>">
+				<?php foreach ( $q_socials as $slug => $url ) : $p = Quest_Socials::platforms()[ $slug ]; ?>
+					<li><a class="q-social q-social--<?php echo esc_attr( $slug ); ?>" href="<?php echo esc_url( $url ); ?>" rel="nofollow noopener me" target="_blank" title="<?php echo esc_attr( $p[0] . ' · ' . Quest_Socials::handle( $slug, $url ) ); ?>"><?php echo Quest_Socials::icon( $slug, 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span class="screen-reader-text"><?php echo esc_html( $p[0] . ': ' . Quest_Socials::handle( $slug, $url ) ); ?></span></a></li>
+				<?php endforeach; ?>
+			</ul>
+		<?php endif; ?>
+		<?php if ( $q_sites ) : ?>
+			<ul class="q-sites" aria-label="<?php esc_attr_e( 'Websites', 'quest-core' ); ?>">
+				<?php foreach ( $q_sites as $site ) : ?>
+					<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><a href="<?php echo esc_url( $site['url'] ); ?>" rel="nofollow noopener me" target="_blank"><?php echo esc_html( $site['label'] ); ?></a><span class="q-sites__host q-muted q-small" dir="ltr"><?php echo esc_html( preg_replace( '#^www\.#', '', (string) wp_parse_url( $site['url'], PHP_URL_HOST ) ) ); ?></span></li>
+				<?php endforeach; ?>
+			</ul>
+		<?php endif; ?>
+	</div>
+<?php endif; ?>
+<?php if ( ! $q_reach ) {
+	return;
+} ?>
 <?php if ( is_user_logged_in() ) : ?>
 	<ul class="q-contact" aria-label="<?php esc_attr_e( 'Contact', 'quest-core' ); ?>">
 		<?php if ( '' !== $q_contact['phone'] ) : ?>

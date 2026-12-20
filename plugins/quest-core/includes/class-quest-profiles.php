@@ -432,6 +432,12 @@ final class Quest_Profiles {
 			}
 		}
 
+		$bad_socials = Quest_Socials::save_from_post( $user_id );
+		if ( $bad_socials ) {
+			/* translators: %s: platform names */
+			$errors[] = sprintf( __( 'Check your social media: %s. Paste the link to your profile, or just your @name.', 'quest-core' ), implode( ', ', $bad_socials ) );
+		}
+
 		$links  = array();
 		$labels = (array) wp_unslash( $_POST['link_label'] ?? array() );
 		$urls   = (array) wp_unslash( $_POST['link_url'] ?? array() );
