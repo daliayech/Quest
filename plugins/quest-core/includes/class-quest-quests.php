@@ -454,6 +454,12 @@ final class Quest_Quests {
 		}
 		// A role with a creator on it can't be dropped from the sheet by accident.
 		foreach ( $old as $rid => $role ) {
+			$drop = ! empty( $data['edit_taken'] ) && 'accepted' === $role['status'] && in_array( $rid, (array) ( $data['remove'] ?? array() ), true );
+			if ( $drop ) {
+				/* translators: 1: role, 2: creator */
+				self::add_log( $id, $company_id, sprintf( __( 'Role removed: %1$s. %2$s left the quest.', 'quest-core' ), $role['title'], self::name( (int) $role['creator'] ) ) );
+				continue;
+			}
 			if ( ! isset( $roles[ $rid ] ) && 'open' !== $role['status'] ) {
 				$roles[ $rid ] = $role;
 			}
@@ -1540,6 +1546,7 @@ final class Quest_Quests {
 			'open'         => ! empty( $p['open'] ),
 			'roles'        => array(),
 			'objectives'   => array(),
+			'remove'       => array_values( array_filter( array_map( array( __CLASS__, 'clean_rid' ), array_map( 'strval', (array) ( $p['role_remove'] ?? array() ) ) ) ) ),
 		);
 		// phpcs:enable
 		if ( mb_strlen( $data['title'] ) < 5 ) {
@@ -1565,6 +1572,9 @@ final class Quest_Quests {
 		$pays   = (array) ( $p['role_pay'] ?? array() );
 		$ids    = (array) ( $p['role_id'] ?? array() );
 		foreach ( $titles as $i => $t ) {
+			if ( in_array( self::clean_rid( (string) ( $ids[ $i ] ?? '' ) ), $data['remove'], true ) ) {
+				continue; // Ticked "Remove": a change the creator on it has to confirm.
+			}
 			$t   = mb_substr( sanitize_text_field( (string) $t ), 0, 80 );
 			$pay = self::parse_tnd( (string) ( $pays[ $i ] ?? '' ) );
 			if ( '' === $t && $pay <= 0 ) {

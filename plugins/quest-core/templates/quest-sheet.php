@@ -38,6 +38,11 @@ $v = $old ?: ( $proposal ? $proposal['data'] : null ) ?: ( $qid ? array(
 ) );
 $saved_roles = $qid ? Quest_Quests::roles( $qid ) : array();
 $rows        = array_values( (array) $v['roles'] );
+foreach ( (array) ( $v['remove'] ?? array() ) as $gone ) { // Roles ticked for removal still show, so they can be unticked.
+	if ( isset( $saved_roles[ $gone ] ) && ! in_array( $gone, array_column( $rows, 'id' ), true ) ) {
+		$rows[] = $saved_roles[ $gone ];
+	}
+}
 $show_rows   = min( Quest_Quests::MAX_ROLES, max( 3, count( $rows ) + 1 ) );
 $today       = Quest_Availability::today();
 
@@ -137,7 +142,10 @@ get_header();
 						</select></label>
 					<label><span class="screen-reader-text"><?php esc_html_e( 'Pay (TND)', 'quest-core' ); ?></span>
 						<input type="text" inputmode="decimal" name="role_pay[]" value="<?php echo esc_attr( $pay ); ?>" placeholder="0" <?php echo $locked ? 'readonly' : ''; ?> data-q-pay></label>
-					<?php if ( $taken ) : ?><span class="q-roles-edit__lock"><?php echo esc_html( sprintf( /* translators: %s: creator name */ __( '%s is on this role: changes need their OK', 'quest-core' ), Quest_Quests::name( (int) $saved_roles[ $rid ]['creator'] ) ) ); ?></span><?php endif; ?>
+					<?php if ( $taken ) : ?>
+						<span class="q-roles-edit__lock"><?php echo esc_html( sprintf( /* translators: %s: creator name */ __( '%s is on this role: changes need their OK', 'quest-core' ), Quest_Quests::name( (int) $saved_roles[ $rid ]['creator'] ) ) ); ?></span>
+						<label class="q-check q-roles-edit__remove"><input type="checkbox" name="role_remove[]" value="<?php echo esc_attr( $rid ); ?>" <?php checked( in_array( $rid, (array) ( $v['remove'] ?? array() ), true ) ); ?>> <span><?php esc_html_e( 'Remove this role', 'quest-core' ); ?></span></label>
+					<?php endif; ?>
 					<?php if ( $locked ) : ?><span class="q-roles-edit__lock"><?php echo esc_html( sprintf( /* translators: %s: creator name */ __( 'Promised to %s', 'quest-core' ), Quest_Quests::name( (int) $saved_roles[ $rid ]['creator'] ) ) ); ?></span><?php endif; ?>
 				</div>
 			<?php endfor; ?>

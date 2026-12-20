@@ -601,6 +601,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	const update = () => {
 		let sum = 0;
 		box.querySelectorAll( '[data-q-pay]' ).forEach( ( input ) => {
+			const rm = input.closest( '.q-roles-edit__row' )?.querySelector( '.q-roles-edit__remove input' );
+			if ( rm && rm.checked ) {
+				return; // Ticked for removal.
+			}
 			const v = parseFloat( String( input.value ).replace( /\s/g, '' ).replace( ',', '.' ) );
 			if ( isFinite( v ) && v > 0 ) {
 				sum += v;
@@ -612,6 +616,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		size.textContent = sum && pick ? '· ' + pick.label + ' · +' + pick.xp.toLocaleString() + ' XP' : '';
 	};
 	box.addEventListener( 'input', update );
+	box.addEventListener( 'change', update );
 	update();
 }() );
 

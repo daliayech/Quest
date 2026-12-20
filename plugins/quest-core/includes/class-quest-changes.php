@@ -109,6 +109,11 @@ class Quest_Changes {
 			}
 		}
 		foreach ( $old as $rid => $r ) {
+			if ( ! isset( $seen[ $rid ] ) && 'accepted' === $r['status'] && in_array( $rid, (array) ( $data['remove'] ?? array() ), true ) ) {
+				/* translators: 1: role, 2: creator */
+				$lines[] = sprintf( __( 'Role removed: %1$s. %2$s would leave the quest.', 'quest-core' ), $r['title'], Quest_Quests::name( (int) $r['creator'] ) );
+				continue;
+			}
 			if ( ! isset( $seen[ $rid ] ) && 'open' === $r['status'] ) {
 				/* translators: %s: role name */
 				$lines[] = sprintf( __( 'Open role removed: %s', 'quest-core' ), $r['title'] );

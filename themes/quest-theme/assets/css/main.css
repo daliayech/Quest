@@ -2545,3 +2545,6 @@ html[data-theme="dark"] .q-menu__list a:hover { color: var(--q-amber); }
 .q-qchange__decline > summary::-webkit-details-marker { display: none; }
 .q-qchange__decline[open] { flex-basis: 100%; }
 .q-qchange__decline[open] > summary { margin-block-end: 8px; }
+.q-roles-edit__row .q-roles-edit__remove { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 8px; justify-self: start; font-size: .9rem; color: var(--q-bad); cursor: pointer; }
+.q-roles-edit__row .q-roles-edit__remove input { inline-size: 18px; block-size: 18px; accent-color: var(--q-bad); }
+.q-roles-edit__row:has(.q-roles-edit__remove input:checked) > label:not(.q-roles-edit__remove) { opacity: .45; text-decoration: line-through; }
