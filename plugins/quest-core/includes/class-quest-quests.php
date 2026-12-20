@@ -150,6 +150,7 @@ final class Quest_Quests {
 
 	public static function states(): array {
 		return array(
+			'pitch'      => __( 'Pitch', 'quest-core' ),
 			'draft'      => __( 'Draft', 'quest-core' ),
 			'recruiting' => __( 'Recruiting', 'quest-core' ),
 			'funded'     => __( 'Funded', 'quest-core' ),
@@ -281,11 +282,11 @@ final class Quest_Quests {
 			return true;
 		}
 		$state = self::state( $id );
-		if ( 'draft' === $state ) {
-			return false;
-		}
 		if ( null !== self::role_of( $id, $user_id ) ) {
-			return true;
+			return true; // the team, and a creator whose pitch this is
+		}
+		if ( in_array( $state, array( 'draft', 'pitch' ), true ) ) {
+			return false;
 		}
 		if ( 'cancelled' === $state ) {
 			return false;
@@ -332,7 +333,7 @@ final class Quest_Quests {
 	public static function waiting_count( int $user_id ): int {
 		$n    = 0;
 		$role = Quest_Accounts::role_of( $user_id );
-		foreach ( self::for_member( $user_id, array( 'recruiting', 'funded', 'review' ) ) as $post ) {
+		foreach ( self::for_member( $user_id, array( 'pitch', 'recruiting', 'funded', 'review' ) ) as $post ) {
 			$state = self::state( $post->ID );
 			if ( 'creator' === $role ) {
 				$n += Quest_Trades::waiting( $post->ID, $user_id ); // offers waiting for the creator's answer
@@ -378,7 +379,7 @@ final class Quest_Quests {
 		update_post_meta( $id, '_q_log', array_slice( $log, -200 ) );
 	}
 
-	private static function set_state( int $id, string $state ): void {
+	public static function set_state( int $id, string $state ): void {
 		update_post_meta( $id, '_q_state', $state );
 		wp_update_post( array( 'ID' => $id ) ); // Bumps the modified date, so lists sort by latest activity.
 	}
@@ -387,6 +388,7 @@ final class Quest_Quests {
 	public static function save_roles( int $id, array $roles ): void {
 		update_post_meta( $id, '_q_roles', $roles );
 		update_post_meta( $id, '_q_budget', array_sum( array_map( fn( $r ) => (int) $r['pay'], $roles ) ) );
+		update_post_meta( $id, '_q_open_roles', count( array_filter( $roles, fn( $r ) => 'open' === $r['status'] ) ) ); // board filter
 		delete_post_meta( $id, '_q_member' );
 		$members = array();
 		foreach ( $roles as $role ) {
@@ -1095,6 +1097,9 @@ final class Quest_Quests {
 			array( 'key' => '_q_state', 'value' => 'recruiting' ),
 			array( 'key' => '_q_open', 'value' => '1' ),
 		);
+		if ( ! empty( $f['snipe'] ) ) {
+			$meta[] = array( 'key' => '_q_open_roles', 'value' => 0, 'compare' => '>', 'type' => 'NUMERIC' );
+		}
 		if ( ! empty( $f['category'] ) ) {
 			$meta[] = array( 'key' => '_q_category', 'value' => (int) $f['category'], 'type' => 'NUMERIC' );
 		}
@@ -1119,6 +1124,14 @@ final class Quest_Quests {
 			'order'          => 'DESC',
 		) );
 		return array( 'posts' => $q->posts, 'total' => (int) $q->found_posts, 'pages' => (int) $q->max_num_pages );
+	}
+
+	/** 0.31.0: count open roles on quests saved before _q_open_roles existed (board filter). */
+	public static function backfill_open_roles(): void {
+		$ids = get_posts( array( 'post_type' => self::POST_TYPE, 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids', 'meta_query' => array( array( 'key' => '_q_open_roles', 'compare' => 'NOT EXISTS' ) ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+		foreach ( $ids as $id ) {
+			update_post_meta( (int) $id, '_q_open_roles', count( array_filter( self::roles( (int) $id ), fn( $r ) => 'open' === $r['status'] ) ) );
+		}
 	}
 
 	/** What a quest shows in the header search suggestions. */

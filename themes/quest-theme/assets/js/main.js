@@ -742,16 +742,16 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				fillPay();
 			}
 		} ) );
-		const grid = pitch.querySelector( '[data-q-pitch-solos]' );
-		if ( grid ) {
-			const max   = parseInt( grid.dataset.max, 10 ) || 3;
-			const boxes = Array.from( grid.querySelectorAll( 'input[type=checkbox]' ) );
-			grid.addEventListener( 'change', () => {
-				const full = boxes.filter( ( c ) => c.checked ).length >= max;
-				boxes.forEach( ( c ) => { c.disabled = full && ! c.checked; } );
-			} );
-		}
 	}
+	// Sample pickers (snipes and project pitches): at most data-max Solo quests.
+	document.querySelectorAll( '[data-q-pitch-solos]' ).forEach( ( grid ) => {
+		const max   = parseInt( grid.dataset.max, 10 ) || 3;
+		const boxes = Array.from( grid.querySelectorAll( 'input[type=checkbox]' ) );
+		grid.addEventListener( 'change', () => {
+			const full = boxes.filter( ( c ) => c.checked ).length >= max;
+			boxes.forEach( ( c ) => { c.disabled = full && ! c.checked; } );
+		} );
+	} );
 
 	const box = document.getElementById( 'q-finder' );
 	if ( ! box || 'function' !== typeof box.showModal ) {

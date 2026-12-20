@@ -68,7 +68,7 @@ get_header();
 ?>
 <div class="q-profile q-profile--<?php echo esc_attr( $layout ); ?> q-profile--<?php echo esc_attr( $role ); ?>" style="--q-profile-accent: <?php echo esc_attr( $accent ); ?>">
 
-	<?php $notice = $is_owner ? Quest_Profiles::take_notice() : array(); ?>
+	<?php $notice = is_user_logged_in() ? Quest_Profiles::take_notice() : array(); ?>
 	<?php if ( $notice ) : ?>
 		<p class="<?php echo 'error' === $notice['type'] ? 'q-alert' : 'q-toast'; ?>" role="status"><?php echo esc_html( $notice['text'] ); ?></p>
 	<?php endif; ?>
@@ -146,6 +146,10 @@ get_header();
 				<?php endif; ?>
 				<?php if ( $is_owner ) : ?>
 					<a class="q-btn q-btn--ghost q-btn--lime" href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>"><?php esc_html_e( 'Edit profile', 'quest-core' ); ?></a>
+				<?php endif; ?>
+				<?php $can_pitch = ! $is_owner && 'company' === $role && 'creator' === Quest_Accounts::role_of( get_current_user_id() ); ?>
+				<?php if ( $can_pitch ) : ?>
+					<button type="button" class="q-btn q-btn--amber" data-q-open="q-pitchproj"><?php esc_html_e( 'Pitch a project', 'quest-core' ); ?></button>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -519,6 +523,9 @@ get_header();
 	<?php include QUEST_CORE_DIR . 'templates/partials/levelup.php'; ?>
 	<?php if ( $can_solo ) : ?>
 		<?php include QUEST_CORE_DIR . 'templates/partials/solo-form.php'; ?>
+	<?php endif; ?>
+	<?php if ( ! empty( $can_pitch ) ) : ?>
+		<?php include QUEST_CORE_DIR . 'templates/partials/pitch-form.php'; ?>
 	<?php endif; ?>
 </div>
 <?php

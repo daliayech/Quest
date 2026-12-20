@@ -2429,3 +2429,17 @@ html[data-theme="dark"] .q-qrole__pitches { color: var(--q-amber); }
 .q-solocard__comments .q-comment-form input[type=text] { inline-size: auto; flex: 1 1 0; min-inline-size: 0; }
 .q-solocard__comments .q-comment-form .q-btn { flex: none; padding-inline: 10px; }
 .q-solocard__comments { grid-template-columns: minmax(0, 1fr); }
+
+/* 0.37.0: snipes and project pitches. */
+.q-qcard__snipe { justify-self: start; display: inline-flex; gap: 6px; align-items: center; padding: 2px 8px; font-size: .78rem; font-weight: 700; color: var(--q-accent); border: 1px solid currentColor; }
+html[data-theme="dark"] .q-qcard__snipe { color: var(--q-amber); }
+.q-board__snipe { margin: 0; align-items: center; align-self: center; }
+.q-trade__avail { margin: 0; }
+.q-trade__free { color: var(--q-ok); font-weight: 600; }
+.q-trade__busy { color: var(--q-warn); font-weight: 600; }
+.q-qnext__lost { margin: 0; padding: 8px 12px; border-inline-start: 3px solid var(--q-warn); background: color-mix(in srgb, var(--q-warn) 8%, transparent); }
+.q-pitchproj__extra { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; min-inline-size: 0; }
+.q-pitchproj__extra p { margin: 0; }
+.q-pitchproj input[type=text], .q-pitchproj input[type=date] { inline-size: 100%; }
+.q-pitchproj .q-trade__form > .q-field { flex: 1 1 180px; }
+.q-pitchproj .q-trade__form > .q-field:has(.q-input--short) { flex: 0 1 140px; }

@@ -90,13 +90,18 @@ final class Quest_Coop_Reviews {
 	/**
 	 * XP for a creator from a Co-op review (spec): the quest size's base XP
 	 * × (0.25 + 0.25 × average stars), at least 300, then the gentle slowdown
-	 * at higher levels: XP / (1 + 0.02 × (level − 1)).
+	 * at higher levels: XP / (1 + 0.02 × (level − 1)). A role won with a snipe gets
+	 * Quest_Trades::snipe_bonus() percent more.
 	 */
 	public static function xp_for( int $quest_id, int $creator, float $avg20 ): int {
 		$sizes = Quest_Quests::sizes();
 		$base  = (int) ( $sizes[ Quest_Quests::size( Quest_Quests::budget( $quest_id ) ) ]['xp'] ?? 600 );
 		$stars = 1 + max( 0, min( Quest_Rewards::STAT_MAX, $avg20 ) ) / 5;
 		$raw   = max( self::XP_MIN, $base * ( 0.25 + 0.25 * $stars ) );
+		$role  = Quest_Quests::role_of( $quest_id, $creator );
+		if ( $role && Quest_Trades::is_snipe( $role ) ) {
+			$raw *= 1 + Quest_Trades::snipe_bonus() / 100; // a won snipe earns more (spec: +25%)
+		}
 		$level = Quest_Rewards::level_from_xp( Quest_Rewards::xp( $creator ) );
 		return (int) round( $raw / ( 1 + 0.02 * ( $level - 1 ) ) );
 	}
