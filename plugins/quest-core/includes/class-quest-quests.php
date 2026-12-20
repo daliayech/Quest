@@ -333,10 +333,11 @@ final class Quest_Quests {
 	public static function waiting_count( int $user_id ): int {
 		$n    = 0;
 		$role = Quest_Accounts::role_of( $user_id );
-		foreach ( self::for_member( $user_id, array( 'pitch', 'recruiting', 'funded', 'review' ) ) as $post ) {
+		foreach ( self::for_member( $user_id, array( 'draft', 'pitch', 'recruiting', 'funded', 'review' ) ) as $post ) {
 			$state = self::state( $post->ID );
 			if ( 'creator' === $role ) {
 				$n += Quest_Trades::waiting( $post->ID, $user_id ); // offers waiting for the creator's answer
+				$n += Quest_Changes::waiting( $post->ID, $user_id ); // sheet changes to confirm
 			} elseif ( 'company' === $role ) {
 				$n += ( 'review' === $state || ( 'recruiting' === $state && self::ready_to_fund( $post->ID ) ) || 'funded' === $state ) ? 1 : 0;
 				$n += Quest_Trades::waiting( $post->ID, $user_id ); // counter-offers and pitches to answer
@@ -434,7 +435,11 @@ final class Quest_Quests {
 		foreach ( $data['roles'] as $row ) {
 			$rid = ( $row['id'] && isset( $old[ $row['id'] ] ) ) ? $row['id'] : 'r' . strtolower( wp_generate_password( 8, false, false ) );
 			if ( isset( $old[ $rid ] ) && 'open' !== $old[ $rid ]['status'] ) {
-				$roles[ $rid ] = array_merge( $old[ $rid ], array( 'title' => $row['title'] ?: $old[ $rid ]['title'] ) );
+				$keep = array( 'title' => $row['title'] ?: $old[ $rid ]['title'] );
+				if ( ! empty( $data['edit_taken'] ) && 'accepted' === $old[ $rid ]['status'] ) { // Confirmed by the creator (Quest_Changes).
+					$keep += array( 'specialty' => $row['specialty'], 'pay' => $row['pay'] );
+				}
+				$roles[ $rid ] = array_merge( $old[ $rid ], $keep );
 				continue;
 			}
 			$roles[ $rid ] = array(
@@ -593,6 +598,9 @@ final class Quest_Quests {
 	public static function fund( int $id, int $by ) {
 		if ( 'recruiting' !== self::state( $id ) || ! self::ready_to_fund( $id ) ) {
 			return new WP_Error( 'quest_state', __( 'Every role needs a creator who accepted before you fund the quest.', 'quest-core' ) );
+		}
+		if ( Quest_Changes::pending( $id ) ) {
+			return new WP_Error( 'quest_change', __( 'Your proposed changes are still waiting for the team. Wait for them to confirm, or withdraw the changes, before you fund.', 'quest-core' ) );
 		}
 		if ( ! get_post_meta( $id, '_q_paid', true ) ) {
 			Quest_Finances::record( array(
@@ -1594,6 +1602,20 @@ final class Quest_Quests {
 		if ( $errors ) {
 			set_transient( 'quest_sheet_old_' . $uid, $data + array( 'errors' => $errors ), 10 * MINUTE_IN_SECONDS );
 			wp_safe_redirect( $id ? self::url( $id, 'edit' ) : self::new_url() );
+			exit;
+		}
+
+		// Creators already on the quest must confirm any change first (Quest_Changes).
+		if ( $id && Quest_Changes::confirmers( $id ) && in_array( self::state( $id ), array( 'draft', 'recruiting' ), true ) ) {
+			$sent = Quest_Changes::propose( $id, $uid, $data );
+			if ( is_wp_error( $sent ) ) {
+				Quest_Profiles::notice( 'error', $sent->get_error_message() );
+			} else {
+				$names = implode( ', ', array_map( array( __CLASS__, 'name' ), Quest_Changes::confirmers( $id ) ) );
+				/* translators: %s: creator names */
+				Quest_Profiles::notice( 'success', sprintf( __( 'Changes sent to %s. They apply once confirmed; until then the quest stays as it was.', 'quest-core' ), $names ) );
+			}
+			wp_safe_redirect( self::url( $id ) . '#changes' );
 			exit;
 		}
 

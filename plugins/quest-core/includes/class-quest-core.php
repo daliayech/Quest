@@ -34,6 +34,7 @@ final class Quest_Core {
 		Quest_Coop_Reviews::init();
 		Quest_Trades::init();
 		Quest_Pitches::init();
+		Quest_Changes::init();
 		Quest_Badges::init();
 		Quest_Audience::init();
 	}

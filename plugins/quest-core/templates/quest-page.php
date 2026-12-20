@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 $post     = Quest_Quests::viewed(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 $qid      = $post->ID;
 $uid      = get_current_user_id();
+Quest_Changes::maybe_apply( $qid ); // A creator who had to confirm may have left the team.
 $company  = Quest_Quests::company( $qid );
 $co_name  = Quest_Quests::name( $company );
 $state    = Quest_Quests::state( $qid );
@@ -208,6 +209,8 @@ get_header();
 	<?php if ( '' !== $next ) : ?>
 		<section class="q-panel q-qnext" aria-label="<?php esc_attr_e( 'Next step', 'quest-core' ); ?>"><?php echo $next; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above. ?></section>
 	<?php endif; ?>
+
+	<?php include QUEST_CORE_DIR . 'templates/partials/quest-changes.php'; ?>
 
 	<?php if ( in_array( $state, Quest_Trades::TRADE_STATES, true ) && $uid ) {
 		include QUEST_CORE_DIR . 'templates/partials/quest-trades.php';

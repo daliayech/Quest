@@ -2529,3 +2529,19 @@ html[data-theme="dark"] .q-menu__list a:hover { color: var(--q-amber); }
 .q-social-edit__icon { display: grid; place-items: center; inline-size: 44px; flex: none; border: 1px solid var(--q-line); border-inline-end: 0; background: var(--q-surface); color: var(--q-text); }
 .q-social-edit__row input { flex: 1; min-inline-size: 0; padding: 10px 12px; font: inherit; color: var(--q-text); background: var(--q-soft); border: 1px solid var(--q-line); border-radius: 0; }
 .q-social-edit__row input:focus-visible { outline: 2px solid var(--q-accent); outline-offset: 1px; border-color: var(--q-accent); }
+
+/* 0.44.0: sheet changes waiting for the creators' OK. */
+.q-qchange { border-color: var(--q-amber); display: grid; gap: 10px; }
+.q-qchange__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.q-qchange__head .q-panel__title { margin: 0; }
+.q-qchange > p { margin: 0; }
+.q-qchange__lines { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; }
+.q-qchange__lines li::marker { color: var(--q-accent); }
+.q-qchange__who { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.q-qchange__who .is-ok > span:first-child { color: var(--q-ok); font-weight: 700; }
+.q-qchange__acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+.q-qchange__acts form { margin: 0; }
+.q-qchange__decline > summary { list-style: none; cursor: pointer; }
+.q-qchange__decline > summary::-webkit-details-marker { display: none; }
+.q-qchange__decline[open] { flex-basis: 100%; }
+.q-qchange__decline[open] > summary { margin-block-end: 8px; }
