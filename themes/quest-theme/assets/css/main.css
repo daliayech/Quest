@@ -2616,3 +2616,8 @@ html[data-theme="dark"] .q-chat__btn, html[data-theme="dark"] .q-chat__send { co
 	.q-chat.is-min { inline-size: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .q-msgr__panel { animation: none; } }
+
+/* 0.46.0: Finances is its own page (side rail). */
+.q-finpage { display: grid; gap: 18px; }
+.q-finpage__head h1 { margin: 0; }
+.q-finpage__head p { margin: 4px 0 0; }

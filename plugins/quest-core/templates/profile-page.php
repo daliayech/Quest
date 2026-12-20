@@ -60,9 +60,6 @@ if ( 'explorer' !== $role ) {
 if ( 'creator' === $role ) {
 	$windows['schedule'] = __( 'Schedule', 'quest-core' );
 }
-if ( $is_owner ) {
-	$windows['finances'] = __( 'Finances', 'quest-core' ); // Private: only the owner ever gets this tab.
-}
 
 get_header();
 ?>
@@ -499,15 +496,6 @@ get_header();
 	</section>
 	<?php endif; ?>
 
-	<?php if ( isset( $windows['finances'] ) ) : ?>
-	<!-- Finances window: private to the owner -->
-	<section id="finances" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Finances', 'quest-core' ); ?></h2></header>
-		<div class="q-window__body">
-			<?php include QUEST_CORE_DIR . 'templates/partials/finances.php'; ?>
-		</div>
-	</section>
-	<?php endif; ?>
 	<?php include QUEST_CORE_DIR . 'templates/partials/levelup.php'; ?>
 	<?php if ( $can_solo ) : ?>
 		<?php include QUEST_CORE_DIR . 'templates/partials/solo-form.php'; ?>

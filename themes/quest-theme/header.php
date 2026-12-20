@@ -71,9 +71,6 @@
 					<?php if ( class_exists( 'Quest_Profiles' ) ) : ?>
 						<li><a href="<?php echo esc_url( Quest_Profiles::profile_url( $q_me ) ); ?>"><?php esc_html_e( 'My profile', 'quest-theme' ); ?></a></li>
 					<?php endif; ?>
-					<?php if ( class_exists( 'Quest_Finances' ) && class_exists( 'Quest_Accounts' ) && '' !== Quest_Accounts::role_of( $q_me ) ) : ?>
-						<li><a href="<?php echo esc_url( Quest_Finances::url() ); ?>"><?php esc_html_e( 'Finances', 'quest-theme' ); ?></a></li>
-					<?php endif; ?>
 					<?php if ( class_exists( 'Quest_Profiles' ) ) : ?>
 						<li><a href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>"><?php esc_html_e( 'Edit profile', 'quest-theme' ); ?></a></li>
 					<?php endif; ?>
@@ -115,6 +112,15 @@ if ( is_user_logged_in() && class_exists( 'Quest_Messages' ) && '' !== Quest_Acc
 		'on'     => false,
 		'button' => true,
 		'icon'   => '<path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.5-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
+	);
+}
+if ( is_user_logged_in() && class_exists( 'Quest_Finances' ) && '' !== Quest_Accounts::role_of( get_current_user_id() ) ) {
+	$q_rail['finances'] = array(
+		'url'   => Quest_Finances::url(),
+		'label' => __( 'Finances', 'quest-theme' ),
+		'count' => 0,
+		'on'    => (bool) get_query_var( Quest_Finances::QUERY_VAR ),
+		'icon'  => '<rect x="2.5" y="6" width="19" height="13" rx="1.5"/><path d="M2.5 10h19"/><path d="M16 14.5h2.5"/><path d="M6 6V4.5h12V6"/>',
 	);
 }
 ?>
