@@ -144,6 +144,7 @@ get_header();
 				<?php if ( $can_solo ) : ?>
 					<button type="button" class="q-btn q-btn--amber q-btn--post" data-q-open-solo><span aria-hidden="true">+</span> <?php esc_html_e( 'Post a Solo quest', 'quest-core' ); ?></button>
 				<?php endif; ?>
+				<?php echo Quest_Follows::buttons( $member_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 				<?php $can_pitch = ! $is_owner && 'company' === $role && 'creator' === Quest_Accounts::role_of( get_current_user_id() ); ?>
 				<?php if ( $can_pitch ) : ?>
 					<button type="button" class="q-btn q-btn--amber" data-q-open="q-pitchproj"><?php esc_html_e( 'Pitch a project', 'quest-core' ); ?></button>

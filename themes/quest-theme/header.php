@@ -107,16 +107,31 @@ if ( is_user_logged_in() && class_exists( 'Quest_Feed' ) ) {
 		'icon'  => '<rect x="3" y="3" width="18" height="7" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/><path d="M7 6.5h6M7 17.5h10"/>',
 	);
 }
+if ( is_user_logged_in() && class_exists( 'Quest_Messages' ) && '' !== Quest_Accounts::role_of( get_current_user_id() ) ) {
+	$q_rail['messages'] = array(
+		'url'    => '#q-msgr-panel',
+		'label'  => __( 'Messages', 'quest-theme' ),
+		'count'  => Quest_Messages::unread_total( get_current_user_id() ),
+		'on'     => false,
+		'button' => true,
+		'icon'   => '<path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.5-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
+	);
+}
 ?>
 <?php if ( $q_rail ) : ?>
 <nav class="q-rail" aria-label="<?php esc_attr_e( 'Main', 'quest-theme' ); ?>">
 	<?php foreach ( $q_rail as $q_key => $q_item ) : ?>
+		<?php if ( ! empty( $q_item['button'] ) ) : ?>
+		<button type="button" class="q-rail__item" data-q-msgr-toggle aria-controls="q-msgr-panel" aria-expanded="false">
+		<?php else : ?>
 		<a class="q-rail__item<?php echo $q_item['on'] ? ' is-on' : ''; ?>" href="<?php echo esc_url( $q_item['url'] ); ?>"<?php echo $q_item['on'] ? ' aria-current="page"' : ''; ?>>
+		<?php endif; ?>
 			<span class="q-rail__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo $q_item['icon']; // phpcs:ignore WordPress.Security.EscapeOutput -- fixed SVG paths. ?></svg>
-				<?php if ( $q_item['count'] ) : ?><span class="q-count q-rail__count" title="<?php esc_attr_e( 'Waiting for you', 'quest-theme' ); ?>"><?php echo esc_html( number_format_i18n( $q_item['count'] ) ); ?><span class="screen-reader-text"> <?php esc_html_e( 'waiting for you', 'quest-theme' ); ?></span></span><?php endif; ?>
+				<?php if ( ! empty( $q_item['button'] ) ) : ?><span class="q-count q-rail__count" data-q-msgr-unread<?php echo $q_item['count'] ? '' : ' hidden'; ?>><?php echo esc_html( $q_item['count'] > 99 ? '99+' : (string) $q_item['count'] ); ?></span><span class="screen-reader-text"> <?php esc_html_e( '(unread count)', 'quest-theme' ); ?></span>
+				<?php elseif ( $q_item['count'] ) : ?><span class="q-count q-rail__count" title="<?php esc_attr_e( 'Waiting for you', 'quest-theme' ); ?>"><?php echo esc_html( number_format_i18n( $q_item['count'] ) ); ?><span class="screen-reader-text"> <?php esc_html_e( 'waiting for you', 'quest-theme' ); ?></span></span><?php endif; ?>
 			</span>
 			<span class="q-rail__label"><?php echo esc_html( $q_item['label'] ); ?></span>
-		</a>
+		<?php echo empty( $q_item['button'] ) ? '</a>' : '</button>'; ?>
 	<?php endforeach; ?>
 </nav>
 <?php endif; ?>
