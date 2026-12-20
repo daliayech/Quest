@@ -111,7 +111,7 @@ $day_word = array(
 		</article>
 
 		<?php if ( $week ) : ?>
-		<article class="q-panel">
+		<article class="q-panel q-ov__week">
 			<div class="q-ov__head">
 				<h3 class="q-panel__title"><?php esc_html_e( 'This week', 'quest-core' ); ?></h3>
 				<a class="q-muted q-small" href="#schedule"><?php /* translators: %d: days */ echo esc_html( sprintf( _n( '%d day open', '%d days open', $open, 'quest-core' ), $open ) ); ?></a>

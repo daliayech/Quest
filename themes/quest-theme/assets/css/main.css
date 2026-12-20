@@ -2529,3 +2529,10 @@ html[data-theme="dark"] .q-menu__list a:hover { color: var(--q-amber); }
 .q-social-edit__icon { display: grid; place-items: center; inline-size: 44px; flex: none; border: 1px solid var(--q-line); border-inline-end: 0; background: var(--q-surface); color: var(--q-text); }
 .q-social-edit__row input { flex: 1; min-inline-size: 0; padding: 10px 12px; font: inherit; color: var(--q-text); background: var(--q-soft); border: 1px solid var(--q-line); border-radius: 0; }
 .q-social-edit__row input:focus-visible { outline: 2px solid var(--q-accent); outline-offset: 1px; border-color: var(--q-accent); }
+
+/* 0.43.0: "This week" grows to fill the side column down to the bottom of the active quest box. */
+.q-ov__side { display: flex; flex-direction: column; }
+.q-ov__week { flex: 1 1 auto; display: flex; flex-direction: column; }
+.q-ov__week .q-week { flex: 1 1 auto; align-items: stretch; }
+.q-ov__week .q-week__day { display: flex; flex-direction: column; }
+.q-ov__week .q-week__day b { flex: 1 1 auto; min-block-size: 34px; }
