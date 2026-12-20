@@ -1,6 +1,6 @@
 <?php
 /**
- * Follows: any signed-in account can follow creators and companies.
+ * Follows: every account (creator, company, Explorer) can follow and unfollow every other one.
  * user meta quest_following = int[] (who I follow); followers are counted in quest_count_followers (badges).
  */
 
@@ -30,11 +30,11 @@ class Quest_Follows {
 		return Quest_Badges::count( $user_id, 'followers' );
 	}
 
-	/** Creators and companies can be followed, by any account with a Quest role. */
+	/** Every account (creator, company, Explorer) can follow every other one, except itself. */
 	public static function can_follow( int $user_id, int $other ): bool {
 		return $user_id && $other && $user_id !== $other
 			&& '' !== Quest_Accounts::role_of( $user_id )
-			&& in_array( Quest_Accounts::role_of( $other ), array( 'creator', 'company' ), true );
+			&& '' !== Quest_Accounts::role_of( $other );
 	}
 
 	/** @return bool|WP_Error the new state (true = following) */
