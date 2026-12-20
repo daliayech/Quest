@@ -1948,6 +1948,13 @@ html[data-theme="dark"] .q-qstate--funded { color: #d38cff; border-color: #d38cf
 .q-board__qicon { position: absolute; inset-inline-start: 18px; inset-block-start: 50%; transform: translateY(-50%); color: var(--q-muted); pointer-events: none; }
 .q-board__q:focus-within .q-board__qicon { color: var(--q-accent); }
 html[dir="rtl"] .q-board__q input[type="search"] { padding: 14px 54px 14px 18px; }
+/* 0.41.0: filters under the search match its height and fill the row. */
+.q-board__filters > .q-field:not(.q-board__q), .q-board__filters > .q-board__snipe { flex: 1 1 200px; }
+.q-board__filters > .q-field:not(.q-board__q) select { inline-size: 100%; min-block-size: 58px; padding: 14px 18px; font-size: 1.12rem; }
+.q-board__filters > .q-board__snipe { display: flex; align-items: center; gap: 10px; min-block-size: 58px; padding: 0 18px; margin: 0; font-size: 1.12rem; border: 1px solid var(--q-line); background: var(--q-soft); cursor: pointer; }
+.q-board__snipe input { inline-size: 20px; block-size: 20px; accent-color: var(--q-accent); }
+@media (min-width: 721px) { .q-board__filters > .q-btn { flex: 0 1 160px; } }
+.q-board__filters > .q-btn { flex: 1 1 160px; max-inline-size: 100%; min-block-size: 58px; font-size: 1rem; justify-content: center; }
 .q-board__mine { padding: 14px 18px; }
 .q-board__mine summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
 .q-board__minelist { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
