@@ -54,29 +54,66 @@
 			<svg class="q-ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
 			<svg class="q-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
 		</button>
-		<?php if ( class_exists( 'Quest_Quests' ) ) :
-			$q_wait = is_user_logged_in() ? Quest_Quests::waiting_count( get_current_user_id() ) : 0;
+		<?php if ( is_user_logged_in() ) :
+			$q_me = get_current_user_id();
 			?>
-			<a class="q-account__link q-questlink" href="<?php echo esc_url( Quest_Quests::board_url() ); ?>"><?php esc_html_e( 'Quests', 'quest-theme' ); ?><?php if ( $q_wait ) : ?> <span class="q-count" title="<?php esc_attr_e( 'Quests waiting for you', 'quest-theme' ); ?>"><?php echo esc_html( number_format_i18n( $q_wait ) ); ?><span class="screen-reader-text"> <?php esc_html_e( 'waiting for you', 'quest-theme' ); ?></span></span><?php endif; ?></a>
-		<?php endif; ?>
-		<?php if ( is_user_logged_in() && class_exists( 'Quest_Feed' ) ) : ?>
-			<a class="q-account__link" href="<?php echo esc_url( Quest_Feed::community_url() ); ?>"><?php esc_html_e( 'Feed', 'quest-theme' ); ?></a>
-		<?php endif; ?>
-		<?php if ( is_user_logged_in() ) : ?>
-			<?php if ( class_exists( 'Quest_Profiles' ) ) : ?>
-				<a class="q-account__me" href="<?php echo esc_url( Quest_Profiles::profile_url( get_current_user_id() ) ); ?>">
-					<?php echo get_avatar( get_current_user_id(), 32 ); ?>
+			<details class="q-menu" data-q-menu>
+				<summary class="q-account__me" aria-label="<?php esc_attr_e( 'Account menu', 'quest-theme' ); ?>">
+					<?php echo get_avatar( $q_me, 32 ); ?>
 					<span><?php echo esc_html( wp_get_current_user()->display_name ); ?></span>
-				</a>
-			<?php endif; ?>
-			<?php if ( class_exists( 'Quest_Finances' ) && '' !== Quest_Accounts::role_of( get_current_user_id() ) ) : ?>
-				<a class="q-account__link" href="<?php echo esc_url( Quest_Finances::url() ); ?>"><?php esc_html_e( 'Finances', 'quest-theme' ); ?></a>
-			<?php endif; ?>
-			<a class="q-btn q-btn--ghost" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Log out', 'quest-theme' ); ?></a>
+					<svg class="q-menu__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+				</summary>
+				<ul class="q-menu__list">
+					<?php if ( class_exists( 'Quest_Profiles' ) ) : ?>
+						<li><a href="<?php echo esc_url( Quest_Profiles::profile_url( $q_me ) ); ?>"><?php esc_html_e( 'My profile', 'quest-theme' ); ?></a></li>
+					<?php endif; ?>
+					<?php if ( class_exists( 'Quest_Finances' ) && class_exists( 'Quest_Accounts' ) && '' !== Quest_Accounts::role_of( $q_me ) ) : ?>
+						<li><a href="<?php echo esc_url( Quest_Finances::url() ); ?>"><?php esc_html_e( 'Finances', 'quest-theme' ); ?></a></li>
+					<?php endif; ?>
+					<?php if ( class_exists( 'Quest_Profiles' ) ) : ?>
+						<li><a href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>"><?php esc_html_e( 'Edit profile', 'quest-theme' ); ?></a></li>
+					<?php endif; ?>
+					<li><a href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Log out', 'quest-theme' ); ?></a></li>
+				</ul>
+			</details>
 		<?php else : ?>
 			<a class="q-btn q-btn--ghost" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php esc_html_e( 'Log in', 'quest-theme' ); ?></a>
 			<a class="q-btn" href="<?php echo esc_url( home_url( '/join/' ) ); ?>"><?php esc_html_e( 'Join', 'quest-theme' ); ?></a>
 		<?php endif; ?>
 	</div>
 </header>
+<?php
+// Left icon rail: Quests (every open quest on the board) and the Feed (everyone's posts).
+$q_rail = array();
+if ( class_exists( 'Quest_Quests' ) ) {
+	$q_rail['quests'] = array(
+		'url'   => Quest_Quests::board_url(),
+		'label' => __( 'Quests', 'quest-theme' ),
+		'count' => is_user_logged_in() ? Quest_Quests::waiting_count( get_current_user_id() ) : 0,
+		'on'    => (bool) get_query_var( 'quest_board' ) || (bool) get_query_var( 'quest_view' ),
+		'icon'  => '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4M7 17l-3 3M3 19l2 2"/>',
+	);
+}
+if ( is_user_logged_in() && class_exists( 'Quest_Feed' ) ) {
+	$q_rail['feed'] = array(
+		'url'   => Quest_Feed::community_url(),
+		'label' => __( 'Feed', 'quest-theme' ),
+		'count' => 0,
+		'on'    => (bool) get_query_var( Quest_Feed::PAGE_VAR ),
+		'icon'  => '<rect x="3" y="3" width="18" height="7" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/><path d="M7 6.5h6M7 17.5h10"/>',
+	);
+}
+?>
+<?php if ( $q_rail ) : ?>
+<nav class="q-rail" aria-label="<?php esc_attr_e( 'Main', 'quest-theme' ); ?>">
+	<?php foreach ( $q_rail as $q_key => $q_item ) : ?>
+		<a class="q-rail__item<?php echo $q_item['on'] ? ' is-on' : ''; ?>" href="<?php echo esc_url( $q_item['url'] ); ?>"<?php echo $q_item['on'] ? ' aria-current="page"' : ''; ?>>
+			<span class="q-rail__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo $q_item['icon']; // phpcs:ignore WordPress.Security.EscapeOutput -- fixed SVG paths. ?></svg>
+				<?php if ( $q_item['count'] ) : ?><span class="q-count q-rail__count" title="<?php esc_attr_e( 'Waiting for you', 'quest-theme' ); ?>"><?php echo esc_html( number_format_i18n( $q_item['count'] ) ); ?><span class="screen-reader-text"> <?php esc_html_e( 'waiting for you', 'quest-theme' ); ?></span></span><?php endif; ?>
+			</span>
+			<span class="q-rail__label"><?php echo esc_html( $q_item['label'] ); ?></span>
+		</a>
+	<?php endforeach; ?>
+</nav>
+<?php endif; ?>
 <main class="q-main">
