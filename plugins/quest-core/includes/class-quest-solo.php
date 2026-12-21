@@ -383,6 +383,7 @@ final class Quest_Solo {
 		if ( $first ) { // Counters and XP go up once per reviewer, even when a review is edited later.
 			Quest_Badges::bump( (int) $post->post_author, 'solo_reviews' );
 			Quest_Badges::bump( $user_id, 'reviews_given' );
+			Quest_Notify::send( (int) $post->post_author, 'review_solo', $post_id, $user_id );
 			Quest_XP::pay_solo_review( $post_id, $user_id, array_intersect_key( $review, self::stats() ) );
 		}
 		Quest_Profiles::notice( 'success', $first ? __( 'Thanks, your review is posted.', 'quest-core' ) : __( 'Your review is updated.', 'quest-core' ) );

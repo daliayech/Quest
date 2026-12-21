@@ -338,6 +338,7 @@ final class Quest_Orders {
 		/* translators: %s: amount */
 		self::add_log( $id, $uid, 'system', sprintf( __( 'Paid %s (test payment). Quest holds the money until the order is complete.', 'quest-core' ), Quest_Finances::money( (int) $pkg['price'] ) ) );
 		self::add_log( $id, $uid, 'msg', $brief );
+		Quest_Notify::send( self::seller( $id ), 'order_paid', $id, $uid );
 		return __( 'Paid. The creator has your brief and the clock has started.', 'quest-core' );
 	}
 
@@ -353,6 +354,7 @@ final class Quest_Orders {
 			return new WP_Error( 'quest_order', __( 'Write a message or add a file.', 'quest-core' ) );
 		}
 		self::add_log( $id, $uid, 'msg', $text, $files );
+		Quest_Notify::send( self::buyer( $id ) === $uid ? self::seller( $id ) : self::buyer( $id ), 'order_message', $id, $uid );
 		return '';
 	}
 
@@ -370,6 +372,7 @@ final class Quest_Orders {
 		update_post_meta( $id, '_o_delivered_at', current_time( 'mysql', true ) );
 		self::set_state( $id, 'delivered' );
 		self::add_log( $id, $uid, 'delivery', $text, $files );
+		Quest_Notify::send( self::buyer( $id ), 'order_delivered', $id, $uid );
 		/* translators: %d: days */
 		return sprintf( __( 'Delivered. The buyer has %d days to accept or ask for a revision.', 'quest-core' ), self::AUTO_DAYS );
 	}
@@ -394,6 +397,10 @@ final class Quest_Orders {
 		update_post_meta( $id, '_o_completed_at', current_time( 'mysql', true ) );
 		self::set_state( $id, 'completed' );
 		self::add_log( $id, $by, 'system', $note );
+		Quest_Notify::send( $seller, 'order_completed', $id, $by, $by ? array() : array( 'auto' => 1 ) );
+		if ( ! $by ) {
+			Quest_Notify::send( self::buyer( $id ), 'order_completed', $id, 0, array( 'auto' => 1 ) );
+		}
 		Quest_Badges::bump( $seller, 'orders_sold' );
 		Quest_Badges::bump( self::buyer( $id ), 'orders_bought' );
 		$sid = (int) get_post_meta( $id, '_o_service', true );
@@ -419,6 +426,7 @@ final class Quest_Orders {
 		update_post_meta( $id, '_o_due', gmdate( 'Y-m-d H:i:s', $due ) );
 		self::set_state( $id, 'active' );
 		self::add_log( $id, $uid, 'revision', $text );
+		Quest_Notify::send( self::seller( $id ), 'order_revision', $id, $uid );
 		return __( 'Revision asked. The creator will deliver again.', 'quest-core' );
 	}
 
@@ -457,6 +465,7 @@ final class Quest_Orders {
 			delete_post_meta( $id, '_o_paid' );
 		}
 		self::set_state( $id, 'cancelled' );
+		Quest_Notify::send( self::buyer( $id ) === $uid ? self::seller( $id ) : self::buyer( $id ), 'order_cancelled', $id, $uid );
 		self::add_log( $id, $uid, 'system', '' !== $reason
 			/* translators: %s: reason */
 			? sprintf( __( 'Order cancelled: %s', 'quest-core' ), $reason )
@@ -492,6 +501,7 @@ final class Quest_Orders {
 		}
 		// Feeds the creator's stats, and pays XP and rank points.
 		Quest_Rewards::add_scores( self::seller( $id ), $scores );
+		Quest_Notify::send( self::seller( $id ), 'review_order', $id, $uid );
 		Quest_XP::pay_order_review( $id, self::seller( $id ), $uid, (int) self::pkg( $id )['price'], $scores );
 		Quest_Badges::bump( self::seller( $id ), 'reviews' );
 		Quest_Badges::bump( $uid, 'reviews_given' );

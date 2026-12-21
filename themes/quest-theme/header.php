@@ -75,6 +75,13 @@
 			<svg class="q-ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
 			<svg class="q-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
 		</button>
+		<?php if ( is_user_logged_in() && class_exists( 'Quest_Notify' ) && '' !== Quest_Accounts::role_of( get_current_user_id() ) ) : // The bell: deals, quest updates, orders, reviews, followers. ?>
+			<?php $q_alerts = Quest_Notify::unread( get_current_user_id() ); ?>
+			<button type="button" class="q-ibtn q-ibtn--bell" data-q-notif-toggle aria-controls="q-notif-panel" aria-expanded="false" aria-label="<?php esc_attr_e( 'Notifications', 'quest-theme' ); ?>" title="<?php esc_attr_e( 'Notifications', 'quest-theme' ); ?>">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg>
+				<span class="q-count q-ibtn__count" data-q-notif-unread<?php echo $q_alerts ? '' : ' hidden'; ?>><?php echo esc_html( $q_alerts > 99 ? '99+' : (string) $q_alerts ); ?></span>
+			</button>
+		<?php endif; ?>
 		<?php if ( is_user_logged_in() ) :
 			$q_me = get_current_user_id();
 			?>
@@ -153,7 +160,7 @@ if ( is_user_logged_in() && class_exists( 'Quest_Messages' ) && '' !== Quest_Acc
 		'label'  => __( 'Messages', 'quest-theme' ),
 		'count'  => Quest_Messages::unread_total( get_current_user_id() ),
 		'on'     => false,
-		'button' => true,
+		'button' => 'msgr',
 		'icon'   => '<path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.5-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
 	);
 }
@@ -181,12 +188,12 @@ if ( is_user_logged_in() && class_exists( 'Quest_Copilot' ) && Quest_Copilot::ca
 <nav class="q-rail" aria-label="<?php esc_attr_e( 'Main', 'quest-theme' ); ?>">
 	<?php foreach ( $q_rail as $q_key => $q_item ) : ?>
 		<?php if ( ! empty( $q_item['button'] ) ) : ?>
-		<button type="button" class="q-rail__item" data-q-msgr-toggle aria-controls="q-msgr-panel" aria-expanded="false">
+		<button type="button" class="q-rail__item<?php echo $q_item['on'] ? ' is-on' : ''; ?>" data-q-<?php echo esc_attr( $q_item['button'] ); ?>-toggle aria-controls="q-<?php echo esc_attr( $q_item['button'] ); ?>-panel" aria-expanded="false">
 		<?php else : ?>
 		<a class="q-rail__item<?php echo $q_item['on'] ? ' is-on' : ''; ?>" href="<?php echo esc_url( $q_item['url'] ); ?>"<?php echo $q_item['on'] ? ' aria-current="page"' : ''; ?>>
 		<?php endif; ?>
 			<span class="q-rail__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo $q_item['icon']; // phpcs:ignore WordPress.Security.EscapeOutput -- fixed SVG paths. ?></svg>
-				<?php if ( ! empty( $q_item['button'] ) ) : ?><span class="q-count q-rail__count" data-q-msgr-unread<?php echo $q_item['count'] ? '' : ' hidden'; ?>><?php echo esc_html( $q_item['count'] > 99 ? '99+' : (string) $q_item['count'] ); ?></span><span class="screen-reader-text"> <?php esc_html_e( '(unread count)', 'quest-theme' ); ?></span>
+				<?php if ( ! empty( $q_item['button'] ) ) : ?><span class="q-count q-rail__count" data-q-<?php echo esc_attr( $q_item['button'] ); ?>-unread<?php echo $q_item['count'] ? '' : ' hidden'; ?>><?php echo esc_html( $q_item['count'] > 99 ? '99+' : (string) $q_item['count'] ); ?></span><span class="screen-reader-text"> <?php esc_html_e( '(unread count)', 'quest-theme' ); ?></span>
 				<?php elseif ( $q_item['count'] ) : ?><span class="q-count q-rail__count" title="<?php esc_attr_e( 'Waiting for you', 'quest-theme' ); ?>"><?php echo esc_html( number_format_i18n( $q_item['count'] ) ); ?><span class="screen-reader-text"> <?php esc_html_e( 'waiting for you', 'quest-theme' ); ?></span></span><?php endif; ?>
 			</span>
 			<span class="q-rail__label"><?php echo esc_html( $q_item['label'] ); ?></span>

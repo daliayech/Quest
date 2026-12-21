@@ -132,6 +132,9 @@ final class Quest_Coop_Reviews {
 		$all[ $creator ] = array( 'scores' => $clean, 'text' => $text, 'at' => current_time( 'mysql', true ) );
 		update_post_meta( $quest_id, '_q_rev_creator', $all );
 		Quest_Quests::add_log( $quest_id, $by, sprintf( /* translators: %s: creator */ __( 'Review sent for %s.', 'quest-core' ), Quest_Quests::name( $creator ) ) );
+		if ( ! isset( self::of_company( $quest_id )[ $creator ] ) ) {
+			Quest_Notify::send( $creator, 'review_waiting', $quest_id, $by );
+		}
 		self::maybe_reveal( $quest_id, $creator );
 		return true;
 	}
@@ -152,6 +155,9 @@ final class Quest_Coop_Reviews {
 		$all[ $creator ] = array( 'scores' => $clean, 'text' => $text, 'at' => current_time( 'mysql', true ) );
 		update_post_meta( $quest_id, '_q_rev_company', $all );
 		Quest_Quests::add_log( $quest_id, $creator, sprintf( /* translators: %s: creator */ __( '%s rated the company.', 'quest-core' ), Quest_Quests::name( $creator ) ) );
+		if ( ! isset( self::of_creators( $quest_id )[ $creator ] ) ) {
+			Quest_Notify::send( Quest_Quests::company( $quest_id ), 'review_waiting', $quest_id, $creator );
+		}
 		self::maybe_reveal( $quest_id, $creator );
 		return true;
 	}
@@ -201,12 +207,14 @@ final class Quest_Coop_Reviews {
 			$shown[ $creator ] = array_merge( $shown[ $creator ], array( 'xp' => $xp, 'points' => $rank['points'] ) );
 			update_post_meta( $quest_id, '_q_rev_shown', $shown );
 			update_user_meta( $creator, 'quest_last_coop_review', array( 'quest' => $quest_id, 'at' => $shown[ $creator ]['at'] ) );
+			Quest_Notify::send( $creator, 'review_coop', $quest_id, Quest_Quests::company( $quest_id ), array( 'score' => round( $avg, 1 ), 'xp' => $xp ) );
 		}
 		if ( $of_company ) {
 			$company = Quest_Quests::company( $quest_id );
 			Quest_Rewards::add_scores( $company, $of_company['scores'] );
 			Quest_Badges::bump( $company, 'reviews' );
 			update_user_meta( $company, 'quest_last_coop_review', array( 'quest' => $quest_id, 'creator' => $creator, 'at' => $shown[ $creator ]['at'] ) );
+			Quest_Notify::send( $company, 'review_company', $quest_id, $creator );
 		}
 	}
 

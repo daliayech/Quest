@@ -111,6 +111,7 @@ final class Quest_Pitches {
 		update_post_meta( $id, '_q_pitch_solos', array_slice( array_values( array_intersect( array_map( 'intval', $d['solos'] ), $own ) ), 0, Quest_Trades::MAX_SAMPLES ) );
 		/* translators: 1: creator, 2: company */
 		Quest_Quests::add_log( $id, $creator, sprintf( __( '%1$s pitched this project to %2$s.', 'quest-core' ), Quest_Quests::name( $creator ), Quest_Quests::name( $company ) ) );
+		Quest_Notify::send( $company, 'pitch_new', (int) $id, $creator );
 		return (int) $id;
 	}
 
@@ -135,6 +136,7 @@ final class Quest_Pitches {
 	public static function declined( int $quest_id, int $by, string $side ) {
 		Quest_Quests::set_state( $quest_id, 'cancelled' );
 		Quest_Quests::add_log( $quest_id, $by, 'company' === $side ? __( 'The company declined the pitch.', 'quest-core' ) : __( 'The creator withdrew the pitch.', 'quest-core' ) );
+		Quest_Notify::send( 'company' === $side ? self::creator_of( $quest_id ) : Quest_Quests::company( $quest_id ), 'company' === $side ? 'pitch_decline' : 'pitch_withdraw', $quest_id, $by );
 		return true;
 	}
 
@@ -146,6 +148,7 @@ final class Quest_Pitches {
 			if ( $end && $end < time() ) {
 				Quest_Quests::set_state( $quest_id, 'cancelled' );
 				Quest_Quests::add_log( $quest_id, 0, __( 'The pitch expired after 7 days without an answer.', 'quest-core' ) );
+				Quest_Notify::send_many( array( self::creator_of( $quest_id ), Quest_Quests::company( $quest_id ) ), 'pitch_expired', $quest_id );
 				return;
 			}
 		}

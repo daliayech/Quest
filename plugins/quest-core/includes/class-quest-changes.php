@@ -151,6 +151,7 @@ class Quest_Changes {
 			'ok'    => array(),
 		) );
 		Quest_Quests::add_log( $id, $by, $had ? __( 'Updated the proposed changes. The team has to confirm them again.', 'quest-core' ) : __( 'Proposed changes to the quest sheet. They apply once the team confirms.', 'quest-core' ) );
+		Quest_Notify::send_many( self::confirmers( $id ), 'change_proposed', $id, $by );
 		return true;
 	}
 
@@ -173,6 +174,7 @@ class Quest_Changes {
 			return false;
 		}
 		Quest_Quests::add_log( $id, (int) $c['by'], __( 'Everyone confirmed: the changes to the quest sheet now apply.', 'quest-core' ) );
+		Quest_Notify::quest( $id, 'change_applied', 0 );
 		return true;
 	}
 
@@ -192,6 +194,7 @@ class Quest_Changes {
 			return new WP_Error( 'quest_change', __( 'There are no changes for you to answer.', 'quest-core' ) );
 		}
 		delete_post_meta( $id, self::META );
+		Quest_Notify::send( Quest_Quests::company( $id ), 'change_declined', $id, $user_id );
 		Quest_Quests::add_log(
 			$id,
 			$user_id,
@@ -209,6 +212,7 @@ class Quest_Changes {
 		}
 		delete_post_meta( $id, self::META );
 		Quest_Quests::add_log( $id, $by, __( 'Withdrew the proposed changes.', 'quest-core' ) );
+		Quest_Notify::send_many( self::confirmers( $id ), 'change_withdrawn', $id, $by );
 		return true;
 	}
 
