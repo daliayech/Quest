@@ -12,6 +12,10 @@ $old    = Quest_Services::take_old( $uid );
 $notice = Quest_Profiles::take_notice();
 $tiers  = Quest_Services::tiers();
 $saved  = $id ? (array) get_post_meta( $id, '_s_packages', true ) : array();
+// Started from one of the creator's Solo quests (/services/new/?from_solo=ID).
+$solo   = $id ? null : Quest_Services::solo_source( absint( $_GET['from_solo'] ?? 0 ), $uid ); // phpcs:ignore WordPress.Security.NonceVerification
+$made   = $solo ? Quest_Services::made_from_solo( $solo->ID ) : 0;
+$copy   = $solo ? array_map( 'intval', (array) ( $old['copy'] ?? wp_list_pluck( Quest_Solo::gallery( $solo->ID ), 'id' ) ) ) : array();
 
 if ( $old ) {
 	$v = array(
@@ -24,11 +28,11 @@ if ( $old ) {
 } else {
 	$post = $id ? get_post( $id ) : null;
 	$v    = array(
-		'title'     => $post ? $post->post_title : '',
-		'text'      => $post ? $post->post_content : '',
+		'title'     => $post ? $post->post_title : ( $solo ? Quest_Solo::title( $solo->ID ) : '' ),
+		'text'      => $post ? $post->post_content : ( $solo ? (string) $solo->post_content : '' ),
 		'req'       => $id ? (string) get_post_meta( $id, '_s_requirements', true ) : '',
-		'specialty' => $id ? (int) get_post_meta( $id, '_s_specialty', true ) : 0,
-		'tools'     => $id ? implode( ', ', Quest_Services::tools( $id ) ) : '',
+		'specialty' => $id ? (int) get_post_meta( $id, '_s_specialty', true ) : ( $solo && Quest_Solo::specialty( $solo->ID ) ? (int) Quest_Solo::specialty( $solo->ID )->term_id : 0 ),
+		'tools'     => $id ? implode( ', ', Quest_Services::tools( $id ) ) : ( $solo ? implode( ', ', Quest_Solo::tools( $solo->ID ) ) : '' ),
 		'live'      => $post ? 'publish' === $post->post_status : true,
 		'pk'        => array(),
 	);
@@ -60,6 +64,18 @@ get_header();
 		<p class="q-sc__sub"><?php esc_html_e( 'Say what you do, show your best work and set up to three packages. Buyers pay when they order; Quest holds the money until they accept your delivery.', 'quest-core' ); ?></p>
 	</header>
 
+	<?php if ( $solo ) : ?>
+		<p class="q-svcform__from" role="status">
+			<?php
+			/* translators: %s: Solo quest title */
+			echo esc_html( sprintf( __( 'Made from your Solo quest “%s”. We filled in its title, specialty, tools, description and images. Your Solo quest stays as it is.', 'quest-core' ), Quest_Solo::title( $solo->ID ) ) );
+			?>
+			<?php if ( $made ) : ?>
+				<br><?php esc_html_e( 'You already made a service from it:', 'quest-core' ); ?> <a href="<?php echo esc_url( Quest_Services::url( $made ) ); ?>"><?php echo esc_html( get_post_field( 'post_title', $made ) ); ?></a>
+			<?php endif; ?>
+		</p>
+	<?php endif; ?>
+
 	<?php if ( ! empty( $old['errors'] ) ) : ?>
 		<div class="q-alert" role="alert"><ul><?php foreach ( $old['errors'] as $e ) : ?><li><?php echo esc_html( $e ); ?></li><?php endforeach; ?></ul></div>
 	<?php elseif ( $notice ) : ?>
@@ -70,6 +86,7 @@ get_header();
 		<?php wp_nonce_field( 'quest_service_save', '_quest_nonce' ); ?>
 		<input type="hidden" name="quest_action" value="service_save">
 		<input type="hidden" name="service_id" value="<?php echo (int) $id; ?>">
+		<?php if ( $solo ) : ?><input type="hidden" name="from_solo" value="<?php echo (int) $solo->ID; ?>"><?php endif; ?>
 
 		<section class="q-panel q-svcform__sec">
 			<h2 class="q-panel__title"><?php esc_html_e( 'Overview', 'quest-core' ); ?></h2>
@@ -128,6 +145,17 @@ get_header();
 
 		<section class="q-panel q-svcform__sec">
 			<h2 class="q-panel__title"><?php esc_html_e( 'Gallery', 'quest-core' ); ?></h2>
+			<?php if ( $solo ) : ?>
+				<p class="q-muted q-small"><?php esc_html_e( 'From your Solo quest. Untick any you don\'t want; the ticked ones are copied to the service.', 'quest-core' ); ?></p>
+				<ul class="q-svcform__gallery" role="list">
+					<?php foreach ( Quest_Solo::gallery( $solo->ID ) as $m ) : ?>
+						<li>
+							<?php if ( 'video' === $m['type'] ) : ?><video src="<?php echo esc_url( $m['url'] ); ?>#t=0.5" muted preload="metadata"></video><?php else : ?><img src="<?php echo esc_url( (string) wp_get_attachment_image_url( $m['id'], 'medium' ) ?: $m['url'] ); ?>" alt=""><?php endif; ?>
+							<label class="q-small"><input type="checkbox" name="s_copy[]" value="<?php echo (int) $m['id']; ?>" <?php checked( in_array( (int) $m['id'], $copy, true ) ); ?>> <?php esc_html_e( 'Use', 'quest-core' ); ?></label>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
 			<?php if ( $gallery ) : ?>
 				<ul class="q-svcform__gallery" role="list">
 					<?php foreach ( $gallery as $m ) : ?>
@@ -139,7 +167,7 @@ get_header();
 				</ul>
 			<?php endif; ?>
 			<label class="q-field"><span><?php /* translators: %d: max files */ echo esc_html( sprintf( __( 'Add images or a video (up to %d in all)', 'quest-core' ), Quest_Services::MAX_IMAGES ) ); ?></span>
-				<input type="file" name="s_media[]" multiple accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm"<?php echo $gallery ? '' : ' required'; ?>>
+				<input type="file" name="s_media[]" multiple accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm"<?php echo ( $gallery || $solo ) ? '' : ' required'; ?>>
 				<small class="q-muted"><?php /* translators: 1: image MB, 2: video MB */ echo esc_html( sprintf( __( 'Images up to %1$d MB, videos (MP4 or WebM) up to %2$d MB. The first one is the cover; a video always goes first.', 'quest-core' ), Quest_Feed::IMAGE_MB, Quest_Feed::VIDEO_MB ) ); ?></small></label>
 		</section>
 

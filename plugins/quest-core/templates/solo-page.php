@@ -156,6 +156,20 @@ get_header();
 		</div>
 
 		<aside class="q-solopage__side">
+			<?php if ( $is_owner && Quest_Services::can_sell( $viewer ) ) :
+				$sp_made = Quest_Services::made_from_solo( $pid );
+				?>
+				<section class="q-panel q-solosell" aria-labelledby="q-sell-title">
+					<h2 class="q-panel__title" id="q-sell-title"><?php esc_html_e( 'Sell this on the Showcase', 'quest-core' ); ?></h2>
+					<?php if ( $sp_made ) : ?>
+						<p class="q-small"><?php esc_html_e( 'You offer this as a service:', 'quest-core' ); ?> <a href="<?php echo esc_url( Quest_Services::url( $sp_made ) ); ?>"><?php echo esc_html( get_post_field( 'post_title', $sp_made ) ); ?></a></p>
+						<a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( Quest_Services::url( $sp_made, 'edit' ) ); ?>"><?php esc_html_e( 'Edit the service', 'quest-core' ); ?></a>
+					<?php else : ?>
+						<p class="q-small q-muted"><?php esc_html_e( 'Turn this work into a service buyers can order. Its title, specialty, tools, description and images are filled in for you; you add prices. This Solo quest stays as it is.', 'quest-core' ); ?></p>
+						<a class="q-btn q-btn--small" href="<?php echo esc_url( Quest_Services::from_solo_url( $pid ) ); ?>"><?php esc_html_e( 'Offer as a service', 'quest-core' ); ?></a>
+					<?php endif; ?>
+				</section>
+			<?php endif; ?>
 			<section class="q-panel q-soloscore" aria-labelledby="q-score-title">
 				<h2 class="q-panel__title" id="q-score-title"><?php esc_html_e( 'Score', 'quest-core' ); ?></h2>
 				<?php if ( $score['count'] ) : ?>

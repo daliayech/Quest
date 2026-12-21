@@ -7,6 +7,7 @@
  *   _s_specialty     specialty term id (from the fixed list)
  *   _s_tools         list of tool names
  *   _s_gallery       attachment ids, first one is the cover (images, or one video first)
+ *   _s_from_solo     the Solo quest this service was made from (0 or missing = none)
  *   _s_packages      basic / standard / premium => {name, desc, price (millimes), days, revisions (-1 = unlimited)}
  *   _s_requirements  what the buyer should send when ordering
  *   _s_reviews       order id => {by, quality, communication, speed, text, at, package}
@@ -68,6 +69,34 @@ final class Quest_Services {
 
 	public static function new_url(): string {
 		return home_url( '/services/new/' );
+	}
+
+	/** New-service form filled in from one of the creator's Solo quests. */
+	public static function from_solo_url( int $solo_id ): string {
+		return add_query_arg( 'from_solo', $solo_id, self::new_url() );
+	}
+
+	/** The Solo quest a creator may turn into a service: their own, or null. */
+	public static function solo_source( int $solo_id, int $user_id ): ?WP_Post {
+		$post = $solo_id ? get_post( $solo_id ) : null;
+		if ( ! $post || ! Quest_Solo::is_solo( $post ) || 'publish' !== $post->post_status || (int) $post->post_author !== $user_id || ! self::can_sell( $user_id ) ) {
+			return null;
+		}
+		return $post;
+	}
+
+	/** The service already made from a Solo quest (live or paused), or 0. */
+	public static function made_from_solo( int $solo_id ): int {
+		$ids = get_posts( array(
+			'post_type'      => self::POST_TYPE,
+			'post_status'    => array( 'publish', 'draft' ),
+			'author'         => (int) get_post_field( 'post_author', $solo_id ),
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'meta_key'       => '_s_from_solo', // phpcs:ignore WordPress.DB.SlowDBQuery
+			'meta_value'     => $solo_id, // phpcs:ignore WordPress.DB.SlowDBQuery
+		) );
+		return $ids ? (int) $ids[0] : 0;
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -380,22 +409,30 @@ final class Quest_Services {
 			$errors[] = __( 'Describe the service in a few sentences (40 characters or more).', 'quest-core' );
 		}
 
+		// Made from a Solo quest: the ticked Solo files are copied, so the Solo quest keeps its own.
+		$solo  = $is_up ? null : self::solo_source( absint( $_POST['from_solo'] ?? 0 ), $uid );
+		$copy  = array();
+		if ( $solo ) {
+			$solo_files = wp_list_pluck( Quest_Solo::gallery( $solo->ID ), 'id' );
+			$copy       = array_values( array_intersect( array_map( 'intval', (array) ( $_POST['s_copy'] ?? array() ) ), array_map( 'intval', $solo_files ) ) );
+		}
+
 		// Gallery: keep the ticked old files, add new ones.
 		$old_gallery = $is_up ? array_map( 'intval', (array) get_post_meta( $id, '_s_gallery', true ) ) : array();
 		$remove      = array_map( 'intval', (array) ( $_POST['s_remove'] ?? array() ) );
 		$kept        = array_values( array_diff( $old_gallery, $remove ) );
 		$files       = self::split_files( 's_media' );
-		if ( count( $kept ) + count( $files ) > self::MAX_IMAGES ) {
+		if ( count( $kept ) + count( $copy ) + count( $files ) > self::MAX_IMAGES ) {
 			/* translators: %d: max files */
 			$errors[] = sprintf( __( 'A service shows up to %d images or videos.', 'quest-core' ), self::MAX_IMAGES );
 		}
-		if ( ! $kept && ! $files ) {
+		if ( ! $kept && ! $copy && ! $files ) {
 			$errors[] = __( 'Add at least one image or a video of your work.', 'quest-core' );
 		}
 
 		$old = array(
 			'title' => $title, 'text' => $text, 'req' => $req, 'specialty' => $specialty, 'tools' => $tools_raw,
-			'pk' => $packages, 'live' => $live,
+			'pk' => $packages, 'live' => $live, 'copy' => $copy,
 		);
 		if ( $errors ) {
 			set_transient( 'quest_service_old_' . $uid, $old + array( 'errors' => $errors ), 300 );
@@ -441,6 +478,15 @@ final class Quest_Services {
 				return $back;
 			}
 		}
+		foreach ( $copy as $att ) {
+			$new = self::copy_attachment( $att, $id, $uid );
+			if ( $new ) {
+				$uploaded[] = $new;
+			}
+		}
+		if ( $solo ) {
+			update_post_meta( $id, '_s_from_solo', $solo->ID );
+		}
 		foreach ( array_diff( $old_gallery, $kept ) as $att ) {
 			wp_delete_attachment( $att, true );
 		}
@@ -471,6 +517,35 @@ final class Quest_Services {
 	}
 
 	/** name[] file fields become name_0, name_1… so Quest_Profiles::upload() can read each one. */
+	/** Copy an attachment's file into a new attachment owned by $post_id. Returns the new id, or 0. */
+	private static function copy_attachment( int $att, int $post_id, int $uid ): int {
+		$src = (string) get_attached_file( $att );
+		if ( '' === $src || ! is_readable( $src ) ) {
+			return 0;
+		}
+		$dir  = wp_upload_dir();
+		$name = wp_unique_filename( $dir['path'], wp_basename( $src ) );
+		$dest = trailingslashit( $dir['path'] ) . $name;
+		if ( ! @copy( $src, $dest ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			return 0;
+		}
+		$type = wp_check_filetype( $name );
+		$new  = wp_insert_attachment( array(
+			'post_title'     => get_the_title( $att ),
+			'post_mime_type' => $type['type'] ?: (string) get_post_mime_type( $att ),
+			'post_status'    => 'inherit',
+			'post_author'    => $uid,
+		), $dest, $post_id, true );
+		if ( is_wp_error( $new ) || ! $new ) {
+			wp_delete_file( $dest );
+			return 0;
+		}
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		wp_update_attachment_metadata( $new, wp_generate_attachment_metadata( $new, $dest ) );
+		return (int) $new;
+	}
+
 	private static function split_files( string $field ): array {
 		if ( empty( $_FILES[ $field ]['name'] ) || ! is_array( $_FILES[ $field ]['name'] ) ) {
 			return array();

@@ -2646,7 +2646,7 @@ html[data-theme="dark"] .q-chat__btn, html[data-theme="dark"] .q-chat__send { co
 	clip-path: polygon(var(--q-c) 0, 100% 0, 100% calc(100% - var(--q-c)), calc(100% - var(--q-c)) 100%, 0 100%, 0 var(--q-c));
 	transition: border-color .2s, background-color .2s;
 }
-.q-sc__tile:hover { color: var(--q-text); border-color: var(--q-accent); background: color-mix(in srgb, var(--q-accent) 7%, var(--q-surface)); }
+.q-sc__tile:hover { color: var(--q-text); border-color: var(--q-accent); background-color: color-mix(in srgb, var(--q-accent) 7%, var(--q-surface)); }
 .q-sc__tile.is-on { color: #fff; border-color: transparent; background: var(--q-grad); }
 .q-sc__tileicon { display: grid; place-items: center; inline-size: 52px; block-size: 52px; flex: none; border-radius: 50%; color: var(--q-accent); background: var(--q-soft); }
 .q-sc__tile.is-on .q-sc__tileicon { color: #fff; background: rgba(255, 255, 255, .18); }
@@ -3307,3 +3307,10 @@ html[data-theme="dark"] .q-home__sizes b span { color: var(--q-amber); }
 	.q-holo__hud { inset-inline-start: 22px; justify-content: space-between; }
 }
 @media (prefers-reduced-motion: reduce) { [data-q-hw-panel]:not([hidden]) { animation: none; } }
+/* Solo quest → Showcase service. */
+.q-solocard__sell { display: inline-block; margin-block-start: 8px; font-weight: 700; color: var(--q-accent); text-decoration: none; }
+.q-solocard__sell:hover, .q-solocard__sell:focus-visible { text-decoration: underline; }
+.q-sologrid--social .q-solocard__sell { margin: 0; padding: 8px 14px 0; }
+.q-solosell { display: grid; gap: 10px; justify-items: start; }
+.q-solosell p { margin: 0; }
+.q-svcform__from { margin: 0; padding: 12px 16px; color: var(--q-text); background: color-mix(in srgb, var(--q-accent) 8%, var(--q-surface)); border: 1px solid var(--q-accent); border-inline-start-width: 4px; }

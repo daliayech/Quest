@@ -10,6 +10,7 @@ defined( 'ABSPATH' ) || exit;
 $solo_social = ! empty( $solo_social );
 $sg_viewer   = get_current_user_id();
 $sg_saved    = $solo_social && $sg_viewer ? Quest_Feed::saved( $sg_viewer ) : array();
+$sg_seller   = $sg_viewer && Quest_Services::can_sell( $sg_viewer );
 ?>
 <ul class="q-sologrid<?php echo $solo_social ? ' q-sologrid--social' : ''; ?>"<?php if ( $solo_social ) : ?> data-q-feed data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'quest_feed_react' ) ); ?>"<?php endif; ?>>
 	<?php foreach ( $solos as $s ) :
@@ -46,6 +47,11 @@ $sg_saved    = $solo_social && $sg_viewer ? Quest_Feed::saved( $sg_viewer ) : ar
 					</span>
 				</span>
 			</a>
+			<?php if ( $sg_seller && (int) $s->post_author === $sg_viewer ) :
+				$sg_made = Quest_Services::made_from_solo( $s->ID );
+				?>
+				<a class="q-solocard__sell q-small" href="<?php echo esc_url( $sg_made ? Quest_Services::url( $sg_made ) : Quest_Services::from_solo_url( $s->ID ) ); ?>"><?php echo $sg_made ? esc_html__( 'See it on the Showcase', 'quest-core' ) : esc_html__( '+ Offer as a service', 'quest-core' ); ?></a>
+			<?php endif; ?>
 			<?php if ( $solo_social ) :
 				$sg_likes = Quest_Feed::likes( $s->ID );
 				$sg_liked = in_array( $sg_viewer, $sg_likes, true );
