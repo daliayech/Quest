@@ -44,6 +44,7 @@ final class Quest_Core {
 		Quest_Badges::init();
 		Quest_XP::init();
 		Quest_Audience::init();
+		Quest_Copilot::init();
 	}
 
 	public function load_textdomain(): void {
@@ -74,6 +75,7 @@ final class Quest_Core {
 		Quest_Quests::backfill_open_roles();
 		Quest_Messages::install();
 		Quest_XP::install();
+		Quest_Copilot::install();
 		flush_rewrite_rules( false );
 		update_option( 'quest_core_version', QUEST_CORE_VERSION );
 	}
