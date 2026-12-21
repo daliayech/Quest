@@ -3478,3 +3478,17 @@ html[data-theme="dark"] .q-xplog__xp { color: #d2ff5c; }
 /* Titles show the same hover card as badges (main.js, .q-ttip). */
 .q-ttip { cursor: help; }
 .q-ttip:focus-visible { outline: 2px solid var(--q-cyan); outline-offset: 2px; }
+/* ...and pop when hovered: they lift, grow a little and glow in their tier colour. */
+.q-ttip { --q-pop: var(--q-tier, var(--q-accent)); transition: transform .22s cubic-bezier(.34, 1.56, .64, 1), filter .22s, background-color .22s, text-shadow .22s; }
+.q-profile__title.q-ttip { display: inline-block; transform-origin: left center; }
+[dir="rtl"] .q-profile__title.q-ttip { transform-origin: right center; }
+.q-tier--mythic.q-ttip { --q-pop: #b07cff; }
+.q-profile__title.q-ttip:is(:hover, :focus-visible) { transform: translateY(-2px) scale(1.18); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--q-pop) 85%, transparent)) brightness(1.15) saturate(1.2); }
+.q-titlechip.q-ttip { position: relative; }
+.q-titlechip.q-ttip:is(:hover, :focus-visible) { z-index: 1; transform: translateY(-4px) scale(1.16); background-color: color-mix(in srgb, var(--q-pop) 24%, var(--q-surface)); text-shadow: 0 0 10px color-mix(in srgb, var(--q-pop) 55%, transparent); filter: brightness(1.12) saturate(1.2); }
+html[data-theme="dark"] .q-titlechip.q-ttip:is(:hover, :focus-visible) { text-shadow: 0 0 12px color-mix(in srgb, var(--q-pop) 90%, transparent); }
+.q-titlechip.q-ttip.q-tier--mythic:is(:hover, :focus-visible) .q-tiertext { filter: brightness(1.15) saturate(1.3); }
+@media (prefers-reduced-motion: reduce) {
+	.q-ttip { transition: none; }
+	.q-profile__title.q-ttip:is(:hover, :focus-visible), .q-titlechip.q-ttip:is(:hover, :focus-visible) { transform: none; }
+}

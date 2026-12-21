@@ -467,7 +467,7 @@ final class Quest_Badges {
 		if ( $b ) {
 			$ladder = self::ladders()[ $b['ladder'] ] ?? array();
 			/* translators: %s: what the member did to earn the title */
-			$how = sprintf( __( 'Earned by: %s', 'quest-core' ), $b['req'] ) . ' '
+			$how = rtrim( sprintf( __( 'Earned by: %s', 'quest-core' ), $b['req'] ), '.' ) . '. '
 				. ( $b['drops']
 					? __( 'Lost if this stops being true, and won back when it is true again.', 'quest-core' )
 					/* translators: %s: badge ladder name */

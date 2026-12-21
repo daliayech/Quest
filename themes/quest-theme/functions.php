@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'QUEST_THEME_VERSION', '0.57.1' );
+define( 'QUEST_THEME_VERSION', '0.57.3' );
 
 /**
  * Is this the real home page? Quest's own pages (/quests/, /showcase/, /finances/…) are built from
