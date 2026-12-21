@@ -43,6 +43,7 @@ final class Quest_Core {
 		Quest_Notify::init();
 		Quest_Tutorial::init();
 		Quest_Badges::init();
+		Quest_Leaderboards::init();
 		Quest_XP::init();
 		Quest_Audience::init();
 		Quest_Copilot::init();
@@ -72,6 +73,7 @@ final class Quest_Core {
 		Quest_Members::rewrite();
 		Quest_Quests::rewrite();
 		Quest_Feed::rewrite();
+		Quest_Leaderboards::rewrite();
 		Quest_Badges::install();
 		Quest_Quests::backfill_open_roles();
 		Quest_Messages::install();

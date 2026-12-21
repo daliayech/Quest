@@ -1,10 +1,10 @@
-/* AI co-pilot: rail panel, chat bubbles, "Write with AI" buttons and pop-up, Edit profile > Co-pilot. Uses the theme's --q-* tokens. */
+/* AI co-pilot: top-bar drop-down panel, chat bubbles, "Write with AI" buttons and pop-up, Edit profile > Co-pilot. Uses the theme's --q-* tokens. */
 
-.q-cop__panel { position: fixed; z-index: 60; inset-block: var(--wp-admin--admin-bar--height, 0px) 0; inset-inline-start: var(--q-rail, 84px); inline-size: min(400px, calc(100vw - var(--q-rail, 84px))); display: flex; flex-direction: column; background: var(--q-surface); color: var(--q-text); border-inline-end: 1px solid var(--q-line-strong); box-shadow: 12px 0 40px rgba(0, 0, 0, .14); animation: q-cop-in .2s ease-out; }
+.q-cop__panel { position: fixed; z-index: 60; inset-block: var(--q-cop-top, calc(var(--wp-admin--admin-bar--height, 0px) + 72px)) auto; inset-inline: auto 16px; inline-size: min(420px, calc(100vw - 32px)); block-size: min(680px, calc(100vh - var(--q-cop-top, 88px) - 16px)); display: flex; flex-direction: column; background: var(--q-surface); color: var(--q-text); border: 1px solid var(--q-line-strong); border-radius: 10px; box-shadow: 0 18px 48px rgba(0, 0, 0, .2); animation: q-cop-in .2s ease-out; }
 .q-cop__panel[hidden] { display: none; }
-@keyframes q-cop-in { from { transform: translateX(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes q-cop-in { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
 html[dir="rtl"] .q-cop__panel { animation-name: q-cop-in-rtl; }
-@keyframes q-cop-in-rtl { from { transform: translateX(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes q-cop-in-rtl { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 .q-cop__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 18px 16px 12px; border-block-end: 1px solid var(--q-line); }
 .q-cop__head h2 { margin: 0; font-size: 1.3rem; }
@@ -73,7 +73,7 @@ html[dir="rtl"] .q-cop__msg--ai { border-radius: 16px 16px 4px 16px; }
 .q-copset select, .q-copset input { inline-size: 100%; }
 
 @media (max-width: 720px) {
-	.q-cop__panel { inset: 0 0 64px 0; inline-size: auto; border-inline-end: 0; }
+	.q-cop__panel { inset-inline: 8px; inline-size: auto; block-size: calc(100vh - var(--q-cop-top, 72px) - 76px); }
 }
 @media (prefers-reduced-motion: reduce) {
 	.q-cop__panel { animation: none; }

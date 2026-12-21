@@ -152,6 +152,10 @@
 			t.classList.toggle( 'is-on', on );
 		} );
 		if ( on ) {
+			const head = document.querySelector( '.q-header' );
+			if ( head ) { // The button is in the top bar: drop down right under it, however tall it is.
+				panel.style.setProperty( '--q-cop-top', Math.max( 0, head.getBoundingClientRect().bottom ) + 6 + 'px' );
+			}
 			document.dispatchEvent( new CustomEvent( 'q:panel', { detail: 'copilot' } ) ); // Messages and Alerts close
 			input.focus();
 			if ( ! loaded ) {
@@ -186,6 +190,12 @@
 	// Older messenger code doesn't announce itself: close when its panel opens.
 	document.querySelectorAll( '[data-q-msgr-toggle], [data-q-notif-toggle]' ).forEach( ( t ) => t.addEventListener( 'click', () => ! panel.hidden && open( false ) ) );
 	root.querySelector( '[data-q-cop-close]' ).addEventListener( 'click', () => open( false ) );
+	// It drops down from the top bar, so a click anywhere else closes it (like the bell).
+	document.addEventListener( 'click', ( e ) => {
+		if ( ! panel.hidden && ! panel.contains( e.target ) && ! [ ...toggles() ].some( ( t ) => t.contains( e.target ) ) && ! e.target.closest( '.q-dialog, dialog' ) ) {
+			open( false );
+		}
+	} );
 	panel.addEventListener( 'keydown', ( e ) => {
 		if ( 'Escape' === e.key ) {
 			open( false );

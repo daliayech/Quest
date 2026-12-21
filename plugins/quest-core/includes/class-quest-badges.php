@@ -49,6 +49,7 @@ final class Quest_Badges {
 			'ranks'   => __( 'Ranks and levels', 'quest-core' ),
 			'social'  => __( 'Solo quests and social', 'quest-core' ),
 			'company' => __( 'Company', 'quest-core' ),
+			'leaderboards' => __( 'Leaderboards', 'quest-core' ),
 			'special' => __( 'Special', 'quest-core' ),
 		);
 	}
@@ -62,6 +63,8 @@ final class Quest_Badges {
 		if ( null !== $cache ) {
 			return $cache;
 		}
+		// The leaderboard badges need the category list; don't keep a list made before it exists.
+		$keep = taxonomy_exists( Quest_Specialties::TAXONOMY );
 		$c = 'creator';
 		$l = array();
 
@@ -173,6 +176,26 @@ final class Quest_Badges {
 		$l['sp_firstgm']  = array( $c, 'special', '🐲', __( 'First Grandmaster', 'quest-core' ), 'flag:first_gm', false, '', array( 1 => 'First of Legends' ), array( __( 'First Grandmaster in a specialty', 'quest-core' ) ) );
 		$l['sp_guild']    = array( $k, 'special', '🏰', __( 'First Co-op quest posted', 'quest-core' ), 'meta:coop_posted', false, '', array( 1 => 'Guild Founder' ), array( __( 'Post your first Co-op quest', 'quest-core' ) ) );
 
+		// Leaderboards (Quest_Leaderboards): number 1 overall, and number 1 in each main category.
+		// Held only while the member is number 1 (the flags follow the boards), so they drop like ranks.
+		// The 10th field sets the art: its own icon and a fixed rarity (overall Mythic, categories Legendary).
+		$l['lb_overall'] = array( $c, 'leaderboards', '👑', __( 'Overall number 1', 'quest-core' ), 'flag:lb1_overall', true, '', array( 1 => 'The Paragon' ), array( __( 'Be number 1 on the Overall leaderboard', 'quest-core' ) ), array( 'art' => 'lb_overall', 'style' => 'mythic', 'hue' => 275 ) );
+		if ( $keep && class_exists( 'Quest_Leaderboards' ) ) {
+			foreach ( Quest_Leaderboards::categories() as $cat ) {
+				$l[ 'lb_c' . $cat->term_id ] = array(
+					$c, 'leaderboards', '🏆',
+					/* translators: %s: category name */
+					sprintf( __( '%s number 1', 'quest-core' ), $cat->name ),
+					'flag:lb1_' . $cat->term_id, true, '',
+					/* translators: %s: category name. A title, e.g. "Video Champion". */
+					array( 1 => sprintf( __( '%s Champion', 'quest-core' ), $cat->name ) ),
+					/* translators: %s: category name */
+					array( sprintf( __( 'Be number 1 on the %s leaderboard', 'quest-core' ), $cat->name ) ),
+					array( 'art' => 'lb_category', 'style' => 'legendary' ),
+				);
+			}
+		}
+
 		// Turn the compact rows into named arrays, with a colour of their own (golden angle spread).
 		$cache = array();
 		$i     = 0;
@@ -192,11 +215,17 @@ final class Quest_Badges {
 				'how'   => $row[6],
 				'steps' => $steps,
 				'reqs'  => $row[8] ?? array(),
-				'hue'   => (int) round( fmod( 200 + $i * 137.508, 360 ) ),
+				'hue'   => (int) ( $row[9]['hue'] ?? round( fmod( 200 + $i * 137.508, 360 ) ) ),
+				'art'   => $row[9]['art'] ?? $key,
+				'style' => $row[9]['style'] ?? '',
 			);
 			$i++;
 		}
-		return $cache;
+		$all = $cache;
+		if ( ! $keep ) {
+			$cache = null;
+		}
+		return $all;
 	}
 
 	/** Ladders that apply to a role. */
@@ -216,6 +245,7 @@ final class Quest_Badges {
 		return array(
 			'id'     => $id,
 			'ladder' => $key,
+			'art'    => $ladder['art'],
 			'name'   => $ladder['steps'][ $step ]['name'],
 			'icon'   => $ladder['icon'],
 			'hue'    => $ladder['hue'],
@@ -223,10 +253,10 @@ final class Quest_Badges {
 			'steps'  => $n,
 			'drops'  => $ladder['drops'],
 			'req'    => self::requirement( $ladder, $step ),
-			'rarity' => Quest_Badge_Art::style_label( $step, $n ),
+			'rarity' => Quest_Badge_Art::style_label( $step, $n, $ladder['style'] ),
 			// Rarer first: Mythic 3, Legendary 2, Epic 1, tiers below by step.
-			'weight' => ( 3 - min( 3, $n - 1 - $step ) ) * 100 + $step,
-		);
+			'weight' => ( $ladder['style'] ? array( 'mythic' => 3, 'legendary' => 2, 'epic' => 1 )[ $ladder['style'] ] ?? 0 : 3 - min( 3, $n - 1 - $step ) ) * 100 + $step,
+		) + ( $ladder['style'] ? array( 'style' => $ladder['style'] ) : array() );
 	}
 
 	public static function requirement( array $ladder, int $step ): string {

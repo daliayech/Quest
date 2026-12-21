@@ -47,8 +47,8 @@ final class Quest_Badge_Art {
 	}
 
 	/** Human name of a step's style, e.g. "Gold tier" or "Mythic". */
-	public static function style_label( int $step, int $steps ): string {
-		$style = self::style_for( $step, $steps );
+	public static function style_label( int $step, int $steps, string $style = '' ): string {
+		$style = $style ?: self::style_for( $step, $steps );
 		if ( 'tier' === $style ) {
 			/* translators: %s: metal name */
 			return sprintf( __( '%s tier', 'quest-core' ), self::TIER_NAMES[ min( $step, 5 ) ] );
@@ -105,7 +105,7 @@ final class Quest_Badge_Art {
 		$step  = (int) ( $b['step'] ?? 0 );
 		$steps = max( 1, (int) ( $b['steps'] ?? 1 ) );
 		$style = $b['style'] ?? self::style_for( $step, $steps );
-		$icon  = self::use_icon( 'warning' === $style ? 'warning' : (string) ( $b['ladder'] ?? '' ) );
+		$icon  = self::use_icon( 'warning' === $style ? 'warning' : (string) ( $b['art'] ?? $b['ladder'] ?? '' ) );
 
 		[ $body, $box, $fill ] = match ( $style ) {
 			'mythic'    => self::mythic( $id, $hue ),
