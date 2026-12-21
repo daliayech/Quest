@@ -414,7 +414,7 @@
 		};
 		prov.addEventListener( 'change', () => {
 			syncProv();
-			mwrap.hidden = true;
+			mwrap.style.display = 'none';
 			model.textContent = '';
 		} );
 		syncProv();
@@ -441,7 +441,7 @@
 				model.append( o );
 			} );
 			model.value = r.data.models[ keep ] ? keep : ( r.data.models[ r.data.default ] ? r.data.default : model.options[ 0 ].value );
-			mwrap.hidden = false;
+			mwrap.style.display = '';
 			say( true, set.dataset.tOk || '✓ ' + Object.keys( r.data.models ).length + ' models' );
 		} ) );
 		set.querySelector( '[data-q-copset-save]' ).addEventListener( 'click', ( e ) => busyBtn( e.currentTarget, async () => {

@@ -53,7 +53,7 @@ $q_sel       = $own ? $own['provider'] : 'gemini'; // the free option
 				<span class="q-field__hint"><span data-q-copset-hint></span> · <a href="<?php echo esc_url( $q_providers[ $q_sel ]['keys'] ); ?>" target="_blank" rel="noopener" data-q-copset-link><?php esc_html_e( 'Get a key', 'quest-core' ); ?></a></span>
 			</label>
 		</div>
-		<label class="q-field" data-q-copset-mwrap<?php echo $own ? '' : ' hidden'; ?>>
+		<label class="q-field" data-q-copset-mwrap<?php echo $own ? '' : ' style="display:none"'; ?>>
 			<span class="q-field__label"><?php esc_html_e( 'Model', 'quest-core' ); ?></span>
 			<select data-q-copset-model>
 				<?php if ( $own && $own['model'] ) : ?><option value="<?php echo esc_attr( $own['model'] ); ?>" selected><?php echo esc_html( $own['model'] ); ?></option><?php endif; ?>
