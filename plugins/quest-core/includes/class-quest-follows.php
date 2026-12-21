@@ -50,6 +50,7 @@ class Quest_Follows {
 			}
 			$list[] = $other;
 			Quest_Badges::bump( $other, 'followers' );
+			Quest_Notify::send( $other, 'follow', 0, $user_id );
 		} elseif ( ! $follow && $has ) {
 			$list = array_values( array_diff( $list, array( $other ) ) );
 			Quest_Badges::bump( $other, 'followers', -1 );

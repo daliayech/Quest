@@ -261,6 +261,7 @@ class Quest_Feed {
 			return 'feed';
 		}
 		$user = get_userdata( $user_id );
+		Quest_Notify::send( (int) $post->post_author, 'comment', $post->ID, $user_id );
 		wp_insert_comment( array(
 			'comment_post_ID'      => $post->ID,
 			'user_id'              => $user_id,
@@ -304,6 +305,9 @@ class Quest_Feed {
 		}
 		if ( 'like' === $kind ) {
 			$likes = self::likes( $post->ID );
+			if ( $on && ! in_array( $user_id, $likes, true ) ) {
+				Quest_Notify::send( (int) $post->post_author, 'like', $post->ID, $user_id );
+			}
 			$likes = $on ? array_values( array_unique( array_merge( $likes, array( $user_id ) ) ) ) : array_values( array_diff( $likes, array( $user_id ) ) );
 			update_post_meta( $post->ID, '_quest_likes', $likes );
 			if ( Quest_Solo::is_solo( $post ) ) { // "Most liked post" badges count Solo quests.

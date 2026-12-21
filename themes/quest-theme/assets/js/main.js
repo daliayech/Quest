@@ -1257,12 +1257,18 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			toggle.classList.toggle( 'is-on', open );
 		}
 		if ( open ) {
+			document.dispatchEvent( new CustomEvent( 'q:panel', { detail: 'msgr' } ) ); // the bell's panel closes
 			loadList();
 			filter.focus();
 		} else if ( toggle && panel.contains( document.activeElement ) ) {
 			toggle.focus();
 		}
 	};
+	document.addEventListener( 'q:panel', ( e ) => {
+		if ( 'msgr' !== e.detail && ! panel.hidden ) {
+			openPanel( false );
+		}
+	} );
 	toggle?.addEventListener( 'click', () => openPanel( panel.hidden ) );
 	root.querySelector( '[data-q-msgr-close]' ).addEventListener( 'click', () => openPanel( false ) );
 	filter.addEventListener( 'input', renderList );
@@ -1731,4 +1737,133 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		fetch( box.dataset.ajax, { method: 'POST', body, credentials: 'same-origin' } ).catch( () => {} );
 		window.setTimeout( () => open( null ), 700 );
 	}
+}() );
+
+/* 0.51.0: notifications. The bell on the side rail opens a panel next to it (Quest_Notify::render()).
+   The unread count is polled every 30 s; opening an alert goes through /notifications/?go=ID, which marks it read. */
+( function () {
+	const panel  = document.querySelector( '[data-q-notif]' );
+	const toggle = document.querySelector( '[data-q-notif-toggle]' );
+	if ( ! panel || ! toggle ) {
+		return;
+	}
+	const t     = panel.dataset;
+	const list  = panel.querySelector( '[data-q-notif-list]' );
+	const badge = document.querySelector( '[data-q-notif-unread]' );
+	const all   = panel.querySelector( '[data-q-notif-readall]' );
+	const post = ( action, data = {} ) => {
+		const body = new FormData();
+		body.append( 'action', 'quest_notif_' + action );
+		body.append( 'nonce', t.nonce );
+		Object.keys( data ).forEach( ( k ) => body.append( k, data[ k ] ) );
+		return fetch( t.ajax, { method: 'POST', body, credentials: 'same-origin' } ).then( ( r ) => r.json() );
+	};
+	const el = ( tag, cls, text ) => {
+		const n = document.createElement( tag );
+		if ( cls ) {
+			n.className = cls;
+		}
+		if ( text !== undefined ) {
+			n.textContent = text;
+		}
+		return n;
+	};
+	let last = Number( badge && ! badge.hidden ? parseInt( badge.textContent, 10 ) || 0 : 0 );
+	const setUnread = ( n ) => {
+		if ( badge ) {
+			badge.hidden = ! n;
+			badge.textContent = n > 99 ? '99+' : String( n );
+		}
+		if ( n > last && window.QuestSound && window.QuestSound.blip ) {
+			try {
+				window.QuestSound.blip(); // a new alert came in (muted when sounds are off)
+			} catch ( e ) {}
+		}
+		last = n;
+		all.hidden = ! n;
+	};
+	const render = ( items ) => {
+		list.replaceChildren();
+		if ( ! items.length ) {
+			list.append( el( 'li', 'q-msgr__empty', t.tEmpty ) );
+			return;
+		}
+		items.forEach( ( n ) => {
+			const li = el( 'li' );
+			const a  = el( 'a', 'q-notif__item' + ( n.unread ? ' is-unread' : '' ) );
+			a.href = n.url;
+			const pic = el( 'span', 'q-msgr__pic' );
+			pic.style.setProperty( '--s', '40px' );
+			if ( n.avatar ) {
+				const i = el( 'img' );
+				i.src = n.avatar;
+				i.alt = '';
+				i.width = 40;
+				i.height = 40;
+				pic.append( i );
+			} else {
+				pic.textContent = n.initial || 'Q';
+			}
+			const txt  = el( 'span', 'q-notif__text' );
+			const when = el( 'time', 'q-notif__ago', n.ago );
+			when.title = n.date;
+			txt.append( el( 'span', '', n.text ), when );
+			a.append( pic, txt );
+			if ( n.unread ) {
+				a.append( el( 'span', 'q-notif__dot' ) );
+			}
+			li.append( a );
+			list.append( li );
+		} );
+	};
+	const load = () => post( 'list' ).then( ( r ) => {
+		if ( ! r.success ) {
+			throw new Error();
+		}
+		setUnread( r.data.unread );
+		render( r.data.items );
+	} ).catch( () => {
+		list.replaceChildren( el( 'li', 'q-msgr__empty', t.tFail ) );
+	} );
+	const open = ( on ) => {
+		panel.hidden = ! on;
+		toggle.setAttribute( 'aria-expanded', on ? 'true' : 'false' );
+		if ( on ) {
+			document.dispatchEvent( new CustomEvent( 'q:panel', { detail: 'notif' } ) );
+			load();
+			panel.querySelector( '[data-q-notif-close]' ).focus();
+		} else if ( panel.contains( document.activeElement ) ) {
+			toggle.focus();
+		}
+	};
+	document.addEventListener( 'q:panel', ( e ) => {
+		if ( 'notif' !== e.detail && ! panel.hidden ) {
+			open( false );
+		}
+	} );
+	toggle.addEventListener( 'click', () => open( panel.hidden ) );
+	panel.querySelector( '[data-q-notif-close]' ).addEventListener( 'click', () => open( false ) );
+	panel.addEventListener( 'keydown', ( e ) => {
+		if ( 'Escape' === e.key ) {
+			open( false );
+		}
+	} );
+	all.hidden = ! last;
+	all.addEventListener( 'click', () => {
+		post( 'read' ).then( ( r ) => {
+			if ( r.success ) {
+				setUnread( 0 );
+				list.querySelectorAll( '.is-unread' ).forEach( ( a ) => a.classList.remove( 'is-unread' ) );
+				list.querySelectorAll( '.q-notif__dot' ).forEach( ( d ) => d.remove() );
+			}
+		} ).catch( () => {} );
+	} );
+	const poll = () => {
+		if ( document.hidden ) {
+			return;
+		}
+		( panel.hidden ? post( 'list', { count: 1 } ).then( ( r ) => r.success && setUnread( r.data.unread ) ) : load() ).catch( () => {} );
+	};
+	setInterval( poll, 30000 );
+	document.addEventListener( 'visibilitychange', poll );
 }() );

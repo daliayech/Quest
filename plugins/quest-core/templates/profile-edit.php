@@ -29,6 +29,7 @@ if ( 'explorer' !== $role ) {
 }
 $tabs['audience'] = __( 'Audience', 'quest-core' );
 $tabs['look'] = __( 'Look', 'quest-core' );
+$tabs['notifications'] = __( 'Notifications', 'quest-core' );
 
 $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_nonce', true, false ) . '<input type="hidden" name="quest_action" value="' . esc_attr( $action ) . '">';
 ?>
@@ -355,6 +356,28 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 			<p class="q-muted q-small"><?php esc_html_e( 'More layouts and effects unlock as you level up.', 'quest-core' ); ?></p>
 			<?php echo $nonce( 'profile_look' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save look', 'quest-core' ); ?></button>
+		</form>
+	</section>
+
+	<!-- Notifications -->
+	<section id="notifications" class="q-card q-tabpanel" role="tabpanel">
+		<form method="post" data-main-form>
+			<fieldset class="q-field">
+				<legend class="q-field__label"><?php esc_html_e( 'Alerts under the bell', 'quest-core' ); ?></legend>
+				<p class="q-muted q-small"><?php esc_html_e( 'Pick what shows up under the bell on the side rail. New chat messages always show on Messages instead.', 'quest-core' ); ?></p>
+				<?php $q_off = Quest_Notify::off_groups( $uid ); ?>
+				<div class="q-notif-prefs">
+					<?php foreach ( Quest_Notify::groups() as $key => list( $label, $hint ) ) : ?>
+						<label class="q-check q-notif-prefs__row">
+							<input type="checkbox" name="notify_on[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( ! in_array( $key, $q_off, true ) ); ?>>
+							<span><b><?php echo esc_html( $label ); ?></b><span class="q-field__hint"><?php echo esc_html( $hint ); ?></span></span>
+						</label>
+					<?php endforeach; ?>
+				</div>
+				<p class="q-muted q-small"><?php esc_html_e( 'Results of company and audience verification always show.', 'quest-core' ); ?></p>
+			</fieldset>
+			<?php echo $nonce( 'notify_prefs' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save notifications', 'quest-core' ); ?></button>
 		</form>
 	</section>
 </div>

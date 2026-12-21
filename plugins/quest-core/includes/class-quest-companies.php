@@ -318,12 +318,14 @@ final class Quest_Companies {
 		update_user_meta( $user_id, 'quest_company_verified', array( 'at' => time(), 'name' => $user ? $user->display_name : '', 'reg' => (string) get_user_meta( $user_id, 'quest_company_reg', true ) ) );
 		update_user_meta( $user_id, 'quest_company_status', 'verified' );
 		delete_user_meta( $user_id, 'quest_company_note' );
+		Quest_Notify::send( $user_id, 'company_verified', 0, 0 );
 	}
 
 	/** Turn the request down. A verified company stays verified unless $unverify. */
 	public static function reject( int $user_id, string $note, bool $unverify = false ): void {
 		update_user_meta( $user_id, 'quest_company_status', 'rejected' );
 		update_user_meta( $user_id, 'quest_company_note', mb_substr( $note, 0, 500 ) );
+		Quest_Notify::send( $user_id, 'company_rejected', 0, 0, array( 'note' => mb_substr( $note, 0, 300 ) ) );
 		if ( $unverify ) {
 			delete_user_meta( $user_id, 'quest_company_verified' );
 		}

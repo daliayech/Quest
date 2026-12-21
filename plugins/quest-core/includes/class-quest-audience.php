@@ -302,12 +302,14 @@ class Quest_Audience {
 		update_user_meta( $user_id, 'quest_audience_status', 'verified' );
 		delete_user_meta( $user_id, 'quest_audience_note' );
 		Quest_Badges::set_count( $user_id, 'ugc_audience', self::total( $data ) );
+		Quest_Notify::send( $user_id, 'audience_verified', 0, 0 );
 	}
 
 	/** Turn the current version down. A verified copy stays unless $unverify. */
 	public static function reject( int $user_id, string $note, bool $unverify = false ): void {
 		update_user_meta( $user_id, 'quest_audience_status', 'rejected' );
 		update_user_meta( $user_id, 'quest_audience_note', mb_substr( $note, 0, 500 ) );
+		Quest_Notify::send( $user_id, 'audience_rejected', 0, 0, array( 'note' => mb_substr( $note, 0, 300 ) ) );
 		if ( $unverify ) {
 			delete_user_meta( $user_id, 'quest_audience_verified' );
 			Quest_Badges::set_count( $user_id, 'ugc_audience', 0 );

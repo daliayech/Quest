@@ -267,6 +267,7 @@ final class Quest_Trades {
 		$who = 'company' === $side ? Quest_Quests::name( Quest_Quests::company( $quest_id ) ) : Quest_Quests::name( (int) $role['creator'] );
 		/* translators: 1: who, 2: role, 3: pay */
 		Quest_Quests::add_log( $quest_id, $user_id, sprintf( __( '%1$s countered for %2$s: %3$s.', 'quest-core' ), $who, $role['title'], Quest_Finances::money( $offer['pay'] ) ) );
+		Quest_Notify::send( 'company' === $side ? (int) $role['creator'] : Quest_Quests::company( $quest_id ), 'trade_counter', $quest_id, $user_id, Quest_Notify::role_data( $role, $offer ) );
 		return true;
 	}
 
@@ -276,7 +277,7 @@ final class Quest_Trades {
 		if ( is_wp_error( $t ) ) {
 			return $t;
 		}
-		[ $roles, $role ] = $t;
+		[ $roles, $role, $side ] = $t;
 		$cur     = self::current( $role );
 		$creator = (int) $role['creator'];
 		$roles[ $rid ] = array_merge( $role, array(
@@ -293,6 +294,7 @@ final class Quest_Trades {
 			/* translators: %s: date */
 			Quest_Quests::add_log( $quest_id, $user_id, sprintf( __( 'The deadline moved to %s, as agreed in the deal.', 'quest-core' ), wp_date( 'j M Y', strtotime( $cur['due'] . ' 12:00' ) ) ) );
 		}
+		Quest_Notify::send( 'company' === $side ? $creator : Quest_Quests::company( $quest_id ), 'trade_accept', $quest_id, $user_id, Quest_Notify::role_data( $role ) );
 		self::close_pitches( $quest_id, $rid, $creator );
 		self::count_deal( $creator, $roles[ $rid ] );
 		if ( 'pitch' === Quest_Quests::state( $quest_id ) ) {
@@ -322,6 +324,7 @@ final class Quest_Trades {
 		if ( 'pitch' === Quest_Quests::state( $quest_id ) ) {
 			return Quest_Pitches::declined( $quest_id, $user_id, $side );
 		}
+		Quest_Notify::send( 'creator' === $side ? Quest_Quests::company( $quest_id ) : $creator, 'creator' === $side ? 'trade_decline' : 'trade_withdraw', $quest_id, $user_id, Quest_Notify::role_data( $role ) );
 		$roles[ $rid ] = self::reopen( $role );
 		Quest_Quests::save_roles( $quest_id, $roles );
 		$text = 'creator' === $side
@@ -367,6 +370,7 @@ final class Quest_Trades {
 		update_post_meta( $quest_id, '_q_pitches', $all );
 		/* translators: 1: creator, 2: role */
 		Quest_Quests::add_log( $quest_id, $creator_id, sprintf( __( '%1$s sniped the role %2$s.', 'quest-core' ), Quest_Quests::name( $creator_id ), $roles[ $rid ]['title'] ) );
+		Quest_Notify::send( Quest_Quests::company( $quest_id ), 'snipe_new', $quest_id, $creator_id, Quest_Notify::role_data( $roles[ $rid ], $offer ) );
 		return true;
 	}
 
@@ -400,6 +404,7 @@ final class Quest_Trades {
 		if ( 'decline' === $do ) {
 			$all[ $pid ]['status'] = 'declined';
 			update_post_meta( $quest_id, '_q_pitches', $all );
+			Quest_Notify::send( $creator, 'snipe_decline', $quest_id, $user_id, Quest_Notify::role_data( $roles[ $rid ] ?? array() ) );
 			return true;
 		}
 		if ( ! isset( $roles[ $rid ] ) || 'open' !== $roles[ $rid ]['status'] ) {
@@ -428,6 +433,7 @@ final class Quest_Trades {
 		update_post_meta( $quest_id, '_q_pitches', $all );
 		Quest_Quests::save_roles( $quest_id, $roles );
 		Quest_Quests::add_log( $quest_id, $user_id, $log );
+		Quest_Notify::send( $creator, 'counter' === $do ? 'snipe_counter' : 'snipe_accept', $quest_id, $user_id, Quest_Notify::role_data( $roles[ $rid ], 'counter' === $do ? $offer : null ) );
 		self::close_pitches( $quest_id, $rid, $creator ); // the other snipers: role taken
 		if ( 'accept' === $do ) {
 			Quest_Badges::bump( $creator, 'snipes' );
@@ -448,6 +454,10 @@ final class Quest_Trades {
 			if ( 'open' === $p['status'] && ( $rid === $p['role'] || (int) $p['creator'] === $joined ) ) {
 				$all[ $pid ]['status'] = (int) $p['creator'] === $joined ? 'accepted' : 'taken';
 				$changed               = true;
+				if ( 'taken' === $all[ $pid ]['status'] ) {
+					$roles = $roles ?? Quest_Quests::roles( $quest_id );
+					Quest_Notify::send( (int) $p['creator'], 'snipe_taken', $quest_id, 0, Quest_Notify::role_data( $roles[ $rid ] ?? array() ) );
+				}
 			}
 		}
 		if ( $changed ) {
@@ -477,6 +487,7 @@ final class Quest_Trades {
 			if ( $end && $end < $now ) {
 				/* translators: 1: creator, 2: role */
 				Quest_Quests::add_log( $quest_id, 0, sprintf( __( 'The offer to %1$s for %2$s expired after 7 days. The role is open again.', 'quest-core' ), Quest_Quests::name( (int) $role['creator'] ), $role['title'] ) );
+				Quest_Notify::send_many( array( (int) $role['creator'], Quest_Quests::company( $quest_id ) ), 'trade_expired', $quest_id, 0, Quest_Notify::role_data( $role ) );
 				$roles[ $rid ] = self::reopen( $role );
 				$changed       = true;
 			}
