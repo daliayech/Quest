@@ -92,6 +92,9 @@ if ( 'company' === $q_role && class_exists( 'Quest_Quests' ) ) {
 						<a class="q-btn q-home__go" href="<?php echo esc_url( add_query_arg( 'as', 'creator', home_url( '/join/' ) ) ); ?>"><?php esc_html_e( 'Start working', 'quest-theme' ); ?> <span aria-hidden="true">→</span></a>
 					</div>
 				</div>
+				<?php if ( $q_show ) : // Visitors reach the Showcase only from here. ?>
+					<p class="q-home__login"><a href="<?php echo esc_url( $q_show ); ?>"><?php esc_html_e( 'Browse the Showcase', 'quest-theme' ); ?> <span aria-hidden="true">→</span></a></p>
+				<?php endif; ?>
 				<p class="q-home__login"><?php esc_html_e( 'Already have an account?', 'quest-theme' ); ?> <a href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php esc_html_e( 'Log in', 'quest-theme' ); ?></a></p>
 			<?php else : ?>
 				<p class="q-home__lead"><?php esc_html_e( 'Pick your next move: start a new quest, or see what creators are offering in the Showcase.', 'quest-theme' ); ?></p>
@@ -345,6 +348,9 @@ if ( 'company' === $q_role && class_exists( 'Quest_Quests' ) ) {
 				<?php endif; ?>
 			<?php else : ?>
 				<a class="q-btn" href="<?php echo esc_url( home_url( '/join/' ) ); ?>"><?php esc_html_e( 'Create your account', 'quest-theme' ); ?></a>
+				<?php if ( $q_show ) : ?>
+					<a class="q-btn q-btn--ghost" href="<?php echo esc_url( $q_show ); ?>"><?php esc_html_e( 'Visit the Showcase', 'quest-theme' ); ?></a>
+				<?php endif; ?>
 			<?php endif; ?>
 		</div>
 	</section>

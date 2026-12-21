@@ -50,6 +50,7 @@ final class Quest_Accounts {
 
 		add_action( 'template_redirect', array( __CLASS__, 'handle_forms' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'redirects' ), 20 );
+		add_action( 'template_redirect', array( __CLASS__, 'visitors_gate' ), 0 );
 		add_action( 'admin_init', array( __CLASS__, 'block_admin' ) );
 		add_filter( 'show_admin_bar', array( __CLASS__, 'show_admin_bar' ) );
 		add_filter( 'login_redirect', array( __CLASS__, 'login_redirect' ), 10, 3 );
@@ -429,6 +430,35 @@ final class Quest_Accounts {
 			wp_safe_redirect( self::url( 'welcome' ) );
 			exit;
 		}
+	}
+
+	/**
+	 * Visitors with no account see only the home page, the Showcase (linked from the home page),
+	 * Join and Log in. Any other address sends them to the home page.
+	 */
+	public static function visitors_gate(): void {
+		if ( is_user_logged_in() || is_admin() || wp_doing_ajax() || is_robots() || is_favicon() ) {
+			return;
+		}
+		if ( 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) && 'HEAD' !== ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) {
+			return; // Form posts (Join, Log in) handle themselves.
+		}
+		if ( class_exists( 'Quest_Showcase' ) && get_query_var( Quest_Showcase::QUERY_VAR ) ) {
+			return;
+		}
+		foreach ( array( 'join', 'login' ) as $page ) {
+			$id = (int) get_option( 'quest_page_' . $page );
+			if ( $id && is_page( $id ) ) {
+				return;
+			}
+		}
+		$home = trailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) );
+		$path = trailingslashit( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/', PHP_URL_PATH ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		if ( $home === $path && is_front_page() ) {
+			return;
+		}
+		wp_safe_redirect( home_url( '/' ) );
+		exit;
 	}
 
 	/** Only admins use the WordPress back office. */
