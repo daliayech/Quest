@@ -246,8 +246,11 @@ final class Quest_Badges {
 
 	/** Add to a counter, e.g. bump( $id, 'likes' ). */
 	public static function bump( int $user_id, string $key, int $by = 1 ): int {
-		$value = self::count( $user_id, $key ) + $by;
-		update_user_meta( $user_id, 'quest_count_' . $key, max( 0, $value ) );
+		$value = Quest_XP::for_member( $user_id, function () use ( $user_id, $key, $by ) {
+			$value = self::count( $user_id, $key ) + $by;
+			update_user_meta( $user_id, 'quest_count_' . $key, max( 0, $value ) );
+			return $value;
+		} );
 		unset( self::$held_memo[ $user_id ] );
 		return $value;
 	}
