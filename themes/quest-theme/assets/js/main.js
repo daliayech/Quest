@@ -1876,3 +1876,32 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	setInterval( poll, 30000 );
 	document.addEventListener( 'visibilitychange', poll );
 }() );
+
+/* 0.56.0: a click (or tap) on the page outside the open side panel closes it: Messages, Co-pilot and the Alerts bell.
+   Each panel already closes on a 'q:panel' event that isn't its own, so this sends one named 'outside'.
+   pointerdown runs before any click, so a button that opens something still works after the close. */
+( function () {
+	const keep = [
+		'[data-q-msgr]', // the Messages panel and the chat windows docked at the bottom
+		'[data-q-cop]', // the Co-pilot panel
+		'[data-q-notif]', // the Alerts drop-down
+		'[data-q-msgr-toggle]',
+		'[data-q-notif-toggle]',
+		'a[href="#q-copilot-panel"]',
+		'dialog',
+	].join( ',' );
+	const isOpen = () => document.querySelector( '.q-msgr__panel:not([hidden]), .q-cop__panel:not([hidden]), [data-q-notif]:not([hidden])' );
+	document.addEventListener( 'pointerdown', ( e ) => {
+		if ( e.button > 0 || ! isOpen() ) {
+			return;
+		}
+		if ( e.clientX >= document.documentElement.clientWidth ) {
+			return; // the page scroll bar
+		}
+		const t = e.target;
+		if ( ! ( t instanceof Element ) || t.closest( keep ) ) {
+			return;
+		}
+		document.dispatchEvent( new CustomEvent( 'q:panel', { detail: 'outside' } ) );
+	} );
+}() );
