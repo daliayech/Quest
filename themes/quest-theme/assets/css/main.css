@@ -3474,3 +3474,7 @@ html[data-theme="dark"] .q-xplog__xp { color: #d2ff5c; }
 /* Co-pilot button in the top bar (opens the co-pilot panel under it). */
 .q-ibtn--cop { text-decoration: none; }
 .q-ibtn--cop.is-on, .q-ibtn--cop[aria-expanded="true"] { background: var(--q-grad); color: #fff; }
+
+/* Titles show the same hover card as badges (main.js, .q-ttip). */
+.q-ttip { cursor: help; }
+.q-ttip:focus-visible { outline: 2px solid var(--q-cyan); outline-offset: 2px; }

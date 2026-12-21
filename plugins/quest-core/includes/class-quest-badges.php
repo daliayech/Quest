@@ -458,6 +458,42 @@ final class Quest_Badges {
 	}
 
 	/**
+	 * Hover card for a title, the same card the badges use (main.js shows [data-tip-name] on .q-btip and .q-ttip).
+	 * Returns attributes to put on the element that shows the title; add the class q-ttip to it.
+	 * $id is the badge id the title comes from, '' for the default titles (Newcomer, New Guild, Explorer).
+	 */
+	public static function title_tip( string $id, string $role = '' ): string {
+		$b = $id ? self::badge( $id ) : null;
+		if ( $b ) {
+			$ladder = self::ladders()[ $b['ladder'] ] ?? array();
+			/* translators: %s: what the member did to earn the title */
+			$how = sprintf( __( 'Earned by: %s', 'quest-core' ), $b['req'] ) . ' '
+				. ( $b['drops']
+					? __( 'Lost if this stops being true, and won back when it is true again.', 'quest-core' )
+					/* translators: %s: badge ladder name */
+					: sprintf( __( 'Kept for good. Comes with a badge from the “%s” set.', 'quest-core' ), $ladder['label'] ?? '' ) );
+			/* translators: %s: rarity, e.g. Gold tier or Mythic */
+			$kind = sprintf( __( '%s title', 'quest-core' ), $b['rarity'] );
+			$name = $b['name'];
+		} elseif ( 'explorer' === $role ) {
+			$name = __( 'Explorer', 'quest-core' );
+			$kind = __( 'Account type', 'quest-core' );
+			$how  = __( 'Explorers browse Quest, follow people and review Solo quests. They don’t earn titles.', 'quest-core' );
+		} else {
+			$name = 'company' === $role ? __( 'New Guild', 'quest-core' ) : __( 'Newcomer', 'quest-core' );
+			$kind = __( 'Starting title', 'quest-core' );
+			$how  = __( 'Every new account starts with this title. Each badge earned unlocks a title of the same name to show here instead.', 'quest-core' );
+		}
+		return sprintf(
+			' tabindex="0" data-tip-name="%1$s" data-tip-kind="%2$s" data-tip="%3$s" aria-label="%4$s"',
+			esc_attr( $name ),
+			esc_attr( $kind ),
+			esc_attr( $how ),
+			esc_attr( $name . ' (' . $kind . '). ' . $how )
+		);
+	}
+
+	/**
 	 * Colour tier of a title, from how hard its step is: iron, bronze, silver, gold, platinum, diamond,
 	 * then epic, legendary, mythic for the top 3 steps of a ladder. Default titles are 'plain'.
 	 */
@@ -466,7 +502,7 @@ final class Quest_Badges {
 		if ( ! $b ) {
 			return 'plain';
 		}
-		$style = Quest_Badge_Art::style_for( (int) $b['step'], (int) $b['steps'] );
+		$style = $b['style'] ?? Quest_Badge_Art::style_for( (int) $b['step'], (int) $b['steps'] );
 		return 'tier' === $style ? strtolower( Quest_Badge_Art::TIER_NAMES[ min( (int) $b['step'], 5 ) ] ) : $style;
 	}
 

@@ -404,24 +404,24 @@ document.querySelectorAll('.q-showcase__form').forEach(function (form) {
 		}
 	}
 	document.addEventListener( 'mouseover', function ( e ) {
-		var el = e.target.closest && e.target.closest( '.q-btip' );
+		var el = e.target.closest && e.target.closest( '.q-btip, .q-ttip' );
 		if ( el ) {
 			show( el );
 		}
 	} );
 	document.addEventListener( 'mouseout', function ( e ) {
-		var el = e.target.closest && e.target.closest( '.q-btip' );
+		var el = e.target.closest && e.target.closest( '.q-btip, .q-ttip' );
 		if ( el && ! el.contains( e.relatedTarget ) ) {
 			hide( el );
 		}
 	} );
 	document.addEventListener( 'focusin', function ( e ) {
-		if ( e.target.classList && e.target.classList.contains( 'q-btip' ) ) {
+		if ( e.target.classList && ( e.target.classList.contains( 'q-btip' ) || e.target.classList.contains( 'q-ttip' ) ) ) {
 			show( e.target );
 		}
 	} );
 	document.addEventListener( 'focusout', function ( e ) {
-		if ( e.target.classList && e.target.classList.contains( 'q-btip' ) ) {
+		if ( e.target.classList && ( e.target.classList.contains( 'q-btip' ) || e.target.classList.contains( 'q-ttip' ) ) ) {
 			hide( e.target );
 		}
 	} );
