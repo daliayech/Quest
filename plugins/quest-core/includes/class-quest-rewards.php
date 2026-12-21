@@ -2,9 +2,8 @@
 /**
  * XP, levels, stats and ranks: the numbers behind the Stats tab. Badges and titles: Quest_Badges.
  *
- * XP is earned in step 7 (reviews and XP). Until then everyone is level 1 with 0 XP,
- * and the Stats tab shows what can be unlocked. Numbers follow the approved spec and
- * will become editable in the admin (step 10).
+ * XP and rank points are paid by Quest_XP when reviews come in (Co-op, Solo, Showcase orders).
+ * The numbers are editable in wp-admin › Quest Badges › XP settings.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -109,6 +108,10 @@ final class Quest_Rewards {
 	 * Called by the review system (step 7). Returns the review's average out of 20.
 	 */
 	public static function add_scores( int $user_id, array $scores ): float {
+		return Quest_XP::for_member( $user_id, fn() => self::add_scores_now( $user_id, $scores ) );
+	}
+
+	private static function add_scores_now( int $user_id, array $scores ): float {
 		$saved = get_user_meta( $user_id, 'quest_stats', true );
 		$saved = is_array( $saved ) ? $saved : array();
 		$given = array();
@@ -151,8 +154,10 @@ final class Quest_Rewards {
 	 */
 	const RANK_POINTS = array( 1 => -30, 2 => -15, 3 => 0, 4 => 15, 5 => 30 );
 
-	/** How much each kind of review counts. Co-op reviews from the company count fully. */
-	const RANK_WEIGHT = array( 'coop' => 1.0, 'solo' => 0.2, 'explorer' => 0.0 );
+	/** How much each kind of review counts (coop, order, solo, explorer): wp-admin › Quest Badges › XP settings. */
+	public static function rank_weight( string $kind ): float {
+		return Quest_XP::rule( 'weight_' . $kind );
+	}
 
 	/** The eight ranks, lowest first, with the points needed and the border colour. */
 	public static function ranks(): array {
@@ -206,39 +211,43 @@ final class Quest_Rewards {
 		);
 	}
 
-	/**
-	 * Rank points for one review. $avg_stars is the average of the stats given (1 to 5);
-	 * between whole stars the points are shared out, so 4.5★ gives 22.5 → 23.
-	 */
 	/** Rank points for a review whose scores average $avg20 out of 20. */
 	public static function points_for_score( float $avg20, string $kind = 'coop' ): int {
 		return self::points_for_review( 1 + max( 0, min( self::STAT_MAX, $avg20 ) ) / 5, $kind );
 	}
 
+	/**
+	 * Rank points for one review. $avg_stars is the average of the stats given (1 to 5);
+	 * between whole stars the points are shared out, so 4.5★ gives 22.5 → 23.
+	 */
 	public static function points_for_review( float $avg_stars, string $kind = 'coop' ): int {
 		$avg   = max( 1.0, min( 5.0, $avg_stars ) );
 		$low   = (int) floor( $avg );
 		$high  = min( 5, $low + 1 );
 		$base  = self::RANK_POINTS[ $low ] + ( self::RANK_POINTS[ $high ] - self::RANK_POINTS[ $low ] ) * ( $avg - $low );
-		return (int) round( $base * ( self::RANK_WEIGHT[ $kind ] ?? 0 ) );
+		return (int) round( $base * self::rank_weight( $kind ) );
 	}
 
 	/**
-	 * Apply a review to a creator's rank. Called by the review system (step 7).
+	 * Apply a review to a creator's rank outside the XP history (kept for older callers;
+	 * reviews now pay through Quest_XP::award, which also records them).
 	 * Points never go below 0. Returns the change: old and new rank, promoted or demoted.
 	 */
 	public static function apply_review( int $user_id, float $avg_stars, string $kind = 'coop' ): array {
-		$before = self::rank_points( $user_id );
-		$after  = max( 0, $before + self::points_for_review( $avg_stars, $kind ) );
-		update_user_meta( $user_id, 'quest_rank_points', $after );
-		$old = self::rank_for_points( $before );
-		$new = self::rank_for_points( $after );
+		$res = Quest_XP::for_member( $user_id, function () use ( $user_id, $avg_stars, $kind ) {
+			$before = self::rank_points( $user_id );
+			$after  = max( 0, $before + self::points_for_review( $avg_stars, $kind ) );
+			update_user_meta( $user_id, 'quest_rank_points', $after );
+			return array( $before, $after );
+		} );
+		$old   = self::rank_for_points( $res[0] );
+		$new   = self::rank_for_points( $res[1] );
 		$order = array_keys( self::ranks() );
 		$move  = array_search( $new, $order, true ) <=> array_search( $old, $order, true );
 		if ( 0 !== $move ) {
 			/** Fires on promotion (1) or demotion (-1), e.g. for a notification. */
 			do_action( 'quest_rank_changed', $user_id, $old, $new, $move );
 		}
-		return array( 'points' => $after - $before, 'old' => $old, 'new' => $new, 'move' => $move );
+		return array( 'points' => $res[1] - $res[0], 'old' => $old, 'new' => $new, 'move' => $move );
 	}
 }

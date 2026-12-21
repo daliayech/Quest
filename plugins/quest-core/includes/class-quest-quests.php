@@ -174,10 +174,10 @@ final class Quest_Quests {
 	public static function sizes(): array {
 		$limits = (array) apply_filters( 'quest_size_limits', array( 'medium' => 500, 'large' => 2000, 'epic' => 6000 ) );
 		return array(
-			'small'  => array( 'label' => __( 'Small', 'quest-core' ), 'from' => 0, 'xp' => 600 ),
-			'medium' => array( 'label' => __( 'Medium', 'quest-core' ), 'from' => (int) $limits['medium'], 'xp' => 1500 ),
-			'large'  => array( 'label' => __( 'Large', 'quest-core' ), 'from' => (int) $limits['large'], 'xp' => 3000 ),
-			'epic'   => array( 'label' => __( 'Epic', 'quest-core' ), 'from' => (int) $limits['epic'], 'xp' => 6000 ),
+			'small'  => array( 'label' => __( 'Small', 'quest-core' ), 'from' => 0, 'xp' => (int) Quest_XP::rule( 'coop_small' ) ),
+			'medium' => array( 'label' => __( 'Medium', 'quest-core' ), 'from' => (int) $limits['medium'], 'xp' => (int) Quest_XP::rule( 'coop_medium' ) ),
+			'large'  => array( 'label' => __( 'Large', 'quest-core' ), 'from' => (int) $limits['large'], 'xp' => (int) Quest_XP::rule( 'coop_large' ) ),
+			'epic'   => array( 'label' => __( 'Epic', 'quest-core' ), 'from' => (int) $limits['epic'], 'xp' => (int) Quest_XP::rule( 'coop_epic' ) ),
 		);
 	}
 
