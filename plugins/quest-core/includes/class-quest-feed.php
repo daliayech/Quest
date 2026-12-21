@@ -298,7 +298,8 @@ class Quest_Feed {
 		$post    = get_post( absint( $_POST['post_id'] ?? 0 ) );
 		$kind    = sanitize_key( wp_unslash( $_POST['kind'] ?? '' ) );
 		$on      = ! empty( $_POST['on'] );
-		if ( ! $user_id || ! $post || self::POST_TYPE !== $post->post_type || ! in_array( $kind, array( 'like', 'save' ), true ) ) {
+		$is_service = $post && Quest_Services::POST_TYPE === $post->post_type && 'publish' === $post->post_status; // Services can be saved from the Showcase.
+		if ( ! $user_id || ! $post || ( self::POST_TYPE !== $post->post_type && ! $is_service ) || ! in_array( $kind, array( 'like', 'save' ), true ) || ( $is_service && 'like' === $kind ) ) {
 			wp_send_json_error( null, 400 );
 		}
 		if ( 'like' === $kind ) {

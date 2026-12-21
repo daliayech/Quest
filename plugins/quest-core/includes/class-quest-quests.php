@@ -1451,7 +1451,7 @@ final class Quest_Quests {
 	 *
 	 * @return int[]|WP_Error attachment ids
 	 */
-	private static function upload_many( string $field ) {
+	public static function upload_many( string $field ) {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput -- checked in handle_forms(); names sanitised below.
 		$raw = $_FILES[ $field ] ?? null;
 		if ( ! $raw || ! is_array( $raw['name'] ) ) {

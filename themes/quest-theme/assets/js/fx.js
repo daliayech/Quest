@@ -236,6 +236,11 @@
 				}
 			};
 			document.querySelectorAll( '[data-q-open-solo]' ).forEach( ( btn ) => btn.addEventListener( 'click', () => openSolo( btn ) ) );
+			// The home page's "Create a quest" button (creators) lands on the profile with #post-solo.
+			if ( window.location.hash === '#post-solo' ) {
+				history.replaceState( null, '', window.location.pathname + window.location.search );
+				openSolo( null );
+			}
 			soloBox.querySelectorAll( '[data-q-close]' ).forEach( ( x ) => x.addEventListener( 'click', () => soloBox.close() ) );
 			soloBox.addEventListener( 'click', ( e ) => {
 				if ( e.target === soloBox ) {
@@ -247,7 +252,7 @@
 					opener.focus();
 				}
 			} );
-			if ( soloBox.hasAttribute( 'data-q-autopen' ) ) {
+			if ( soloBox.hasAttribute( 'data-q-autopen' ) || '#post-solo' === window.location.hash ) { // #post-solo: the Showcase's "Show your own work" link.
 				openSolo( null ); // The form came back with an error: show it again, filled in.
 			}
 		}

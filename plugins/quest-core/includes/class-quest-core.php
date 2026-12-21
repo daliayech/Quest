@@ -28,6 +28,9 @@ final class Quest_Core {
 		Quest_Finances::init();
 		Quest_Feed::init();
 		Quest_Solo::init();
+		Quest_Showcase::init();
+		Quest_Services::init();
+		Quest_Orders::init();
 		Quest_Members::init();
 		Quest_Companies::init();
 		Quest_Quests::init();
@@ -37,6 +40,7 @@ final class Quest_Core {
 		Quest_Changes::init();
 		Quest_Follows::init();
 		Quest_Messages::init();
+		Quest_Tutorial::init();
 		Quest_Badges::init();
 		Quest_Audience::init();
 	}
@@ -56,6 +60,12 @@ final class Quest_Core {
 		Quest_Finances::install();
 		Quest_Finances::rewrite();
 		Quest_Solo::rewrite();
+		Quest_Showcase::rewrite();
+		Quest_Services::register();
+		Quest_Services::rewrite();
+		Quest_Orders::register();
+		Quest_Orders::rewrite();
+		Quest_Showcase::backfill();
 		Quest_Members::rewrite();
 		Quest_Quests::rewrite();
 		Quest_Feed::rewrite();
