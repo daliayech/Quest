@@ -117,7 +117,7 @@ $q_rail['home'] = array(
 	'url'   => home_url( '/' ),
 	'label' => __( 'Home', 'quest-theme' ),
 	'count' => 0,
-	'on'    => is_front_page(),
+	'on'    => function_exists( 'quest_is_home' ) ? quest_is_home() : is_front_page(),
 	'icon'  => '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h5v-6h4v6h5V9"/>',
 );
 if ( class_exists( 'Quest_Quests' ) ) {

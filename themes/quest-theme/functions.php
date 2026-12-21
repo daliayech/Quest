@@ -5,7 +5,20 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'QUEST_THEME_VERSION', '0.49.0' );
+define( 'QUEST_THEME_VERSION', '0.50.0' );
+
+/**
+ * Is this the real home page? Quest's own pages (/quests/, /showcase/, /finances/…) are built from
+ * custom addresses that WordPress also reports as the "front page", so we compare the address too.
+ */
+function quest_is_home(): bool {
+	if ( ! is_front_page() ) {
+		return false;
+	}
+	$home = trailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) );
+	$path = trailingslashit( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/', PHP_URL_PATH ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	return $home === $path;
+}
 
 add_action( 'after_setup_theme', function () {
 	load_theme_textdomain( 'quest-theme', get_template_directory() . '/languages' );
@@ -47,14 +60,14 @@ add_action( 'wp_enqueue_scripts', function () {
 	// Profile motion (shader banner, sticky tab bar, count-ups, letter reveals). Only profile pages have its hooks.
 	wp_enqueue_script( 'quest-fx', $uri . '/assets/js/fx.js', array(), QUEST_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	// Home page: the 3D logo hologram (CSS 3D layers + a WebGL light beam) and the scroll motion.
-	if ( is_front_page() ) {
+	if ( quest_is_home() ) {
 		wp_enqueue_script( 'quest-home', $uri . '/assets/js/home.js', array(), QUEST_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	}
 } );
 
 // Home page: wide layout (like the Showcase) and its own body class.
 add_filter( 'body_class', function ( $classes ) {
-	if ( is_front_page() ) {
+	if ( quest_is_home() ) {
 		$classes[] = 'q-wide';
 		$classes[] = 'q-homepage';
 	}
