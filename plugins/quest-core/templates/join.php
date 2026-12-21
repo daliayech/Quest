@@ -9,7 +9,9 @@ $types = array(
 	'company'  => array( __( 'Company', 'quest-core' ), __( 'Post Co-op quests, find creators and build your team.', 'quest-core' ) ),
 	'explorer' => array( __( 'Explorer', 'quest-core' ), __( 'Browse, follow creators, like, save and comment.', 'quest-core' ) ),
 );
-$chosen = $old['account_type'] ?? 'creator';
+// The home page's Hire / Work buttons link here with ?as=company or ?as=creator to pick the type.
+$q_as   = isset( $_GET['as'] ) ? sanitize_key( wp_unslash( $_GET['as'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$chosen = $old['account_type'] ?? ( isset( $types[ $q_as ] ) ? $q_as : 'creator' );
 ?>
 <form class="q-card q-auth" method="post" novalidate>
 	<h2><?php esc_html_e( 'Join Quest', 'quest-core' ); ?></h2>

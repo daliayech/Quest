@@ -3038,7 +3038,7 @@ html[data-theme="dark"] .q-sccard__lv { color: #000; background: #fff; }
 [dir="rtl"] .q-home__prog span { transform-origin: right; }
 
 /* Hero */
-.q-home__hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: clamp(24px, 4vw, 56px); min-block-size: min(76vh, 720px); padding-block: 8px 24px; }
+.q-home__hero { position: relative; display: grid; align-items: center; min-block-size: clamp(540px, 74vh, 700px); color: #fff; }
 .q-home__eyebrow { margin: 0 0 14px; font-family: var(--q-mono); font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--q-amber-ink); }
 .q-home__eyebrow::before { content: ""; display: inline-block; inline-size: 8px; block-size: 8px; margin-inline-end: 10px; background: var(--q-amber); clip-path: polygon(0 0, 100% 0, 100% 100%); }
 .q-home__title { margin: 0; font-size: clamp(2.3rem, 4.8vw, 4.1rem); line-height: 1.02; letter-spacing: .005em; text-wrap: balance; }
@@ -3054,7 +3054,7 @@ html[data-theme="dark"] .q-sccard__lv { color: #000; background: #fff; }
 
 /* The hologram stage: always a dark "projector room", in light mode too. */
 .q-holo {
-	position: relative; isolation: isolate; aspect-ratio: 1 / 1.02; overflow: hidden; color: var(--q-holo-c);
+	position: absolute; inset: 0; isolation: isolate; overflow: hidden; color: var(--q-holo-c);
 	background: radial-gradient(120% 80% at 50% 85%, #1a0b4a 0%, #08051f 55%, #030210 100%);
 	border: 1px solid #2c2766;
 	clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
@@ -3062,14 +3062,14 @@ html[data-theme="dark"] .q-sccard__lv { color: #000; background: #fff; }
 [dir="rtl"] .q-holo { clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px)); }
 .q-holo__beam { position: absolute; inset: 0; z-index: 0; inline-size: 100%; block-size: 100%; display: block; }
 /* Fallback light cone when WebGL is off (hidden once the shader runs). */
-.q-holo::before { content: ""; position: absolute; z-index: 0; inset: 8% 14% 12%; background: linear-gradient(to top, rgba(34, 228, 245, .28), rgba(34, 228, 245, 0) 85%); clip-path: polygon(42% 100%, 58% 100%, 100% 0, 0 0); }
+.q-holo::before { content: ""; position: absolute; z-index: 0; inset: 10% 14% 8% 44%; background: linear-gradient(to top, rgba(34, 228, 245, .28), rgba(34, 228, 245, 0) 85%); clip-path: polygon(42% 100%, 58% 100%, 100% 0, 0 0); }
 .q-holo.has-beam::before { display: none; }
 
 .q-holo__floor { position: absolute; z-index: 1; inset-inline: -30%; inset-block-end: -6%; block-size: 46%; overflow: hidden; transform: perspective(380px) rotateX(68deg); transform-origin: bottom; -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 85%); mask-image: linear-gradient(to top, #000 10%, transparent 85%); }
 .q-holo__floor::before { content: ""; position: absolute; inset: -60px 0 0; background-image: linear-gradient(rgba(34, 228, 245, .45) 1px, transparent 1px), linear-gradient(90deg, rgba(177, 60, 255, .45) 1px, transparent 1px); background-size: 48px 48px; animation: q-holo-floor 3s linear infinite; }
 @keyframes q-holo-floor { to { transform: translateY(48px); } }
 
-.q-holo__stage { position: absolute; z-index: 2; inset: 17% 21% 31%; perspective: 900px; animation: q-holo-flicker 7s steps(1) infinite, q-holo-glitch 9s steps(1) infinite; }
+.q-holo__stage { position: absolute; z-index: 2; inset: 0 0 auto; aspect-ratio: 300 / 290; perspective: 900px; animation: q-holo-flicker 7s steps(1) infinite, q-holo-glitch 9s steps(1) infinite; }
 .q-holo__obj { --rx: -6deg; --ry: -18deg; --fy: 0px; --sc: 1; position: absolute; inset: 0; transform-style: preserve-3d; transform: translateY(var(--fy)) scale(var(--sc)) rotateX(var(--rx)) rotateY(var(--ry)); will-change: transform; }
 .q-holo__layer, .q-holo__frame { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; backface-visibility: visible; }
 .q-holo__layer { transform: translateZ(var(--z)); color: color-mix(in srgb, var(--q-holo-c) calc(var(--t) * 100%), var(--q-holo-m)); opacity: calc(.16 + .5 * var(--t)); }
@@ -3081,8 +3081,8 @@ html[data-theme="dark"] .q-sccard__lv { color: #000; background: #fff; }
 .q-holo__orbit--b { inline-size: 112%; margin: -56% 0 0 -56%; border: 1px solid rgba(177, 60, 255, .5); border-inline-color: transparent; animation-duration: 11s; animation-direction: reverse; --tilt: 64deg; }
 @keyframes q-holo-orbit { from { transform: rotateX(var(--tilt, 76deg)) rotateZ(0); } to { transform: rotateX(var(--tilt, 76deg)) rotateZ(360deg); } }
 
-.q-holo__base { position: absolute; z-index: 2; inset-inline-start: 50%; inset-block-end: -14%; inline-size: 54%; aspect-ratio: 1; margin-inline-start: -27%; transform: perspective(500px) rotateX(78deg); pointer-events: none; }
-[dir="rtl"] .q-holo__base { margin-inline-start: 0; margin-inline-end: -27%; }
+.q-holo__base { position: absolute; z-index: 1; inset-inline-start: 50%; inset-block-end: -31%; inline-size: 74%; aspect-ratio: 1; margin-inline-start: -37%; transform: perspective(500px) rotateX(78deg); pointer-events: none; }
+[dir="rtl"] .q-holo__base { margin-inline-start: 0; margin-inline-end: -37%; }
 .q-holo__base span { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(34, 228, 245, .8); box-shadow: 0 0 24px rgba(34, 228, 245, .6), inset 0 0 24px rgba(34, 228, 245, .5); }
 .q-holo__base span:nth-child(2) { inset: 16%; border: 2px dashed rgba(177, 60, 255, .9); box-shadow: none; animation: q-holo-spin 9s linear infinite; }
 .q-holo__base span:nth-child(3) { inset: 36%; border: 0; background: radial-gradient(circle, rgba(234, 253, 255, .95), rgba(34, 228, 245, .5) 45%, transparent 70%); }
@@ -3095,7 +3095,7 @@ html[data-theme="dark"] .q-sccard__lv { color: #000; background: #fff; }
 @keyframes q-holo-flicker { 0%, 100% { opacity: 1; } 41% { opacity: .82; } 42% { opacity: 1; } 77% { opacity: .9; } 77.6% { opacity: .55; } 78.2% { opacity: 1; } }
 @keyframes q-holo-glitch { 0%, 100% { transform: none; } 63% { transform: translateX(6px) skewX(-6deg); } 63.6% { transform: translateX(-4px); } 64.2% { transform: none; } }
 
-.q-holo__hud { position: absolute; z-index: 4; inset: 16px 22px auto 36px; display: flex; justify-content: space-between; font-family: var(--q-mono); font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: rgba(234, 253, 255, .75); pointer-events: none; }
+.q-holo__hud { position: absolute; z-index: 4; inset: 18px 28px auto auto; gap: 24px; display: flex; justify-content: space-between; font-family: var(--q-mono); font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: rgba(234, 253, 255, .75); pointer-events: none; }
 .q-holo__live { display: inline-flex; align-items: center; gap: 8px; color: #c6ff2e; }
 .q-holo__live::before { content: ""; inline-size: 7px; block-size: 7px; border-radius: 50%; background: #c6ff2e; box-shadow: 0 0 8px #c6ff2e; animation: q-holo-blink 1.6s steps(1) infinite; }
 @keyframes q-holo-blink { 50% { opacity: .2; } }
@@ -3199,15 +3199,13 @@ html[data-theme="dark"] .q-home__sizes b span { color: var(--q-amber); }
 .q-home__end p { margin: 0; color: rgba(255, 255, 255, .85); }
 .q-home__endmark { position: absolute; inset-inline-end: -40px; inset-block-start: -30px; inline-size: 280px; color: rgba(255, 255, 255, .08); transform: rotate(-12deg); pointer-events: none; }
 .q-home__end .q-btn { background: #fff; color: #1a0b4a; }
-.q-home__end .q-btn--ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7); }
+
 
 @media (max-width: 1100px) {
 	.q-home__grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.q-home__ranks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
-	.q-home__hero { grid-template-columns: minmax(0, 1fr); min-block-size: 0; }
-	.q-holo { max-inline-size: 520px; inline-size: 100%; justify-self: center; }
 	.q-home__grid--3 { grid-template-columns: minmax(0, 1fr); }
 	.q-home__how { grid-template-columns: minmax(0, 1fr); }
 	.q-home__how-pin { position: static; }
@@ -3265,3 +3263,47 @@ html[data-theme="dark"] .q-home__sizes b span { color: var(--q-amber); }
 	.q-rail__item { flex: 1 1 0; min-inline-size: 0; padding-inline: 2px; font-size: .66rem; }
 	.q-rail__label { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* 0.49.0 (user asked): the hero is one wide dark banner like a video header. The hologram is bigger and
+   floats right of centre so the pitch on the left stays readable; visitors pick Hire or Work. */
+.q-holo__center { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; padding-inline-start: 34%; padding-block: 6% 12%; }
+[dir="rtl"] .q-holo__center { padding-inline-start: 0; padding-inline-end: 34%; }
+.q-holo__rig { position: relative; block-size: 100%; aspect-ratio: 300 / 330; }
+.q-holo::after { content: ""; position: absolute; z-index: 3; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(3, 2, 16, .92) 0%, rgba(3, 2, 16, .7) 30%, rgba(3, 2, 16, 0) 58%); }
+[dir="rtl"] .q-holo::after { background: linear-gradient(270deg, rgba(3, 2, 16, .92) 0%, rgba(3, 2, 16, .7) 30%, rgba(3, 2, 16, 0) 58%); }
+.q-home__intro { position: relative; z-index: 5; max-inline-size: 700px; padding: 56px clamp(24px, 5vw, 72px); }
+.q-home__hero .q-home__title { color: #fff; }
+.q-home__hero .q-home__lead { color: rgba(240, 238, 255, .88); }
+.q-home__hero .q-home__eyebrow { color: #c6ff2e; }
+.q-home__hero .q-home__eyebrow::before { background: #c6ff2e; }
+.q-home__go { min-block-size: 52px; padding-inline: 28px; font-size: .9rem; box-shadow: 0 0 28px rgba(111, 0, 180, .55); }
+.q-home__go span { margin-inline-start: 10px; font-size: 1.1em; transition: transform .25s var(--q-ease-out); }
+.q-home__go:hover span { transform: translateX(4px); }
+[dir="rtl"] .q-home__go span { transform: scaleX(-1); }
+/* Ghost buttons on the dark banners: white edge (the ::before fill draws the inside), lime on hover. */
+.q-home__hero .q-btn--ghost, .q-home__end .q-btn--ghost { background: #fff; color: #fff; box-shadow: none; }
+.q-home__hero .q-btn--ghost::before { background: #070519; }
+.q-home__end .q-btn--ghost::before { background: #1a0b6a; }
+.q-home__hero .q-btn--ghost:hover, .q-home__end .q-btn--ghost:hover { background: #c6ff2e; color: #c6ff2e; }
+.q-home__login { margin: 18px 0 0; font-size: .92rem; color: rgba(240, 238, 255, .75); }
+.q-home__login a { color: #fff; font-weight: 700; }
+.q-home__login a:hover { color: #c6ff2e; }
+/* Hire / Work switch */
+.q-home__switch { display: inline-flex; gap: 4px; margin-block-end: 26px; padding: 4px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.q-home__sw { min-inline-size: 108px; min-block-size: 42px; padding: 0 20px; border: 0; background: transparent; color: rgba(255, 255, 255, .85); font: 700 .95rem var(--q-font); letter-spacing: .04em; cursor: pointer; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); transition: background-color .2s, color .2s; }
+.q-home__sw:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+.q-home__sw[aria-pressed="true"] { background: var(--q-grad); color: #fff; }
+.q-home__sw:focus-visible { outline: 2px solid #c6ff2e; outline-offset: -2px; }
+[data-q-hw-panel]:not([hidden]) { animation: q-hw-in .45s var(--q-ease-out); }
+@keyframes q-hw-in { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 900px) {
+	/* Phones: the hologram on top, the pitch below it, both inside the banner. */
+	.q-home__hero { min-block-size: 0; align-items: end; }
+	.q-holo__center { place-items: start center; padding: 52px 0 0; }
+	[dir="rtl"] .q-holo__center { padding-inline-end: 0; }
+	.q-holo__rig { block-size: auto; inline-size: min(64%, 250px); }
+	.q-holo::after { background: linear-gradient(0deg, rgba(3, 2, 16, .96) 0%, rgba(3, 2, 16, .8) 48%, rgba(3, 2, 16, 0) 66%); }
+	.q-home__intro { padding: 330px 22px 32px; }
+	.q-holo__hud { inset-inline-start: 22px; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) { [data-q-hw-panel]:not([hidden]) { animation: none; } }

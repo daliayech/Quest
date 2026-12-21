@@ -195,6 +195,22 @@
 			} );
 		}
 
+		/* ---- Hire / Work switch (visitors): swaps the line and the sign-up button ---- */
+		const hw = home.querySelector( '[data-q-hw]' );
+		if ( hw ) {
+			const btns = Array.from( hw.querySelectorAll( '[data-q-hw-btn]' ) );
+			const pick = ( side ) => {
+				btns.forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.qHwBtn === side ) ) );
+				home.querySelectorAll( '[data-q-hw-panel]' ).forEach( ( p ) => { p.hidden = p.dataset.qHwPanel !== side; } );
+			};
+			btns.forEach( ( b ) => b.addEventListener( 'click', () => {
+				pick( b.dataset.qHwBtn );
+				if ( window.QuestSound && window.QuestSound.blip ) {
+					window.QuestSound.blip();
+				}
+			} ) );
+		}
+
 		if ( holo ) {
 			hologram( holo, hero, view, motion );
 		}
@@ -207,6 +223,18 @@
 		const gl = beam ? startBeam( beam ) : null;
 		if ( gl ) {
 			holo.classList.add( 'has-beam' );
+			const base = holo.querySelector( '[data-q-holo-base]' );
+			const aim = () => {
+				const c = beam.getBoundingClientRect();
+				const b = base ? base.getBoundingClientRect() : null;
+				if ( b && c.width && c.height ) {
+					gl.setSource( ( b.left + b.width / 2 - c.left ) / c.width, 1 - ( b.top + b.height / 2 - c.top ) / c.height );
+				}
+			};
+			aim();
+			if ( 'ResizeObserver' in window ) {
+				new ResizeObserver( aim ).observe( holo );
+			}
 		}
 		let rx = -6, ry = -18, running = false, visible = true;
 
@@ -258,7 +286,8 @@
 			RM.addEventListener( 'change', update );
 		}
 		( hero || holo ).addEventListener( 'pointermove', ( e ) => {
-			const r = holo.getBoundingClientRect();
+			const rig = holo.querySelector( '[data-q-holo-rig]' ) || holo;
+			const r = rig.getBoundingClientRect();
 			view.tx = clamp( ( e.clientX - ( r.left + r.width / 2 ) ) / ( r.width / 2 ), -1.5, 1.5 );
 			view.ty = clamp( ( e.clientY - ( r.top + r.height / 2 ) ) / ( r.height / 2 ), -1.5, 1.5 );
 		} );
@@ -273,28 +302,28 @@
 	const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 	const FS = [
 		'precision mediump float;',
-		'uniform vec2 R;uniform float T;uniform float M;uniform float S;',
+		'uniform vec2 R;uniform float T;uniform float M;uniform float S;uniform vec2 C;',
 		'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
 		'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);',
 		' return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}',
 		'void main(){',
 		' vec2 uv=gl_FragCoord.xy/R;',
-		' vec2 src=vec2(.5,.13);',
+		' vec2 src=C;float ar=R.x/R.y;',
 		' float dy=uv.y-src.y;',
 		' float lean=(M-.5)*.18*max(dy,0.);',
-		' float dx=abs(uv.x-src.x-lean);',
+		' float dx=abs(uv.x-src.x-lean)*ar;',
 		' float w=.025+max(dy,0.)*.42;',
 		' float cone=smoothstep(w,w*.15,dx)*step(0.,dy)*(1.-smoothstep(.05,.9,dy));',
-		' float rays=.65+.35*sin((uv.x-src.x-lean)/max(dy,.02)*22.+T*.8);',
-		' float fog=n(vec2(uv.x*7.,uv.y*3.-T*.5))*.6+n(vec2(uv.x*15.,uv.y*8.-T*1.1))*.4;',
-		' vec2 g=uv*vec2(34.,26.)+vec2(0.,-T*.9);vec2 id=floor(g);vec2 f=fract(g)-.5;',
+		' float rays=.65+.35*sin((uv.x-src.x-lean)*ar/max(dy,.02)*22.+T*.8);',
+		' float fog=n(vec2(uv.x*ar*7.,uv.y*3.-T*.5))*.6+n(vec2(uv.x*ar*15.,uv.y*8.-T*1.1))*.4;',
+		' vec2 g=uv*vec2(26.*ar,26.)+vec2(0.,-T*.9);vec2 id=floor(g);vec2 f=fract(g)-.5;',
 		' float spark=step(.9,h(id))*smoothstep(.12,0.,length(f+vec2(h(id+3.)-.5,0.)*.6));',
 		' vec3 cyan=vec3(.13,.89,.96),mag=vec3(.69,.24,1.);',
 		' vec3 col=mix(cyan,mag,clamp(dx/max(w,.001),0.,1.));',
 		' vec3 c=col*cone*rays*(.35+.55*fog)*.75;',
 		' c+=vec3(.85,1.,1.)*spark*cone*1.4;',
-		' c+=cyan*exp(-length((uv-src)*vec2(1.,3.))*11.)*.9;',
-		' c+=mag*exp(-abs(uv.y-src.y)*40.)*smoothstep(.45,0.,abs(uv.x-.5))*.25;',
+		' c+=cyan*exp(-length((uv-src)*vec2(ar,3.))*11.)*.9;',
+		' c+=mag*exp(-abs(uv.y-src.y)*40.)*smoothstep(.45,0.,abs(uv.x-src.x)*ar)*.25;',
 		' c*=1.-S*.55;',
 		' c*=.92+.08*sin(gl_FragCoord.y*1.4+T*30.);',
 		' float a=clamp(max(c.r,max(c.g,c.b)),0.,1.);',
@@ -338,7 +367,9 @@
 		const uT = gl.getUniformLocation( prog, 'T' );
 		const uM = gl.getUniformLocation( prog, 'M' );
 		const uS = gl.getUniformLocation( prog, 'S' );
+		const uC = gl.getUniformLocation( prog, 'C' );
 		let last = [ 3, 0.5, 0 ];
+		let src = [ 0.5, 0.13 ];
 
 		const draw = ( t, mx, s ) => {
 			last = [ t, mx, s ];
@@ -346,6 +377,7 @@
 			gl.uniform1f( uT, t );
 			gl.uniform1f( uM, mx );
 			gl.uniform1f( uS, s );
+			gl.uniform2f( uC, src[ 0 ], src[ 1 ] );
 			gl.clearColor( 0, 0, 0, 0 );
 			gl.clear( gl.COLOR_BUFFER_BIT );
 			gl.drawArrays( gl.TRIANGLES, 0, 3 );
@@ -361,7 +393,12 @@
 		if ( 'ResizeObserver' in window ) {
 			new ResizeObserver( size ).observe( cv );
 		}
-		return { draw };
+		// Where the beam starts: the projector disc (x, y from the bottom, 0–1 of the canvas).
+		const setSource = ( x, y ) => {
+			src = [ x, y ];
+			draw( last[ 0 ], last[ 1 ], last[ 2 ] );
+		};
+		return { draw, setSource };
 	}
 
 	if ( document.readyState === 'loading' ) {

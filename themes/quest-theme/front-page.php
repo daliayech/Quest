@@ -23,6 +23,13 @@ $q_snipe  = class_exists( 'Quest_Trades' ) ? Quest_Trades::snipe_bonus() : 25;
 $q_ranks  = class_exists( 'Quest_Rewards' ) ? Quest_Rewards::ranks() : array();
 $q_points = class_exists( 'Quest_Rewards' ) ? Quest_Rewards::RANK_POINTS : array();
 $q_layers = 18; // Depth slices of the hologram, back to front.
+// "Create a quest": companies write a Co-op quest sheet; creators post a Solo quest (the pop-up on their profile).
+$q_create = '';
+if ( 'company' === $q_role && class_exists( 'Quest_Quests' ) ) {
+	$q_create = Quest_Quests::new_url();
+} elseif ( 'creator' === $q_role && class_exists( 'Quest_Profiles' ) ) {
+	$q_create = Quest_Profiles::profile_url( $q_me ) . '#post-solo';
+}
 ?>
 <?php if ( $q_in && isset( $_GET['saved'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
 	<p class="q-toast" role="status"><?php esc_html_e( 'Tutorial quest complete! Your profile is set up.', 'quest-theme' ); ?></p>
@@ -31,50 +38,74 @@ $q_layers = 18; // Depth slices of the hologram, back to front.
 <div class="q-home" data-q-home>
 	<div class="q-home__prog" aria-hidden="true"><span></span></div>
 
-	<!-- Hero: the hologram and the one-line pitch -->
+	<!-- Hero: one wide dark banner (like a video header). The hologram floats in it, the pitch sits on the left. -->
 	<section class="q-home__hero" aria-labelledby="q-home-title">
-		<div class="q-home__intro">
-			<p class="q-home__eyebrow" data-q-decode><?php esc_html_e( 'Freelance · Social · Game', 'quest-theme' ); ?></p>
-			<h1 class="q-home__title" id="q-home-title" data-q-split><?php esc_html_e( 'Freelance work, played like a game.', 'quest-theme' ); ?></h1>
-			<p class="q-home__lead"><?php esc_html_e( 'Quest is where creators and companies team up on real, paid projects. Every job is a quest. Do great work and you earn XP, climb from Iron to Grandmaster and unlock badges that prove what you can do.', 'quest-theme' ); ?></p>
-			<div class="q-home__cta">
-				<?php if ( $q_in ) : ?>
-					<a class="q-btn" href="<?php echo esc_url( $q_board ); ?>"><?php esc_html_e( 'Open the quest board', 'quest-theme' ); ?></a>
-					<button type="button" class="q-btn q-btn--ghost" data-q-tutorial-open aria-controls="q-tutorial"><?php esc_html_e( 'Take the tour', 'quest-theme' ); ?></button>
-				<?php else : ?>
-					<a class="q-btn" href="<?php echo esc_url( home_url( '/join/' ) ); ?>"><?php esc_html_e( 'Join Quest, it\'s free', 'quest-theme' ); ?></a>
-					<a class="q-btn q-btn--ghost" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php esc_html_e( 'Log in', 'quest-theme' ); ?></a>
-				<?php endif; ?>
-			</div>
-			<ul class="q-home__chips">
-				<li><?php esc_html_e( 'Paid Co-op quests', 'quest-theme' ); ?></li>
-				<li><?php esc_html_e( 'XP, ranks and badges', 'quest-theme' ); ?></li>
-				<li><?php esc_html_e( 'Payments held safely', 'quest-theme' ); ?></li>
-			</ul>
-		</div>
-
 		<div class="q-holo" data-q-holo aria-hidden="true">
 			<canvas class="q-holo__beam" data-q-holo-beam></canvas>
 			<div class="q-holo__floor"></div>
-			<div class="q-holo__stage">
-				<div class="q-holo__obj" data-q-holo-obj>
-					<?php for ( $q_i = 0; $q_i < $q_layers; $q_i++ ) :
-						$q_t = $q_i / ( $q_layers - 1 ); // 0 = back, 1 = front
-						?>
-						<svg class="q-holo__layer<?php echo ( $q_layers - 1 === $q_i ) ? ' q-holo__layer--front' : ''; ?>" viewBox="0 0 300 290" style="--t:<?php echo esc_attr( number_format( $q_t, 3, '.', '' ) ); ?>;--z:<?php echo esc_attr( (string) round( ( $q_t - 0.5 ) * 44, 1 ) ); ?>px"><use href="#q-mark-q"/></svg>
-					<?php endfor; ?>
-					<svg class="q-holo__frame q-holo__frame--back" viewBox="0 0 300 290"><use href="#q-mark-frame"/></svg>
-					<svg class="q-holo__frame q-holo__frame--front" viewBox="0 0 300 290"><use href="#q-mark-frame"/></svg>
-					<span class="q-holo__orbit q-holo__orbit--a"></span>
-					<span class="q-holo__orbit q-holo__orbit--b"></span>
+			<div class="q-holo__center">
+				<div class="q-holo__rig" data-q-holo-rig>
+					<div class="q-holo__stage">
+						<div class="q-holo__obj" data-q-holo-obj>
+							<?php for ( $q_i = 0; $q_i < $q_layers; $q_i++ ) :
+								$q_t = $q_i / ( $q_layers - 1 ); // 0 = back, 1 = front
+								?>
+								<svg class="q-holo__layer<?php echo ( $q_layers - 1 === $q_i ) ? ' q-holo__layer--front' : ''; ?>" viewBox="0 0 300 290" style="--t:<?php echo esc_attr( number_format( $q_t, 3, '.', '' ) ); ?>;--z:<?php echo esc_attr( (string) round( ( $q_t - 0.5 ) * 52, 1 ) ); ?>px"><use href="#q-mark-q"/></svg>
+							<?php endfor; ?>
+							<svg class="q-holo__frame q-holo__frame--back" viewBox="0 0 300 290"><use href="#q-mark-frame"/></svg>
+							<svg class="q-holo__frame q-holo__frame--front" viewBox="0 0 300 290"><use href="#q-mark-frame"/></svg>
+							<span class="q-holo__orbit q-holo__orbit--a"></span>
+							<span class="q-holo__orbit q-holo__orbit--b"></span>
+						</div>
+					</div>
+					<div class="q-holo__base" data-q-holo-base><span></span><span></span><span></span></div>
 				</div>
 			</div>
-			<div class="q-holo__base"><span></span><span></span><span></span></div>
 			<div class="q-holo__scan"></div>
 			<div class="q-holo__hud">
 				<span><?php esc_html_e( 'Quest // holo-ID', 'quest-theme' ); ?></span>
 				<span class="q-holo__live"><?php esc_html_e( 'Live', 'quest-theme' ); ?></span>
 			</div>
+		</div>
+
+		<div class="q-home__intro">
+			<?php if ( ! $q_in ) : // Visitors pick a side first: hiring (company) or working (creator). ?>
+				<div class="q-home__switch" role="group" aria-label="<?php esc_attr_e( 'I want to', 'quest-theme' ); ?>" data-q-hw>
+					<button type="button" class="q-home__sw" aria-pressed="true" data-q-hw-btn="hire"><?php esc_html_e( 'Hire', 'quest-theme' ); ?></button>
+					<button type="button" class="q-home__sw" aria-pressed="false" data-q-hw-btn="work"><?php esc_html_e( 'Work', 'quest-theme' ); ?></button>
+				</div>
+			<?php else : ?>
+				<p class="q-home__eyebrow" data-q-decode><?php esc_html_e( 'Freelance · Social · Game', 'quest-theme' ); ?></p>
+			<?php endif; ?>
+			<h1 class="q-home__title" id="q-home-title" data-q-split><?php esc_html_e( 'Freelance work, played like a game.', 'quest-theme' ); ?></h1>
+
+			<?php if ( ! $q_in ) : ?>
+				<div data-q-hw-panel="hire">
+					<p class="q-home__lead"><?php esc_html_e( 'Hire creators who level up every project. Post a paid quest, build your team from ranked creators, and pay out only once the work is approved.', 'quest-theme' ); ?></p>
+					<div class="q-home__cta">
+						<a class="q-btn q-home__go" href="<?php echo esc_url( add_query_arg( 'as', 'company', home_url( '/join/' ) ) ); ?>"><?php esc_html_e( 'Get started', 'quest-theme' ); ?> <span aria-hidden="true">→</span></a>
+					</div>
+				</div>
+				<div data-q-hw-panel="work" hidden>
+					<p class="q-home__lead"><?php esc_html_e( 'Build your freelance career on Quest. Take on paid quests, earn XP and climb from Iron to Grandmaster.', 'quest-theme' ); ?></p>
+					<div class="q-home__cta">
+						<a class="q-btn q-home__go" href="<?php echo esc_url( add_query_arg( 'as', 'creator', home_url( '/join/' ) ) ); ?>"><?php esc_html_e( 'Start working', 'quest-theme' ); ?> <span aria-hidden="true">→</span></a>
+					</div>
+				</div>
+				<p class="q-home__login"><?php esc_html_e( 'Already have an account?', 'quest-theme' ); ?> <a href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php esc_html_e( 'Log in', 'quest-theme' ); ?></a></p>
+			<?php else : ?>
+				<p class="q-home__lead"><?php esc_html_e( 'Pick your next move: start a new quest, or see what creators are offering in the Showcase.', 'quest-theme' ); ?></p>
+				<div class="q-home__cta">
+					<?php if ( $q_create ) : ?>
+						<a class="q-btn q-home__go" href="<?php echo esc_url( $q_create ); ?>"><?php esc_html_e( 'Create a quest', 'quest-theme' ); ?> <span aria-hidden="true">→</span></a>
+					<?php else : // Explorers can't create quests: they browse them. ?>
+						<a class="q-btn q-home__go" href="<?php echo esc_url( $q_board ); ?>"><?php esc_html_e( 'Browse quests', 'quest-theme' ); ?> <span aria-hidden="true">→</span></a>
+					<?php endif; ?>
+					<?php if ( $q_show ) : ?>
+						<a class="q-btn q-btn--ghost q-home__alt" href="<?php echo esc_url( $q_show ); ?>"><?php esc_html_e( 'Go to the Showcase', 'quest-theme' ); ?></a>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
 		</div>
 	</section>
 
