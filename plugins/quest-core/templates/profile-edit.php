@@ -28,6 +28,9 @@ if ( 'explorer' !== $role ) {
 	$tabs['resume'] = 'company' === $role ? __( 'Portfolio', 'quest-core' ) : __( 'Resume', 'quest-core' );
 }
 $tabs['audience'] = __( 'Audience', 'quest-core' );
+if ( class_exists( 'Quest_Copilot' ) && Quest_Copilot::can_use( $uid ) ) {
+	$tabs['copilot'] = __( 'Co-pilot', 'quest-core' ); // built-in Quest AI or the member's own AI key
+}
 $tabs['look'] = __( 'Look', 'quest-core' );
 $tabs['notifications'] = __( 'Notifications', 'quest-core' );
 
@@ -311,6 +314,13 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 
 	<?php if ( isset( $tabs['audience'] ) ) : ?>
 	<?php include QUEST_CORE_DIR . 'templates/partials/audience-edit.php'; ?>
+	<?php endif; ?>
+
+	<?php if ( isset( $tabs['copilot'] ) ) : ?>
+	<!-- Co-pilot -->
+	<section id="copilot" class="q-card q-tabpanel" role="tabpanel">
+		<?php Quest_Copilot::render_settings( $uid ); ?>
+	</section>
 	<?php endif; ?>
 
 	<!-- Look -->

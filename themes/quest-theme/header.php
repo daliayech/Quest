@@ -173,6 +173,16 @@ if ( is_user_logged_in() && class_exists( 'Quest_Finances' ) && '' !== Quest_Acc
 		'icon'  => '<rect x="2.5" y="6" width="19" height="13" rx="1.5"/><path d="M2.5 10h19"/><path d="M16 14.5h2.5"/><path d="M6 6V4.5h12V6"/>',
 	);
 }
+// The AI co-pilot: a link to its panel; the plugin's copilot.js opens the panel in place.
+if ( is_user_logged_in() && class_exists( 'Quest_Copilot' ) && Quest_Copilot::can_use( get_current_user_id() ) ) {
+	$q_rail['copilot'] = array(
+		'url'   => '#q-copilot-panel',
+		'label' => __( 'Co-pilot', 'quest-theme' ),
+		'count' => 0,
+		'on'    => false,
+		'icon'  => '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+	);
+}
 ?>
 <?php if ( $q_rail ) : ?>
 <nav class="q-rail" aria-label="<?php esc_attr_e( 'Main', 'quest-theme' ); ?>">
