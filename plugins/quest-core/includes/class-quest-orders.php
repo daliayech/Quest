@@ -499,9 +499,11 @@ final class Quest_Orders {
 			update_post_meta( $sid, '_s_reviews', $all );
 			Quest_Showcase::sync( $sid );
 		}
-		// Feeds the creator's stats. XP and rank points for orders come with the Reviews and XP step.
+		// Feeds the creator's stats, and pays XP and rank points.
 		Quest_Rewards::add_scores( self::seller( $id ), $scores );
 		Quest_Notify::send( self::seller( $id ), 'review_order', $id, $uid );
+		Quest_XP::pay_order_review( $id, self::seller( $id ), $uid, (int) self::pkg( $id )['price'], $scores );
+		Quest_Badges::bump( self::seller( $id ), 'reviews' );
 		Quest_Badges::bump( $uid, 'reviews_given' );
 		return __( 'Thanks, your scores are posted on the service.', 'quest-core' );
 	}

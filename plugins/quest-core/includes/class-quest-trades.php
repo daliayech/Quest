@@ -53,36 +53,6 @@ final class Quest_Trades {
 		add_action( 'template_redirect', array( __CLASS__, 'handle_forms' ), 6 );
 		add_action( 'template_redirect', array( __CLASS__, 'expire_viewed' ), 5 );
 		add_action( 'quest_daily', array( __CLASS__, 'expire_all' ) );
-		add_action( 'admin_menu', array( __CLASS__, 'admin_menu' ), 20 );
-		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
-	}
-
-	/** wp-admin › Quest Badges › XP settings: the snipe bonus. */
-	public static function admin_menu(): void {
-		add_submenu_page( 'quest-badges', __( 'XP settings', 'quest-core' ), __( 'XP settings', 'quest-core' ), 'manage_options', 'quest-xp', array( __CLASS__, 'settings_page' ) );
-	}
-
-	public static function register_settings(): void {
-		register_setting( 'quest_xp', 'quest_snipe_bonus', array( 'type' => 'integer', 'default' => 25, 'sanitize_callback' => fn( $v ) => max( 0, min( 200, absint( $v ) ) ) ) );
-	}
-
-	public static function settings_page(): void {
-		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'XP settings', 'quest-core' ); ?></h1>
-			<form method="post" action="options.php">
-				<?php settings_fields( 'quest_xp' ); ?>
-				<table class="form-table" role="presentation">
-					<tr>
-						<th scope="row"><label for="quest_snipe_bonus"><?php esc_html_e( 'Snipe bonus', 'quest-core' ); ?></label></th>
-						<td><input type="number" min="0" max="200" step="1" id="quest_snipe_bonus" name="quest_snipe_bonus" value="<?php echo esc_attr( (string) self::snipe_bonus() ); ?>" class="small-text"> %
-							<p class="description"><?php esc_html_e( 'Extra XP a creator earns at the end of a Co-op quest when they won their role with a snipe.', 'quest-core' ); ?></p></td>
-					</tr>
-				</table>
-				<?php submit_button(); ?>
-			</form>
-		</div>
-		<?php
 	}
 
 	/* ------------------------------------------------------------------ */

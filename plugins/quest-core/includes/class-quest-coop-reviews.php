@@ -22,7 +22,6 @@ final class Quest_Coop_Reviews {
 
 	const REVEAL_DAYS  = 14;
 	const MIN_TEXT     = 20;
-	const XP_MIN       = 300;
 
 	public static function init(): void {
 		add_action( 'template_redirect', array( __CLASS__, 'handle_forms' ), 6 );
@@ -94,16 +93,19 @@ final class Quest_Coop_Reviews {
 	 * Quest_Trades::snipe_bonus() percent more.
 	 */
 	public static function xp_for( int $quest_id, int $creator, float $avg20 ): int {
+		return Quest_XP::slow( self::raw_xp( $quest_id, $creator, $avg20 ), $creator );
+	}
+
+	/** The same, before the level slowdown (Quest_XP::award applies it). */
+	public static function raw_xp( int $quest_id, int $creator, float $avg20 ): int {
 		$sizes = Quest_Quests::sizes();
 		$base  = (int) ( $sizes[ Quest_Quests::size( Quest_Quests::budget( $quest_id ) ) ]['xp'] ?? 600 );
-		$stars = 1 + max( 0, min( Quest_Rewards::STAT_MAX, $avg20 ) ) / 5;
-		$raw   = max( self::XP_MIN, $base * ( 0.25 + 0.25 * $stars ) );
+		$raw   = max( Quest_XP::rule( 'coop_min' ), $base * ( 0.25 + 0.25 * Quest_XP::stars( $avg20 ) ) );
 		$role  = Quest_Quests::role_of( $quest_id, $creator );
 		if ( $role && Quest_Trades::is_snipe( $role ) ) {
 			$raw *= 1 + Quest_Trades::snipe_bonus() / 100; // a won snipe earns more (spec: +25%)
 		}
-		$level = Quest_Rewards::level_from_xp( Quest_Rewards::xp( $creator ) );
-		return (int) round( $raw / ( 1 + 0.02 * ( $level - 1 ) ) );
+		return (int) round( $raw );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -188,9 +190,16 @@ final class Quest_Coop_Reviews {
 
 		if ( $of_creator ) {
 			$avg    = Quest_Rewards::add_scores( $creator, $of_creator['scores'] );
-			$rank   = Quest_Rewards::apply_review( $creator, 1 + $avg / 5, 'coop' );
-			$xp     = self::xp_for( $quest_id, $creator, $avg );
-			update_user_meta( $creator, 'quest_xp', Quest_Rewards::xp( $creator ) + $xp );
+			$paid   = Quest_XP::award( $creator, array(
+				'key'       => 'coop:' . $quest_id . ':' . $creator,
+				'source'    => 'coop',
+				'object_id' => $quest_id,
+				'from_user' => Quest_Quests::company( $quest_id ),
+				'xp'        => self::raw_xp( $quest_id, $creator, $avg ),
+				'points'    => Quest_Rewards::points_for_score( $avg, 'coop' ),
+			) );
+			$xp     = (int) ( $paid['xp'] ?? 0 );
+			$rank   = array( 'points' => (int) ( $paid['points'] ?? 0 ) );
 			Quest_Badges::bump( $creator, 'reviews' );
 			if ( min( $of_creator['scores'] ) >= Quest_Rewards::STAT_MAX ) {
 				Quest_Badges::bump( $creator, 'perfect_quests' );
@@ -198,7 +207,6 @@ final class Quest_Coop_Reviews {
 			$shown[ $creator ] = array_merge( $shown[ $creator ], array( 'xp' => $xp, 'points' => $rank['points'] ) );
 			update_post_meta( $quest_id, '_q_rev_shown', $shown );
 			update_user_meta( $creator, 'quest_last_coop_review', array( 'quest' => $quest_id, 'at' => $shown[ $creator ]['at'] ) );
-			do_action( 'quest_xp_earned', $creator, $xp, 'coop', $quest_id );
 			Quest_Notify::send( $creator, 'review_coop', $quest_id, Quest_Quests::company( $quest_id ), array( 'score' => round( $avg, 1 ), 'xp' => $xp ) );
 		}
 		if ( $of_company ) {

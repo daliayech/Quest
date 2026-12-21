@@ -78,6 +78,52 @@ $num      = 'number_format_i18n';
 		</dl>
 	</section>
 
+	<?php if ( $is_owner && 'explorer' !== $role ) :
+		$xp_rows   = Quest_XP::history( $member_id, 10 );
+		$xp_totals = Quest_XP::totals( $member_id );
+		?>
+	<!-- Where the XP came from (owner only) -->
+	<section class="q-panel q-panel--wide q-xplog">
+		<details open>
+			<summary class="q-panel__title"><?php esc_html_e( 'Where your XP came from', 'quest-core' ); ?> <span class="q-muted q-small"><?php esc_html_e( 'Only you see this', 'quest-core' ); ?></span></summary>
+			<?php if ( $xp_totals ) : ?>
+				<ul class="q-xplog__totals">
+					<?php foreach ( array( 'coop', 'order', 'solo' ) as $src ) :
+						if ( empty( $xp_totals[ $src ] ) ) {
+							continue;
+						}
+						?>
+						<li><span><?php echo esc_html( Quest_XP::source_label( $src ) ); ?></span><b class="q-num"><?php echo esc_html( $num( $xp_totals[ $src ]['xp'] ) ); ?> XP</b></li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
+			<?php if ( $xp_rows ) : ?>
+				<ol class="q-xplog__list">
+					<?php foreach ( $xp_rows as $row ) :
+						list( $href, $title ) = Quest_XP::object_link( $row );
+						$who = (int) $row->from_user ? get_the_author_meta( 'display_name', (int) $row->from_user ) : '';
+						?>
+						<li>
+							<b class="q-xplog__xp q-num">+<?php echo esc_html( $num( (int) $row->xp ) ); ?></b>
+							<span class="q-xplog__what">
+								<span><?php echo esc_html( Quest_XP::source_label( $row->source ) ); ?><?php if ( $title ) : ?>: <?php if ( $href ) : ?><a href="<?php echo esc_url( $href ); ?>"><?php echo esc_html( $title ); ?></a><?php else : ?><?php echo esc_html( $title ); ?><?php endif; ?><?php endif; ?></span>
+								<small class="q-muted">
+									<?php if ( $who ) : /* translators: %s: reviewer name */ ?><?php echo esc_html( sprintf( __( 'from %s', 'quest-core' ), $who ) ); ?> · <?php endif; ?>
+									<?php echo esc_html( wp_date( get_option( 'date_format' ), strtotime( $row->created_at . ' UTC' ) ) ); ?>
+									<?php if ( (int) $row->points ) : ?> · <span class="q-num"><?php echo esc_html( ( $row->points > 0 ? '+' : '' ) . number_format_i18n( (int) $row->points ) ); ?></span> <?php esc_html_e( 'rank points', 'quest-core' ); ?><?php endif; ?>
+									<?php if ( $row->note ) : ?> · <?php echo esc_html( $row->note ); ?><?php endif; ?>
+								</small>
+							</span>
+						</li>
+					<?php endforeach; ?>
+				</ol>
+			<?php else : ?>
+				<p class="q-muted q-small"><?php esc_html_e( 'Nothing yet. Reviews on your Co-op quests, Showcase orders and Solo quests give XP, and each one will be listed here.', 'quest-core' ); ?></p>
+			<?php endif; ?>
+		</details>
+	</section>
+	<?php endif; ?>
+
 	<?php if ( $rank ) : ?>
 	<!-- Rank -->
 	<section class="q-panel q-panel--wide q-rank">

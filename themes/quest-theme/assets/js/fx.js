@@ -12,6 +12,7 @@
 	const easeOut = ( t ) => 1 - Math.pow( 1 - t, 3 );
 
 	const start = () => {
+		rewards();
 		if ( ! document.querySelector( '.q-profile' ) ) {
 			// Pages outside profiles (such as a Solo quest page) still need the like, save, share and comment buttons.
 			if ( document.querySelector( '[data-q-feed], form[data-confirm]' ) ) {
@@ -170,11 +171,6 @@
 			RM.addEventListener && RM.addEventListener( 'change', () => ( RM.matches ? bv.pause() : play() ) );
 		}
 
-		/* ---- Level-up reward window: beams in, the number counts up, sparks burst out in amber ---- */
-		const lu = document.querySelector( '[data-q-levelup]' );
-		if ( lu ) {
-			window.setTimeout( () => levelUp( lu, motion ), motion ? 650 : 0 );
-		}
 
 		/* ---- Shader banner: rain over a neon city; light follows the pointer, fog thickens as you scroll ---- */
 		const cv = document.querySelector( '[data-q-sky]' );
@@ -382,6 +378,42 @@
 		} ) );
 	}
 
+	/* ---- On any page: the "+XP" pop-up, then the level-up (or rank) hologram ---- */
+	function rewards() {
+		const motion = ! RM.matches;
+		const toast = document.querySelector( '[data-q-xptoast]' );
+		const lu = document.querySelector( '[data-q-levelup]' );
+		const showToast = () => {
+			document.body.appendChild( toast );
+			window.setTimeout( () => {
+				toast.hidden = false;
+				if ( ! lu && window.QuestSound && window.QuestSound.blip ) {
+					window.QuestSound.blip();
+				}
+				requestAnimationFrame( () => toast.classList.add( 'is-in' ) );
+			}, motion ? 400 : 0 );
+			let timer = window.setTimeout( () => hide(), 7000 );
+			const hide = () => {
+				toast.classList.remove( 'is-in' );
+				window.setTimeout( () => ( toast.hidden = true ), motion ? 300 : 0 );
+			};
+			// Stay while the pointer or keyboard focus is on it, so the link can be read and used.
+			toast.addEventListener( 'mouseenter', () => window.clearTimeout( timer ) );
+			toast.addEventListener( 'focusin', () => window.clearTimeout( timer ) );
+			toast.addEventListener( 'mouseleave', () => ( timer = window.setTimeout( hide, 2500 ) ) );
+		};
+		if ( toast ) { // After the hologram, if there is one, so the two don't overlap.
+			if ( lu ) {
+				document.addEventListener( 'q-levelup-closed', showToast, { once: true } );
+			} else {
+				showToast();
+			}
+		}
+		if ( lu ) { // Beams in, the number counts up, sparks burst out in amber.
+			window.setTimeout( () => levelUp( lu, motion && 'IntersectionObserver' in window ), motion ? 650 : 0 );
+		}
+	}
+
 	function levelUp( box, motion ) {
 		const card = box.querySelector( '.q-levelup__card' );
 		const num = box.querySelector( '[data-q-levelup-num]' );
@@ -391,6 +423,9 @@
 		const fmt = new Intl.NumberFormat( document.documentElement.lang || undefined );
 
 		document.body.appendChild( box ); // Out of the page layout so nothing can clip it.
+		if ( motion ) {
+			box.classList.add( 'is-fx' );
+		}
 		box.hidden = false;
 		card.focus( { preventScroll: true } );
 		if ( window.QuestSound ) {
@@ -442,6 +477,7 @@
 			document.removeEventListener( 'keydown', onKey );
 			const done = () => {
 				box.hidden = true;
+				document.dispatchEvent( new CustomEvent( 'q-levelup-closed' ) );
 				box.classList.remove( 'is-closing' );
 				if ( back && back.focus ) {
 					back.focus( { preventScroll: true } );

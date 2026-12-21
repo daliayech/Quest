@@ -14,7 +14,7 @@
  *   _q_reviews    map reviewer id => {quality, creativity, text, at, role}
  *
  * Each Solo quest has its own page at /solo/{id}/. Other members score it out of 20 on
- * Quality and Creativity. The XP those reviews give is switched on in the Reviews and XP step.
+ * Quality and Creativity. Each first review pays the author a little XP (Quest_XP::pay_solo_review).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -380,10 +380,11 @@ final class Quest_Solo {
 		$first   = ! isset( $reviews[ $user_id ] );
 		$reviews[ $user_id ] = $review;
 		update_post_meta( $post_id, '_q_reviews', $reviews );
-		if ( $first ) { // Counters go up once per reviewer, even when a review is edited later.
+		if ( $first ) { // Counters and XP go up once per reviewer, even when a review is edited later.
 			Quest_Badges::bump( (int) $post->post_author, 'solo_reviews' );
 			Quest_Badges::bump( $user_id, 'reviews_given' );
 			Quest_Notify::send( (int) $post->post_author, 'review_solo', $post_id, $user_id );
+			Quest_XP::pay_solo_review( $post_id, $user_id, array_intersect_key( $review, self::stats() ) );
 		}
 		Quest_Profiles::notice( 'success', $first ? __( 'Thanks, your review is posted.', 'quest-core' ) : __( 'Your review is updated.', 'quest-core' ) );
 		return $back;
@@ -399,6 +400,9 @@ final class Quest_Solo {
 		if ( isset( $reviews[ $who ] ) ) {
 			unset( $reviews[ $who ] );
 			update_post_meta( $post_id, '_q_reviews', $reviews );
+			Quest_XP::revoke( 'solo:' . $post_id . ':' . $who ); // A removed review takes its XP and rank points back.
+			Quest_Badges::bump( (int) get_post_field( 'post_author', $post_id ), 'solo_reviews', -1 );
+			Quest_Badges::bump( $who, 'reviews_given', -1 );
 			Quest_Profiles::notice( 'success', __( 'Review removed.', 'quest-core' ) );
 		}
 		return self::url( $post_id ) . '#reviews';
