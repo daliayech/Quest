@@ -53,7 +53,7 @@
 		'fallback_cb'    => false,
 	) );
 	?>
-	<?php if ( class_exists( 'Quest_Members' ) ) : ?>
+	<?php if ( class_exists( 'Quest_Members' ) && is_user_logged_in() ) : // Search results are for accounts only. ?>
 		<form class="q-search" method="get" action="<?php echo esc_url( Quest_Members::url() ); ?>" role="search" data-q-search data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-all="<?php esc_attr_e( 'See all results', 'quest-theme' ); ?>" data-none="<?php esc_attr_e( 'Nothing found', 'quest-theme' ); ?>" data-quests-label="<?php esc_attr_e( 'Quests', 'quest-theme' ); ?>" data-members-label="<?php esc_attr_e( 'Members', 'quest-theme' ); ?>" data-all-quests="<?php esc_attr_e( 'See all quests', 'quest-theme' ); ?>">
 			<label class="screen-reader-text" for="q-search-input"><?php esc_html_e( 'Search quests and members', 'quest-theme' ); ?></label>
 			<svg class="q-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
@@ -184,7 +184,7 @@ if ( is_user_logged_in() && class_exists( 'Quest_Copilot' ) && Quest_Copilot::ca
 	);
 }
 ?>
-<?php if ( $q_rail ) : ?>
+<?php if ( $q_rail && is_user_logged_in() ) : // Visitors with no account get no rail: they start from the home page. ?>
 <nav class="q-rail" aria-label="<?php esc_attr_e( 'Main', 'quest-theme' ); ?>">
 	<?php foreach ( $q_rail as $q_key => $q_item ) : ?>
 		<?php if ( ! empty( $q_item['button'] ) ) : ?>
