@@ -15,8 +15,12 @@ $state   = $qid ? Quest_Quests::state( $qid ) : 'draft';
 $verified = Quest_Companies::can_post_coop( $uid );
 $groups  = Quest_Specialties::grouped();
 
-// Values: what was just typed (after an error), else the saved quest, else defaults.
-$v = $old ?: ( $qid ? array(
+// Creators who accepted must confirm any edit (Quest_Changes); a waiting proposal is edited in place.
+$confirmers = $qid ? Quest_Changes::confirmers( $qid ) : array();
+$proposal   = $qid ? Quest_Changes::pending( $qid ) : null;
+
+// Values: what was just typed (after an error), else the waiting proposal, else the saved quest, else defaults.
+$v = $old ?: ( $proposal ? $proposal['data'] : null ) ?: ( $qid ? array(
 	'title'        => get_the_title( $qid ),
 	'description'  => (string) $post->post_content,
 	'deliverables' => (string) get_post_meta( $qid, '_q_deliverables', true ),
@@ -34,6 +38,11 @@ $v = $old ?: ( $qid ? array(
 ) );
 $saved_roles = $qid ? Quest_Quests::roles( $qid ) : array();
 $rows        = array_values( (array) $v['roles'] );
+foreach ( (array) ( $v['remove'] ?? array() ) as $gone ) { // Roles ticked for removal still show, so they can be unticked.
+	if ( isset( $saved_roles[ $gone ] ) && ! in_array( $gone, array_column( $rows, 'id' ), true ) ) {
+		$rows[] = $saved_roles[ $gone ];
+	}
+}
 $show_rows   = min( Quest_Quests::MAX_ROLES, max( 3, count( $rows ) + 1 ) );
 $today       = Quest_Availability::today();
 
@@ -51,6 +60,11 @@ get_header();
 	<?php endif; ?>
 	<?php if ( ! $verified && 'draft' === $state ) : ?>
 		<p class="q-aud-status q-aud-status--pending"><strong><?php esc_html_e( 'Drafts only for now.', 'quest-core' ); ?></strong> <?php esc_html_e( 'Only verified companies can publish Co-op quests.', 'quest-core' ); ?> <a href="<?php echo esc_url( Quest_Profiles::edit_url( 'company' ) ); ?>"><?php esc_html_e( 'Get verified', 'quest-core' ); ?></a></p>
+	<?php endif; ?>
+
+	<?php if ( $confirmers ) : ?>
+		<p class="q-aud-status q-aud-status--pending"><strong><?php echo $proposal ? esc_html__( 'You are editing changes that are waiting for confirmation.', 'quest-core' ) : esc_html__( 'Creators already joined this quest.', 'quest-core' ); ?></strong>
+			<?php /* translators: %s: creator names */ echo esc_html( sprintf( __( 'Any change you save is sent to %s to confirm. Nothing changes until they all do, and if one declines the quest stays as it was.', 'quest-core' ), implode( ', ', array_map( array( 'Quest_Quests', 'name' ), $confirmers ) ) ) ); ?></p>
 	<?php endif; ?>
 
 	<form method="post" class="q-card q-stack q-qsheet__form">
@@ -107,7 +121,8 @@ get_header();
 			<?php for ( $i = 0; $i < $show_rows; $i++ ) :
 				$r      = $rows[ $i ] ?? array();
 				$rid    = (string) ( $r['id'] ?? '' );
-				$locked = $rid && isset( $saved_roles[ $rid ] ) && 'open' !== $saved_roles[ $rid ]['status'];
+				$locked = $rid && isset( $saved_roles[ $rid ] ) && 'open' !== $saved_roles[ $rid ]['status'] && ! ( $confirmers && 'accepted' === $saved_roles[ $rid ]['status'] );
+				$taken  = $rid && isset( $saved_roles[ $rid ] ) && 'accepted' === $saved_roles[ $rid ]['status'] && $confirmers;
 				$pay    = isset( $r['pay'] ) && (int) $r['pay'] > 0 ? rtrim( rtrim( number_format( (int) $r['pay'] / Quest_Finances::MINOR, 3, '.', '' ), '0' ), '.' ) : '';
 				?>
 				<div class="q-roles-edit__row<?php echo $locked ? ' is-locked' : ''; ?>">
@@ -127,6 +142,10 @@ get_header();
 						</select></label>
 					<label><span class="screen-reader-text"><?php esc_html_e( 'Pay (TND)', 'quest-core' ); ?></span>
 						<input type="text" inputmode="decimal" name="role_pay[]" value="<?php echo esc_attr( $pay ); ?>" placeholder="0" <?php echo $locked ? 'readonly' : ''; ?> data-q-pay></label>
+					<?php if ( $taken ) : ?>
+						<span class="q-roles-edit__lock"><?php echo esc_html( sprintf( /* translators: %s: creator name */ __( '%s is on this role: changes need their OK', 'quest-core' ), Quest_Quests::name( (int) $saved_roles[ $rid ]['creator'] ) ) ); ?></span>
+						<label class="q-check q-roles-edit__remove"><input type="checkbox" name="role_remove[]" value="<?php echo esc_attr( $rid ); ?>" <?php checked( in_array( $rid, (array) ( $v['remove'] ?? array() ), true ) ); ?>> <span><?php esc_html_e( 'Remove this role', 'quest-core' ); ?></span></label>
+					<?php endif; ?>
 					<?php if ( $locked ) : ?><span class="q-roles-edit__lock"><?php echo esc_html( sprintf( /* translators: %s: creator name */ __( 'Promised to %s', 'quest-core' ), Quest_Quests::name( (int) $saved_roles[ $rid ]['creator'] ) ) ); ?></span><?php endif; ?>
 				</div>
 			<?php endfor; ?>
@@ -165,11 +184,13 @@ get_header();
 		</label>
 
 		<div class="q-qsheet__acts">
-			<?php if ( 'draft' === $state ) : ?>
+			<?php if ( 'draft' === $state && ! $confirmers ) : ?>
 				<button class="q-btn q-btn--ghost" type="submit" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save draft', 'quest-core' ); ?></button>
 				<?php if ( $verified ) : ?>
 					<button class="q-btn q-btn--amber" type="submit" name="then_publish" value="1" data-saving="<?php esc_attr_e( 'Publishing…', 'quest-core' ); ?>"><?php esc_html_e( 'Save and publish', 'quest-core' ); ?></button>
 				<?php endif; ?>
+			<?php elseif ( $confirmers ) : ?>
+				<button class="q-btn q-btn--amber" type="submit" data-saving="<?php esc_attr_e( 'Sending…', 'quest-core' ); ?>"><?php esc_html_e( 'Send changes for confirmation', 'quest-core' ); ?></button>
 			<?php else : ?>
 				<button class="q-btn" type="submit" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save changes', 'quest-core' ); ?></button>
 			<?php endif; ?>

@@ -1,7 +1,7 @@
 <?php
 /**
- * Trades on a Co-op quest's page (#trades): counter-offers on invites and pitches on open roles.
- * Included by quest-page.php while the quest is recruiting. Uses its $qid, $uid, $is_co, $mine,
+ * Trades on a Co-op quest's page (#trades): counter-offers on invites, snipes on open roles,
+ * and project pitches. Included by quest-page.php while the quest is recruiting or a pitch. Uses its $qid, $uid, $is_co, $mine,
  * $roles, $co_name, $nonce, $date, $pic and $spec_name.
  */
 
@@ -15,6 +15,31 @@ foreach ( $roles as $tr_rid => $tr_role ) {
 }
 $tr_pitches = $is_co ? Quest_Trades::open_pitches( $qid ) : array();
 $tr_own     = ! $is_co && $uid ? Quest_Trades::pitch_of( $qid, $uid ) : null;
+$tr_origin  = array(
+	'snipe'   => __( 'From a snipe', 'quest-core' ),
+	'pitch'   => __( 'From a snipe', 'quest-core' ),
+	'project' => __( 'Project pitch', 'quest-core' ),
+);
+$tr_first   = array(
+	'snipe'   => __( 'sniped', 'quest-core' ),
+	'pitch'   => __( 'sniped', 'quest-core' ),
+	'project' => __( 'pitched', 'quest-core' ),
+);
+// Availability on the quest dates, for the company weighing a creator.
+$tr_free = function ( int $id ) use ( $qid ): string {
+	$start = Quest_Quests::start( $qid );
+	$end   = Quest_Quests::deadline( $qid );
+	if ( ! $start || ! $end || $end < $start ) {
+		return '';
+	}
+	$span = (int) ( new DateTimeImmutable( $start ) )->diff( new DateTimeImmutable( $end ) )->days + 1;
+	$days = Quest_Availability::days( $id, $start, min( 120, $span ) );
+	$busy = count( array_filter( $days, fn( $d ) => in_array( $d, array( 'booked', 'unavailable' ), true ) ) );
+	return $busy
+		/* translators: %d: number of days */
+		? '<span class="q-trade__busy">' . esc_html( sprintf( _n( 'Busy %d day of the quest dates', 'Busy %d days of the quest dates', $busy, 'quest-core' ), $busy ) ) . '</span>'
+		: '<span class="q-trade__free">' . esc_html__( 'Free on the quest dates', 'quest-core' ) . '</span>';
+};
 
 if ( ! $tr_rows && ! $tr_pitches && ! $tr_own ) {
 	return;
@@ -80,7 +105,7 @@ $tr_counter = function ( string $action, string $hidden, array $o, int $left ) u
 		<article class="q-trade<?php echo $tr_mine ? ' q-trade--yours' : ''; ?>">
 			<header class="q-trade__head">
 				<?php echo $is_co ? $tr_who( $tr_cid ) : '<span class="q-trade__who"><span class="q-post__pic" aria-hidden="true">' . $pic( Quest_Quests::company( $qid ), 36 ) . '</span><span><b>' . esc_html( $co_name ) . '</b><small class="q-muted">' . esc_html__( 'Company', 'quest-core' ) . '</small></span></span>'; // phpcs:ignore WordPress.Security.EscapeOutput ?>
-				<span class="q-trade__role"><?php echo esc_html( $tr_role['title'] ); ?><?php echo 'pitch' === ( $tr_role['origin'] ?? '' ) ? ' <span class="q-tag q-tag--quiet">' . esc_html__( 'From a pitch', 'quest-core' ) . '</span>' : ''; ?></span>
+				<span class="q-trade__role"><?php echo esc_html( $tr_role['title'] ); ?><?php echo isset( $tr_origin[ $tr_role['origin'] ?? '' ] ) ? ' <span class="q-tag q-tag--quiet">' . esc_html( $tr_origin[ $tr_role['origin'] ] ) . '</span>' : ''; ?></span>
 				<span class="q-trade__state<?php echo $tr_mine ? ' q-trade__state--you' : ''; ?>"><?php echo esc_html( $tr_mine ? __( 'Your move', 'quest-core' ) : ( 'company' === $tr_turn ? sprintf( /* translators: %s: company */ __( 'Waiting for %s', 'quest-core' ), $co_name ) : sprintf( /* translators: %s: creator */ __( 'Waiting for %s', 'quest-core' ), Quest_Quests::name( $tr_cid ) ) ) ); ?></span>
 			</header>
 
@@ -90,12 +115,17 @@ $tr_counter = function ( string $action, string $hidden, array $o, int $left ) u
 					$by_name = 'company' === $o['by'] ? $co_name : Quest_Quests::name( $tr_cid );
 					?>
 					<li class="q-trade__offer q-trade__offer--<?php echo esc_attr( $o['by'] ); ?><?php echo $is_last ? ' is-current' : ''; ?>">
-						<span class="q-trade__by"><?php echo esc_html( $by_name ); ?> <small class="q-muted"><?php echo esc_html( 0 === $i ? ( 'pitch' === ( $tr_role['origin'] ?? '' ) ? __( 'pitched', 'quest-core' ) : __( 'offered', 'quest-core' ) ) : __( 'countered', 'quest-core' ) ); ?> · <?php echo esc_html( $tr_ago( (string) $o['at'] ) ); ?></small></span>
+						<span class="q-trade__by"><?php echo esc_html( $by_name ); ?> <small class="q-muted"><?php echo esc_html( 0 === $i ? ( $tr_first[ $tr_role['origin'] ?? '' ] ?? __( 'offered', 'quest-core' ) ) : __( 'countered', 'quest-core' ) ); ?> · <?php echo esc_html( $tr_ago( (string) $o['at'] ) ); ?></small></span>
 						<span class="q-trade__terms"><?php echo $tr_terms( $o ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 						<?php if ( '' !== (string) $o['note'] ) : ?><p class="q-trade__msg"><?php echo esc_html( $o['note'] ); ?></p><?php endif; ?>
 					</li>
 				<?php endforeach; ?>
 			</ol>
+			<?php if ( $is_co && 'pitch' === $state ) : // invited creators are already booked on these dates ?><p class="q-trade__avail q-small"><?php echo $tr_free( $tr_cid ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p><?php endif; ?>
+			<?php if ( 'project' === ( $tr_role['origin'] ?? '' ) ) {
+				$tr_sample_ids = Quest_Pitches::samples( $qid );
+				include __DIR__ . '/trade-samples.php';
+			} ?>
 
 			<footer class="q-trade__foot">
 				<span class="q-muted q-small"><?php echo esc_html( $tr_left( Quest_Trades::expires_at( $tr_cur ) ) ); ?></span>
@@ -109,14 +139,21 @@ $tr_counter = function ( string $action, string $hidden, array $o, int $left ) u
 							echo '<span class="q-muted q-small">' . esc_html__( 'No counters left: accept or decline.', 'quest-core' ) . '</span>';
 						} ?>
 					<?php endif; ?>
-					<form method="post" data-confirm="<?php echo esc_attr( $is_co ? __( 'Withdraw this offer? The role opens again.', 'quest-core' ) : __( 'Decline this offer?', 'quest-core' ) ); ?>"><?php echo $nonce( 'trade_decline' ) . $tr_role_h; // phpcs:ignore WordPress.Security.EscapeOutput ?><button class="q-linkbtn q-small" type="submit"><?php echo $is_co ? esc_html__( 'Withdraw offer', 'quest-core' ) : esc_html__( 'Decline', 'quest-core' ); ?></button></form>
+					<?php
+					if ( 'pitch' === $state ) {
+						$tr_dl = $is_co ? array( __( 'Decline this pitch?', 'quest-core' ), __( 'Decline pitch', 'quest-core' ) ) : array( __( 'Withdraw your pitch?', 'quest-core' ), __( 'Withdraw pitch', 'quest-core' ) );
+					} else {
+						$tr_dl = $is_co ? array( __( 'Withdraw this offer? The role opens again.', 'quest-core' ), __( 'Withdraw offer', 'quest-core' ) ) : array( __( 'Decline this offer?', 'quest-core' ), __( 'Decline', 'quest-core' ) );
+					}
+					?>
+					<form method="post" data-confirm="<?php echo esc_attr( $tr_dl[0] ); ?>"><?php echo $nonce( 'trade_decline' ) . $tr_role_h; // phpcs:ignore WordPress.Security.EscapeOutput ?><button class="q-linkbtn q-small" type="submit"><?php echo esc_html( $tr_dl[1] ); ?></button></form>
 				</div>
 			</footer>
 		</article>
 	<?php endforeach; ?>
 
 	<?php if ( $tr_pitches ) : ?>
-		<h3 class="q-trades__sub"><?php echo esc_html( sprintf( /* translators: %d: number of pitches */ _n( '%d pitch waiting', '%d pitches waiting', count( $tr_pitches ), 'quest-core' ), count( $tr_pitches ) ) ); ?></h3>
+		<h3 class="q-trades__sub"><?php echo esc_html( sprintf( /* translators: %d: number of pitches */ _n( '%d snipe waiting', '%d snipes waiting', count( $tr_pitches ), 'quest-core' ), count( $tr_pitches ) ) ); ?></h3>
 		<?php foreach ( $tr_pitches as $tr_pid => $p ) :
 			$tr_cid  = (int) $p['creator'];
 			$tr_role = $roles[ $p['role'] ] ?? null;
@@ -126,35 +163,21 @@ $tr_counter = function ( string $action, string $hidden, array $o, int $left ) u
 				<header class="q-trade__head">
 					<?php echo $tr_who( $tr_cid ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 					<span class="q-trade__role"><?php echo esc_html( $tr_role ? $tr_role['title'] : '' ); ?> <small class="q-muted"><?php echo esc_html( sprintf( /* translators: %s: pay */ __( '(you set %s)', 'quest-core' ), Quest_Finances::money( (int) ( $tr_role['pay'] ?? 0 ) ) ) ); ?></small></span>
-					<span class="q-trade__state q-trade__state--you"><?php esc_html_e( 'Pitch', 'quest-core' ); ?></span>
+					<span class="q-trade__state q-trade__state--you"><?php esc_html_e( 'Snipe', 'quest-core' ); ?></span>
 				</header>
 				<div class="q-trade__offer q-trade__offer--creator is-current">
-					<span class="q-trade__by"><?php echo esc_html( Quest_Quests::name( $tr_cid ) ); ?> <small class="q-muted"><?php esc_html_e( 'pitched', 'quest-core' ); ?> · <?php echo esc_html( $tr_ago( (string) $p['at'] ) ); ?></small></span>
+					<span class="q-trade__by"><?php echo esc_html( Quest_Quests::name( $tr_cid ) ); ?> <small class="q-muted"><?php esc_html_e( 'sniped', 'quest-core' ); ?> · <?php echo esc_html( $tr_ago( (string) $p['at'] ) ); ?></small></span>
 					<span class="q-trade__terms"><?php echo $tr_terms( $p ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 					<p class="q-trade__msg"><?php echo esc_html( $p['note'] ); ?></p>
 				</div>
-				<?php $tr_solos = array_filter( array_map( 'get_post', array_map( 'intval', (array) $p['solos'] ) ) ); ?>
-				<?php if ( $tr_solos ) : ?>
-					<div class="q-trade__samples">
-						<span class="q-muted q-small"><?php esc_html_e( 'Samples', 'quest-core' ); ?></span>
-						<ul>
-							<?php foreach ( $tr_solos as $s ) :
-								$thumb = get_post_thumbnail_id( $s ) ? wp_get_attachment_image_url( get_post_thumbnail_id( $s ), 'medium' ) : '';
-								?>
-								<li><a href="<?php echo esc_url( Quest_Solo::url( $s->ID ) ); ?>" target="_blank" rel="noopener">
-									<?php if ( $thumb ) : ?><img src="<?php echo esc_url( $thumb ); ?>" alt="" loading="lazy" width="64" height="48"><?php endif; ?>
-									<span><?php echo esc_html( Quest_Solo::title( $s->ID ) ?: __( 'Solo quest', 'quest-core' ) ); ?></span>
-								</a></li>
-							<?php endforeach; ?>
-						</ul>
-					</div>
-				<?php endif; ?>
+				<p class="q-trade__avail q-small"><?php echo $tr_free( $tr_cid ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+				<?php $tr_sample_ids = array_map( 'intval', (array) $p['solos'] ); include __DIR__ . '/trade-samples.php'; ?>
 				<footer class="q-trade__foot">
 					<span class="q-muted q-small"><?php echo esc_html( $tr_left( Quest_Trades::expires_at( $p ) ) ); ?></span>
 					<div class="q-trade__acts">
-						<form method="post"><?php echo $nonce( 'trade_pitch_answer' ) . $tr_h; // phpcs:ignore WordPress.Security.EscapeOutput ?><button class="q-btn q-btn--amber" type="submit" name="do" value="accept"><?php echo esc_html( sprintf( /* translators: %s: pay */ __( 'Accept %s', 'quest-core' ), Quest_Finances::money( (int) $p['pay'] ) ) ); ?></button></form>
+						<form method="post"><?php echo $nonce( 'trade_pitch_answer' ) . $tr_h; // phpcs:ignore WordPress.Security.EscapeOutput ?><button class="q-btn q-btn--amber" type="submit" name="do" value="accept"><?php echo esc_html( sprintf( /* translators: %s: pay */ __( 'Confirm at %s', 'quest-core' ), Quest_Finances::money( (int) $p['pay'] ) ) ); ?></button></form>
 						<?php echo $tr_counter( 'trade_pitch_answer', $tr_h . '<input type="hidden" name="do" value="counter">', $p, Quest_Trades::MAX_COUNTERS ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-						<form method="post" data-confirm="<?php esc_attr_e( 'Decline this pitch?', 'quest-core' ); ?>"><?php echo $nonce( 'trade_pitch_answer' ) . $tr_h; // phpcs:ignore WordPress.Security.EscapeOutput ?><button class="q-linkbtn q-small" type="submit" name="do" value="decline"><?php esc_html_e( 'Decline', 'quest-core' ); ?></button></form>
+						<form method="post" data-confirm="<?php esc_attr_e( 'Decline this snipe?', 'quest-core' ); ?>"><?php echo $nonce( 'trade_pitch_answer' ) . $tr_h; // phpcs:ignore WordPress.Security.EscapeOutput ?><button class="q-linkbtn q-small" type="submit" name="do" value="decline"><?php esc_html_e( 'Decline', 'quest-core' ); ?></button></form>
 					</div>
 				</footer>
 			</article>
@@ -166,18 +189,18 @@ $tr_counter = function ( string $action, string $hidden, array $o, int $left ) u
 		?>
 		<article class="q-trade q-trade--pitch">
 			<header class="q-trade__head">
-				<span class="q-trade__role"><?php echo esc_html( sprintf( /* translators: %s: role */ __( 'Your pitch for %s', 'quest-core' ), $tr_role ? $tr_role['title'] : '' ) ); ?></span>
+				<span class="q-trade__role"><?php echo esc_html( sprintf( /* translators: %s: role */ __( 'Your snipe for %s', 'quest-core' ), $tr_role ? $tr_role['title'] : '' ) ); ?></span>
 				<span class="q-trade__state"><?php echo esc_html( sprintf( /* translators: %s: company */ __( 'Waiting for %s', 'quest-core' ), $co_name ) ); ?></span>
 			</header>
 			<div class="q-trade__offer q-trade__offer--creator is-current">
-				<span class="q-trade__by"><?php esc_html_e( 'You', 'quest-core' ); ?> <small class="q-muted"><?php esc_html_e( 'pitched', 'quest-core' ); ?> · <?php echo esc_html( $tr_ago( (string) $tr_own['at'] ) ); ?></small></span>
+				<span class="q-trade__by"><?php esc_html_e( 'You', 'quest-core' ); ?> <small class="q-muted"><?php esc_html_e( 'sniped', 'quest-core' ); ?> · <?php echo esc_html( $tr_ago( (string) $tr_own['at'] ) ); ?></small></span>
 				<span class="q-trade__terms"><?php echo $tr_terms( $tr_own ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 				<p class="q-trade__msg"><?php echo esc_html( $tr_own['note'] ); ?></p>
 			</div>
 			<footer class="q-trade__foot">
 				<span class="q-muted q-small"><?php echo esc_html( $tr_left( Quest_Trades::expires_at( $tr_own ) ) ); ?></span>
 				<div class="q-trade__acts">
-					<form method="post" data-confirm="<?php esc_attr_e( 'Withdraw your pitch?', 'quest-core' ); ?>"><?php echo $nonce( 'trade_pitch_withdraw' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><input type="hidden" name="pitch" value="<?php echo esc_attr( $tr_own['id'] ); ?>"><button class="q-linkbtn q-small" type="submit"><?php esc_html_e( 'Withdraw pitch', 'quest-core' ); ?></button></form>
+					<form method="post" data-confirm="<?php esc_attr_e( 'Withdraw your snipe?', 'quest-core' ); ?>"><?php echo $nonce( 'trade_pitch_withdraw' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><input type="hidden" name="pitch" value="<?php echo esc_attr( $tr_own['id'] ); ?>"><button class="q-linkbtn q-small" type="submit"><?php esc_html_e( 'Withdraw snipe', 'quest-core' ); ?></button></form>
 				</div>
 			</footer>
 		</article>

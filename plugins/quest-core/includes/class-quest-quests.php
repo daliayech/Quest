@@ -150,6 +150,7 @@ final class Quest_Quests {
 
 	public static function states(): array {
 		return array(
+			'pitch'      => __( 'Pitch', 'quest-core' ),
 			'draft'      => __( 'Draft', 'quest-core' ),
 			'recruiting' => __( 'Recruiting', 'quest-core' ),
 			'funded'     => __( 'Funded', 'quest-core' ),
@@ -281,11 +282,11 @@ final class Quest_Quests {
 			return true;
 		}
 		$state = self::state( $id );
-		if ( 'draft' === $state ) {
-			return false;
-		}
 		if ( null !== self::role_of( $id, $user_id ) ) {
-			return true;
+			return true; // the team, and a creator whose pitch this is
+		}
+		if ( in_array( $state, array( 'draft', 'pitch' ), true ) ) {
+			return false;
 		}
 		if ( 'cancelled' === $state ) {
 			return false;
@@ -332,10 +333,11 @@ final class Quest_Quests {
 	public static function waiting_count( int $user_id ): int {
 		$n    = 0;
 		$role = Quest_Accounts::role_of( $user_id );
-		foreach ( self::for_member( $user_id, array( 'recruiting', 'funded', 'review' ) ) as $post ) {
+		foreach ( self::for_member( $user_id, array( 'draft', 'pitch', 'recruiting', 'funded', 'review' ) ) as $post ) {
 			$state = self::state( $post->ID );
 			if ( 'creator' === $role ) {
 				$n += Quest_Trades::waiting( $post->ID, $user_id ); // offers waiting for the creator's answer
+				$n += Quest_Changes::waiting( $post->ID, $user_id ); // sheet changes to confirm
 			} elseif ( 'company' === $role ) {
 				$n += ( 'review' === $state || ( 'recruiting' === $state && self::ready_to_fund( $post->ID ) ) || 'funded' === $state ) ? 1 : 0;
 				$n += Quest_Trades::waiting( $post->ID, $user_id ); // counter-offers and pitches to answer
@@ -378,7 +380,7 @@ final class Quest_Quests {
 		update_post_meta( $id, '_q_log', array_slice( $log, -200 ) );
 	}
 
-	private static function set_state( int $id, string $state ): void {
+	public static function set_state( int $id, string $state ): void {
 		update_post_meta( $id, '_q_state', $state );
 		wp_update_post( array( 'ID' => $id ) ); // Bumps the modified date, so lists sort by latest activity.
 	}
@@ -387,6 +389,7 @@ final class Quest_Quests {
 	public static function save_roles( int $id, array $roles ): void {
 		update_post_meta( $id, '_q_roles', $roles );
 		update_post_meta( $id, '_q_budget', array_sum( array_map( fn( $r ) => (int) $r['pay'], $roles ) ) );
+		update_post_meta( $id, '_q_open_roles', count( array_filter( $roles, fn( $r ) => 'open' === $r['status'] ) ) ); // board filter
 		delete_post_meta( $id, '_q_member' );
 		$members = array();
 		foreach ( $roles as $role ) {
@@ -432,7 +435,11 @@ final class Quest_Quests {
 		foreach ( $data['roles'] as $row ) {
 			$rid = ( $row['id'] && isset( $old[ $row['id'] ] ) ) ? $row['id'] : 'r' . strtolower( wp_generate_password( 8, false, false ) );
 			if ( isset( $old[ $rid ] ) && 'open' !== $old[ $rid ]['status'] ) {
-				$roles[ $rid ] = array_merge( $old[ $rid ], array( 'title' => $row['title'] ?: $old[ $rid ]['title'] ) );
+				$keep = array( 'title' => $row['title'] ?: $old[ $rid ]['title'] );
+				if ( ! empty( $data['edit_taken'] ) && 'accepted' === $old[ $rid ]['status'] ) { // Confirmed by the creator (Quest_Changes).
+					$keep += array( 'specialty' => $row['specialty'], 'pay' => $row['pay'] );
+				}
+				$roles[ $rid ] = array_merge( $old[ $rid ], $keep );
 				continue;
 			}
 			$roles[ $rid ] = array(
@@ -447,6 +454,12 @@ final class Quest_Quests {
 		}
 		// A role with a creator on it can't be dropped from the sheet by accident.
 		foreach ( $old as $rid => $role ) {
+			$drop = ! empty( $data['edit_taken'] ) && 'accepted' === $role['status'] && in_array( $rid, (array) ( $data['remove'] ?? array() ), true );
+			if ( $drop ) {
+				/* translators: 1: role, 2: creator */
+				self::add_log( $id, $company_id, sprintf( __( 'Role removed: %1$s. %2$s left the quest.', 'quest-core' ), $role['title'], self::name( (int) $role['creator'] ) ) );
+				continue;
+			}
 			if ( ! isset( $roles[ $rid ] ) && 'open' !== $role['status'] ) {
 				$roles[ $rid ] = $role;
 			}
@@ -591,6 +604,9 @@ final class Quest_Quests {
 	public static function fund( int $id, int $by ) {
 		if ( 'recruiting' !== self::state( $id ) || ! self::ready_to_fund( $id ) ) {
 			return new WP_Error( 'quest_state', __( 'Every role needs a creator who accepted before you fund the quest.', 'quest-core' ) );
+		}
+		if ( Quest_Changes::pending( $id ) ) {
+			return new WP_Error( 'quest_change', __( 'Your proposed changes are still waiting for the team. Wait for them to confirm, or withdraw the changes, before you fund.', 'quest-core' ) );
 		}
 		if ( ! get_post_meta( $id, '_q_paid', true ) ) {
 			Quest_Finances::record( array(
@@ -1095,6 +1111,9 @@ final class Quest_Quests {
 			array( 'key' => '_q_state', 'value' => 'recruiting' ),
 			array( 'key' => '_q_open', 'value' => '1' ),
 		);
+		if ( ! empty( $f['snipe'] ) ) {
+			$meta[] = array( 'key' => '_q_open_roles', 'value' => 0, 'compare' => '>', 'type' => 'NUMERIC' );
+		}
 		if ( ! empty( $f['category'] ) ) {
 			$meta[] = array( 'key' => '_q_category', 'value' => (int) $f['category'], 'type' => 'NUMERIC' );
 		}
@@ -1119,6 +1138,14 @@ final class Quest_Quests {
 			'order'          => 'DESC',
 		) );
 		return array( 'posts' => $q->posts, 'total' => (int) $q->found_posts, 'pages' => (int) $q->max_num_pages );
+	}
+
+	/** 0.31.0: count open roles on quests saved before _q_open_roles existed (board filter). */
+	public static function backfill_open_roles(): void {
+		$ids = get_posts( array( 'post_type' => self::POST_TYPE, 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids', 'meta_query' => array( array( 'key' => '_q_open_roles', 'compare' => 'NOT EXISTS' ) ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+		foreach ( $ids as $id ) {
+			update_post_meta( (int) $id, '_q_open_roles', count( array_filter( self::roles( (int) $id ), fn( $r ) => 'open' === $r['status'] ) ) );
+		}
 	}
 
 	/** What a quest shows in the header search suggestions. */
@@ -1519,6 +1546,7 @@ final class Quest_Quests {
 			'open'         => ! empty( $p['open'] ),
 			'roles'        => array(),
 			'objectives'   => array(),
+			'remove'       => array_values( array_filter( array_map( array( __CLASS__, 'clean_rid' ), array_map( 'strval', (array) ( $p['role_remove'] ?? array() ) ) ) ) ),
 		);
 		// phpcs:enable
 		if ( mb_strlen( $data['title'] ) < 5 ) {
@@ -1544,6 +1572,9 @@ final class Quest_Quests {
 		$pays   = (array) ( $p['role_pay'] ?? array() );
 		$ids    = (array) ( $p['role_id'] ?? array() );
 		foreach ( $titles as $i => $t ) {
+			if ( in_array( self::clean_rid( (string) ( $ids[ $i ] ?? '' ) ), $data['remove'], true ) ) {
+				continue; // Ticked "Remove": a change the creator on it has to confirm.
+			}
 			$t   = mb_substr( sanitize_text_field( (string) $t ), 0, 80 );
 			$pay = self::parse_tnd( (string) ( $pays[ $i ] ?? '' ) );
 			if ( '' === $t && $pay <= 0 ) {
@@ -1581,6 +1612,20 @@ final class Quest_Quests {
 		if ( $errors ) {
 			set_transient( 'quest_sheet_old_' . $uid, $data + array( 'errors' => $errors ), 10 * MINUTE_IN_SECONDS );
 			wp_safe_redirect( $id ? self::url( $id, 'edit' ) : self::new_url() );
+			exit;
+		}
+
+		// Creators already on the quest must confirm any change first (Quest_Changes).
+		if ( $id && Quest_Changes::confirmers( $id ) && in_array( self::state( $id ), array( 'draft', 'recruiting' ), true ) ) {
+			$sent = Quest_Changes::propose( $id, $uid, $data );
+			if ( is_wp_error( $sent ) ) {
+				Quest_Profiles::notice( 'error', $sent->get_error_message() );
+			} else {
+				$names = implode( ', ', array_map( array( __CLASS__, 'name' ), Quest_Changes::confirmers( $id ) ) );
+				/* translators: %s: creator names */
+				Quest_Profiles::notice( 'success', sprintf( __( 'Changes sent to %s. They apply once confirmed; until then the quest stays as it was.', 'quest-core' ), $names ) );
+			}
+			wp_safe_redirect( self::url( $id ) . '#changes' );
 			exit;
 		}
 

@@ -1,7 +1,6 @@
 <?php
 /**
- * Private Finances window on the member's own profile (#finances).
- * Only included when the viewer is the profile owner.
+ * Private Finances: the signed-in member's own money (page /finances/, templates/finances-page.php).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -42,7 +41,7 @@ if ( $t['pending_n'] ) {
 ?>
 <div class="q-fin">
 	<header class="q-fin__head">
-		<p class="q-muted"><span aria-hidden="true">🔒</span> <?php esc_html_e( 'Only you can see this tab. Every payment, payout, boost and coin on your account is listed here.', 'quest-core' ); ?></p>
+		<p class="q-muted"><span aria-hidden="true">🔒</span> <?php esc_html_e( 'Only you can see this page. Every payment, payout, boost and coin on your account is listed here.', 'quest-core' ); ?></p>
 		<a class="q-btn q-btn--ghost" href="<?php echo esc_url( Quest_Finances::export_url( $f ) ); ?>"><?php esc_html_e( 'Download as spreadsheet (CSV)', 'quest-core' ); ?></a>
 	</header>
 

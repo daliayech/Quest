@@ -60,15 +60,12 @@ if ( 'explorer' !== $role ) {
 if ( 'creator' === $role ) {
 	$windows['schedule'] = __( 'Schedule', 'quest-core' );
 }
-if ( $is_owner ) {
-	$windows['finances'] = __( 'Finances', 'quest-core' ); // Private: only the owner ever gets this tab.
-}
 
 get_header();
 ?>
 <div class="q-profile q-profile--<?php echo esc_attr( $layout ); ?> q-profile--<?php echo esc_attr( $role ); ?>" style="--q-profile-accent: <?php echo esc_attr( $accent ); ?>">
 
-	<?php $notice = $is_owner ? Quest_Profiles::take_notice() : array(); ?>
+	<?php $notice = is_user_logged_in() ? Quest_Profiles::take_notice() : array(); ?>
 	<?php if ( $notice ) : ?>
 		<p class="<?php echo 'error' === $notice['type'] ? 'q-alert' : 'q-toast'; ?>" role="status"><?php echo esc_html( $notice['text'] ); ?></p>
 	<?php endif; ?>
@@ -144,8 +141,10 @@ get_header();
 				<?php if ( $can_solo ) : ?>
 					<button type="button" class="q-btn q-btn--amber q-btn--post" data-q-open-solo><span aria-hidden="true">+</span> <?php esc_html_e( 'Post a Solo quest', 'quest-core' ); ?></button>
 				<?php endif; ?>
-				<?php if ( $is_owner ) : ?>
-					<a class="q-btn q-btn--ghost q-btn--lime" href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>"><?php esc_html_e( 'Edit profile', 'quest-core' ); ?></a>
+				<?php echo Quest_Follows::buttons( $member_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
+				<?php $can_pitch = ! $is_owner && 'company' === $role && 'creator' === Quest_Accounts::role_of( get_current_user_id() ); ?>
+				<?php if ( $can_pitch ) : ?>
+					<button type="button" class="q-btn q-btn--amber" data-q-open="q-pitchproj"><?php esc_html_e( 'Pitch a project', 'quest-core' ); ?></button>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -165,9 +164,6 @@ get_header();
 	</nav>
 	<?php if ( $can_solo ) : ?>
 		<button type="button" class="q-btn q-btn--amber q-dock__act q-dock__post" data-q-open-solo tabindex="-1"><span aria-hidden="true">+</span> <?php esc_html_e( 'Solo quest', 'quest-core' ); ?></button>
-	<?php endif; ?>
-	<?php if ( $is_owner && ! $can_solo ) : // Creators get "+ Solo quest" here instead: the bar has room for one button. ?>
-		<a class="q-btn q-dock__act" href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>" tabindex="-1"><?php esc_html_e( 'Edit profile', 'quest-core' ); ?></a>
 	<?php endif; ?>
 	<span class="q-dock__prog" aria-hidden="true"></span>
 	</div>
@@ -216,7 +212,7 @@ get_header();
 	<section id="about" class="q-window q-tabpanel" role="tabpanel">
 		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'About', 'quest-core' ); ?></h2></header>
 		<div class="q-window__body q-window__body--grid">
-			<?php $q_has_contact = (bool) array_filter( Quest_Profiles::contact( $member_id ) ); ?>
+			<?php $q_has_contact = (bool) ( array_filter( Quest_Profiles::contact( $member_id ) ) || $links || Quest_Socials::get( $member_id ) ); ?>
 			<?php if ( $bio || $q_has_contact ) : ?>
 				<section class="q-panel q-panel--wide">
 					<h3 class="q-panel__title"><?php echo 'company' === $role ? esc_html__( 'About us', 'quest-core' ) : esc_html__( 'About me', 'quest-core' ); ?></h3>
@@ -246,13 +242,6 @@ get_header();
 						<?php if ( $website ) : ?><dt><?php esc_html_e( 'Website', 'quest-core' ); ?></dt><dd><a href="<?php echo esc_url( $website ); ?>" rel="nofollow noopener" target="_blank"><?php echo esc_html( wp_parse_url( $website, PHP_URL_HOST ) ?: preg_replace( '#^[a-z]+://#i', '', $website ) ); ?></a></dd><?php endif; ?>
 					<?php endif; ?>
 				</dl>
-				<?php if ( $links ) : ?>
-					<ul class="q-links">
-						<?php foreach ( $links as $link ) : ?>
-							<li><a href="<?php echo esc_url( $link['url'] ); ?>" rel="nofollow noopener" target="_blank"><?php echo esc_html( $link['label'] ); ?></a></li>
-						<?php endforeach; ?>
-					</ul>
-				<?php endif; ?>
 			</section>
 
 			<?php if ( $skills['occupation'] || $skills['specialties'] ) : ?>
@@ -507,18 +496,12 @@ get_header();
 	</section>
 	<?php endif; ?>
 
-	<?php if ( isset( $windows['finances'] ) ) : ?>
-	<!-- Finances window: private to the owner -->
-	<section id="finances" class="q-window q-tabpanel" role="tabpanel">
-		<header class="q-window__bar"><h2 data-q-split><?php esc_html_e( 'Finances', 'quest-core' ); ?></h2></header>
-		<div class="q-window__body">
-			<?php include QUEST_CORE_DIR . 'templates/partials/finances.php'; ?>
-		</div>
-	</section>
-	<?php endif; ?>
 	<?php include QUEST_CORE_DIR . 'templates/partials/levelup.php'; ?>
 	<?php if ( $can_solo ) : ?>
 		<?php include QUEST_CORE_DIR . 'templates/partials/solo-form.php'; ?>
+	<?php endif; ?>
+	<?php if ( ! empty( $can_pitch ) ) : ?>
+		<?php include QUEST_CORE_DIR . 'templates/partials/pitch-form.php'; ?>
 	<?php endif; ?>
 </div>
 <?php

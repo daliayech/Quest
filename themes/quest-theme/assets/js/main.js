@@ -601,6 +601,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	const update = () => {
 		let sum = 0;
 		box.querySelectorAll( '[data-q-pay]' ).forEach( ( input ) => {
+			const rm = input.closest( '.q-roles-edit__row' )?.querySelector( '.q-roles-edit__remove input' );
+			if ( rm && rm.checked ) {
+				return; // Ticked for removal.
+			}
 			const v = parseFloat( String( input.value ).replace( /\s/g, '' ).replace( ',', '.' ) );
 			if ( isFinite( v ) && v > 0 ) {
 				sum += v;
@@ -612,6 +616,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		size.textContent = sum && pick ? '· ' + pick.label + ' · +' + pick.xp.toLocaleString() + ' XP' : '';
 	};
 	box.addEventListener( 'input', update );
+	box.addEventListener( 'change', update );
 	update();
 }() );
 
@@ -742,16 +747,16 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				fillPay();
 			}
 		} ) );
-		const grid = pitch.querySelector( '[data-q-pitch-solos]' );
-		if ( grid ) {
-			const max   = parseInt( grid.dataset.max, 10 ) || 3;
-			const boxes = Array.from( grid.querySelectorAll( 'input[type=checkbox]' ) );
-			grid.addEventListener( 'change', () => {
-				const full = boxes.filter( ( c ) => c.checked ).length >= max;
-				boxes.forEach( ( c ) => { c.disabled = full && ! c.checked; } );
-			} );
-		}
 	}
+	// Sample pickers (snipes and project pitches): at most data-max Solo quests.
+	document.querySelectorAll( '[data-q-pitch-solos]' ).forEach( ( grid ) => {
+		const max   = parseInt( grid.dataset.max, 10 ) || 3;
+		const boxes = Array.from( grid.querySelectorAll( 'input[type=checkbox]' ) );
+		grid.addEventListener( 'change', () => {
+			const full = boxes.filter( ( c ) => c.checked ).length >= max;
+			boxes.forEach( ( c ) => { c.disabled = full && ! c.checked; } );
+		} );
+	} );
 
 	const box = document.getElementById( 'q-finder' );
 	if ( ! box || 'function' !== typeof box.showModal ) {
@@ -1122,3 +1127,385 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		} ).observe( plot );
 	} );
 } );
+
+/* 0.38.0: account menu closes on a click outside it or on Escape. */
+( function () {
+	const menu = document.querySelector( '[data-q-menu]' );
+	if ( ! menu ) {
+		return;
+	}
+	document.addEventListener( 'click', ( e ) => {
+		if ( menu.open && ! menu.contains( e.target ) ) {
+			menu.open = false;
+		}
+	} );
+	document.addEventListener( 'keydown', ( e ) => {
+		if ( 'Escape' === e.key && menu.open ) {
+			menu.open = false;
+			menu.querySelector( 'summary' ).focus();
+		}
+	} );
+}() );
+
+/* 0.45.0: messenger. Contacts panel from the side rail + chat windows docked at the bottom (like Facebook).
+   Markup from Quest_Messages::render(); data by AJAX polling. */
+( function () {
+	const root = document.querySelector( '[data-q-msgr]' );
+	if ( ! root ) {
+		return;
+	}
+	const t      = root.dataset;
+	const panel  = root.querySelector( '.q-msgr__panel' );
+	const list   = root.querySelector( '[data-q-msgr-list]' );
+	const filter = root.querySelector( '[data-q-msgr-filter]' );
+	const dock   = root.querySelector( '[data-q-msgr-dock]' );
+	const toggle = document.querySelector( '[data-q-msgr-toggle]' );
+	const badge  = document.querySelector( '[data-q-msgr-unread]' );
+	const KEY    = 'quest-chats';
+	const wins   = new Map(); // id → { el, last, min }
+	let contacts = [];
+
+	const post = ( action, data = {} ) => {
+		const body = new FormData();
+		body.append( 'action', 'quest_msg_' + action );
+		body.append( 'nonce', t.nonce );
+		Object.keys( data ).forEach( ( k ) => body.append( k, data[ k ] ) );
+		return fetch( t.ajax, { method: 'POST', body, credentials: 'same-origin' } ).then( ( r ) => r.json() );
+	};
+	const el = ( tag, cls, text ) => {
+		const n = document.createElement( tag );
+		if ( cls ) {
+			n.className = cls;
+		}
+		if ( text !== undefined ) {
+			n.textContent = text;
+		}
+		return n;
+	};
+	const pic = ( p, size ) => {
+		const s = el( 'span', 'q-msgr__pic' );
+		s.style.setProperty( '--s', size + 'px' );
+		if ( p.avatar ) {
+			const i = el( 'img' );
+			i.src = p.avatar;
+			i.alt = '';
+			i.width = size;
+			i.height = size;
+			s.append( i );
+		} else {
+			s.textContent = p.initial || '?';
+		}
+		return s;
+	};
+	const save = () => {
+		try {
+			localStorage.setItem( KEY, JSON.stringify( [ ...wins ].map( ( [ id, w ] ) => [ id, w.min ? 1 : 0 ] ) ) );
+		} catch ( e ) {}
+	};
+	const setUnread = ( n ) => {
+		if ( ! badge ) {
+			return;
+		}
+		badge.hidden = ! n;
+		badge.textContent = n > 99 ? '99+' : String( n );
+	};
+	const maxWins = () => ( window.innerWidth <= 720 ? 1 : Math.max( 1, Math.min( 3, Math.floor( ( window.innerWidth - 120 ) / 340 ) ) ) );
+
+	/* Contacts panel. */
+	const renderList = () => {
+		const q = ( filter.value || '' ).trim().toLowerCase();
+		list.replaceChildren();
+		const shown = contacts.filter( ( c ) => ! q || c.name.toLowerCase().includes( q ) );
+		if ( ! shown.length ) {
+			list.append( el( 'li', 'q-msgr__empty', q ? '—' : t.tEmpty ) );
+			return;
+		}
+		shown.forEach( ( c ) => {
+			const li  = el( 'li' );
+			const btn = el( 'button', 'q-msgr__contact' + ( c.unread ? ' has-unread' : '' ) );
+			btn.type = 'button';
+			btn.dataset.qChat = c.id;
+			const txt = el( 'span', 'q-msgr__ctext' );
+			txt.append( el( 'b', '', c.name ), el( 'span', 'q-msgr__last', c.last ? c.last + ( c.lastAt ? ' · ' + c.lastAt : '' ) : '' ) );
+			btn.append( pic( c, 40 ), txt );
+			if ( c.unread ) {
+				btn.append( el( 'span', 'q-count', String( c.unread ) ) );
+			}
+			li.append( btn );
+			list.append( li );
+		} );
+	};
+	const loadList = () => post( 'list' ).then( ( r ) => {
+		if ( ! r.success ) {
+			return;
+		}
+		contacts = r.data.contacts;
+		setUnread( r.data.unread );
+		renderList();
+		contacts.forEach( ( c ) => {
+			const w = wins.get( String( c.id ) );
+			if ( w ) {
+				w.el.classList.toggle( 'has-unread', w.min && c.unread > 0 );
+			}
+		} );
+	} ).catch( () => {} );
+	const openPanel = ( open ) => {
+		panel.hidden = ! open;
+		document.body.classList.toggle( 'q-msgr-open', open );
+		if ( toggle ) {
+			toggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+			toggle.classList.toggle( 'is-on', open );
+		}
+		if ( open ) {
+			loadList();
+			filter.focus();
+		} else if ( toggle && panel.contains( document.activeElement ) ) {
+			toggle.focus();
+		}
+	};
+	toggle?.addEventListener( 'click', () => openPanel( panel.hidden ) );
+	root.querySelector( '[data-q-msgr-close]' ).addEventListener( 'click', () => openPanel( false ) );
+	filter.addEventListener( 'input', renderList );
+	panel.addEventListener( 'keydown', ( e ) => {
+		if ( 'Escape' === e.key ) {
+			openPanel( false );
+		}
+	} );
+
+	/* Chat windows. */
+	const addMsgs = ( w, msgs ) => {
+		msgs.forEach( ( m ) => {
+			if ( m.id <= w.last ) {
+				return;
+			}
+			w.last = m.id;
+			const row = el( 'li', 'q-chat__msg ' + ( m.mine ? 'is-mine' : 'is-theirs' ) );
+			row.append( el( 'span', 'q-chat__bubble', m.body ) );
+			row.title = m.at;
+			w.list.append( row );
+		} );
+		w.empty.hidden = w.list.children.length > 0;
+		w.body.scrollTop = w.body.scrollHeight;
+	};
+	const fetchThread = ( id ) => {
+		const w = wins.get( id );
+		if ( ! w || w.busy ) {
+			return Promise.resolve();
+		}
+		w.busy = true;
+		return post( 'thread', { with: id, after: w.last } ).then( ( r ) => {
+			w.busy = false;
+			if ( ! r.success ) {
+				return;
+			}
+			const p = r.data.person;
+			w.name.textContent = p.name;
+			w.name.href = p.url;
+			w.picBox.replaceChildren( pic( p, 32 ) );
+			w.form.hidden = ! r.data.canWrite;
+			w.locked.hidden = r.data.canWrite;
+			const fresh = r.data.messages.some( ( m ) => ! m.mine && m.id > w.last );
+			addMsgs( w, r.data.messages );
+			setUnread( r.data.unread );
+			if ( fresh && ! panel.hidden ) {
+				loadList(); // their unread mark goes away in the list too
+			}
+		} ).catch( () => { w.busy = false; } );
+	};
+	const setMin = ( id, min ) => {
+		const w = wins.get( id );
+		w.min = min;
+		w.el.classList.toggle( 'is-min', min );
+		w.minBtn.setAttribute( 'aria-expanded', min ? 'false' : 'true' );
+		if ( ! min ) {
+			w.el.classList.remove( 'has-unread' );
+			fetchThread( id );
+		}
+		save();
+	};
+	const closeChat = ( id ) => {
+		const w = wins.get( id );
+		if ( w ) {
+			w.el.remove();
+			wins.delete( id );
+			save();
+		}
+	};
+	const openChat = ( id, min = false, focus = true ) => {
+		id = String( id );
+		if ( wins.has( id ) ) {
+			setMin( id, false );
+			if ( focus ) {
+				wins.get( id ).input.focus();
+			}
+			return;
+		}
+		while ( wins.size >= maxWins() ) {
+			closeChat( wins.keys().next().value );
+		}
+		const box  = el( 'section', 'q-chat' );
+		box.setAttribute( 'aria-label', 'Chat' );
+		const head = el( 'header', 'q-chat__head' );
+		const picBox = el( 'span', 'q-chat__pic' );
+		const name = el( 'a', 'q-chat__name', '…' );
+		const minBtn = el( 'button', 'q-chat__btn' );
+		minBtn.type = 'button';
+		minBtn.setAttribute( 'aria-label', t.tMin );
+		minBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/></svg>';
+		const x = el( 'button', 'q-chat__btn' );
+		x.type = 'button';
+		x.setAttribute( 'aria-label', t.tClose );
+		x.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+		head.append( picBox, name, minBtn, x );
+		const body  = el( 'div', 'q-chat__body' );
+		const empty = el( 'p', 'q-chat__empty', t.tSay );
+		const ul    = el( 'ul', 'q-chat__list' );
+		ul.setAttribute( 'aria-live', 'polite' );
+		body.append( empty, ul );
+		const locked = el( 'p', 'q-chat__locked', t.tLocked );
+		locked.hidden = true;
+		const form  = el( 'form', 'q-chat__form' );
+		const input = el( 'textarea' );
+		input.rows = 1;
+		input.maxLength = 2000;
+		input.placeholder = t.tPh;
+		input.setAttribute( 'aria-label', t.tPh );
+		const send = el( 'button', 'q-chat__send' );
+		send.type = 'submit';
+		send.setAttribute( 'aria-label', t.tSend );
+		send.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5l2.5 7L15 12l-9.5 1.5z"/></svg>';
+		const err = el( 'p', 'q-chat__err' );
+		err.hidden = true;
+		form.append( input, send );
+		box.append( head, body, locked, err, form );
+		dock.append( box );
+		const w = { el: box, list: ul, body, empty, form, input, locked, name, picBox, minBtn, last: 0, min: false, busy: false };
+		wins.set( id, w );
+
+		head.addEventListener( 'click', ( e ) => {
+			if ( w.min && ! e.target.closest( 'a, button' ) ) {
+				setMin( id, false );
+			}
+		} );
+		minBtn.addEventListener( 'click', () => setMin( id, ! w.min ) );
+		x.addEventListener( 'click', () => closeChat( id ) );
+		box.addEventListener( 'keydown', ( e ) => {
+			if ( 'Escape' === e.key ) {
+				closeChat( id );
+			}
+		} );
+		input.addEventListener( 'input', () => {
+			input.style.height = 'auto';
+			input.style.height = Math.min( 120, input.scrollHeight ) + 'px';
+		} );
+		input.addEventListener( 'keydown', ( e ) => {
+			if ( 'Enter' === e.key && ! e.shiftKey && ! e.isComposing ) {
+				e.preventDefault();
+				form.requestSubmit();
+			}
+		} );
+		form.addEventListener( 'submit', ( e ) => {
+			e.preventDefault();
+			const text = input.value.trim();
+			if ( ! text || send.disabled ) {
+				return;
+			}
+			send.disabled = true;
+			err.hidden = true;
+			post( 'send', { to: id, body: text } ).then( ( r ) => {
+				send.disabled = false;
+				if ( ! r.success ) {
+					err.textContent = ( r.data && r.data.message ) || t.tFail;
+					err.hidden = false;
+					return;
+				}
+				input.value = '';
+				input.style.height = 'auto';
+				fetchThread( id ); // picks up the sent message and anything that came in meanwhile
+			} ).catch( () => {
+				send.disabled = false;
+				err.textContent = t.tFail;
+				err.hidden = false;
+			} );
+		} );
+		save();
+		fetchThread( id ).then( () => {
+			if ( min ) {
+				setMin( id, true );
+			} else if ( focus ) {
+				input.focus();
+			}
+		} );
+	};
+
+	document.addEventListener( 'click', ( e ) => {
+		const b = e.target.closest( '[data-q-chat]' );
+		if ( ! b ) {
+			return;
+		}
+		e.preventDefault();
+		openChat( b.dataset.qChat );
+		if ( window.innerWidth <= 720 ) {
+			openPanel( false );
+		}
+	} );
+
+	// Chats left open on the last page come back (minimized ones stay minimized).
+	try {
+		( JSON.parse( localStorage.getItem( KEY ) || '[]' ) || [] ).slice( -maxWins() ).forEach( ( [ id, min ] ) => openChat( id, !! min, false ) );
+	} catch ( e ) {}
+
+	// Polling: open chats often, the unread count less often; nothing while the tab is hidden.
+	let tick = 0;
+	setInterval( () => {
+		if ( document.hidden ) {
+			return;
+		}
+		tick++;
+		wins.forEach( ( w, id ) => {
+			if ( ! w.min ) {
+				fetchThread( id );
+			}
+		} );
+		if ( 0 === tick % 4 ) {
+			loadList();
+		}
+	}, 4000 );
+}() );
+
+/* 0.45.0: Follow button on profiles (works without JavaScript too). */
+( function () {
+	document.querySelectorAll( '[data-q-follow]' ).forEach( ( form ) => {
+		form.addEventListener( 'submit', ( e ) => {
+			e.preventDefault();
+			const btn  = form.querySelector( 'button' );
+			const data = new FormData( form );
+			data.set( 'action', 'quest_follow' );
+			btn.disabled = true;
+			fetch( document.querySelector( '[data-q-msgr]' )?.dataset.ajax || '/wp-admin/admin-ajax.php', { method: 'POST', body: data, credentials: 'same-origin' } )
+				.then( ( r ) => r.json() )
+				.then( ( r ) => {
+					btn.disabled = false;
+					if ( ! r.success ) {
+						return;
+					}
+					const on = r.data.following;
+					form.querySelector( '[name=follow]' ).value = on ? '' : '1';
+					btn.textContent = on ? btn.dataset.on : btn.dataset.off;
+					btn.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
+					btn.classList.toggle( 'q-btn--ghost', on );
+					btn.classList.toggle( 'q-btn--amber', ! on );
+					let msg = form.parentElement.querySelector( '[data-q-chat]' );
+					if ( on && ! msg ) {
+						msg = document.createElement( 'button' );
+						msg.type = 'button';
+						msg.className = 'q-btn q-btn--ghost';
+						msg.dataset.qChat = form.querySelector( '[name=user]' ).value;
+						msg.textContent = form.dataset.msg || 'Message';
+						form.after( msg );
+					}
+				} )
+				.catch( () => { btn.disabled = false; form.submit(); } );
+		} );
+	} );
+}() );

@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 $post     = Quest_Quests::viewed(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 $qid      = $post->ID;
 $uid      = get_current_user_id();
+Quest_Changes::maybe_apply( $qid ); // A creator who had to confirm may have left the team.
 $company  = Quest_Quests::company( $qid );
 $co_name  = Quest_Quests::name( $company );
 $state    = Quest_Quests::state( $qid );
@@ -41,7 +42,7 @@ $spec_name = function ( int $term_id ): string {
 	return $t instanceof WP_Term ? $t->name : '';
 };
 
-// Open roles this creator can pitch for (open quest, recruiting, not on it, no open pitch).
+// Open roles this creator can snipe (open quest, recruiting, not on it, no open snipe).
 $pitchable = array();
 if ( $uid && 'recruiting' === $state && ! $is_co ) {
 	foreach ( $roles as $p_rid => $p_role ) {
@@ -94,7 +95,12 @@ get_header();
 	<!-- Next step: one clear action for whoever is looking. -->
 	<?php
 	ob_start();
-	if ( $is_co ) {
+	if ( $is_co && 'pitch' === $state ) {
+		$pitcher = Quest_Pitches::creator_of( $qid );
+		echo '<h2>' . esc_html( sprintf( /* translators: %s: creator */ __( '%s pitched you a project', 'quest-core' ), Quest_Quests::name( $pitcher ) ) ) . '</h2>';
+		echo '<p>' . esc_html__( 'Read the idea below and their samples. Accept their price to turn it into a Co-op quest with them on the team, counter it, or decline.', 'quest-core' ) . '</p>';
+		echo '<div class="q-qnext__acts"><a class="q-btn q-btn--amber" href="#trades">' . esc_html( Quest_Trades::waiting( $qid, $uid ) ? __( 'Answer the pitch', 'quest-core' ) : __( 'See the trade', 'quest-core' ) ) . '</a></div>';
+	} elseif ( $is_co ) {
 		if ( 'draft' === $state ) {
 			$missing = Quest_Quests::missing_for_publish( $qid );
 			echo '<h2>' . esc_html__( 'Draft: only you can see it', 'quest-core' ) . '</h2>';
@@ -121,7 +127,7 @@ get_header();
 				echo '<h2>' . esc_html__( 'Recruiting', 'quest-core' ) . '</h2><p>' . esc_html( $tr_wait
 					/* translators: %d: trades */
 					? sprintf( _n( '%d trade is waiting for your answer. When every role is filled, you can fund the quest.', '%d trades are waiting for your answer. When every role is filled, you can fund the quest.', $tr_wait, 'quest-core' ), $tr_wait )
-					: __( 'Invite a creator for each role in the Team box, or wait for pitches if the quest is open. When every role is filled, you can fund the quest.', 'quest-core' ) ) . '</p>';
+					: __( 'Invite a creator for each role in the Team box, or wait for snipes if the quest is open. When every role is filled, you can fund the quest.', 'quest-core' ) ) . '</p>';
 				echo '<div class="q-qnext__acts">' . ( $tr_wait ? '<a class="q-btn q-btn--amber" href="#trades">' . esc_html__( 'Answer trades', 'quest-core' ) . '</a>' : '' ) . '<a class="q-btn" href="#team">' . esc_html__( 'Invite creators', 'quest-core' ) . '</a><a class="q-btn q-btn--ghost" href="' . esc_url( Quest_Quests::url( $qid, 'edit' ) ) . '">' . esc_html__( 'Edit sheet', 'quest-core' ) . '</a></div>';
 			}
 		} elseif ( 'funded' === $state ) {
@@ -134,13 +140,19 @@ get_header();
 			echo '<div class="q-qnext__acts"><form method="post">' . $nonce( 'coop_approve' ) . '<button class="q-btn q-btn--amber" type="submit">' . esc_html__( 'Approve and complete', 'quest-core' ) . '</button></form></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 			echo '<form method="post" class="q-qnext__form">' . $nonce( 'coop_changes' ) . '<label class="q-field"><span class="q-field__label">' . esc_html( $changes >= $revs ? __( 'Ask for changes (the included rounds are used up: agree it with the team first)', 'quest-core' ) : __( 'Or ask for changes', 'quest-core' ) ) . '</span><textarea name="text" rows="2" required placeholder="' . esc_attr__( 'What needs to change?', 'quest-core' ) . '"></textarea></label><button class="q-btn q-btn--ghost" type="submit">' . esc_html__( 'Ask for changes', 'quest-core' ) . '</button></form>'; // phpcs:ignore WordPress.Security.EscapeOutput
 		}
-	} elseif ( $mine && 'invited' === $mine['status'] && 'recruiting' === $state ) {
-		$tr_cur = Quest_Trades::current( $mine );
-		echo '<h2>' . esc_html( 'pitch' === ( $mine['origin'] ?? '' )
+	} elseif ( $mine && 'invited' === $mine['status'] && in_array( $state, Quest_Trades::TRADE_STATES, true ) ) {
+		$tr_cur    = Quest_Trades::current( $mine );
+		$tr_origin = (string) ( $mine['origin'] ?? '' );
+		$tr_heads  = array(
 			/* translators: 1: company, 2: role */
-			? sprintf( __( '%1$s answered your pitch for %2$s', 'quest-core' ), $co_name, $mine['title'] )
+			'snipe'   => __( '%1$s confirmed your snipe for %2$s', 'quest-core' ),
 			/* translators: 1: company, 2: role */
-			: sprintf( __( '%1$s invited you as %2$s', 'quest-core' ), $co_name, $mine['title'] ) ) . '</h2>';
+			'pitch'   => __( '%1$s confirmed your snipe for %2$s', 'quest-core' ),
+			/* translators: 1: company, 2: role */
+			'project' => __( 'Your project pitch to %1$s (you as %2$s)', 'quest-core' ),
+		);
+		/* translators: 1: company, 2: role */
+		echo '<h2>' . esc_html( sprintf( $tr_heads[ $tr_origin ] ?? __( '%1$s invited you as %2$s', 'quest-core' ), $co_name, $mine['title'] ) ) . '</h2>';
 		echo '<p>' . esc_html( sprintf( /* translators: 1: pay, 2: start, 3: deadline */ __( 'Offer on the table: %1$s. Dates: %2$s to %3$s. Accept it, counter with your own price or date, or decline.', 'quest-core' ), Quest_Finances::money( (int) $tr_cur['pay'] ), $date( Quest_Quests::start( $qid ) ), $date( (string) ( $tr_cur['due'] ?: Quest_Quests::deadline( $qid ) ) ) ) ) . '</p>';
 		echo '<div class="q-qnext__acts"><a class="q-btn q-btn--amber" href="#trades">' . esc_html( 'creator' === Quest_Trades::turn( $mine ) ? __( 'Answer the offer', 'quest-core' ) : __( 'See the trade', 'quest-core' ) ) . '</a></div>';
 	} elseif ( $on_team ) {
@@ -149,17 +161,30 @@ get_header();
 			echo '<form method="post" enctype="multipart/form-data" class="q-qnext__form">' . $nonce( 'coop_submit' ) . '<label class="q-field"><span class="q-field__label">' . esc_html__( 'Note', 'quest-core' ) . '</span><textarea name="text" rows="2" placeholder="' . esc_attr__( 'What you are delivering, links, anything the company should know', 'quest-core' ) . '"></textarea></label><label class="q-field"><span class="q-field__label">' . esc_html__( 'File (optional, up to 50 MB)', 'quest-core' ) . '</span><input type="file" name="file" accept="image/*,video/mp4,video/webm,application/pdf,application/zip"></label><button class="q-btn q-btn--amber" type="submit" data-saving="' . esc_attr__( 'Sending…', 'quest-core' ) . '">' . esc_html__( 'Send for review', 'quest-core' ) . '</button></form>'; // phpcs:ignore WordPress.Security.EscapeOutput
 		} elseif ( 'review' === $state ) {
 			echo '<h2>' . esc_html__( 'Delivery sent', 'quest-core' ) . '</h2><p>' . esc_html( sprintf( /* translators: %s: company */ __( 'Waiting for %s to review it.', 'quest-core' ), $co_name ) ) . '</p>';
+		} elseif ( 'draft' === $state ) {
+			echo '<h2>' . esc_html__( 'Pitch accepted', 'quest-core' ) . '</h2><p>' . esc_html( sprintf( /* translators: %s: company */ __( 'You are on the team. %s is finishing the quest sheet and will publish it.', 'quest-core' ), $co_name ) ) . '</p>';
 		} elseif ( in_array( $state, array( 'recruiting', 'funded' ), true ) ) {
 			echo '<h2>' . esc_html__( 'You are on the team', 'quest-core' ) . '</h2><p>' . esc_html__( 'Work starts once every role is filled and the company funds the quest. Say hello in the messages.', 'quest-core' ) . '</p>';
 		}
 	} elseif ( 'recruiting' === $state && 'creator' === Quest_Accounts::role_of( $uid ) ) {
 		$own_pitch = Quest_Trades::pitch_of( $qid, $uid );
+		$lost      = $own_pitch ? null : Quest_Trades::last_closed_snipe( $qid, $uid );
 		if ( $own_pitch ) {
-			echo '<h2>' . esc_html__( 'Pitch sent', 'quest-core' ) . '</h2><p>' . esc_html( sprintf( /* translators: %s: company */ __( 'Waiting for %s to accept, counter or decline it.', 'quest-core' ), $co_name ) ) . '</p>';
-			echo '<div class="q-qnext__acts"><a class="q-btn q-btn--ghost" href="#trades">' . esc_html__( 'See your pitch', 'quest-core' ) . '</a></div>';
+			echo '<h2>' . esc_html__( 'Snipe sent', 'quest-core' ) . '</h2><p>' . esc_html( sprintf( /* translators: %s: company */ __( 'Waiting for %s to confirm you, counter or decline. Other creators may snipe the same role.', 'quest-core' ), $co_name ) ) . '</p>';
+			echo '<div class="q-qnext__acts"><a class="q-btn q-btn--ghost" href="#trades">' . esc_html__( 'See your snipe', 'quest-core' ) . '</a></div>';
 		} elseif ( $pitchable ) {
-			echo '<h2>' . esc_html__( 'Interested? Pitch for a role', 'quest-core' ) . '</h2><p>' . esc_html__( 'Name your price, say why you fit and add up to 3 of your Solo quests as samples. The company accepts, counters or declines.', 'quest-core' ) . '</p>';
-			echo '<div class="q-qnext__acts"><button type="button" class="q-btn q-btn--amber" data-q-open="q-pitch">' . esc_html__( 'Pitch for a role', 'quest-core' ) . '</button></div>';
+			if ( $lost ) {
+				$lost_text = array(
+					'taken'    => __( 'The role you sniped went to another creator.', 'quest-core' ),
+					'declined' => __( 'The company declined your last snipe.', 'quest-core' ),
+					'expired'  => __( 'Your last snipe expired without an answer.', 'quest-core' ),
+				);
+				echo '<p class="q-qnext__lost">' . esc_html( $lost_text[ $lost['status'] ] . ' ' . __( 'You can snipe another open role.', 'quest-core' ) ) . '</p>';
+			}
+			echo '<h2>' . esc_html__( 'Open quest: snipe a role', 'quest-core' ) . '</h2><p>' . esc_html( sprintf( /* translators: %d: bonus percent */ __( 'Claim a role with a short message, your price and up to 3 of your Solo quests. The company confirms one sniper per role. A won snipe earns %d%% more XP at the end.', 'quest-core' ), Quest_Trades::snipe_bonus() ) ) . '</p>';
+			echo '<div class="q-qnext__acts"><button type="button" class="q-btn q-btn--amber" data-q-open="q-pitch">' . esc_html__( 'Snipe a role', 'quest-core' ) . '</button></div>';
+		} elseif ( $lost && 'taken' === $lost['status'] ) {
+			echo '<h2>' . esc_html__( 'Role taken', 'quest-core' ) . '</h2><p>' . esc_html__( 'The role you sniped went to another creator. Keep an eye on the quest board for the next one.', 'quest-core' ) . '</p>';
 		} else {
 			echo '<h2>' . esc_html__( 'Interested?', 'quest-core' ) . '</h2><p>' . esc_html( Quest_Quests::is_open( $qid ) ? __( 'Every role has a creator for now. Keep your calendar and specialties up to date so companies find you.', 'quest-core' ) : __( 'This quest is invite only. Keep your calendar and specialties up to date so companies find you.', 'quest-core' ) ) . '</p>';
 		}
@@ -185,7 +210,9 @@ get_header();
 		<section class="q-panel q-qnext" aria-label="<?php esc_attr_e( 'Next step', 'quest-core' ); ?>"><?php echo $next; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above. ?></section>
 	<?php endif; ?>
 
-	<?php if ( 'recruiting' === $state && $uid ) {
+	<?php include QUEST_CORE_DIR . 'templates/partials/quest-changes.php'; ?>
+
+	<?php if ( in_array( $state, Quest_Trades::TRADE_STATES, true ) && $uid ) {
 		include QUEST_CORE_DIR . 'templates/partials/quest-trades.php';
 	} ?>
 
@@ -371,10 +398,10 @@ get_header();
 								<span class="q-qrole__open"><?php esc_html_e( 'Open role', 'quest-core' ); ?></span>
 								<?php $role_pitches = $is_co && 'recruiting' === $state ? count( Quest_Trades::open_pitches( $qid, (string) $rid ) ) : 0; ?>
 								<?php if ( $role_pitches ) : ?>
-									<a class="q-qrole__pitches" href="#trades"><?php echo esc_html( sprintf( /* translators: %d: pitches */ _n( '%d pitch waiting', '%d pitches waiting', $role_pitches, 'quest-core' ), $role_pitches ) ); ?></a>
+									<a class="q-qrole__pitches" href="#trades"><?php echo esc_html( sprintf( /* translators: %d: pitches */ _n( '%d snipe waiting', '%d snipes waiting', $role_pitches, 'quest-core' ), $role_pitches ) ); ?></a>
 								<?php endif; ?>
 								<?php if ( isset( $pitchable[ $rid ] ) ) : ?>
-									<button type="button" class="q-btn q-btn--ghost q-btn--small" data-q-open="q-pitch" data-q-pitch-role="<?php echo esc_attr( $rid ); ?>"><?php esc_html_e( 'Pitch for this role', 'quest-core' ); ?></button>
+									<button type="button" class="q-btn q-btn--ghost q-btn--small" data-q-open="q-pitch" data-q-pitch-role="<?php echo esc_attr( $rid ); ?>"><?php esc_html_e( 'Snipe this role', 'quest-core' ); ?></button>
 								<?php endif; ?>
 								<?php if ( $is_co && 'recruiting' === $state ) : ?>
 									<button type="button" class="q-qadd" data-q-finder="<?php echo esc_attr( $rid ); ?>" data-role-title="<?php echo esc_attr( $r['title'] ); ?>" data-role-spec="<?php echo esc_attr( (string) (int) $r['specialty'] ); ?>">
@@ -470,10 +497,10 @@ get_header();
 	?>
 	<dialog class="q-dialog q-pitch" id="q-pitch" aria-labelledby="q-pitch-title">
 		<div class="q-dialog__head">
-			<h2 id="q-pitch-title"><?php esc_html_e( 'Pitch for a role', 'quest-core' ); ?></h2>
+			<h2 id="q-pitch-title"><?php esc_html_e( 'Snipe a role', 'quest-core' ); ?></h2>
 			<button type="button" class="q-ibtn" data-q-close aria-label="<?php esc_attr_e( 'Close', 'quest-core' ); ?>">×</button>
 		</div>
-		<p class="q-muted"><?php echo esc_html( sprintf( /* translators: 1: company, 2: days */ __( '%1$s sees your price, your message and your samples, then accepts, counters or declines within %2$d days.', 'quest-core' ), $co_name, Quest_Trades::EXPIRE_DAYS ) ); ?></p>
+		<p class="q-muted"><?php echo esc_html( sprintf( /* translators: 1: company, 2: days */ __( '%1$s sees your price, your message and your samples, and confirms one sniper per role within %2$d days.', 'quest-core' ), $co_name, Quest_Trades::EXPIRE_DAYS ) ); ?></p>
 		<form method="post" class="q-stack">
 			<?php echo $nonce( 'trade_pitch' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'Role', 'quest-core' ); ?></span>
@@ -505,7 +532,7 @@ get_header();
 					<p class="q-muted q-small"><?php esc_html_e( 'You have no Solo quests yet. Posting one gives companies something to look at.', 'quest-core' ); ?></p>
 				<?php endif; ?>
 			</fieldset>
-			<button class="q-btn q-btn--amber" type="submit"><?php esc_html_e( 'Send pitch', 'quest-core' ); ?></button>
+			<button class="q-btn q-btn--amber" type="submit"><?php esc_html_e( 'Send snipe', 'quest-core' ); ?></button>
 		</form>
 	</dialog>
 <?php endif; ?>
