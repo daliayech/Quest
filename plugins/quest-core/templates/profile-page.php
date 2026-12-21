@@ -496,7 +496,6 @@ get_header();
 	</section>
 	<?php endif; ?>
 
-	<?php include QUEST_CORE_DIR . 'templates/partials/levelup.php'; ?>
 	<?php if ( $can_solo ) : ?>
 		<?php include QUEST_CORE_DIR . 'templates/partials/solo-form.php'; ?>
 	<?php endif; ?>

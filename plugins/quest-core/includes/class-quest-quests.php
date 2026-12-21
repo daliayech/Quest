@@ -174,10 +174,10 @@ final class Quest_Quests {
 	public static function sizes(): array {
 		$limits = (array) apply_filters( 'quest_size_limits', array( 'medium' => 500, 'large' => 2000, 'epic' => 6000 ) );
 		return array(
-			'small'  => array( 'label' => __( 'Small', 'quest-core' ), 'from' => 0, 'xp' => 600 ),
-			'medium' => array( 'label' => __( 'Medium', 'quest-core' ), 'from' => (int) $limits['medium'], 'xp' => 1500 ),
-			'large'  => array( 'label' => __( 'Large', 'quest-core' ), 'from' => (int) $limits['large'], 'xp' => 3000 ),
-			'epic'   => array( 'label' => __( 'Epic', 'quest-core' ), 'from' => (int) $limits['epic'], 'xp' => 6000 ),
+			'small'  => array( 'label' => __( 'Small', 'quest-core' ), 'from' => 0, 'xp' => (int) Quest_XP::rule( 'coop_small' ) ),
+			'medium' => array( 'label' => __( 'Medium', 'quest-core' ), 'from' => (int) $limits['medium'], 'xp' => (int) Quest_XP::rule( 'coop_medium' ) ),
+			'large'  => array( 'label' => __( 'Large', 'quest-core' ), 'from' => (int) $limits['large'], 'xp' => (int) Quest_XP::rule( 'coop_large' ) ),
+			'epic'   => array( 'label' => __( 'Epic', 'quest-core' ), 'from' => (int) $limits['epic'], 'xp' => (int) Quest_XP::rule( 'coop_epic' ) ),
 		);
 	}
 
@@ -562,6 +562,7 @@ final class Quest_Quests {
 		}
 		/* translators: 1: creator name, 2: role */
 		self::add_log( $id, $by, sprintf( __( 'Invited %1$s as %2$s.', 'quest-core' ), self::name( $creator_id ), $roles[ $rid ]['title'] ) );
+		Quest_Notify::send( $creator_id, 'trade_invite', $id, $by, Quest_Notify::role_data( $roles[ $rid ], array( 'pay' => (int) $roles[ $rid ]['pay'] ) ) );
 		return true;
 	}
 
@@ -581,6 +582,11 @@ final class Quest_Quests {
 			return new WP_Error( 'quest_state', __( 'Roles can only change before work starts.', 'quest-core' ) );
 		}
 		$who = (int) $roles[ $rid ]['creator'];
+		if ( 'accepted' === $roles[ $rid ]['status'] ) { // A withdrawn invite is told by the trade itself.
+			Quest_Notify::send( $by === $who ? self::company( $id ) : $who, $by === $who ? 'role_left' : 'role_removed', $id, $by, Quest_Notify::role_data( $roles[ $rid ] ) );
+		} elseif ( $by !== $who ) {
+			Quest_Notify::send( $who, 'trade_withdraw', $id, $by, Quest_Notify::role_data( $roles[ $rid ] ) );
+		}
 		unset( $roles[ $rid ]['offers'], $roles[ $rid ]['origin'], $roles[ $rid ]['due'] );
 		$roles[ $rid ] = array_merge( $roles[ $rid ], array( 'creator' => 0, 'status' => 'open', 'since' => '' ) );
 		self::save_roles( $id, $roles );
@@ -625,6 +631,7 @@ final class Quest_Quests {
 		self::set_state( $id, 'funded' );
 		/* translators: %s: amount */
 		self::add_log( $id, $by, sprintf( __( 'Funded: %s held by Quest (test payment).', 'quest-core' ), Quest_Finances::money( self::budget( $id ) ) ) );
+		Quest_Notify::quest( $id, 'quest_funded', $by );
 		return true;
 	}
 
@@ -635,6 +642,7 @@ final class Quest_Quests {
 		}
 		self::set_state( $id, 'active' );
 		self::add_log( $id, $by, __( 'Work started.', 'quest-core' ) );
+		Quest_Notify::quest( $id, 'quest_started', $by );
 		return true;
 	}
 
@@ -651,6 +659,9 @@ final class Quest_Quests {
 			? sprintf( __( 'Objective done: "%s".', 'quest-core' ), $list[ $index ]['label'] )
 			/* translators: %s: objective */
 			: sprintf( __( 'Objective reopened: "%s".', 'quest-core' ), $list[ $index ]['label'] ) );
+		if ( $done ) {
+			Quest_Notify::quest( $id, 'quest_objective', $by, array( 'label' => (string) $list[ $index ]['label'] ) );
+		}
 		return true;
 	}
 
@@ -681,7 +692,8 @@ final class Quest_Quests {
 		/* translators: 1: number of files, 2: objective */
 		$text = sprintf( _n( 'Sent %1$d file for "%2$s".', 'Sent %1$d files for "%2$s".', count( $files ), 'quest-core' ), count( $files ), $label );
 		self::add_log( $id, $by, self::name( $by ) . ': ' . $text );
-		self::add_message( $id, $by, '' !== $note ? $text . "\n\n" . $note : $text );
+		self::add_message( $id, $by, '' !== $note ? $text . "\n\n" . $note : $text, 0, false, false );
+		Quest_Notify::send( self::company( $id ), 'quest_files', $id, $by, array( 'label' => (string) $label ) );
 		return true;
 	}
 
@@ -710,7 +722,7 @@ final class Quest_Quests {
 	}
 
 	/** Post a message, with an optional file. */
-	public static function add_message( int $id, int $by, string $text, int $file = 0, bool $delivery = false ) {
+	public static function add_message( int $id, int $by, string $text, int $file = 0, bool $delivery = false, bool $notify = true ) {
 		$cid = wp_insert_comment( array(
 			'comment_post_ID'  => $id,
 			'user_id'          => $by,
@@ -728,6 +740,9 @@ final class Quest_Quests {
 		if ( $delivery ) {
 			add_comment_meta( $cid, '_q_delivery', 1 );
 		}
+		if ( $notify ) {
+			Quest_Notify::quest( $id, 'quest_message', $by );
+		}
 		return (int) $cid;
 	}
 
@@ -739,7 +754,7 @@ final class Quest_Quests {
 		if ( '' === $note && ! $file ) {
 			return new WP_Error( 'quest_delivery', __( 'Add a note or a file to your delivery.', 'quest-core' ) );
 		}
-		$msg = self::add_message( $id, $by, $note ?: __( 'Final delivery.', 'quest-core' ), $file, true );
+		$msg = self::add_message( $id, $by, $note ?: __( 'Final delivery.', 'quest-core' ), $file, true, false );
 		if ( is_wp_error( $msg ) ) {
 			return $msg;
 		}
@@ -747,6 +762,7 @@ final class Quest_Quests {
 		self::set_state( $id, 'review' );
 		/* translators: %s: name */
 		self::add_log( $id, $by, sprintf( __( '%s sent the final delivery for review.', 'quest-core' ), self::name( $by ) ) );
+		Quest_Notify::quest( $id, 'quest_submitted', $by );
 		return true;
 	}
 
@@ -758,7 +774,8 @@ final class Quest_Quests {
 		if ( mb_strlen( $note ) < 5 ) {
 			return new WP_Error( 'quest_changes', __( 'Say what needs to change.', 'quest-core' ) );
 		}
-		self::add_message( $id, $by, $note );
+		self::add_message( $id, $by, $note, 0, false, false );
+		Quest_Notify::quest( $id, 'quest_changes', $by );
 		update_post_meta( $id, '_q_changes', (int) get_post_meta( $id, '_q_changes', true ) + 1 );
 		self::set_state( $id, 'active' );
 		self::add_log( $id, $by, __( 'Changes asked. Back in progress.', 'quest-core' ) );
@@ -773,6 +790,7 @@ final class Quest_Quests {
 		update_post_meta( $id, '_q_completed_at', current_time( 'mysql', true ) );
 		self::set_state( $id, 'completed' );
 		self::add_log( $id, $by, __( 'Delivery approved. Quest completed.', 'quest-core' ) );
+		Quest_Notify::quest( $id, 'quest_completed', $by );
 		self::count_completion( $id );
 		do_action( 'quest_completed', $id );
 		return true;
@@ -786,6 +804,9 @@ final class Quest_Quests {
 		}
 		if ( get_post_meta( $id, '_q_paid', true ) ) {
 			self::refund( $id );
+		}
+		if ( 'draft' !== $state ) {
+			Quest_Notify::quest( $id, 'quest_cancelled', $by );
 		}
 		self::set_state( $id, 'cancelled' );
 		self::add_log( $id, $by, $reason
@@ -823,6 +844,7 @@ final class Quest_Quests {
 		self::set_state( $id, 'disputed' );
 		/* translators: %s: name */
 		self::add_log( $id, $by, sprintf( __( '%s opened a dispute. The Quest team will look at it.', 'quest-core' ), self::name( $by ) ) );
+		Quest_Notify::quest( $id, 'quest_disputed', $by );
 		return true;
 	}
 
@@ -854,6 +876,7 @@ final class Quest_Quests {
 			default:
 				return new WP_Error( 'quest_outcome', __( 'Pick an outcome.', 'quest-core' ) );
 		}
+		Quest_Notify::quest( $id, 'complete' === $outcome ? 'quest_completed' : 'quest_resolved', 0 );
 		return true;
 	}
 

@@ -1,12 +1,12 @@
 <?php
 /**
- * Level-up reward window, shown once to the owner the first time they open
- * their profile after gaining a level. The theme's fx.js plays it.
+ * Level-up hologram, shown once on the first page a member opens after gaining a level
+ * (any page: Quest_XP::render_fx includes it in the footer). The theme's fx.js plays it.
  *
- * Remembers the last level the owner saw in user meta quest_seen_level.
- * Add ?levelup=1 to your own profile address to replay it (testing).
+ * Remembers the last level the member saw in user meta quest_seen_level.
+ * Add ?levelup=1 to any address to replay it (testing).
  *
- * Expects from profile-page.php: $member_id, $role, $is_owner, $level.
+ * Expects: $member_id, $role, $is_owner, $level.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -41,6 +41,7 @@ if ( $ladder && ( 'all' === $ladder['role'] || $ladder['role'] === $role ) ) {
 	}
 }
 $xp = Quest_Rewards::progress( $member_id );
+$GLOBALS['quest_levelup_shown'] = true;
 ?>
 <div class="q-levelup" data-q-levelup data-from="<?php echo esc_attr( (string) $from ); ?>" data-to="<?php echo esc_attr( (string) $level ); ?>" hidden>
 	<div class="q-levelup__card" role="dialog" aria-modal="true" aria-labelledby="q-levelup-title" tabindex="-1">
