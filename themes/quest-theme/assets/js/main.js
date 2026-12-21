@@ -1739,7 +1739,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	}
 }() );
 
-/* 0.51.0: notifications. The bell on the side rail opens a panel next to it (Quest_Notify::render()).
+/* 0.51.0: notifications. The bell in the top bar (0.52.0) opens a drop-down panel (Quest_Notify::render()).
    The unread count is polled every 30 s; opening an alert goes through /notifications/?go=ID, which marks it read. */
 ( function () {
 	const panel  = document.querySelector( '[data-q-notif]' );
@@ -1829,6 +1829,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		panel.hidden = ! on;
 		toggle.setAttribute( 'aria-expanded', on ? 'true' : 'false' );
 		if ( on ) {
+			const head = document.querySelector( '.q-header' );
+			if ( head ) { // Drop down right under the top bar, however tall it is (it wraps on phones).
+				panel.style.setProperty( '--q-notif-top', Math.max( 0, head.getBoundingClientRect().bottom ) + 6 + 'px' );
+			}
 			document.dispatchEvent( new CustomEvent( 'q:panel', { detail: 'notif' } ) );
 			load();
 			panel.querySelector( '[data-q-notif-close]' ).focus();
@@ -1842,6 +1846,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		}
 	} );
 	toggle.addEventListener( 'click', () => open( panel.hidden ) );
+	document.addEventListener( 'click', ( e ) => { // a drop-down: a click anywhere else closes it
+		if ( ! panel.hidden && ! panel.contains( e.target ) && ! toggle.contains( e.target ) ) {
+			open( false );
+		}
+	} );
 	panel.querySelector( '[data-q-notif-close]' ).addEventListener( 'click', () => open( false ) );
 	panel.addEventListener( 'keydown', ( e ) => {
 		if ( 'Escape' === e.key ) {

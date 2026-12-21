@@ -3347,3 +3347,22 @@ html[data-theme="dark"] .q-notif__bar a, html[data-theme="dark"] .q-notif__reada
 .q-notif-prefs__row { align-items: flex-start; }
 .q-notif-prefs__row > span { display: grid; gap: 2px; }
 
+/* 0.52.0: the bell sits in the top bar (user asked); its panel drops down under it, on the right. */
+.q-ibtn--bell { position: relative; overflow: visible; clip-path: none; }
+.q-ibtn--bell::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--q-soft); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.q-ibtn--bell { background: none; isolation: isolate; }
+.q-ibtn--bell[aria-expanded="true"] { color: #fff; }
+.q-ibtn--bell[aria-expanded="true"]::before { background: var(--q-grad); }
+.q-ibtn__count { position: absolute; inset-block-start: -7px; inset-inline-end: -7px; pointer-events: none; }
+.q-ibtn__count[hidden] { display: none; }
+.q-msgr__panel.q-notif { inset-block: var(--q-notif-top, calc(var(--wp-admin--admin-bar--height, 0px) + 72px)) auto; inset-inline: auto 16px; inline-size: min(400px, calc(100vw - 32px)); max-block-size: min(600px, calc(100vh - var(--q-notif-top, 88px) - 16px)); border: 1px solid var(--q-line-strong); border-radius: 10px; box-shadow: 0 18px 48px rgba(0, 0, 0, .2); animation-name: q-notif-in; }
+html[dir="rtl"] .q-msgr__panel.q-notif { animation-name: q-notif-in; }
+@keyframes q-notif-in { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 720px) {
+	.q-msgr__panel.q-notif { inset-inline: 8px; inline-size: auto; max-block-size: calc(100vh - var(--q-notif-top, 72px) - 76px); }
+}
+
+@media (max-width: 480px) { /* the bell makes one more button: keep the account row on one line */
+	.q-account { gap: 6px; }
+	.q-account .q-ibtn { inline-size: 40px; block-size: 40px; }
+}
