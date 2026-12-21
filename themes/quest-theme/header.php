@@ -74,6 +74,11 @@
 					<?php if ( class_exists( 'Quest_Profiles' ) ) : ?>
 						<li><a href="<?php echo esc_url( Quest_Profiles::edit_url() ); ?>"><?php esc_html_e( 'Edit profile', 'quest-theme' ); ?></a></li>
 					<?php endif; ?>
+					<?php if ( class_exists( 'Quest_Orders' ) && '' !== Quest_Accounts::role_of( $q_me ) ) :
+						$q_orders = Quest_Orders::waiting_count( $q_me );
+						?>
+						<li><a href="<?php echo esc_url( Quest_Orders::url() ); ?>"><?php esc_html_e( 'Orders', 'quest-theme' ); ?><?php if ( $q_orders ) : ?> <span class="q-count"><?php echo esc_html( number_format_i18n( $q_orders ) ); ?><span class="screen-reader-text"> <?php esc_html_e( 'waiting for you', 'quest-theme' ); ?></span></span><?php endif; ?></a></li>
+					<?php endif; ?>
 					<li><a href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Log out', 'quest-theme' ); ?></a></li>
 				</ul>
 			</details>
@@ -84,7 +89,7 @@
 	</div>
 </header>
 <?php
-// Left icon rail: Quests (every open quest on the board) and the Feed (everyone's posts).
+// Left icon rail: Quests (every open quest on the board), the Showcase (creators' work) and the Feed (everyone's posts).
 $q_rail = array();
 if ( class_exists( 'Quest_Quests' ) ) {
 	$q_rail['quests'] = array(
@@ -93,6 +98,15 @@ if ( class_exists( 'Quest_Quests' ) ) {
 		'count' => is_user_logged_in() ? Quest_Quests::waiting_count( get_current_user_id() ) : 0,
 		'on'    => (bool) get_query_var( 'quest_board' ) || (bool) get_query_var( 'quest_view' ),
 		'icon'  => '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4M7 17l-3 3M3 19l2 2"/>',
+	);
+}
+if ( class_exists( 'Quest_Showcase' ) ) { // Right under Quests: creators' finished work, by category.
+	$q_rail['showcase'] = array(
+		'url'   => Quest_Showcase::url(),
+		'label' => __( 'Showcase', 'quest-theme' ),
+		'count' => 0,
+		'on'    => (bool) get_query_var( Quest_Showcase::QUERY_VAR ),
+		'icon'  => '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><path d="M17 13.5l1.1 2.3 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z"/>',
 	);
 }
 if ( is_user_logged_in() && class_exists( 'Quest_Feed' ) ) {

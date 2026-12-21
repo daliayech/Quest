@@ -1509,3 +1509,155 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		} );
 	} );
 }() );
+
+/* Showcase page: filter dropdowns, the All filters panel, quick toggles, image carousels and the tile row. */
+( function () {
+	const sc = document.querySelector( '[data-q-sc]' );
+	if ( ! sc ) {
+		return;
+	}
+	const drops = Array.from( sc.querySelectorAll( '[data-q-sc-drop]' ) );
+	// One dropdown open at a time; a click outside or Escape closes it.
+	drops.forEach( ( d ) => d.addEventListener( 'toggle', () => {
+		if ( d.open ) {
+			drops.forEach( ( o ) => { if ( o !== d ) { o.open = false; } } );
+		}
+	} ) );
+	document.addEventListener( 'click', ( e ) => {
+		drops.forEach( ( d ) => { if ( d.open && ! d.contains( e.target ) ) { d.open = false; } } );
+	} );
+	document.addEventListener( 'keydown', ( e ) => {
+		if ( 'Escape' !== e.key ) {
+			return;
+		}
+		drops.forEach( ( d ) => {
+			if ( d.open ) {
+				d.open = false;
+				d.querySelector( 'summary' ).focus();
+			}
+		} );
+	} );
+
+	// Typing a custom budget picks "Custom".
+	sc.querySelectorAll( '[data-q-sc-custom]' ).forEach( ( input ) => input.addEventListener( 'input', () => {
+		const radio = input.closest( 'fieldset' ).querySelector( 'input[name="budget"][value="custom"]' );
+		if ( radio ) {
+			radio.checked = true;
+		}
+	} ) );
+
+	// Quick toggles apply at once.
+	sc.querySelectorAll( '[data-q-sc-auto]' ).forEach( ( box ) => box.addEventListener( 'change', () => box.form.submit() ) );
+
+	// "Clear all": in a dropdown it clears that dropdown and applies; in the panel it only clears.
+	sc.querySelectorAll( '[data-q-sc-clear]' ).forEach( ( btn ) => btn.addEventListener( 'click', () => {
+		const scope = btn.closest( '.q-sc__panel' ) || btn.closest( 'form' );
+		scope.querySelectorAll( 'input' ).forEach( ( input ) => {
+			if ( 'checkbox' === input.type ) {
+				input.checked = false;
+			} else if ( 'radio' === input.type ) {
+				input.checked = '' === input.value;
+			} else if ( 'search' === input.type ) {
+				input.value = '';
+			}
+		} );
+		if ( btn.closest( '.q-sc__panel' ) ) {
+			btn.form.submit();
+		}
+	} ) );
+
+	// All filters: a side panel.
+	const all = document.getElementById( 'q-sc-all' );
+	const allBtn = sc.querySelector( '[data-q-sc-all]' );
+	if ( all && allBtn && 'function' === typeof all.showModal ) {
+		allBtn.addEventListener( 'click', () => all.showModal() );
+		all.querySelectorAll( '[data-q-sc-close]' ).forEach( ( x ) => x.addEventListener( 'click', () => all.close() ) );
+		all.addEventListener( 'click', ( e ) => { if ( e.target === all ) { all.close(); } } );
+		all.addEventListener( 'close', () => allBtn.focus() );
+	}
+
+	// Card carousels: arrows move one image, dots follow the scroll.
+	sc.querySelectorAll( '[data-q-carousel]' ).forEach( ( box ) => {
+		const track = box.querySelector( '.q-sccard__track' );
+		const dots = Array.from( box.querySelectorAll( '.q-sccard__dots i' ) );
+		const rtl = 'rtl' === getComputedStyle( track ).direction;
+		const index = () => Math.round( Math.abs( track.scrollLeft ) / Math.max( 1, track.clientWidth ) );
+		const paint = () => {
+			const i = index();
+			dots.forEach( ( d, n ) => d.classList.toggle( 'is-on', n === i ) );
+			box.querySelectorAll( '[data-step]' ).forEach( ( b ) => {
+				const step = parseInt( b.dataset.step, 10 );
+				b.hidden = ( step < 0 && 0 === i ) || ( step > 0 && i >= track.children.length - 1 );
+			} );
+		};
+		box.querySelectorAll( '[data-step]' ).forEach( ( b ) => b.addEventListener( 'click', ( e ) => {
+			e.preventDefault();
+			track.scrollBy( { left: parseInt( b.dataset.step, 10 ) * track.clientWidth * ( rtl ? -1 : 1 ), behavior: 'smooth' } );
+		} ) );
+		track.addEventListener( 'scroll', () => window.requestAnimationFrame( paint ), { passive: true } );
+		paint();
+	} );
+
+	// Tile row: arrows show when the row is wider than the page.
+	sc.querySelectorAll( '[data-q-sc-scroller]' ).forEach( ( wrap ) => {
+		const row = wrap.querySelector( 'ul' );
+		const prev = wrap.querySelector( '[data-dir="-1"]' );
+		const next = wrap.querySelector( '[data-dir="1"]' );
+		const rtl = 'rtl' === getComputedStyle( row ).direction;
+		const paint = () => {
+			const x = Math.abs( row.scrollLeft );
+			prev.hidden = x < 4;
+			next.hidden = x + row.clientWidth >= row.scrollWidth - 4;
+		};
+		[ prev, next ].forEach( ( b ) => b.addEventListener( 'click', () => {
+			row.scrollBy( { left: parseInt( b.dataset.dir, 10 ) * row.clientWidth * 0.8 * ( rtl ? -1 : 1 ), behavior: 'smooth' } );
+		} ) );
+		row.addEventListener( 'scroll', () => window.requestAnimationFrame( paint ), { passive: true } );
+		window.addEventListener( 'resize', paint );
+		paint();
+	} );
+}() );
+
+/* Service page: gallery thumbnails and the package tabs. */
+( function () {
+	document.querySelectorAll( '[data-q-svc-gallery]' ).forEach( ( g ) => {
+		const slides = Array.from( g.querySelectorAll( '.q-svc__slide' ) );
+		const thumbs = Array.from( g.querySelectorAll( '.q-svc__thumb' ) );
+		thumbs.forEach( ( t ) => t.addEventListener( 'click', () => {
+			const i = parseInt( t.dataset.i, 10 );
+			slides.forEach( ( s, n ) => {
+				s.hidden = n !== i;
+				const v = s.querySelector( 'video' );
+				if ( v && n !== i ) {
+					v.pause();
+				}
+			} );
+			thumbs.forEach( ( o ) => o.setAttribute( 'aria-pressed', String( o === t ) ) );
+		} ) );
+	} );
+	document.querySelectorAll( '[data-q-svc-tabs]' ).forEach( ( list ) => {
+		const tabs = Array.from( list.querySelectorAll( '[role="tab"]' ) );
+		const pick = ( tab, focus ) => {
+			tabs.forEach( ( t ) => {
+				const on = t === tab;
+				t.setAttribute( 'aria-selected', String( on ) );
+				t.tabIndex = on ? 0 : -1;
+				document.getElementById( t.getAttribute( 'aria-controls' ) ).hidden = ! on;
+			} );
+			if ( focus ) {
+				tab.focus();
+			}
+		};
+		tabs.forEach( ( t, i ) => {
+			t.addEventListener( 'click', () => pick( t, false ) );
+			t.addEventListener( 'keydown', ( e ) => {
+				const rtl = 'rtl' === document.dir;
+				const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, Home: -i, End: tabs.length - 1 - i }[ e.key ];
+				if ( undefined !== step ) {
+					e.preventDefault();
+					pick( tabs[ ( i + step + tabs.length ) % tabs.length ], true );
+				}
+			} );
+		} );
+	} );
+}() );
