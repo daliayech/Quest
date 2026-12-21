@@ -190,12 +190,6 @@
 	// Older messenger code doesn't announce itself: close when its panel opens.
 	document.querySelectorAll( '[data-q-msgr-toggle], [data-q-notif-toggle]' ).forEach( ( t ) => t.addEventListener( 'click', () => ! panel.hidden && open( false ) ) );
 	root.querySelector( '[data-q-cop-close]' ).addEventListener( 'click', () => open( false ) );
-	// It drops down from the top bar, so a click anywhere else closes it (like the bell).
-	document.addEventListener( 'click', ( e ) => {
-		if ( ! panel.hidden && ! panel.contains( e.target ) && ! [ ...toggles() ].some( ( t ) => t.contains( e.target ) ) && ! e.target.closest( '.q-dialog, dialog' ) ) {
-			open( false );
-		}
-	} );
 	panel.addEventListener( 'keydown', ( e ) => {
 		if ( 'Escape' === e.key ) {
 			open( false );
