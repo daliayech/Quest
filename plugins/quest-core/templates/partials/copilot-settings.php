@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 
 $q_status    = Quest_Copilot::status( $uid );
 $q_providers = Quest_Copilot_AI::providers();
-$q_sel       = $own ? $own['provider'] : 'anthropic';
+$q_sel       = $own ? $own['provider'] : 'gemini'; // the free option
 ?>
 <div class="q-copset" data-q-copset data-t-ok="<?php esc_attr_e( 'The key works. Pick a model, then save.', 'quest-core' ); ?>">
 	<h2><?php esc_html_e( 'AI co-pilot', 'quest-core' ); ?></h2>
@@ -15,15 +15,29 @@ $q_sel       = $own ? $own['provider'] : 'anthropic';
 
 	<div class="q-copset__now">
 		<?php if ( $own ) : ?>
-			<p><b><?php echo esc_html( sprintf( /* translators: 1: AI company, 2: last 4 characters */ __( 'Using your own %1$s key ending in %2$s.', 'quest-core' ), $q_providers[ $own['provider'] ]['label'], $own['last4'] ) ); ?></b> <?php esc_html_e( 'No Quest limit. The AI company bills you directly.', 'quest-core' ); ?></p>
+			<p><b><?php echo esc_html( sprintf( /* translators: 1: AI company, 2: last 4 characters */ __( 'Using your own %1$s key ending in %2$s.', 'quest-core' ), Quest_Copilot_AI::short( $own['provider'] ), $own['last4'] ) ); ?></b> <?php echo esc_html( 'gemini' === $own['provider'] ? __( 'No Quest limit. Free within Google’s daily limits.', 'quest-core' ) : __( 'No Quest limit. The AI company bills you for what you use.', 'quest-core' ) ); ?></p>
+		<?php elseif ( ! empty( $q_status['off'] ) ) : ?>
+			<p><b><?php esc_html_e( 'Add your own AI key below to use the co-pilot.', 'quest-core' ); ?></b> <?php esc_html_e( 'Quest doesn’t include a built-in AI right now, so the co-pilot runs on your own Claude, ChatGPT or Gemini key.', 'quest-core' ); ?></p>
 		<?php else : ?>
 			<p><b><?php echo esc_html( sprintf( /* translators: %d: messages left */ __( 'Using Quest AI: %d messages left this month.', 'quest-core' ), (int) $q_status['left'] ) ); ?></b> <?php echo esc_html( sprintf( /* translators: %d: free messages */ __( 'Everyone gets %d free messages a month, back on the 1st.', 'quest-core' ), (int) $q_status['free'] ) ); ?></p>
 		<?php endif; ?>
 	</div>
 
 	<fieldset class="q-field">
-		<legend class="q-field__label"><?php esc_html_e( 'Use your own AI key (optional)', 'quest-core' ); ?></legend>
-		<p class="q-field__hint"><?php esc_html_e( 'Add an API key from Claude, ChatGPT or Gemini and the co-pilot uses it with no Quest limit. Your key is stored encrypted, only used from Quest’s server, and never shown again. Chat subscriptions such as Claude Pro or ChatGPT Plus can’t be linked: you need an API key from the company’s developer site.', 'quest-core' ); ?></p>
+		<legend class="q-field__label"><?php echo esc_html( ! empty( $q_status['off'] ) ? __( 'Your AI key', 'quest-core' ) : __( 'Use your own AI key (optional)', 'quest-core' ) ); ?></legend>
+		<div class="q-copset__free">
+			<p><b><?php esc_html_e( 'Free: use Gemini', 'quest-core' ); ?></b> <?php esc_html_e( 'Google gives free Gemini API keys. Getting one takes about a minute:', 'quest-core' ); ?></p>
+			<ol>
+				<li><?php
+					/* translators: %s: link to Google AI Studio */
+					printf( esc_html__( 'Open %s and sign in with your Google account.', 'quest-core' ), '<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>' );
+				?></li>
+				<li><?php esc_html_e( 'Click “Create API key” and copy it. No card is needed.', 'quest-core' ); ?></li>
+				<li><?php esc_html_e( 'Paste it below with Gemini selected, click Test key, then Save key.', 'quest-core' ); ?></li>
+			</ol>
+			<p class="q-field__hint"><?php esc_html_e( 'The free tier has daily limits. When you reach them, the co-pilot asks you to wait. On the free tier, Google may use what you send to improve its products, so don’t paste anything private into the co-pilot.', 'quest-core' ); ?></p>
+		</div>
+		<p class="q-field__hint"><?php esc_html_e( 'Claude and ChatGPT keys are paid per use: you add prepaid credit on their developer sites, and a typical co-pilot reply costs a fraction of a cent. Chat subscriptions such as Claude Pro, ChatGPT Plus or Gemini’s app can’t be linked to other sites; only API keys work. Your key is stored encrypted, used only from Quest’s server, and never shown again.', 'quest-core' ); ?></p>
 		<div class="q-row">
 			<label class="q-field">
 				<span class="q-field__label"><?php esc_html_e( 'AI company', 'quest-core' ); ?></span>

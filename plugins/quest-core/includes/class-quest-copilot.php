@@ -89,8 +89,13 @@ class Quest_Copilot {
 		return Quest_Copilot_AI::decrypt( (string) self::settings()['key'] );
 	}
 
+	/** Quest AI runs only when it is switched on AND Quest has a key. Without one, only members' own keys work. */
+	public static function builtin_on(): bool {
+		return (bool) self::settings()['enabled'] && '' !== self::builtin_key();
+	}
+
 	public static function can_use( int $user_id ): bool {
-		return $user_id && '' !== Quest_Accounts::role_of( $user_id ) && ( self::settings()['enabled'] || self::own_key( $user_id ) );
+		return $user_id && '' !== Quest_Accounts::role_of( $user_id ); // without Quest AI, the panel invites them to add their own key
 	}
 
 	/* ---------- Member's own key ---------- */
@@ -414,7 +419,7 @@ The member you are helping:
 	public static function status( int $uid ): array {
 		$own = self::own_key( $uid );
 		if ( $own ) {
-			return array( 'own' => true, 'engine' => Quest_Copilot_AI::providers()[ $own['provider'] ]['label'], 'left' => null, 'buy' => false );
+			return array( 'own' => true, 'engine' => Quest_Copilot_AI::short( $own['provider'] ), 'left' => null, 'buy' => false );
 		}
 		$s = self::settings();
 		return array(
@@ -423,7 +428,7 @@ The member you are helping:
 			'left'   => self::left( $uid ),
 			'free'   => (int) $s['free'],
 			'buy'    => self::can_buy(),
-			'off'    => ! $s['enabled'],
+			'off'    => ! self::builtin_on(),
 		);
 	}
 
@@ -468,13 +473,14 @@ The member you are helping:
 			if ( '' === $engine['model'] ) {
 				$engine['model'] = Quest_Copilot_AI::providers()[ $own['provider'] ]['default'];
 			}
+			$engine['label'] = Quest_Copilot_AI::short( $own['provider'] );
 			if ( '' === $engine['model'] ) {
 				wp_send_json_error( array( 'message' => __( 'Pick a model for your key in Edit profile > Co-pilot.', 'quest-core' ) ) );
 			}
 		} else {
 			$s = self::settings();
-			if ( ! $s['enabled'] || '' === self::builtin_key() ) {
-				wp_send_json_error( array( 'message' => __( 'Quest AI is switched off right now. You can still use your own AI key from Edit profile > Co-pilot.', 'quest-core' ) ) );
+			if ( ! self::builtin_on() ) {
+				wp_send_json_error( array( 'message' => __( 'To use the co-pilot, add your own AI key in Edit profile > Co-pilot. Gemini keys from Google are free.', 'quest-core' ), 'needKey' => true ) );
 			}
 			if ( self::left( $uid ) <= 0 ) {
 				wp_send_json_error( array( 'message' => self::can_buy() ? __( "You've used your free messages this month. Get more with coins, or add your own AI key.", 'quest-core' ) : __( "You've used your free messages this month. They come back on the 1st, or add your own AI key in Edit profile > Co-pilot.", 'quest-core' ), 'status' => self::status( $uid ) ) );
@@ -543,7 +549,23 @@ The member you are helping:
 		if ( ! $models ) {
 			wp_send_json_error( array( 'message' => __( 'The key works, but it has no chat models. Check your account with the AI company.', 'quest-core' ) ) );
 		}
-		wp_send_json_success( array( 'models' => $models, 'default' => Quest_Copilot_AI::providers()[ $provider ]['default'] ) );
+		wp_send_json_success( array( 'models' => $models, 'default' => self::pick_default( $provider, $models ) ) );
+	}
+
+	/** The suggested model, or the closest one the key has (for Gemini, a Flash model: those are on the free tier). */
+	private static function pick_default( string $provider, array $models ): string {
+		$default = Quest_Copilot_AI::providers()[ $provider ]['default'];
+		if ( isset( $models[ $default ] ) ) {
+			return $default;
+		}
+		if ( 'gemini' === $provider ) {
+			foreach ( array_keys( $models ) as $id ) {
+				if ( str_contains( $id, 'flash' ) && ! str_contains( $id, 'preview' ) && ! str_contains( $id, 'image' ) && ! str_contains( $id, 'tts' ) ) {
+					return (string) $id;
+				}
+			}
+		}
+		return (string) array_key_first( $models );
 	}
 
 	public static function ajax_key_save(): void {
@@ -565,8 +587,7 @@ The member you are helping:
 			wp_send_json_error( array( 'message' => $models->get_error_message() ) );
 		}
 		if ( ! isset( $models[ $model ] ) ) {
-			$default = Quest_Copilot_AI::providers()[ $provider ]['default'];
-			$model   = isset( $models[ $default ] ) ? $default : (string) array_key_first( $models );
+			$model = self::pick_default( $provider, $models );
 		}
 		update_user_meta( $uid, 'quest_copilot_key', array(
 			'provider' => $provider,

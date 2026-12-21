@@ -23,26 +23,35 @@ class Quest_Copilot_AI {
 	const FALLBACK_MODELS = array( 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-opus-5', 'claude-fable-5-2', 'claude-fable-5-1' );
 
 	public static function providers(): array {
+		// Gemini first: Google's free tier (AI Studio key, no billing) is the way to use the co-pilot for free.
 		return array(
+			'gemini'    => array(
+				'label'   => __( 'Gemini (Google): free tier', 'quest-core' ),
+				'default' => 'gemini-3.8-flash',
+				'keys'    => 'https://aistudio.google.com/apikey',
+				'hint'    => __( 'Free from Google AI Studio, within Google’s daily limits', 'quest-core' ),
+				'free'    => true,
+			),
 			'anthropic' => array(
-				'label'   => 'Claude (Anthropic)',
+				'label'   => __( 'Claude (Anthropic): paid per use', 'quest-core' ),
 				'default' => 'claude-opus-5-5',
 				'keys'    => 'https://platform.claude.com/settings/keys',
-				'hint'    => __( 'Starts with sk-ant-', 'quest-core' ),
+				'hint'    => __( 'Starts with sk-ant-. You add prepaid credit at Anthropic.', 'quest-core' ),
+				'free'    => false,
 			),
 			'openai'    => array(
-				'label'   => 'ChatGPT (OpenAI)',
+				'label'   => __( 'ChatGPT (OpenAI): paid per use', 'quest-core' ),
 				'default' => '',
 				'keys'    => 'https://platform.openai.com/api-keys',
-				'hint'    => __( 'Starts with sk-', 'quest-core' ),
-			),
-			'gemini'    => array(
-				'label'   => 'Gemini (Google)',
-				'default' => '',
-				'keys'    => 'https://aistudio.google.com/apikey',
-				'hint'    => __( 'From Google AI Studio', 'quest-core' ),
+				'hint'    => __( 'Starts with sk-. You add prepaid credit at OpenAI.', 'quest-core' ),
+				'free'    => false,
 			),
 		);
+	}
+
+	/** Short name for messages ("Gemini", "Claude", "ChatGPT"). */
+	public static function short( string $provider ): string {
+		return array( 'gemini' => 'Gemini', 'anthropic' => 'Claude', 'openai' => 'ChatGPT' )[ $provider ] ?? $provider;
 	}
 
 	/* ---------- Keys at rest ---------- */
@@ -115,6 +124,7 @@ class Quest_Copilot_AI {
 					}
 					$out[ preg_replace( '#^models/#', '', (string) $m['name'] ) ] = (string) ( $m['displayName'] ?? $m['name'] );
 				}
+				uksort( $out, fn( $a, $b ) => array( ! str_contains( $b, 'flash' ), $b ) <=> array( ! str_contains( $a, 'flash' ), $a ) ); // Flash models (free tier) first, newest names first
 				return $out;
 		}
 		return new WP_Error( 'quest_ai', __( 'Unknown AI company.', 'quest-core' ) );
@@ -258,7 +268,7 @@ class Quest_Copilot_AI {
 			}
 			$res = self::post( $url, $headers, $body );
 			if ( is_wp_error( $res ) ) {
-				return $res;
+				return 'quest_ai_limit' === $res->get_error_code() ? new WP_Error( 'quest_ai_limit', __( 'You’ve reached your free Gemini limit for now. Wait a minute and try again. If it keeps happening, the daily limit is used up and it comes back tomorrow, or you can add a paid key.', 'quest-core' ) ) : $res;
 			}
 			$in  += (int) ( $res['usageMetadata']['promptTokenCount'] ?? 0 );
 			$out += (int) ( $res['usageMetadata']['candidatesTokenCount'] ?? 0 ) + (int) ( $res['usageMetadata']['thoughtsTokenCount'] ?? 0 );
@@ -317,7 +327,7 @@ class Quest_Copilot_AI {
 			return new WP_Error( 'quest_ai_key', __( 'The AI company refused the key. Check that it is correct and still active.', 'quest-core' ) );
 		}
 		if ( 429 === $code ) {
-			return new WP_Error( 'quest_ai', __( 'The AI is busy or the key has run out of credit. Try again in a minute.', 'quest-core' ) );
+			return new WP_Error( 'quest_ai_limit', __( 'The AI is busy, or this key has reached its limit or run out of credit. Try again in a minute.', 'quest-core' ) );
 		}
 		if ( 404 === $code ) {
 			return new WP_Error( 'quest_ai', __( 'That AI model is not available on this key. Pick another model.', 'quest-core' ) );

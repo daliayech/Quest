@@ -42,6 +42,11 @@ html[dir="rtl"] .q-cop__msg--ai { border-radius: 16px 16px 4px 16px; }
 .q-cop__form textarea:focus-visible { outline: 2px solid var(--q-accent); outline-offset: 1px; }
 .q-cop__send { flex: none; }
 
+.q-cop__nokey { display: grid; gap: 12px; justify-items: start; padding: 14px; margin-block-end: 12px; background: var(--q-soft); border: 1px solid var(--q-line); }
+.q-cop__nokey p { margin: 0; color: var(--q-text); }
+.q-cop__wnokey { padding: 12px 14px; background: var(--q-soft); border: 1px solid var(--q-line); }
+.q-cop__wnokey a { color: var(--q-accent); font-weight: 600; }
+
 /* "Write with AI" next to text boxes */
 .q-cop-wbtn { display: inline-flex; align-items: center; gap: 6px; margin-block: 6px 0; padding: 5px 12px; font: inherit; font-size: .82rem; font-weight: 600; color: var(--q-accent); background: transparent; border: 1px solid color-mix(in srgb, var(--q-accent) 55%, transparent); border-radius: 999px; cursor: pointer; transition: background-color .2s, border-color .2s; }
 .q-cop-wbtn:hover { background-color: color-mix(in srgb, var(--q-accent) 10%, transparent); border-color: var(--q-accent); }
@@ -60,6 +65,10 @@ html[dir="rtl"] .q-cop__msg--ai { border-radius: 16px 16px 4px 16px; }
 .q-copset h2 { margin-block-start: 0; }
 .q-copset__now { padding: 12px 14px; margin-block: 0 18px; background: var(--q-soft); border: 1px solid var(--q-line); }
 .q-copset__now p { margin: 0; }
+.q-copset__free { padding: 12px 14px; margin-block: 8px 12px; background: var(--q-ok-bg); border: 1px solid var(--q-ok); }
+.q-copset__free p { margin: 0 0 6px; }
+.q-copset__free ol { margin: 0 0 8px; padding-inline-start: 1.4em; }
+.q-copset__free a { color: var(--q-accent); font-weight: 600; }
 .q-copset__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: 12px; }
 .q-copset select, .q-copset input { inline-size: 100%; }
 

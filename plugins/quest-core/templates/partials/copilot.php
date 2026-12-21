@@ -18,6 +18,7 @@ $q_cop_starters = array(
 	data-status="<?php echo esc_attr( wp_json_encode( $status ) ); ?>"
 	data-t-left="<?php /* translators: %d: messages left */ esc_attr_e( '%d free messages left this month', 'quest-core' ); ?>"
 	data-t-own="<?php /* translators: %s: AI company */ esc_attr_e( 'Using your own %s key', 'quest-core' ); ?>"
+	data-t-nokey="<?php esc_attr_e( 'Add your own AI key to start', 'quest-core' ); ?>"
 	data-t-thinking="<?php esc_attr_e( 'Thinking…', 'quest-core' ); ?>"
 	data-t-fail="<?php esc_attr_e( 'Something went wrong. Try again.', 'quest-core' ); ?>"
 	data-t-copy="<?php esc_attr_e( 'Copy', 'quest-core' ); ?>"
@@ -43,7 +44,12 @@ $q_cop_starters = array(
 		<div class="q-cop__log" data-q-cop-log aria-live="polite">
 			<div class="q-cop__hello" data-q-cop-hello>
 				<p><?php esc_html_e( 'Ask me anything about Quest, or what you are working on. I can see the page you have open. I only write drafts: you decide what gets saved or sent.', 'quest-core' ); ?></p>
-				<?php if ( $q_cop_starters ) : ?>
+				<?php $q_cop_nokey = ! empty( $status['off'] ) && empty( $status['own'] ); ?>
+				<div class="q-cop__nokey" data-q-cop-nokey<?php echo $q_cop_nokey ? '' : ' hidden'; ?>>
+					<p><b><?php esc_html_e( 'Bring your own AI', 'quest-core' ); ?></b><br><?php esc_html_e( 'The co-pilot runs on your own AI key. Gemini keys from Google are free, and it takes about a minute to get one. Claude and ChatGPT keys work too, paid per use. Add it once in Edit profile and it works everywhere on Quest.', 'quest-core' ); ?></p>
+					<a class="q-btn" href="<?php echo esc_url( Quest_Profiles::edit_url( 'copilot' ) ); ?>"><?php esc_html_e( 'Get a free key', 'quest-core' ); ?></a>
+				</div>
+				<?php if ( $q_cop_starters && ! $q_cop_nokey ) : ?>
 					<div class="q-cop__starters">
 						<?php foreach ( $q_cop_starters as $q_s ) : ?>
 							<button type="button" class="q-cop__chip" data-q-cop-starter><?php echo esc_html( $q_s ); ?></button>
@@ -75,6 +81,7 @@ $q_cop_starters = array(
 				<button type="button" class="q-cop__chip" data-q-cop-quick="Translate what is in the box into Arabic.">العربية</button>
 			</div>
 			<p class="q-alert" data-q-cop-werr hidden></p>
+			<p class="q-cop__wnokey" data-q-cop-wnokey hidden><?php esc_html_e( 'Write with AI uses your own AI key. Gemini keys are free.', 'quest-core' ); ?> <a href="<?php echo esc_url( Quest_Profiles::edit_url( 'copilot' ) ); ?>"><?php esc_html_e( 'Add my AI key', 'quest-core' ); ?></a></p>
 			<p class="q-cop__wstatus q-small q-muted" data-q-cop-wstatus></p>
 			<div class="q-cop__wactions">
 				<button type="button" class="q-btn q-btn--ghost" data-q-cop-wcancel><?php esc_html_e( 'Cancel', 'quest-core' ); ?></button>

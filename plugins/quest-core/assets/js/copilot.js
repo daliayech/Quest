@@ -104,8 +104,9 @@
 		if ( ! statusEl ) {
 			return;
 		}
-		statusEl.textContent = status.own ? fmt( d.tOwn, status.engine ) : fmt( d.tLeft, status.left );
-		statusEl.classList.toggle( 'is-low', ! status.own && status.left <= 5 );
+		const nokey = ! status.own && status.off;
+		statusEl.textContent = status.own ? fmt( d.tOwn, status.engine ) : ( nokey ? d.tNokey : fmt( d.tLeft, status.left ) );
+		statusEl.classList.toggle( 'is-low', nokey || ( ! status.own && status.left <= 5 ) );
 	};
 	showStatus();
 
@@ -199,6 +200,13 @@
 	const send = async ( text ) => {
 		text = text.trim();
 		if ( ! text || busy ) {
+			return;
+		}
+		if ( ! status.own && status.off ) { // no Quest AI and no key: point to the key form instead of sending
+			const box = root.querySelector( '[data-q-cop-nokey]' );
+			hello.hidden = false;
+			box.hidden = false;
+			box.querySelector( 'a' ).focus();
 			return;
 		}
 		busy = true;
@@ -325,12 +333,16 @@
 	const openWrite = ( ta ) => {
 		target = ta;
 		werr.hidden = true;
-		wstatus.textContent = status.own ? fmt( d.tOwn, status.engine ) : fmt( d.tLeft, status.left );
+		const nokey = ! status.own && status.off;
+		root.querySelector( '[data-q-cop-wnokey]' ).hidden = ! nokey;
+		// Nothing to write with yet: show only the way to add a key.
+		[ wgo, wask.closest( '.q-field' ), wform.querySelector( '.q-cop__quick' ) ].forEach( ( el ) => ( el.style.display = nokey ? 'none' : '' ) );
+		wstatus.textContent = status.own ? fmt( d.tOwn, status.engine ) : ( nokey ? '' : fmt( d.tLeft, status.left ) );
 		wfor.textContent = fmt( d.tFor, labelOf( ta ).split( ' · field name' )[ 0 ] );
 		wask.value = '';
 		wgo.disabled = false;
 		dialog.showModal();
-		wask.focus();
+		( nokey ? root.querySelector( '[data-q-cop-wnokey] a' ) : wask ).focus();
 	};
 	const runWrite = async ( ask ) => {
 		if ( ! target || ! ask.trim() ) {
