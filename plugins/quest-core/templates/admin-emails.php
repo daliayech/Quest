@@ -1,6 +1,6 @@
 <?php
 /**
- * wp-admin → Quest Emails. Vars: $s { on, name, from }, $stats { days, error }, $week, $waiting.
+ * wp-admin → Quest Emails. Vars: $s { on, name, from, confirm }, $stats { days, error }, $week, $waiting.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -39,6 +39,13 @@ $q_note = array(
 			<tr><th scope="row"><?php esc_html_e( 'Notification emails', 'quest-core' ); ?></th>
 				<td><label><input type="checkbox" name="on" value="1" <?php checked( $s['on'] ); ?>> <?php esc_html_e( 'Send them', 'quest-core' ); ?></label>
 					<p class="description"><?php esc_html_e( 'When off, alerts only show under the bell, and emails that were waiting are dropped. Password resets are still sent.', 'quest-core' ); ?></p></td></tr>
+			<tr><th scope="row"><?php esc_html_e( 'New members', 'quest-core' ); ?></th>
+				<td><label><input type="checkbox" name="confirm" value="1" <?php checked( $s['confirm'] ); ?>> <?php esc_html_e( 'Ask them to confirm their email address', 'quest-core' ); ?></label>
+					<p class="description"><?php esc_html_e( 'Until they do, they can set up their profile and look around, but not post, message, review or join quests. Turn this off if the site can’t send emails.', 'quest-core' ); ?>
+					<?php
+					/* translators: %s: number of members */
+					echo esc_html( sprintf( __( 'Not confirmed yet: %s.', 'quest-core' ), number_format_i18n( Quest_Confirm::count_pending() ) ) );
+					?></p></td></tr>
 			<tr><th scope="row"><label for="q-mail-name"><?php esc_html_e( 'Sender name', 'quest-core' ); ?></label></th>
 				<td><input id="q-mail-name" type="text" name="name" class="regular-text" maxlength="60" value="<?php echo esc_attr( $s['name'] ); ?>"></td></tr>
 			<tr><th scope="row"><label for="q-mail-from"><?php esc_html_e( 'Sender address', 'quest-core' ); ?></label></th>

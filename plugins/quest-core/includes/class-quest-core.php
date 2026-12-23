@@ -46,6 +46,7 @@ final class Quest_Core {
 		Quest_Notify::init();
 		Quest_Mail::init();
 		Quest_Matches::init();
+		Quest_Confirm::init();
 		Quest_Tutorial::init();
 		Quest_Badges::init();
 		Quest_Leaderboards::init();

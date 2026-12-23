@@ -24,7 +24,7 @@ final class Quest_Mail {
 	const META_OFF = 'quest_mail_off';
 	const META_LAST = 'quest_mail_last';     // when the member last got an email (unix time)
 	const META_NEW = 'quest_mail_new_quests'; // the same, for one that named new quests
-	const OPTION   = 'quest_mail';       // { on, name, from }
+	const OPTION   = 'quest_mail';       // { on, name, from, confirm }
 	const STATS    = 'quest_mail_stats'; // { days: { 'Y-m-d': sent }, error: { text, at } }
 
 	const DELAY    = 10 * MINUTE_IN_SECONDS; // time to read it on Quest first
@@ -63,13 +63,14 @@ final class Quest_Mail {
 	/* Settings                                                            */
 	/* ------------------------------------------------------------------ */
 
-	/** @return array{on: bool, name: string, from: string} */
+	/** @return array{on: bool, name: string, from: string, confirm: bool} */
 	public static function settings(): array {
 		$s = (array) get_option( self::OPTION, array() );
 		return array(
-			'on'   => (bool) ( $s['on'] ?? true ),
-			'name' => (string) ( $s['name'] ?? '' ) ?: 'Quest',
-			'from' => (string) ( $s['from'] ?? '' ),
+			'on'      => (bool) ( $s['on'] ?? true ),
+			'name'    => (string) ( $s['name'] ?? '' ) ?: 'Quest',
+			'from'    => (string) ( $s['from'] ?? '' ),
+			'confirm' => (bool) ( $s['confirm'] ?? true ), // New members confirm their address: Quest_Confirm.
 		);
 	}
 
@@ -100,7 +101,7 @@ final class Quest_Mail {
 
 	/** @param string $kind an alert kind, 'message' (a private message) or 'reminder' (open quests) */
 	public static function wants( int $user_id, string $kind ): bool {
-		if ( in_array( $kind, self::NEVER, true ) ) {
+		if ( in_array( $kind, self::NEVER, true ) || Quest_Confirm::is_pending( $user_id ) ) { // Nothing to an address nobody confirmed.
 			return false;
 		}
 		$group = array( 'message' => 'messages', 'reminder' => 'reminders' )[ $kind ] ?? Quest_Notify::kinds()[ $kind ] ?? '';
@@ -230,7 +231,7 @@ final class Quest_Mail {
 		$ids    = array( $alerts => array_column( $rows, 'id' ), $chats => array_column( $msgs, 'id' ) );
 
 		$user = get_userdata( $uid );
-		if ( ! $user || ! is_email( $user->user_email ) || '' === Quest_Accounts::role_of( $uid ) || Quest_Sanctions::is_suspended( $uid ) ) {
+		if ( ! $user || ! is_email( $user->user_email ) || '' === Quest_Accounts::role_of( $uid ) || Quest_Sanctions::is_suspended( $uid ) || Quest_Confirm::is_pending( $uid ) ) {
 			foreach ( $ids as $table => $list ) {
 				self::mark( $table, $list, self::WAITING, self::NONE, null );
 			}
@@ -362,10 +363,32 @@ final class Quest_Mail {
 		return $ok;
 	}
 
+	/** The link that confirms a new member's address. Sent even when notification emails are off. */
+	public static function send_confirm( WP_User $user, string $url ): bool {
+		$switched = switch_to_user_locale( $user->ID );
+		$ok       = self::deliver( $user, array( array(
+			'text' => __( 'Confirm that this is your email address, and everything on Quest opens to you. The link works for 7 days.', 'quest-core' ),
+			'url'  => $url,
+		) ), array(
+			'subject' => __( 'Confirm your email address', 'quest-core' ),
+			'intro'   => __( 'Welcome to Quest!', 'quest-core' ),
+			'button'  => __( 'Confirm my email', 'quest-core' ),
+			'foot'    => __( 'You get this email because someone joined Quest with this address. If it wasn’t you, ignore it: we won’t send you any notifications.', 'quest-core' ),
+		) );
+		if ( $switched ) {
+			restore_previous_locale();
+		}
+		if ( $ok ) {
+			self::count();
+		}
+		return $ok;
+	}
+
 	/**
 	 * Write and send one email, in the current language.
 	 *
-	 * @param array $with subject, intro (a line above the list) and all { label, url } (a link under it)
+	 * @param array $with subject, intro (a line above the list), all { label, url } (a link under it),
+	 *                    button (its words) and foot (replaces the links to choose and stop emails)
 	 */
 	private static function deliver( WP_User $user, array $items, array $with = array() ): bool {
 		$more    = count( $items ) - 1;
@@ -376,12 +399,14 @@ final class Quest_Mail {
 			/* translators: 1: the first notification, 2: how many others are in the email */
 			$subject = sprintf( _n( '%1$s (+%2$d more)', '%1$s (+%2$d more)', $more, 'quest-core' ), $subject, $more );
 		}
-		$name  = Quest_Quests::name( $user->ID );
-		$stop  = self::unsubscribe_url( $user->ID );
-		$lang  = Quest_I18n::current();
-		$shown = array_slice( $items, 0, self::MAX_ROWS );
-		$all   = $with['all'] ?? ( count( $items ) > count( $shown ) ? array( __( 'See all notifications', 'quest-core' ), Quest_Notify::url() ) : null );
-		$prefs = Quest_Notify::url( array( 'settings' => 1 ) );
+		$name   = Quest_Quests::name( $user->ID );
+		$stop   = self::unsubscribe_url( $user->ID );
+		$lang   = Quest_I18n::current();
+		$shown  = array_slice( $items, 0, self::MAX_ROWS );
+		$all    = $with['all'] ?? ( count( $items ) > count( $shown ) ? array( __( 'See all notifications', 'quest-core' ), Quest_Notify::url() ) : null );
+		$prefs  = Quest_Notify::url( array( 'settings' => 1 ) );
+		$foot   = $with['foot'] ?? '';
+		$button = $with['button'] ?? __( 'Open on Quest', 'quest-core' );
 
 		ob_start();
 		include QUEST_CORE_DIR . 'templates/email.php';
@@ -393,17 +418,16 @@ final class Quest_Mail {
 			$text .= $plain( $i['text'] ) . "\n" . $i['url'] . "\n\n";
 		}
 		$text .= $all ? $all[0] . "\n" . $all[1] . "\n\n" : '';
-		$text .= __( 'Choose which emails you get', 'quest-core' ) . ': ' . $prefs . "\n" . __( 'Stop these emails', 'quest-core' ) . ': ' . $stop . "\n";
+		$text .= $foot ? $foot . "\n" : __( 'Choose which emails you get', 'quest-core' ) . ': ' . $prefs . "\n" . __( 'Stop these emails', 'quest-core' ) . ': ' . $stop . "\n";
 
 		$alt = function ( $mailer ) use ( $text ): void {
 			$mailer->AltBody = $text; // phpcs:ignore WordPress.NamingConventions.ValidVariableName -- PHPMailer's name.
 		};
 		add_action( 'phpmailer_init', $alt );
-		$ok = wp_mail( $user->user_email, $subject, $html, array(
-			'Content-Type: text/html; charset=UTF-8',
+		$ok = wp_mail( $user->user_email, $subject, $html, array_merge( array( 'Content-Type: text/html; charset=UTF-8' ), $foot ? array() : array(
 			'List-Unsubscribe: <' . $stop . '>',
 			'List-Unsubscribe-Post: List-Unsubscribe=One-Click',
-		) );
+		) ) );
 		remove_action( 'phpmailer_init', $alt );
 		return (bool) $ok;
 	}
@@ -541,9 +565,10 @@ final class Quest_Mail {
 		}
 		$on = ! empty( $_POST['on'] );
 		update_option( self::OPTION, array(
-			'on'   => $on,
-			'name' => mb_substr( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ), 0, 60 ),
-			'from' => $from,
+			'on'      => $on,
+			'name'    => mb_substr( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ), 0, 60 ),
+			'from'    => $from,
+			'confirm' => ! empty( $_POST['confirm'] ),
 		) );
 		if ( ! $on ) {
 			self::drop_all();
