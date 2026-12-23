@@ -26,6 +26,7 @@ final class Quest_Core {
 		Quest_Accounts::init();
 		Quest_Portfolio::init();
 		Quest_Profiles::init();
+		Quest_Files::init();
 		Quest_Finances::init();
 		Quest_Feed::init();
 		Quest_Solo::init();
@@ -70,6 +71,7 @@ final class Quest_Core {
 		Quest_Availability::install();
 		Quest_Portfolio::register();
 		Quest_Profiles::rewrite();
+		Quest_Files::install();
 		Quest_Finances::install();
 		Quest_Finances::rewrite();
 		Quest_Solo::rewrite();

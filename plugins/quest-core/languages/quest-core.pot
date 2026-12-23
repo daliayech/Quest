@@ -4449,10 +4449,6 @@ msgid "This PDF could not be shown here. Use Download instead."
 msgstr ""
 
 #: includes/class-quest-quests.php
-msgid "This PDF could not be shown here."
-msgstr ""
-
-#: includes/class-quest-quests.php
 msgid "Loading PDF…"
 msgstr ""
 
@@ -13221,3 +13217,26 @@ msgstr ""
 #: templates/suspended-page.php
 msgid "Until then, others can’t find your profile, posts, services or open quests. Nothing is deleted."
 msgstr ""
+
+#: includes/class-quest-files.php
+msgid "The file could not be stored privately, so it was not kept. Please try again."
+msgstr ""
+
+#: includes/class-quest-files.php
+msgid "This file is private. Only the people it was shared with can open it."
+msgstr ""
+
+#: includes/class-quest-files.php
+msgid "Private file"
+msgstr ""
+
+#: includes/class-quest-files.php
+msgid "Back to Quest"
+msgstr ""
+
+#. translators: %d: number of files
+#: includes/class-quest-files.php
+msgid "%d quest file is still public because it could not be moved to the private folder. Quest tries again every day."
+msgid_plural "%d quest files are still public because they could not be moved to the private folder. Quest tries again every day."
+msgstr[0] ""
+msgstr[1] ""

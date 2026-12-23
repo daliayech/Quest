@@ -272,11 +272,11 @@ final class Quest_Orders {
 	}
 
 	/** Files sent with a message or delivery, from the files[] field. */
-	private static function files() {
+	private static function files( int $id ) {
 		if ( empty( $_FILES['files']['name'] ) || ! array_filter( (array) $_FILES['files']['name'] ) ) {
 			return array();
 		}
-		return Quest_Quests::upload_many( 'files' );
+		return Quest_Quests::upload_many( 'files', 'order', $id );
 	}
 
 	/** Service page → new unpaid order for one package. */
@@ -348,7 +348,7 @@ final class Quest_Orders {
 		if ( 'cancelled' === self::state( $id ) ) {
 			return new WP_Error( 'quest_order', __( 'This order is cancelled.', 'quest-core' ) );
 		}
-		$files = self::files();
+		$files = self::files( $id );
 		if ( is_wp_error( $files ) ) {
 			return $files;
 		}
@@ -364,7 +364,7 @@ final class Quest_Orders {
 		if ( self::seller( $id ) !== $uid || 'active' !== self::state( $id ) ) {
 			return new WP_Error( 'quest_order', __( 'This order can\'t be delivered now.', 'quest-core' ) );
 		}
-		$files = self::files();
+		$files = self::files( $id );
 		if ( is_wp_error( $files ) ) {
 			return $files;
 		}

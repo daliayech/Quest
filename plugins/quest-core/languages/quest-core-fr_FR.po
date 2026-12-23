@@ -4447,10 +4447,6 @@ msgid "This PDF could not be shown here. Use Download instead."
 msgstr "Ce PDF n’a pas pu s’afficher ici. Utilisez plutôt Télécharger."
 
 #: includes/class-quest-quests.php
-msgid "This PDF could not be shown here."
-msgstr "Ce PDF n’a pas pu s’afficher ici."
-
-#: includes/class-quest-quests.php
 msgid "Loading PDF…"
 msgstr "Chargement du PDF…"
 
@@ -13222,3 +13218,26 @@ msgstr "Vous ne pouvez pas utiliser Quest tant que l’équipe Quest n’a pas l
 #: templates/suspended-page.php
 msgid "Until then, others can’t find your profile, posts, services or open quests. Nothing is deleted."
 msgstr "D’ici là, les autres ne trouvent pas votre profil, vos publications, vos services ni vos quêtes ouvertes. Rien n’est supprimé."
+
+#: includes/class-quest-files.php
+msgid "The file could not be stored privately, so it was not kept. Please try again."
+msgstr "Le fichier n’a pas pu être stocké en privé, il n’a donc pas été conservé. Veuillez réessayer."
+
+#: includes/class-quest-files.php
+msgid "This file is private. Only the people it was shared with can open it."
+msgstr "Ce fichier est privé. Seules les personnes avec qui il a été partagé peuvent l’ouvrir."
+
+#: includes/class-quest-files.php
+msgid "Private file"
+msgstr "Fichier privé"
+
+#: includes/class-quest-files.php
+msgid "Back to Quest"
+msgstr "Retour à Quest"
+
+#. translators: %d: number of files
+#: includes/class-quest-files.php
+msgid "%d quest file is still public because it could not be moved to the private folder. Quest tries again every day."
+msgid_plural "%d quest files are still public because they could not be moved to the private folder. Quest tries again every day."
+msgstr[0] "%d fichier de quête est encore public, car il n’a pas pu être déplacé vers le dossier privé. Quest réessaie chaque jour."
+msgstr[1] "%d fichiers de quête sont encore publics, car ils n’ont pas pu être déplacés vers le dossier privé. Quest réessaie chaque jour."
