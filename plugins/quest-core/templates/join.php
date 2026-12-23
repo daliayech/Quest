@@ -41,6 +41,7 @@ $chosen = $old['account_type'] ?? ( isset( $types[ $q_as ] ) ? $q_as : 'creator'
 	<label class="q-field">
 		<span class="q-field__label"><?php esc_html_e( 'Email', 'quest-core' ); ?></span>
 		<input type="email" name="email" value="<?php echo esc_attr( $old['email'] ?? '' ); ?>" autocomplete="email" required>
+		<?php if ( Quest_Mail::settings()['confirm'] ) : ?><span class="q-field__hint"><?php esc_html_e( 'We’ll send you a link to confirm it.', 'quest-core' ); ?></span><?php endif; ?>
 		<?php $field = 'email'; include __DIR__ . '/_error.php'; ?>
 	</label>
 

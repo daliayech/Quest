@@ -213,7 +213,7 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 			$facts  = array(
 				__( 'Account type', 'quest-core' )   => esc_html( $types[ $role ] ?? __( 'Staff', 'quest-core' ) ),
 				__( 'Status', 'quest-core' )         => $susp ? '<strong>' . esc_html( ucfirst( sprintf( /* translators: %s: "until 3 January" */ __( 'suspended %s', 'quest-core' ), Quest_Sanctions::until_text( $susp ) ) ) ) . '</strong>' : esc_html__( 'Active', 'quest-core' ),
-				__( 'Sign-in email', 'quest-core' )  => esc_html( $user->user_email ),
+				__( 'Sign-in email', 'quest-core' )  => esc_html( $user->user_email ) . ( Quest_Confirm::is_pending( $member ) ? ' <strong>(' . esc_html__( 'not confirmed', 'quest-core' ) . ')</strong>' : '' ),
 				__( 'Contact on profile', 'quest-core' ) => esc_html( implode( ' · ', array_filter( array( $tel, $mail ) ) ) ?: '—' ),
 				__( 'Joined', 'quest-core' )         => esc_html( $when( $user->user_registered ) ),
 				__( 'Last active', 'quest-core' )    => esc_html( $seen ?: '—' ),
@@ -233,6 +233,14 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 				<a class="button" href="<?php echo esc_url( Quest_Profiles::profile_url( $member ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'See profile', 'quest-core' ); ?></a>
 				<?php if ( Quest_Sanctions::can_sanction( $member ) ) : ?><a class="button" href="<?php echo esc_url( Quest_Reports::admin_url( array( 'view' => 'accounts', 'member' => $member ) ) ); ?>"><?php esc_html_e( 'Warn or suspend', 'quest-core' ); ?></a><?php endif; ?>
 			</p>
+			<?php if ( Quest_Confirm::is_pending( $member ) ) : ?>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action" value="quest_confirm_member">
+					<input type="hidden" name="member" value="<?php echo esc_attr( (string) $member ); ?>">
+					<?php wp_nonce_field( 'quest_confirm_member_' . $member ); ?>
+					<button class="button"><?php esc_html_e( 'Mark the email as confirmed', 'quest-core' ); ?></button>
+				</form>
+			<?php endif; ?>
 			<?php
 
 		elseif ( 'talks' === $tab ) :
@@ -397,7 +405,7 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 		foreach ( $res['items'] as $u ) {
 			$rows[] = array(
 				'<strong>' . $person( $u->ID ) . '</strong>',
-				esc_html( $u->user_email ),
+				esc_html( $u->user_email ) . ( Quest_Confirm::is_pending( $u->ID ) ? '<br><small>' . esc_html__( 'not confirmed', 'quest-core' ) . '</small>' : '' ),
 				esc_html( $types[ Quest_Accounts::role_of( $u->ID ) ] ?? '' ),
 				esc_html( $when( $u->user_registered ) ),
 				esc_html( number_format_i18n( Quest_Profiles::level( $u->ID ) ) ),

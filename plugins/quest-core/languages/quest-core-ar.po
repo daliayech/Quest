@@ -13732,3 +13732,143 @@ msgstr "تصلك الرسائل نفسها كما من قبل."
 #: templates/unsubscribe-page.php
 msgid "Use the link in your latest Quest email, or log in and open Edit profile, then Notifications."
 msgstr "استخدم الرابط في آخر رسالة من Quest، أو سجّل الدخول وافتح تعديل الملف الشخصي ثم الإشعارات."
+
+#: includes/class-quest-confirm.php
+msgid "That’s enough emails for today. Check your spam folder, or try again tomorrow."
+msgstr "هذا يكفي من الرسائل اليوم. تحقق من مجلد الرسائل غير المرغوب فيها، أو حاول غدًا."
+
+#: includes/class-quest-confirm.php
+msgid "We just sent it. Wait a minute before asking for another one."
+msgstr "أرسلناها للتو. انتظر دقيقة قبل أن تطلب رسالة أخرى."
+
+#: includes/class-quest-confirm.php
+msgid "Another account uses this email address."
+msgstr "يستخدم حساب آخر هذا البريد الإلكتروني."
+
+#: includes/class-quest-confirm.php
+msgid "The email could not be sent. Try again in a few minutes."
+msgstr "تعذّر إرسال الرسالة. حاول مجددًا بعد بضع دقائق."
+
+#: includes/class-quest-confirm.php
+msgid "Confirm your email address first. The link is in the email we sent you."
+msgstr "أكّد بريدك الإلكتروني أولًا. الرابط في الرسالة التي أرسلناها إليك."
+
+#: includes/class-quest-mail.php
+msgid "Confirm that this is your email address, and everything on Quest opens to you. The link works for 7 days."
+msgstr "أكّد أن هذا بريدك الإلكتروني ليُفتح لك كل شيء على Quest. يعمل الرابط لمدة 7 أيام."
+
+#: includes/class-quest-mail.php
+msgid "Confirm your email address"
+msgstr "أكّد بريدك الإلكتروني"
+
+#: includes/class-quest-mail.php
+msgid "Welcome to Quest!"
+msgstr "مرحبًا بك في Quest!"
+
+#: includes/class-quest-mail.php
+msgid "Confirm my email"
+msgstr "تأكيد بريدي الإلكتروني"
+
+#: includes/class-quest-mail.php
+msgid "You get this email because someone joined Quest with this address. If it wasn’t you, ignore it: we won’t send you any notifications."
+msgstr "وصلتك هذه الرسالة لأن شخصًا انضم إلى Quest بهذا البريد. إن لم تكن أنت، فتجاهلها: لن نرسل إليك أي إشعارات."
+
+#: templates/confirm-page.php
+msgid "Your email is confirmed"
+msgstr "تم تأكيد بريدك الإلكتروني"
+
+#: templates/confirm-page.php
+msgid "This link has expired"
+msgstr "انتهت صلاحية هذا الرابط"
+
+#: templates/confirm-page.php
+msgid "Confirm your email first"
+msgstr "أكّد بريدك الإلكتروني أولًا"
+
+#: templates/confirm-page.php
+msgid "This is for the Quest account “%s”. If you didn’t create it, close this page and nothing happens."
+msgstr "هذا يخص حساب Quest باسم «%s». إن لم تكن أنت من أنشأه، فأغلق هذه الصفحة ولن يحدث شيء."
+
+#: templates/confirm-page.php
+msgid "Everything on Quest is open to you now."
+msgstr "كل شيء على Quest متاح لك الآن."
+
+#: templates/confirm-page.php
+msgid "Continue to Quest"
+msgstr "المتابعة إلى Quest"
+
+#: templates/confirm-page.php
+msgid "Nothing was sent. Open the link in the email we sent you, then go back and try again."
+msgstr "لم يُرسل شيء. افتح الرابط في الرسالة التي أرسلناها إليك، ثم ارجع وحاول مجددًا."
+
+#: templates/confirm-page.php
+msgid "Go to the home page"
+msgstr "الذهاب إلى الصفحة الرئيسية"
+
+#: templates/confirm-page.php
+msgid "You can ask for a new email, or correct your address, in the bar at the top of every page."
+msgstr "يمكنك طلب رسالة جديدة أو تصحيح بريدك من الشريط أعلى كل صفحة."
+
+#: templates/confirm-page.php
+msgid "Log in and choose “Send it again” in the bar at the top of the page."
+msgstr "سجّل الدخول واختر «إعادة الإرسال» من الشريط أعلى الصفحة."
+
+#: templates/partials/confirm-bar.php
+msgid "Confirm your email to do this"
+msgstr "أكّد بريدك الإلكتروني للقيام بذلك"
+
+#: templates/partials/confirm-bar.php
+msgid "We couldn’t send the email to %s. Check the address, or send it again."
+msgstr "تعذّر إرسال الرسالة إلى %s. تحقق من العنوان أو أعد الإرسال."
+
+#: templates/partials/confirm-bar.php
+msgid "Open the link we sent to %s. Until then you can set up your profile and look around, but not post, message or join quests."
+msgstr "افتح الرابط الذي أرسلناه إلى %s. حتى ذلك الحين يمكنك إعداد ملفك الشخصي والتصفح، لكن لا يمكنك النشر أو المراسلة أو الانضمام إلى المهام."
+
+#: templates/partials/confirm-bar.php
+msgid "Sent. It can take a minute, and it may be in your spam folder."
+msgstr "تم الإرسال. قد يستغرق الأمر دقيقة، وقد تجدها في مجلد الرسائل غير المرغوب فيها."
+
+#: templates/partials/confirm-bar.php
+msgid "Send it again"
+msgstr "إعادة الإرسال"
+
+#: templates/partials/confirm-bar.php
+msgid "Wrong address?"
+msgstr "العنوان خاطئ؟"
+
+#: templates/partials/confirm-bar.php
+msgid "Your email address"
+msgstr "بريدك الإلكتروني"
+
+#: templates/partials/confirm-bar.php
+msgid "Save and send"
+msgstr "حفظ وإرسال"
+
+#: templates/join.php
+msgid "We’ll send you a link to confirm it."
+msgstr "سنرسل إليك رابطًا لتأكيده."
+
+#: templates/admin-emails.php
+msgid "New members"
+msgstr "الأعضاء الجدد"
+
+#: templates/admin-emails.php
+msgid "Ask them to confirm their email address"
+msgstr "اطلب منهم تأكيد بريدهم الإلكتروني"
+
+#: templates/admin-emails.php
+msgid "Until they do, they can set up their profile and look around, but not post, message, review or join quests. Turn this off if the site can’t send emails."
+msgstr "حتى ذلك الحين يمكنهم إعداد ملفهم الشخصي والتصفح، لكن لا يمكنهم النشر أو المراسلة أو التقييم أو الانضمام إلى المهام. أوقف هذا الخيار إذا كان الموقع لا يستطيع إرسال الرسائل."
+
+#: templates/admin-emails.php
+msgid "Not confirmed yet: %s."
+msgstr "لم يؤكدوا بعد: %s."
+
+#: templates/admin-members.php
+msgid "not confirmed"
+msgstr "غير مؤكد"
+
+#: templates/admin-members.php
+msgid "Mark the email as confirmed"
+msgstr "اعتبار البريد الإلكتروني مؤكدًا"

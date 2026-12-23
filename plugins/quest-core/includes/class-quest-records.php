@@ -20,7 +20,7 @@ final class Quest_Records {
 	const LINES    = 200; // messages per page of a conversation
 
 	/** Never shown, not even to admins: the member's own AI key, and scrambled network and browser ids. */
-	const SECRET = array( 'quest_copilot_key', 'quest_seen_nets', 'quest_seen_devices', 'quest_seen_day' );
+	const SECRET = array( 'quest_copilot_key', 'quest_seen_nets', 'quest_seen_devices', 'quest_seen_day', 'quest_confirm_pending', 'quest_confirm_done' );
 
 	/** Saved data that holds file ids. */
 	const FILES = array( 'quest_avatar', 'quest_banner', 'quest_banner_video', 'quest_cv_pdf', 'quest_audience_proofs' );

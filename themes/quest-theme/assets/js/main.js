@@ -2062,3 +2062,34 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		}
 	} );
 }() );
+
+/* 0.64.0: a new member who hasn't confirmed their email. The server refuses what has to wait; here it isn't
+   even sent, so nothing typed is lost, and the bar with "Send it again" comes to the bottom of the screen. */
+( function () {
+	const bar = document.querySelector( '[data-q-confirm]' );
+	if ( ! bar ) {
+		return;
+	}
+	const allowed = JSON.parse( bar.dataset.allowed );
+	const title   = bar.querySelector( '[data-q-confirm-title]' );
+	const ask     = ( e ) => {
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		document.querySelectorAll( 'dialog[open]' ).forEach( ( d ) => d.close() ); // A dialog would cover the bar.
+		title.firstElementChild.textContent = bar.dataset.ask;
+		bar.classList.add( 'is-asked' );
+		title.focus( { preventScroll: true } );
+	};
+	document.addEventListener( 'submit', ( e ) => {
+		const action = e.target.querySelector( '[name="quest_action"]' );
+		const waits  = action ? ! allowed.includes( action.value ) : e.target.matches( '[data-q-follow]' ) || e.target.querySelector( '[name="quest_coins_form"]' );
+		if ( waits ) {
+			ask( e );
+		}
+	}, true );
+	document.addEventListener( 'click', ( e ) => {
+		if ( e.target.closest( '[data-q-react="like"], [data-q-react="save"]' ) ) {
+			ask( e );
+		}
+	}, true );
+}() );

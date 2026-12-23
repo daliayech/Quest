@@ -13484,3 +13484,143 @@ msgstr "Vous recevez les mêmes e-mails qu’avant."
 #: templates/unsubscribe-page.php
 msgid "Use the link in your latest Quest email, or log in and open Edit profile, then Notifications."
 msgstr "Utilisez le lien de votre dernier e-mail Quest, ou connectez-vous et ouvrez Modifier le profil, puis Notifications."
+
+#: includes/class-quest-confirm.php
+msgid "That’s enough emails for today. Check your spam folder, or try again tomorrow."
+msgstr "Assez d’e-mails pour aujourd’hui. Regardez dans vos spams, ou réessayez demain."
+
+#: includes/class-quest-confirm.php
+msgid "We just sent it. Wait a minute before asking for another one."
+msgstr "Nous venons de l’envoyer. Attendez une minute avant d’en demander un autre."
+
+#: includes/class-quest-confirm.php
+msgid "Another account uses this email address."
+msgstr "Un autre compte utilise cette adresse e-mail."
+
+#: includes/class-quest-confirm.php
+msgid "The email could not be sent. Try again in a few minutes."
+msgstr "L’e-mail n’a pas pu être envoyé. Réessayez dans quelques minutes."
+
+#: includes/class-quest-confirm.php
+msgid "Confirm your email address first. The link is in the email we sent you."
+msgstr "Confirmez d’abord votre adresse e-mail. Le lien est dans l’e-mail que nous vous avons envoyé."
+
+#: includes/class-quest-mail.php
+msgid "Confirm that this is your email address, and everything on Quest opens to you. The link works for 7 days."
+msgstr "Confirmez que cette adresse e-mail est la vôtre, et tout Quest s’ouvre à vous. Le lien fonctionne pendant 7 jours."
+
+#: includes/class-quest-mail.php
+msgid "Confirm your email address"
+msgstr "Confirmez votre adresse e-mail"
+
+#: includes/class-quest-mail.php
+msgid "Welcome to Quest!"
+msgstr "Bienvenue sur Quest !"
+
+#: includes/class-quest-mail.php
+msgid "Confirm my email"
+msgstr "Confirmer mon e-mail"
+
+#: includes/class-quest-mail.php
+msgid "You get this email because someone joined Quest with this address. If it wasn’t you, ignore it: we won’t send you any notifications."
+msgstr "Vous recevez cet e-mail car quelqu’un s’est inscrit sur Quest avec cette adresse. Si ce n’était pas vous, ignorez-le : nous ne vous enverrons aucune notification."
+
+#: templates/confirm-page.php
+msgid "Your email is confirmed"
+msgstr "Votre e-mail est confirmé"
+
+#: templates/confirm-page.php
+msgid "This link has expired"
+msgstr "Ce lien a expiré"
+
+#: templates/confirm-page.php
+msgid "Confirm your email first"
+msgstr "Confirmez d’abord votre e-mail"
+
+#: templates/confirm-page.php
+msgid "This is for the Quest account “%s”. If you didn’t create it, close this page and nothing happens."
+msgstr "Il s’agit du compte Quest « %s ». Si vous ne l’avez pas créé, fermez cette page et rien ne se passera."
+
+#: templates/confirm-page.php
+msgid "Everything on Quest is open to you now."
+msgstr "Tout Quest vous est maintenant ouvert."
+
+#: templates/confirm-page.php
+msgid "Continue to Quest"
+msgstr "Continuer vers Quest"
+
+#: templates/confirm-page.php
+msgid "Nothing was sent. Open the link in the email we sent you, then go back and try again."
+msgstr "Rien n’a été envoyé. Ouvrez le lien de l’e-mail que nous vous avons envoyé, puis revenez en arrière et réessayez."
+
+#: templates/confirm-page.php
+msgid "Go to the home page"
+msgstr "Aller à la page d’accueil"
+
+#: templates/confirm-page.php
+msgid "You can ask for a new email, or correct your address, in the bar at the top of every page."
+msgstr "Vous pouvez demander un nouvel e-mail, ou corriger votre adresse, dans la barre en haut de chaque page."
+
+#: templates/confirm-page.php
+msgid "Log in and choose “Send it again” in the bar at the top of the page."
+msgstr "Connectez-vous et choisissez « Renvoyer » dans la barre en haut de la page."
+
+#: templates/partials/confirm-bar.php
+msgid "Confirm your email to do this"
+msgstr "Confirmez votre e-mail pour faire cela"
+
+#: templates/partials/confirm-bar.php
+msgid "We couldn’t send the email to %s. Check the address, or send it again."
+msgstr "Nous n’avons pas pu envoyer l’e-mail à %s. Vérifiez l’adresse, ou renvoyez-le."
+
+#: templates/partials/confirm-bar.php
+msgid "Open the link we sent to %s. Until then you can set up your profile and look around, but not post, message or join quests."
+msgstr "Ouvrez le lien envoyé à %s. D’ici là, vous pouvez configurer votre profil et explorer, mais pas publier, écrire à quelqu’un ni rejoindre des quêtes."
+
+#: templates/partials/confirm-bar.php
+msgid "Sent. It can take a minute, and it may be in your spam folder."
+msgstr "Envoyé. Cela peut prendre une minute, et il est peut-être dans vos spams."
+
+#: templates/partials/confirm-bar.php
+msgid "Send it again"
+msgstr "Renvoyer"
+
+#: templates/partials/confirm-bar.php
+msgid "Wrong address?"
+msgstr "Mauvaise adresse ?"
+
+#: templates/partials/confirm-bar.php
+msgid "Your email address"
+msgstr "Votre adresse e-mail"
+
+#: templates/partials/confirm-bar.php
+msgid "Save and send"
+msgstr "Enregistrer et envoyer"
+
+#: templates/join.php
+msgid "We’ll send you a link to confirm it."
+msgstr "Nous vous enverrons un lien pour la confirmer."
+
+#: templates/admin-emails.php
+msgid "New members"
+msgstr "Nouveaux membres"
+
+#: templates/admin-emails.php
+msgid "Ask them to confirm their email address"
+msgstr "Leur demander de confirmer leur adresse e-mail"
+
+#: templates/admin-emails.php
+msgid "Until they do, they can set up their profile and look around, but not post, message, review or join quests. Turn this off if the site can’t send emails."
+msgstr "D’ici là, ils peuvent configurer leur profil et explorer, mais pas publier, écrire, évaluer ni rejoindre des quêtes. Désactivez ceci si le site ne peut pas envoyer d’e-mails."
+
+#: templates/admin-emails.php
+msgid "Not confirmed yet: %s."
+msgstr "Pas encore confirmés : %s."
+
+#: templates/admin-members.php
+msgid "not confirmed"
+msgstr "non confirmé"
+
+#: templates/admin-members.php
+msgid "Mark the email as confirmed"
+msgstr "Marquer l’e-mail comme confirmé"

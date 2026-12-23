@@ -1,7 +1,8 @@
 <?php
 /**
  * A notification email. Mail programs ignore stylesheets, so everything is tables and inline styles.
- * Vars: $name, $shown (list of { text, url }), $intro, $all { label, url } or null, $prefs, $stop, $lang, $subject.
+ * Vars: $name, $shown (list of { text, url }), $intro, $all { label, url } or null, $prefs, $stop, $lang, $subject,
+ * $button (words on the buttons), $foot (replaces the links to choose and stop emails, or '').
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -37,7 +38,7 @@ $logo = get_theme_file_path( 'assets/img/quest-logo.png' );
 		<?php foreach ( $shown as $q_i => $q_item ) : ?>
 			<tr><td align="<?php echo esc_attr( $side ); ?>" style="padding:14px 24px;<?php echo $q_i ? 'border-top:1px solid #d9d7e6;' : ''; ?><?php echo esc_attr( $font ); ?>font-size:16px;line-height:1.5;color:#000000;">
 				<?php echo esc_html( $q_item['text'] ); ?><br>
-				<a href="<?php echo esc_url( $q_item['url'] ); ?>" style="display:inline-block;margin-top:8px;padding:8px 16px;background-color:#4b00c8;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;"><?php esc_html_e( 'Open on Quest', 'quest-core' ); ?></a>
+				<a href="<?php echo esc_url( $q_item['url'] ); ?>" style="display:inline-block;margin-top:8px;padding:8px 16px;background-color:#4b00c8;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;"><?php echo esc_html( $button ); ?></a>
 			</td></tr>
 		<?php endforeach; ?>
 		<?php if ( $all ) : ?>
@@ -46,10 +47,12 @@ $logo = get_theme_file_path( 'assets/img/quest-logo.png' );
 			</td></tr>
 		<?php endif; ?>
 		<tr><td align="<?php echo esc_attr( $side ); ?>" style="padding:18px 24px;border-top:1px solid #d9d7e6;<?php echo esc_attr( $font ); ?>font-size:13px;line-height:1.6;color:#2e2c44;">
+			<?php if ( $foot ) : echo esc_html( $foot ); else : ?>
 			<?php esc_html_e( 'You get this email because you have a Quest account.', 'quest-core' ); ?><br>
 			<a href="<?php echo esc_url( $prefs ); ?>" style="color:#4b00c8;"><?php esc_html_e( 'Choose which emails you get', 'quest-core' ); ?></a>
 			&nbsp;·&nbsp;
 			<a href="<?php echo esc_url( $stop ); ?>" style="color:#4b00c8;"><?php esc_html_e( 'Stop these emails', 'quest-core' ); ?></a>
+			<?php endif; ?>
 		</td></tr>
 	</table>
 </td></tr>

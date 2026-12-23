@@ -3682,6 +3682,15 @@ section.q-order__wait p { margin: 0; }
 .q-warnbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 14px 24px; color: var(--q-text); background-color: var(--q-warn-bg); border-block-end: 1px solid var(--q-warn); }
 .q-warnbar > div { flex: 1 1 320px; }
 .q-warnbar p { margin: 0; overflow-wrap: anywhere; }
+.q-confirmbar__do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.q-warnbar > .q-confirmbar__do { flex: 0 1 auto; }
+.q-confirmbar__do summary { padding-block: 8px; cursor: pointer; text-decoration: underline; }
+.q-confirmbar__do details[open] { flex-basis: 100%; }
+.q-confirmbar__do details form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.q-confirmbar__do .q-field { flex: 1 1 220px; margin: 0; }
+.q-confirmbar__bad { color: var(--q-bad); font-weight: 700; }
+/* Something that has to wait was tried: the bar comes to where the member is. */
+.q-confirmbar.is-asked { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 1000; max-block-size: 80dvh; overflow: auto; border-block-start: 2px solid var(--q-warn); box-shadow: 0 -8px 30px rgb(0 0 0 / .3); }
 body.q-suspended { display: grid; place-items: center; min-block-size: 100dvh; margin: 0; padding: 20px; }
 .q-suspended main { inline-size: min(560px, 100%); padding: 28px; }
 .q-suspended h1 { margin: 0 0 12px; font-size: 1.6rem; }
