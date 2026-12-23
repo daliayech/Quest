@@ -113,7 +113,7 @@ get_header();
 					<p class="q-profile__headline q-profile__occupation"><?php echo esc_html( $job ); ?></p>
 				<?php endif; ?>
 				<div class="q-profile__meta">
-					<span data-q-decode class="q-profile__title q-tier q-tier--<?php echo esc_attr( 'explorer' === $role ? 'plain' : Quest_Badges::title_tier( Quest_Badges::showcase_title_id( $member_id ) ) ); ?>"><?php echo esc_html( Quest_Profiles::title( $member_id ) ); ?></span>
+					<span data-q-decode class="q-profile__title q-ttip q-tier q-tier--<?php echo esc_attr( 'explorer' === $role ? 'plain' : Quest_Badges::title_tier( Quest_Badges::showcase_title_id( $member_id ) ) ); ?>"<?php echo Quest_Badges::title_tip( 'explorer' === $role ? '' : Quest_Badges::showcase_title_id( $member_id ), $role ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>><?php echo esc_html( Quest_Profiles::title( $member_id ) ); ?></span>
 					<?php if ( 'plain' !== $border ) : ?>
 						<?php /* translators: %s: rank name, e.g. Gold */ ?>
 						<span class="q-rankchip q-rankchip--<?php echo esc_attr( $border ); ?>"><?php echo esc_html( sprintf( __( '%s rank', 'quest-core' ), Quest_Profiles::border_label( $border ) ) ); ?></span>
@@ -132,6 +132,9 @@ get_header();
 			</div>
 
 			<div class="q-profile__actions">
+				<?php if ( $is_owner && in_array( $role, array( 'creator', 'company' ), true ) ) : // 0.47.0: boost this profile with coins. ?>
+					<?php echo Quest_Boosts::button( 'company' === $role ? 'company' : 'profile', $member_id ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				<?php endif; ?>
 				<?php if ( $badge ) : ?>
 					<span class="q-status q-status--<?php echo esc_attr( $badge['key'] ); ?>"><?php echo esc_html( $badge['label'] ); ?></span>
 				<?php endif; ?>

@@ -506,6 +506,7 @@ final class Quest_Quests {
 		if ( self::is_open( $id ) ) {
 			Quest_Badges::bump( $by, 'open_quests' );
 		}
+		do_action( 'quest_published', $id, $by );
 		return true;
 	}
 
@@ -1150,7 +1151,7 @@ final class Quest_Quests {
 				$meta[] = array( 'key' => '_q_budget', 'value' => $sizes[ $keys[ $at + 1 ] ]['from'] * Quest_Finances::MINOR, 'compare' => '<', 'type' => 'NUMERIC' );
 			}
 		}
-		$q = new WP_Query( array(
+		$args = array(
 			'post_type'      => self::POST_TYPE,
 			'post_status'    => 'publish',
 			's'              => (string) ( $f['q'] ?? '' ),
@@ -1159,7 +1160,12 @@ final class Quest_Quests {
 			'paged'          => max( 1, $page ),
 			'orderby'        => 'date',
 			'order'          => 'DESC',
-		) );
+		);
+		if ( ! empty( $f['ids'] ) ) { // Boosted spots: the same filters, among these quests only.
+			$args['post__in'] = array_map( 'intval', $f['ids'] );
+			$args['paged']    = 1;
+		}
+		$q = new WP_Query( $args );
 		return array( 'posts' => $q->posts, 'total' => (int) $q->found_posts, 'pages' => (int) $q->max_num_pages );
 	}
 
@@ -1781,7 +1787,21 @@ final class Quest_Quests {
 					return array( $b['overall'] ?? -1, $b['level'] ) <=> array( $a['overall'] ?? -1, $a['level'] );
 			}
 		} );
-		return array( 'total' => count( $out ), 'items' => array_slice( $out, 0, $limit ) );
+		// Boosted creator profiles that pass the same filters get 2 reserved "Recommended" spots.
+		$by_id = array_column( $out, null, 'id' );
+		$items = Quest_Boosts::fill(
+			array( 'profile' ),
+			array_slice( $out, 0, $limit ),
+			fn( $c ) => array( 'profile', (int) $c['id'] ),
+			fn( array $ids ) => array_intersect_key( $by_id, array_flip( $ids ) ),
+			array( 2, 7 )
+		);
+		foreach ( $items as &$c ) {
+			$c['recommended'] = Quest_Boosts::running_for( 'profile', (int) $c['id'] ) ? __( 'Recommended', 'quest-core' ) : '';
+			$c['url']         = Quest_Boosts::link( $c['url'], 'profile', (int) $c['id'] );
+		}
+		unset( $c );
+		return array( 'total' => count( $out ), 'items' => $items );
 	}
 
 	public static function ajax_finder(): void {

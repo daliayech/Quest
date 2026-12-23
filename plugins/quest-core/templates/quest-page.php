@@ -66,6 +66,8 @@ get_header();
 			<span class="q-qstate q-qstate--<?php echo esc_attr( $state ); ?>"><?php echo esc_html( $states[ $state ] ); ?></span>
 			<span class="q-post__kind"><?php esc_html_e( 'Co-op quest', 'quest-core' ); ?></span>
 			<?php if ( ! Quest_Quests::is_open( $qid ) ) : ?><span class="q-tag q-tag--quiet"><?php esc_html_e( 'Invite only', 'quest-core' ); ?></span><?php endif; ?>
+			<?php echo Quest_Boosts::label( 'quest', $qid ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<?php if ( $is_co && 'recruiting' === $state && Quest_Quests::is_open( $qid ) ) : ?><?php echo Quest_Boosts::button( 'quest', $qid ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php endif; ?>
 		</p>
 		<h1 class="q-qpage__title"><?php echo esc_html( get_the_title( $post ) ); ?></h1>
 		<p class="q-qpage__by">

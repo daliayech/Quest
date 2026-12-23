@@ -138,6 +138,8 @@ class Quest_Notify {
 			'company_rejected'  => 'account',
 			'audience_verified' => 'account',
 			'audience_rejected' => 'account',
+			'lb_first'          => 'account',
+			'lb_lost'           => 'account',
 		);
 	}
 
@@ -163,6 +165,8 @@ class Quest_Notify {
 	 * account and groups the member switched off.
 	 */
 	public static function send( int $user_id, string $kind, int $object_id = 0, int $actor = 0, array $data = array() ): void {
+		/** Fires for every alert, even one the member switched off (coins and missions listen). */
+		do_action( 'quest_event', $user_id, $kind, $object_id, $actor, $data );
 		if ( ! $user_id || $user_id === $actor || ! isset( self::kinds()[ $kind ] ) || '' === Quest_Accounts::role_of( $user_id ) || ! self::wants( $user_id, $kind ) ) {
 			return;
 		}
@@ -283,6 +287,9 @@ class Quest_Notify {
 		if ( in_array( $kind, array( 'audience_verified', 'audience_rejected' ), true ) ) {
 			return Quest_Profiles::edit_url( 'audience' );
 		}
+		if ( in_array( $kind, array( 'lb_first', 'lb_lost' ), true ) && class_exists( 'Quest_Leaderboards' ) ) {
+			return Quest_Leaderboards::url( Quest_Leaderboards::board_from_id( $obj ) );
+		}
 		if ( in_array( $kind, array( 'comment', 'like' ), true ) ) {
 			$post = get_post( $obj );
 			return $post ? Quest_Feed::permalink( $post ) : home_url( '/' );
@@ -317,7 +324,7 @@ class Quest_Notify {
 	public static function text( string $kind, int $obj, int $actor, array $d ): string {
 		$who   = $actor ? Quest_Quests::name( $actor ) : __( 'Quest', 'quest-core' );
 		$title = '';
-		if ( $obj && ! in_array( $kind, array( 'follow', 'company_verified', 'company_rejected', 'audience_verified', 'audience_rejected' ), true ) ) {
+		if ( $obj && ! in_array( $kind, array( 'follow', 'company_verified', 'company_rejected', 'audience_verified', 'audience_rejected', 'lb_first', 'lb_lost' ), true ) ) {
 			$post = get_post( $obj );
 			if ( ! $post || 'trash' === $post->post_status ) {
 				return ''; // The quest, order or post was deleted.
@@ -435,6 +442,10 @@ class Quest_Notify {
 			case 'audience_rejected':
 				/* translators: %s: reason */
 				return '' !== $note ? sprintf( __( 'Your audience numbers were turned down: %s', 'quest-core' ), $note ) : __( 'Your audience numbers were turned down.', 'quest-core' );
+			/* translators: %s: leaderboard name, e.g. Overall or Video */
+			case 'lb_first':          return sprintf( __( 'You are number 1 on the %s leaderboard. Your new badge and title are on your profile.', 'quest-core' ), Quest_Leaderboards::label( Quest_Leaderboards::board_from_id( $obj ) ) );
+			/* translators: %s: leaderboard name */
+			case 'lb_lost':           return sprintf( __( 'Someone passed you on the %s leaderboard, so its number 1 badge is gone for now. Win it back with your next reviews.', 'quest-core' ), Quest_Leaderboards::label( Quest_Leaderboards::board_from_id( $obj ) ) );
 		}
 		return '';
 	}

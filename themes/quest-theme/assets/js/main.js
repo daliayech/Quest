@@ -404,24 +404,24 @@ document.querySelectorAll('.q-showcase__form').forEach(function (form) {
 		}
 	}
 	document.addEventListener( 'mouseover', function ( e ) {
-		var el = e.target.closest && e.target.closest( '.q-btip' );
+		var el = e.target.closest && e.target.closest( '.q-btip, .q-ttip' );
 		if ( el ) {
 			show( el );
 		}
 	} );
 	document.addEventListener( 'mouseout', function ( e ) {
-		var el = e.target.closest && e.target.closest( '.q-btip' );
+		var el = e.target.closest && e.target.closest( '.q-btip, .q-ttip' );
 		if ( el && ! el.contains( e.relatedTarget ) ) {
 			hide( el );
 		}
 	} );
 	document.addEventListener( 'focusin', function ( e ) {
-		if ( e.target.classList && e.target.classList.contains( 'q-btip' ) ) {
+		if ( e.target.classList && ( e.target.classList.contains( 'q-btip' ) || e.target.classList.contains( 'q-ttip' ) ) ) {
 			show( e.target );
 		}
 	} );
 	document.addEventListener( 'focusout', function ( e ) {
-		if ( e.target.classList && e.target.classList.contains( 'q-btip' ) ) {
+		if ( e.target.classList && ( e.target.classList.contains( 'q-btip' ) || e.target.classList.contains( 'q-ttip' ) ) ) {
 			hide( e.target );
 		}
 	} );
@@ -802,6 +802,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		top.append( a, el( 'span', 'q-finder__lv', 'LV ' + c.level ) );
 		if ( c.rank ) {
 			top.appendChild( el( 'span', 'q-rankchip q-rankchip--' + c.border, c.rank ) );
+		}
+		if ( c.recommended ) { // 0.58.0: a boosted profile in a reserved spot.
+			top.appendChild( el( 'span', 'q-rec', c.recommended ) );
 		}
 		body.appendChild( top );
 		const meta = el( 'p', 'q-finder__meta' );
@@ -1703,6 +1706,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		if ( at === steps.length - 1 ) {
 			box.close();
 			sound( 'chime' );
+			// 0.58.0: finishing the tour is a coin "first step" (paid once, server side).
+			const done = new FormData();
+			done.append( 'action', 'quest_tutorial_done' );
+			done.append( 'nonce', box.dataset.nonce || '' );
+			fetch( box.dataset.ajax, { method: 'POST', body: done, credentials: 'same-origin' } ).catch( () => {} );
 		} else {
 			go( at + 1 );
 			sound( 'blip' );
@@ -1875,4 +1883,60 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	};
 	setInterval( poll, 30000 );
 	document.addEventListener( 'visibilitychange', poll );
+}() );
+
+/* 0.56.0: a click (or tap) on the page outside the open side panel closes it: Messages, Co-pilot and the Alerts bell.
+   Each panel already closes on a 'q:panel' event that isn't its own, so this sends one named 'outside'.
+   pointerdown runs before any click, so a button that opens something still works after the close. */
+( function () {
+	const keep = [
+		'[data-q-msgr]', // the Messages panel and the chat windows docked at the bottom
+		'[data-q-cop]', // the Co-pilot panel
+		'[data-q-notif]', // the Alerts drop-down
+		'[data-q-msgr-toggle]',
+		'[data-q-notif-toggle]',
+		'a[href="#q-copilot-panel"]',
+		'dialog',
+	].join( ',' );
+	const isOpen = () => document.querySelector( '.q-msgr__panel:not([hidden]), .q-cop__panel:not([hidden]), [data-q-notif]:not([hidden])' );
+	document.addEventListener( 'pointerdown', ( e ) => {
+		if ( e.button > 0 || ! isOpen() ) {
+			return;
+		}
+		if ( e.clientX >= document.documentElement.clientWidth ) {
+			return; // the page scroll bar
+		}
+		const t = e.target;
+		if ( ! ( t instanceof Element ) || t.closest( keep ) ) {
+			return;
+		}
+		document.dispatchEvent( new CustomEvent( 'q:panel', { detail: 'outside' } ) );
+	} );
+}() );
+
+/* 0.58.0: coin counter in the top bar. Its missions box closes on Escape or a click outside;
+   "+N coins" notes slide in for a few seconds after a reward. */
+( function () {
+	const menu = document.querySelector( '[data-q-coinmenu]' );
+	if ( menu ) {
+		document.addEventListener( 'pointerdown', ( e ) => {
+			if ( menu.open && ! menu.contains( e.target ) ) {
+				menu.open = false;
+			}
+		} );
+		menu.addEventListener( 'keydown', ( e ) => {
+			if ( 'Escape' === e.key && menu.open ) {
+				menu.open = false;
+				menu.querySelector( 'summary' ).focus();
+			}
+		} );
+	}
+	const toasts = document.querySelector( '[data-q-cointoasts]' );
+	if ( toasts ) {
+		if ( window.QuestSound && window.QuestSound.chime ) {
+			window.setTimeout( () => window.QuestSound.chime(), 400 );
+		}
+		window.setTimeout( () => toasts.classList.add( 'is-gone' ), 6000 );
+		window.setTimeout( () => toasts.remove(), 6800 );
+	}
 }() );

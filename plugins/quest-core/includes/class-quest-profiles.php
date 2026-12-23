@@ -540,6 +540,9 @@ final class Quest_Profiles {
 		$status = sanitize_key( wp_unslash( $_POST['status'] ?? '' ) );
 		$note   = sanitize_text_field( wp_unslash( $_POST['note'] ?? '' ) );
 		$result = Quest_Availability::set_days( $user_id, $from, $to, $status, $note, ! empty( $_POST['note_public'] ) );
+		if ( ! is_wp_error( $result ) ) {
+			do_action( 'quest_activity', $user_id, 'calendar', 0, self::class );
+		}
 		is_wp_error( $result )
 			? self::notice( 'error', $result->get_error_message() )
 			: self::notice( 'success', __( 'Schedule updated.', 'quest-core' ) );

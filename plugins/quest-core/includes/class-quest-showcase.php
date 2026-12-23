@@ -167,6 +167,10 @@ final class Quest_Showcase {
 			return get_404_template() ?: $template;
 		}
 		status_header( 200 );
+		$viewed = self::viewed();
+		if ( $viewed['cat'] && is_user_logged_in() ) { // "Browse 3 Showcase categories" mission.
+			do_action( 'quest_activity', get_current_user_id(), 'browse', 0, (string) $viewed['cat']->term_id );
+		}
 		return locate_template( 'quest/showcase.php' ) ?: QUEST_CORE_DIR . 'templates/showcase-page.php';
 	}
 
@@ -408,6 +412,10 @@ final class Quest_Showcase {
 		$creators = self::creator_ids( $f );
 		if ( null !== $creators ) {
 			$args['author__in'] = $creators ?: array( 0 );
+		}
+		if ( ! empty( $f['ids'] ) ) { // Boosted spots: the same filters, among these items only.
+			$args['post__in'] = array_map( 'intval', $f['ids'] );
+			$args['paged']    = 1;
 		}
 		$q = new WP_Query( $args );
 		return array( 'posts' => $q->posts, 'total' => (int) $q->found_posts, 'pages' => (int) $q->max_num_pages );

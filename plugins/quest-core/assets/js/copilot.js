@@ -152,6 +152,10 @@
 			t.classList.toggle( 'is-on', on );
 		} );
 		if ( on ) {
+			const head = document.querySelector( '.q-header' );
+			if ( head ) { // The button is in the top bar: drop down right under it, however tall it is.
+				panel.style.setProperty( '--q-cop-top', Math.max( 0, head.getBoundingClientRect().bottom ) + 6 + 'px' );
+			}
 			document.dispatchEvent( new CustomEvent( 'q:panel', { detail: 'copilot' } ) ); // Messages and Alerts close
 			input.focus();
 			if ( ! loaded ) {

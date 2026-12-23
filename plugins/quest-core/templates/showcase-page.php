@@ -14,6 +14,22 @@ $f      = Quest_Showcase::filters();
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only.
 $page   = max( 1, absint( $_GET['pg'] ?? 1 ) );
 $res    = Quest_Showcase::search( $cat, $spec, $f, $page );
+$b_kind = 'work' === $f['show'] ? 'solo' : 'service';
+if ( $res['posts'] ) { // 2 boosted spots a page, from items that pass the same filters.
+	$res['posts'] = Quest_Boosts::fill(
+		array( $b_kind ),
+		$res['posts'],
+		fn( $p ) => array( $b_kind, (int) $p->ID ),
+		function ( array $ids ) use ( $cat, $spec, $f ) {
+			$out = array();
+			foreach ( Quest_Showcase::search( $cat, $spec, $f + array( 'ids' => $ids ) )['posts'] as $p ) {
+				$out[ (int) $p->ID ] = $p;
+			}
+			return $out;
+		},
+		array( 3, 10 )
+	);
+}
 $viewer = get_current_user_id();
 $saved  = $viewer ? Quest_Feed::saved( $viewer ) : array();
 $ranks  = Quest_Rewards::ranks();
@@ -301,7 +317,7 @@ get_header();
 			<?php foreach ( $res['posts'] as $p ) :
 				$pid     = $p->ID;
 				$author  = (int) $p->post_author;
-				$url     = $work ? Quest_Solo::url( $pid ) : Quest_Services::url( $pid );
+				$url     = Quest_Boosts::link( $work ? Quest_Solo::url( $pid ) : Quest_Services::url( $pid ), $b_kind, $pid );
 				$media   = $work ? Quest_Solo::gallery( $pid ) : Quest_Services::gallery( $pid );
 				$score   = $work ? Quest_Solo::score( $pid ) : Quest_Services::score( $pid );
 				$s_spec  = $work ? Quest_Solo::specialty( $pid ) : Quest_Services::specialty( $pid );
@@ -311,7 +327,7 @@ get_header();
 				$is_top  = null !== $score['overall'] && $score['overall'] >= Quest_Showcase::TOP_SCORE && $score['count'] >= Quest_Showcase::TOP_MIN;
 				$p_title = $work ? Quest_Solo::title( $pid ) : get_the_title( $p );
 				?>
-				<li class="q-sccard">
+				<li class="q-sccard<?php echo Quest_Boosts::placed( $b_kind, $pid ) ? ' is-rec' : ''; ?>">
 					<div class="q-sccard__media" data-q-carousel>
 						<a class="q-sccard__track" href="<?php echo esc_url( $url ); ?>" tabindex="-1" aria-hidden="true">
 							<?php if ( ! $media ) : ?>
@@ -353,6 +369,7 @@ get_header();
 							<span class="q-sccard__name"><?php echo esc_html( get_the_author_meta( 'display_name', $author ) ); ?></span>
 						</a>
 						<span class="q-sccard__badges">
+							<?php echo Quest_Boosts::label( $b_kind, $pid ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 							<?php if ( $is_top ) : ?>
 								<span class="q-sccard__top"><?php esc_html_e( 'Top rated', 'quest-core' ); ?> <span aria-hidden="true">◆◆◆</span></span>
 							<?php else : ?>

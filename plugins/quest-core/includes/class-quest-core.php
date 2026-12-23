@@ -43,9 +43,12 @@ final class Quest_Core {
 		Quest_Notify::init();
 		Quest_Tutorial::init();
 		Quest_Badges::init();
+		Quest_Leaderboards::init();
 		Quest_XP::init();
 		Quest_Audience::init();
 		Quest_Copilot::init();
+		Quest_Coins::init();
+		Quest_Boosts::init();
 	}
 
 	public function load_textdomain(): void {
@@ -72,6 +75,7 @@ final class Quest_Core {
 		Quest_Members::rewrite();
 		Quest_Quests::rewrite();
 		Quest_Feed::rewrite();
+		Quest_Leaderboards::rewrite();
 		Quest_Badges::install();
 		Quest_Quests::backfill_open_roles();
 		Quest_Messages::install();
@@ -79,6 +83,8 @@ final class Quest_Core {
 		Quest_Notify::rewrite();
 		Quest_XP::install();
 		Quest_Copilot::install();
+		Quest_Coins::rewrite();
+		Quest_Boosts::install();
 		flush_rewrite_rules( false );
 		update_option( 'quest_core_version', QUEST_CORE_VERSION );
 	}

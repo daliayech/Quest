@@ -75,6 +75,7 @@ final class Quest_Finances {
 			'boost'         => array( 'label' => __( 'Visibility boost', 'quest-core' ), 'group' => 'boosts' ),
 			'paid_feature'  => array( 'label' => __( 'Paid feature', 'quest-core' ), 'group' => 'features' ),
 			'refund'        => array( 'label' => __( 'Refund', 'quest-core' ), 'group' => 'refunds' ),
+			'coin_adjust'   => array( 'label' => __( 'Coins adjusted by Quest', 'quest-core' ), 'group' => 'coins' ),
 		);
 	}
 

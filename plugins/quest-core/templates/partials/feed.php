@@ -70,11 +70,11 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 			$is_saved = in_array( $p->ID, $saved, true );
 			$comments = get_comments( array( 'post_id' => $p->ID, 'status' => 'approve', 'orderby' => 'comment_date_gmt', 'order' => 'ASC', 'number' => 50 ) );
 			$n_com    = (int) get_comments_number( $p->ID );
-			$link     = Quest_Feed::permalink( $p );
+			$link     = Quest_Boosts::link( Quest_Feed::permalink( $p ), 'solo', $p->ID );
 			$is_solo  = Quest_Solo::is_solo( $p );
 			$extra    = $is_solo ? count( Quest_Solo::gallery( $p->ID ) ) - 1 : 0;
 			?>
-			<li class="q-post" id="post-<?php echo esc_attr( (string) $p->ID ); ?>" data-q-group="<?php echo $mine ? 'mine' : 'others'; ?>"<?php echo $is_saved ? ' data-q-saved' : ''; ?>>
+			<li class="q-post<?php echo $is_solo && Quest_Boosts::placed( 'solo', $p->ID ) ? ' is-rec' : ''; ?>" id="post-<?php echo esc_attr( (string) $p->ID ); ?>" data-q-group="<?php echo $mine ? 'mine' : 'others'; ?>"<?php echo $is_saved ? ' data-q-saved' : ''; ?>>
 				<article class="q-panel">
 					<header class="q-post__head">
 						<a class="q-post__pic" href="<?php echo esc_url( Quest_Profiles::profile_url( $author ) . '#feed' ); ?>" tabindex="-1" aria-hidden="true"><?php echo $avatar_of( $author, $name ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
@@ -86,7 +86,9 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 							</span>
 						</span>
 						<?php if ( $is_solo ) : ?>
+							<?php echo Quest_Boosts::label( 'solo', $p->ID ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 							<span class="q-post__kind q-post__kind--solo"><?php esc_html_e( 'Solo quest', 'quest-core' ); ?></span>
+							<?php echo Quest_Boosts::button( 'solo', $p->ID, 'q-btn q-btn--ghost q-btn--small q-post__boost' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 						<?php endif; ?>
 						<?php if ( $viewer && ( $viewer === $author || current_user_can( 'delete_others_posts' ) ) ) : ?>
 							<form method="post" class="q-post__del" data-confirm="<?php esc_attr_e( 'Delete this post for good?', 'quest-core' ); ?>">

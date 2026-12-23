@@ -75,6 +75,53 @@
 			<svg class="q-ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
 			<svg class="q-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
 		</button>
+		<?php if ( is_user_logged_in() && class_exists( 'Quest_Copilot' ) && Quest_Copilot::can_use( get_current_user_id() ) ) : // The AI co-pilot: the plugin's copilot.js opens its panel under the top bar. ?>
+			<a class="q-ibtn q-ibtn--cop" href="#q-copilot-panel" aria-label="<?php esc_attr_e( 'AI co-pilot', 'quest-theme' ); ?>" title="<?php esc_attr_e( 'Co-pilot', 'quest-theme' ); ?>">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+			</a>
+		<?php endif; ?>
+		<?php if ( is_user_logged_in() && class_exists( 'Quest_Coins' ) && Quest_Coins::has_wallet( get_current_user_id() ) ) : // 0.58.0: coin counter; opens today's missions.
+			$q_cuid   = get_current_user_id();
+			$q_coins  = Quest_Coins::balance( $q_cuid );
+			$q_day    = Quest_Coins::day_state( $q_cuid );
+			$q_ms     = Quest_Coins::missions( Quest_Accounts::role_of( $q_cuid ) );
+			$q_toasts = Quest_Coins::take_toasts( $q_cuid );
+			$q_left   = count( array_diff( $q_day['missions'], $q_day['done'] ) );
+			?>
+			<details class="q-coinmenu" data-q-coinmenu>
+				<summary class="q-coinchip" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: coins */ __( '%s coins. Open missions', 'quest-theme' ), number_format_i18n( $q_coins ) ) ); ?>">
+					<span class="q-coin" aria-hidden="true"></span><b class="q-num"><?php echo esc_html( number_format_i18n( $q_coins ) ); ?></b>
+					<?php if ( $q_left ) : ?><span class="q-coinchip__dot" aria-hidden="true"></span><?php endif; ?>
+				</summary>
+				<div class="q-coinmenu__panel">
+					<p class="q-coinmenu__bal"><span class="q-coin q-coin--big" aria-hidden="true"></span><b class="q-num"><?php echo esc_html( number_format_i18n( $q_coins ) ); ?></b> <?php esc_html_e( 'coins', 'quest-theme' ); ?></p>
+					<p class="q-coinmenu__h"><?php esc_html_e( 'Today\'s missions', 'quest-theme' ); ?></p>
+					<ul class="q-missions q-missions--mini">
+						<?php foreach ( $q_day['missions'] as $q_mk ) :
+							if ( ! isset( $q_ms[ $q_mk ] ) ) {
+								continue;
+							}
+							$q_m    = $q_ms[ $q_mk ];
+							$q_done = in_array( $q_mk, $q_day['done'], true );
+							$q_have = $q_done ? $q_m['target'] : min( $q_m['target'], count( (array) ( $q_day['progress'][ $q_mk ] ?? array() ) ) );
+							?>
+							<li class="q-mission<?php echo $q_done ? ' is-done' : ''; ?>">
+								<span class="q-mission__top"><span><?php echo esc_html( $q_m['label'] ); ?></span><b class="q-num">+<?php echo esc_html( (string) Quest_Coins::share( $q_cuid, $q_m['coins'] ) ); ?></b></span>
+								<span class="q-mission__bar" aria-hidden="true"><i style="inline-size:<?php echo esc_attr( (string) round( 100 * $q_have / max( 1, $q_m['target'] ) ) ); ?>%"></i></span>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+					<p class="q-coinmenu__links"><a href="<?php echo esc_url( Quest_Coins::url() ); ?>"><?php esc_html_e( 'Coins, missions and boosts', 'quest-theme' ); ?></a> · <a href="<?php echo esc_url( Quest_Coins::url() . '#packs' ); ?>"><?php esc_html_e( 'Get coins', 'quest-theme' ); ?></a></p>
+				</div>
+			</details>
+			<?php if ( $q_toasts ) : ?>
+				<div class="q-cointoasts" role="status" data-q-cointoasts>
+					<?php foreach ( $q_toasts as $q_t ) : ?>
+						<p class="q-cointoast"><span class="q-coin" aria-hidden="true"></span><b class="q-num">+<?php echo esc_html( number_format_i18n( (int) $q_t['c'] ) ); ?></b> <span><?php echo esc_html( (string) $q_t['w'] ); ?></span></p>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
+		<?php endif; ?>
 		<?php if ( is_user_logged_in() && class_exists( 'Quest_Notify' ) && '' !== Quest_Accounts::role_of( get_current_user_id() ) ) : // The bell: deals, quest updates, orders, reviews, followers. ?>
 			<?php $q_alerts = Quest_Notify::unread( get_current_user_id() ); ?>
 			<button type="button" class="q-ibtn q-ibtn--bell" data-q-notif-toggle aria-controls="q-notif-panel" aria-expanded="false" aria-label="<?php esc_attr_e( 'Notifications', 'quest-theme' ); ?>" title="<?php esc_attr_e( 'Notifications', 'quest-theme' ); ?>">
@@ -105,6 +152,7 @@
 					<?php if ( class_exists( 'Quest_Orders' ) && '' !== Quest_Accounts::role_of( $q_me ) ) :
 						$q_orders = Quest_Orders::waiting_count( $q_me );
 						?>
+						<?php if ( class_exists( 'Quest_Coins' ) ) : ?><li><a href="<?php echo esc_url( Quest_Coins::url() ); ?>"><?php esc_html_e( 'Coins and boosts', 'quest-theme' ); ?></a></li><?php endif; ?>
 						<li><a href="<?php echo esc_url( Quest_Orders::url() ); ?>"><?php esc_html_e( 'Orders', 'quest-theme' ); ?><?php if ( $q_orders ) : ?> <span class="q-count"><?php echo esc_html( number_format_i18n( $q_orders ) ); ?><span class="screen-reader-text"> <?php esc_html_e( 'waiting for you', 'quest-theme' ); ?></span></span><?php endif; ?></a></li>
 					<?php endif; ?>
 					<li><a href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Log out', 'quest-theme' ); ?></a></li>
@@ -145,6 +193,16 @@ if ( class_exists( 'Quest_Showcase' ) ) { // Right under Quests: creators' finis
 		'icon'  => '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><path d="M17 13.5l1.1 2.3 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z"/>',
 	);
 }
+if ( is_user_logged_in() && class_exists( 'Quest_Leaderboards' ) ) { // The top 100 creators, overall and per category.
+	$q_rail['leaderboards'] = array(
+		'url'   => Quest_Leaderboards::url(),
+		'label' => __( 'Leaders', 'quest-theme' ), // "Leaderboards" is too wide for the rail; the page says it in full.
+		'title' => __( 'Leaderboards', 'quest-theme' ),
+		'count' => 0,
+		'on'    => (bool) get_query_var( Quest_Leaderboards::QUERY_VAR ),
+		'icon'  => '<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>',
+	);
+}
 if ( is_user_logged_in() && class_exists( 'Quest_Feed' ) ) {
 	$q_rail['feed'] = array(
 		'url'   => Quest_Feed::community_url(),
@@ -173,16 +231,6 @@ if ( is_user_logged_in() && class_exists( 'Quest_Finances' ) && '' !== Quest_Acc
 		'icon'  => '<rect x="2.5" y="6" width="19" height="13" rx="1.5"/><path d="M2.5 10h19"/><path d="M16 14.5h2.5"/><path d="M6 6V4.5h12V6"/>',
 	);
 }
-// The AI co-pilot: a link to its panel; the plugin's copilot.js opens the panel in place.
-if ( is_user_logged_in() && class_exists( 'Quest_Copilot' ) && Quest_Copilot::can_use( get_current_user_id() ) ) {
-	$q_rail['copilot'] = array(
-		'url'   => '#q-copilot-panel',
-		'label' => __( 'Co-pilot', 'quest-theme' ),
-		'count' => 0,
-		'on'    => false,
-		'icon'  => '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
-	);
-}
 ?>
 <?php if ( $q_rail && is_user_logged_in() ) : // Visitors with no account get no rail: they start from the home page. ?>
 <nav class="q-rail" aria-label="<?php esc_attr_e( 'Main', 'quest-theme' ); ?>">
@@ -190,7 +238,7 @@ if ( is_user_logged_in() && class_exists( 'Quest_Copilot' ) && Quest_Copilot::ca
 		<?php if ( ! empty( $q_item['button'] ) ) : ?>
 		<button type="button" class="q-rail__item<?php echo $q_item['on'] ? ' is-on' : ''; ?>" data-q-<?php echo esc_attr( $q_item['button'] ); ?>-toggle aria-controls="q-<?php echo esc_attr( $q_item['button'] ); ?>-panel" aria-expanded="false">
 		<?php else : ?>
-		<a class="q-rail__item<?php echo $q_item['on'] ? ' is-on' : ''; ?>" href="<?php echo esc_url( $q_item['url'] ); ?>"<?php echo $q_item['on'] ? ' aria-current="page"' : ''; ?>>
+		<a class="q-rail__item<?php echo $q_item['on'] ? ' is-on' : ''; ?>" href="<?php echo esc_url( $q_item['url'] ); ?>"<?php echo $q_item['on'] ? ' aria-current="page"' : ''; ?><?php echo ! empty( $q_item['title'] ) ? ' title="' . esc_attr( $q_item['title'] ) . '"' : ''; ?>>
 		<?php endif; ?>
 			<span class="q-rail__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo $q_item['icon']; // phpcs:ignore WordPress.Security.EscapeOutput -- fixed SVG paths. ?></svg>
 				<?php if ( ! empty( $q_item['button'] ) ) : ?><span class="q-count q-rail__count" data-q-<?php echo esc_attr( $q_item['button'] ); ?>-unread<?php echo $q_item['count'] ? '' : ' hidden'; ?>><?php echo esc_html( $q_item['count'] > 99 ? '99+' : (string) $q_item['count'] ); ?></span><span class="screen-reader-text"> <?php esc_html_e( '(unread count)', 'quest-theme' ); ?></span>

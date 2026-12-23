@@ -45,7 +45,7 @@ final class Quest_Members {
 	 *
 	 * @return array{users: WP_User[], total: int}
 	 */
-	public static function search( string $text, string $type = '', int $page = 1, int $per_page = self::PER_PAGE ): array {
+	public static function search( string $text, string $type = '', int $page = 1, int $per_page = self::PER_PAGE, array $only = array() ): array {
 		$roles = array( 'creator' => Quest_Roles::CREATOR, 'company' => Quest_Roles::COMPANY, 'explorer' => Quest_Roles::EXPLORER );
 		$args  = array(
 			'role__in' => isset( $roles[ $type ] ) ? array( $roles[ $type ] ) : array_values( $roles ),
@@ -57,6 +57,10 @@ final class Quest_Members {
 		if ( '' !== $text ) {
 			$args['search']         = '*' . $text . '*';
 			$args['search_columns'] = array( 'display_name', 'user_nicename' );
+		}
+		if ( $only ) { // Boosted spots: the same search, among these members only.
+			$args['include'] = array_map( 'intval', $only );
+			$args['paged']   = 1;
 		}
 		$query = new WP_User_Query( $args );
 		return array( 'users' => $query->get_results(), 'total' => (int) $query->get_total() );
