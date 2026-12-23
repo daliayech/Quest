@@ -78,7 +78,7 @@ final class Quest_Services {
 
 	/** The big "Add a service" button, for creators. */
 	public static function add_button(): string {
-		return '<span class="q-addsvc"><a class="q-btn q-addsvc__btn" href="' . esc_url( self::new_url() ) . '"><span class="q-addsvc__plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3.6"><path d="M12 4v16M4 12h16"/></svg></span>' . esc_html__( 'Add a service', 'quest-core' ) . '</a></span>';
+		return '<span class="q-addsvc"><a class="q-btn q-addsvc__btn" href="' . esc_url( self::new_url() ) . '"><span class="q-addsvc__plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.6"><path d="M12 4v16M4 12h16"/></svg></span>' . esc_html__( 'Add a service', 'quest-core' ) . '</a></span>';
 	}
 
 	/** @return array<int, int> Solo quest id => the service (live or paused) this creator made from it. */
