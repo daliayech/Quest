@@ -4,6 +4,7 @@
  *
  * - Members: every account, with search; each opens a record with its messages, money, work,
  *   history, co-pilot chat and saved data.
+ * - Quests: every Co-op quest, past and current, with its conversation, history log and money.
  * - Messages: every conversation on Quest (private chats, quest messages, order messages).
  *
  * Reading here changes nothing: messages stay unread for the member they were sent to.
@@ -171,7 +172,7 @@ final class Quest_Records {
 
 	private static function quest_talks( int $member, string $search, int $per, int $from ): array {
 		global $wpdb;
-		$where = $wpdb->prepare( "comment_type = %s AND comment_approved = '1'", Quest_Quests::MSG_TYPE );
+		$where = $wpdb->prepare( "comment_type = %s AND comment_approved IN ('1','post-trashed')", Quest_Quests::MSG_TYPE );
 		if ( $member ) {
 			$where .= ' AND comment_post_ID IN (' . implode( ',', array_map( 'intval', self::ids_of( 'quest', $member ) ) ) . ')';
 		}
@@ -256,11 +257,39 @@ final class Quest_Records {
 		return (string) ( $copy['text'] ?? '' );
 	}
 
-	/** A quest's messages, offers, pitches, reviews and timeline in one list, oldest first. */
-	public static function quest_lines( int $id ): array {
+	/** @return array<string, string> what a quest's record can show */
+	public static function quest_parts(): array {
+		return array(
+			'talk'  => __( 'Conversation', 'quest-core' ),
+			'log'   => __( 'History log', 'quest-core' ),
+			'money' => __( 'Money, coins and XP', 'quest-core' ),
+			'all'   => __( 'Everything together', 'quest-core' ),
+		);
+	}
+
+	/** One part of a quest's record, oldest first. */
+	public static function quest_lines( int $id, string $part = 'all' ): array {
+		$out = array();
+		if ( 'log' !== $part && 'money' !== $part ) {
+			$out = self::quest_talk( $id );
+		}
+		if ( 'log' === $part || 'all' === $part ) {
+			$out = array_merge( $out, self::quest_log( $id ) );
+		}
+		if ( 'money' === $part || 'all' === $part ) {
+			$out = array_merge( $out, self::quest_money( $id ) );
+		}
+		return self::in_order( $out );
+	}
+
+	/** Messages, and what people wrote with offers and snipes. */
+	private static function quest_talk( int $id ): array {
 		$out     = array();
 		$company = Quest_Quests::company( $id );
-		foreach ( Quest_Quests::messages( $id ) as $m ) {
+		$msgs    = 'trash' === get_post_status( $id ) // WordPress parks a deleted quest's messages with it.
+			? get_comments( array( 'post_id' => $id, 'type' => Quest_Quests::MSG_TYPE, 'status' => 'post-trashed', 'order' => 'ASC', 'orderby' => 'comment_ID' ) )
+			: Quest_Quests::messages( $id );
+		foreach ( $msgs as $m ) {
 			$out[] = self::line(
 				(int) $m->user_id,
 				(string) $m->comment_date_gmt,
@@ -278,7 +307,23 @@ final class Quest_Records {
 			}
 		}
 		foreach ( Quest_Trades::pitches( $id ) as $p ) {
-			$out[] = self::line( (int) $p['creator'], (string) $p['at'], $terms( $p ), __( 'Snipe', 'quest-core' ) );
+			/* translators: %s: waiting, accepted, declined… */
+			$out[] = self::line( (int) $p['creator'], (string) $p['at'], $terms( $p ), sprintf( __( 'Snipe (%s)', 'quest-core' ), Quest_Trades::snipe_states()[ $p['status'] ] ?? $p['status'] ) );
+		}
+		return $out;
+	}
+
+	/** Everything that happened: the team's timeline, the admins' extra log, reviews and review disputes. */
+	private static function quest_log( int $id ): array {
+		global $wpdb;
+		$out = array();
+		$log = array_merge( Quest_Quests::log( $id ), Quest_Quests::staff_log( $id ) );
+		foreach ( $log as $l ) {
+			$out[] = self::line( (int) ( $l['by'] ?? 0 ), (string) $l['at'], (string) $l['text'], __( 'Event', 'quest-core' ) );
+		}
+		$d = get_post_meta( $id, '_q_dispute', true );
+		if ( is_array( $d ) && ! empty( $d['reason'] ) && ! array_filter( Quest_Quests::staff_log( $id ), fn( $l ) => str_contains( $l['text'], $d['reason'] ) ) ) {
+			$out[] = self::line( (int) $d['by'], (string) $d['at'], (string) $d['reason'], __( 'Reason for the dispute', 'quest-core' ) ); // Disputes from before the admins' log.
 		}
 		foreach ( array( 'coop_creator' => Quest_Coop_Reviews::of_creators( $id ), 'coop_company' => Quest_Coop_Reviews::of_company( $id ) ) as $kind => $list ) {
 			foreach ( array_keys( $list ) as $party ) {
@@ -288,10 +333,79 @@ final class Quest_Records {
 				}
 			}
 		}
-		foreach ( Quest_Quests::log( $id ) as $l ) {
-			$out[] = self::line( 0, (string) $l['at'], (string) $l['text'] );
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . Quest_Disputes::table() . " WHERE object_id = %d AND kind IN ('coop_creator','coop_company')", $id ) ) ?: array(); // phpcs:ignore WordPress.DB
+		foreach ( $rows as $r ) {
+			/* translators: %s: member */
+			$out[] = self::line( (int) $r->subject, (string) $r->created_at, (string) $r->reason, sprintf( __( 'Disputed the review by %s', 'quest-core' ), Quest_Quests::name( (int) $r->writer ) ) );
+			if ( $r->decided_at ) {
+				$out[] = self::line( (int) $r->decided_by, (string) $r->decided_at, self::label( $r->status ) . "\n" . $r->note, __( 'Decision on the disputed review', 'quest-core' ) );
+			}
 		}
-		return self::in_order( $out );
+		return $out;
+	}
+
+	/** Payments, refunds, coins and XP that came from the quest. */
+	private static function quest_money( int $id ): array {
+		global $wpdb;
+		$out = array();
+		foreach ( $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . Quest_Finances::table() . " WHERE object_type = 'quest' AND object_id = %d", $id ) ) ?: array() as $r ) { // phpcs:ignore WordPress.DB
+			$sum   = array_filter( array( (int) $r->amount ? Quest_Finances::money( (int) $r->amount, true ) : '', (int) $r->coins ? Quest_Finances::coins( (int) $r->coins, true ) : '', 'completed' === $r->status ? '' : ( Quest_Finances::statuses()[ $r->status ] ?? $r->status ) ) );
+			$out[] = self::line( (int) $r->user_id, (string) $r->created_at, implode( ' · ', $sum ) . "\n" . $r->description, Quest_Finances::types()[ $r->type ]['label'] ?? $r->type );
+		}
+		foreach ( $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . Quest_XP::table() . " WHERE source = 'coop' AND object_id = %d", $id ) ) ?: array() as $r ) { // phpcs:ignore WordPress.DB
+			$out[] = self::line( (int) $r->user_id, (string) $r->created_at, '+' . number_format_i18n( (int) $r->xp ) . ' XP' . ( $r->revoked ? ' (' . __( 'taken back', 'quest-core' ) . ')' : '' ), 'XP' );
+		}
+		return $out;
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Quests                                                              */
+	/* ------------------------------------------------------------------ */
+
+	/** Which quest states count as current, and which as past. */
+	const PAST = array( 'completed', 'cancelled' );
+
+	public static function quest_url( int $id, string $part = '' ): string {
+		return self::url( array_filter( array( 'view' => 'talk', 'type' => 'quest', 'id' => $id, 'part' => $part ) ) );
+	}
+
+	/**
+	 * Every Co-op quest, the latest activity first.
+	 *
+	 * @param string $when   current | past | deleted | a state | '' for all
+	 * @param string $search a title, a quest number, or someone on the quest (name or email)
+	 * @return array{ids:int[], total:int}
+	 */
+	public static function quests( string $when, string $search, int $page ): array {
+		global $wpdb;
+		$state = "COALESCE( ( SELECT MAX(s.meta_value) FROM {$wpdb->postmeta} s WHERE s.post_id = p.ID AND s.meta_key = '_q_state' ), 'draft' )";
+		$past  = "'" . implode( "','", self::PAST ) . "'";
+		$where = $wpdb->prepare( 'p.post_type = %s', Quest_Quests::POST_TYPE );
+		if ( 'deleted' === $when ) {
+			$where .= " AND p.post_status = 'trash'";
+		} elseif ( 'current' === $when ) {
+			$where .= " AND p.post_status = 'publish' AND $state NOT IN ($past)";
+		} elseif ( 'past' === $when ) {
+			$where .= " AND p.post_status = 'publish' AND $state IN ($past)";
+		} elseif ( isset( Quest_Quests::states()[ $when ] ) ) {
+			$where .= " AND p.post_status = 'publish' AND " . $wpdb->prepare( "$state = %s", $when ); // phpcs:ignore WordPress.DB.PreparedSQL
+		} else {
+			$where .= " AND p.post_status IN ('publish','trash')";
+		}
+		if ( '' !== $search ) {
+			$people = implode( ',', array_merge( array( 0 ), self::find( $search ) ) );
+			$where .= $wpdb->prepare( ' AND ( p.post_title LIKE %s OR p.ID = %d', '%' . $wpdb->esc_like( $search ) . '%', absint( ltrim( $search, '#' ) ) )
+				. " OR p.post_author IN ($people) OR EXISTS ( SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id = p.ID AND m.meta_key = '_q_member' AND m.meta_value IN ('" . str_replace( ',', "','", $people ) . "') ) )";
+		}
+		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} p WHERE $where" ); // phpcs:ignore WordPress.DB
+		$ids   = $wpdb->get_col( "SELECT p.ID FROM {$wpdb->posts} p WHERE $where ORDER BY p.post_modified_gmt DESC, p.ID DESC " . $wpdb->prepare( 'LIMIT %d OFFSET %d', self::PER_PAGE, ( $page - 1 ) * self::PER_PAGE ) ); // phpcs:ignore WordPress.DB
+		return array( 'ids' => array_map( 'intval', $ids ), 'total' => $total );
+	}
+
+	/** The state in words; deleted quests say so. */
+	public static function quest_state( int $id ): string {
+		$s = Quest_Quests::states()[ Quest_Quests::state( $id ) ];
+		return 'trash' === get_post_status( $id ) ? sprintf( /* translators: %s: state before it was deleted */ __( 'Deleted (was: %s)', 'quest-core' ), $s ) : $s;
 	}
 
 	/** What the buyer sent, then every message, delivery and event of an order. */
@@ -340,7 +454,7 @@ final class Quest_Records {
 
 	/** @return WP_Post[] every quest the member posted, joined, was invited to or pitched, whatever its state */
 	public static function quests_of( int $id ): array {
-		$args  = array( 'post_type' => Quest_Quests::POST_TYPE, 'post_status' => 'any', 'posts_per_page' => -1, 'orderby' => 'modified', 'order' => 'DESC', 'no_found_rows' => true );
+		$args  = array( 'post_type' => Quest_Quests::POST_TYPE, 'post_status' => array( 'publish', 'trash' ), 'posts_per_page' => -1, 'orderby' => 'modified', 'order' => 'DESC', 'no_found_rows' => true );
 		$posts = array_merge(
 			get_posts( $args + array( 'author' => $id ) ),
 			get_posts( $args + array( 'meta_query' => array( array( 'key' => '_q_member', 'value' => $id, 'type' => 'NUMERIC' ) ) ) ) // phpcs:ignore WordPress.DB.SlowDBQuery
@@ -454,6 +568,8 @@ final class Quest_Records {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only.
 		$view   = sanitize_key( wp_unslash( $_GET['view'] ?? '' ) );
 		$type   = sanitize_key( wp_unslash( $_GET['type'] ?? '' ) );
+		$when_q = sanitize_key( wp_unslash( $_GET['when'] ?? '' ) );
+		$part   = sanitize_key( wp_unslash( $_GET['part'] ?? '' ) );
 		$tab    = sanitize_key( wp_unslash( $_GET['tab'] ?? '' ) );
 		$search = trim( sanitize_text_field( wp_unslash( $_GET['q'] ?? '' ) ) );
 		$page   = absint( $_GET['paged'] ?? 0 );
@@ -465,6 +581,7 @@ final class Quest_Records {
 		// phpcs:enable
 		$user = $member ? get_userdata( $member ) : false;
 		$tab  = isset( self::tabs()[ $tab ] ) ? $tab : '';
+		$part = isset( self::quest_parts()[ $part ] ) ? $part : 'talk';
 		if ( 'talk' === $view || 'talks' === $view ) {
 			$type = isset( self::talk_types()[ $type ] ) ? $type : 'chat';
 		}

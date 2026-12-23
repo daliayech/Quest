@@ -1,7 +1,7 @@
 <?php
 /**
  * wp-admin → Quest Members: accounts, their records, and every conversation.
- * Vars: $view ('' | talks | talk), $type, $tab, $search, $page, $member, $user, $id, $a, $b, $at.
+ * Vars: $view ('' | quests | talks | talk), $type, $when_q, $part, $tab, $search, $page, $member, $user, $id, $a, $b, $at.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -81,6 +81,7 @@ $types_row = function ( string $now, array $args ): void {
 };
 $page_1 = max( 1, $page );
 $per    = Quest_Records::PER_PAGE;
+$on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 ?>
 <div class="wrap">
 	<h1><?php echo $user ? esc_html( $user->display_name ) : esc_html__( 'Quest Members', 'quest-core' ); ?></h1>
@@ -88,7 +89,8 @@ $per    = Quest_Records::PER_PAGE;
 	<?php if ( ! $user ) : ?>
 		<h2 class="nav-tab-wrapper">
 			<a class="nav-tab<?php echo '' === $view ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( Quest_Records::url() ); ?>"><?php esc_html_e( 'Members', 'quest-core' ); ?></a>
-			<a class="nav-tab<?php echo '' !== $view ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( Quest_Records::url( array( 'view' => 'talks' ) ) ); ?>"><?php esc_html_e( 'All messages', 'quest-core' ); ?></a>
+			<a class="nav-tab<?php echo $on_quests ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( Quest_Records::url( array( 'view' => 'quests' ) ) ); ?>"><?php esc_html_e( 'All quests', 'quest-core' ); ?></a>
+			<a class="nav-tab<?php echo '' !== $view && ! $on_quests ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( Quest_Records::url( array( 'view' => 'talks' ) ) ); ?>"><?php esc_html_e( 'All messages', 'quest-core' ); ?></a>
 			<a class="nav-tab" href="<?php echo esc_url( admin_url( 'admin.php?page=quest-finances' ) ); ?>"><?php esc_html_e( 'All transactions', 'quest-core' ); ?></a>
 		</h2>
 	<?php endif; ?>
@@ -106,13 +108,36 @@ $per    = Quest_Records::PER_PAGE;
 			$pager( $base, $chat['page'], $chat['pages'] );
 			$lines( $chat['lines'], $at );
 			$pager( $base, $chat['page'], $chat['pages'] );
-		elseif ( 'quest' === $type && Quest_Quests::get( $id ) ) :
+		elseif ( 'quest' === $type && Quest_Quests::POST_TYPE === get_post_type( $id ) ) :
+			$day   = fn( string $ymd ): string => $ymd ? wp_date( 'j M Y', (int) strtotime( $ymd . ' 12:00' ) ) : '—';
+			$gone  = 'trash' === get_post_status( $id );
+			$roles = array( 'open' => __( 'open', 'quest-core' ), 'invited' => __( 'invited', 'quest-core' ), 'accepted' => __( 'on the team', 'quest-core' ) );
+			$team  = array_map( fn( $r ) => '<strong>' . esc_html( $r['title'] ) . '</strong> · ' . esc_html( Quest_Finances::money( (int) $r['pay'] ) ) . ' · ' . ( $r['creator'] ? $person( (int) $r['creator'] ) . ' (' . esc_html( $roles[ $r['status'] ] ?? $r['status'] ) . ')' : esc_html__( 'open', 'quest-core' ) ), Quest_Quests::roles( $id ) );
+			$goals = array_map( function ( $o ) {
+				$files = implode( ', ', array_map( fn( $f ) => Quest_Records::file( (int) $f['id'] ), Quest_Quests::objective_files( $o ) ) );
+				return ( ! empty( $o['done'] ) ? '✓ ' : '○ ' ) . esc_html( $o['label'] ) . ( $files ? '<br>📎 ' . $files : '' );
+			}, Quest_Quests::objectives( $id ) );
+			$facts = array(
+				__( 'Status', 'quest-core' )     => '<strong>' . esc_html( Quest_Records::quest_state( $id ) ) . '</strong>',
+				__( 'Company', 'quest-core' )    => $person( Quest_Quests::company( $id ) ),
+				__( 'Budget', 'quest-core' )     => esc_html( Quest_Finances::money( Quest_Quests::budget( $id ) ) ),
+				__( 'Dates', 'quest-core' )      => esc_html( $day( Quest_Quests::start( $id ) ) . ' → ' . $day( Quest_Quests::deadline( $id ) ) ),
+				__( 'Created', 'quest-core' )    => esc_html( $when( (string) get_post_field( 'post_date_gmt', $id ) ) ),
+				__( 'Team', 'quest-core' )       => implode( '<br>', $team ) ?: '—',
+				__( 'Objectives', 'quest-core' ) => implode( '<br>', $goals ) ?: '—',
+			);
 			?>
-			<h2><a href="<?php echo esc_url( Quest_Quests::url( $id ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( get_the_title( $id ) ); ?></a></h2>
-			<p><?php echo esc_html( Quest_Quests::states()[ Quest_Quests::state( $id ) ] ); ?> · <?php echo $person( Quest_Quests::company( $id ) ); ?><?php foreach ( Quest_Quests::roles( $id ) as $r ) { echo $r['creator'] ? ' · ' . $person( (int) $r['creator'] ) : ''; } ?></p>
-			<p class="description"><?php esc_html_e( 'Messages, offers, snipes, reviews and events, oldest first.', 'quest-core' ); ?></p>
+			<h2>#<?php echo (int) $id; ?> · <?php echo esc_html( get_post_field( 'post_title', $id ) ); ?></h2>
+			<table class="widefat striped" style="max-width:860px;margin:12px 0;"><tbody>
+				<?php foreach ( $facts as $k => $v ) : ?><tr><th style="width:160px;"><?php echo esc_html( $k ); ?></th><td style="overflow-wrap:anywhere;"><?php echo $v; ?></td></tr><?php endforeach; ?>
+			</tbody></table>
+			<p><?php if ( ! $gone ) : ?><a class="button" href="<?php echo esc_url( Quest_Quests::url( $id ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open quest page', 'quest-core' ); ?></a>
+				<a class="button" href="<?php echo esc_url( (string) get_edit_post_link( $id, 'url' ) ); ?>"><?php 'disputed' === Quest_Quests::state( $id ) ? esc_html_e( 'Decide the dispute', 'quest-core' ) : esc_html_e( 'Edit in wp-admin', 'quest-core' ); ?></a><?php endif; ?></p>
+			<h2 class="nav-tab-wrapper" style="max-width:860px;">
+				<?php foreach ( Quest_Records::quest_parts() as $k => $label ) : ?><a class="nav-tab<?php echo $k === $part ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( Quest_Records::quest_url( $id, $k ) ); ?>"><?php echo esc_html( $label ); ?></a><?php endforeach; ?>
+			</h2>
 			<?php
-			$lines( Quest_Records::quest_lines( $id ) );
+			$lines( Quest_Records::quest_lines( $id, $part ) );
 		elseif ( 'order' === $type && Quest_Orders::POST_TYPE === get_post_type( $id ) ) :
 			?>
 			<h2><a href="<?php echo esc_url( Quest_Orders::url( $id ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( (string) get_post_meta( $id, '_o_title', true ) ); ?></a></h2>
@@ -122,6 +147,40 @@ $per    = Quest_Records::PER_PAGE;
 		else :
 			echo '<p>' . esc_html__( 'This conversation doesn’t exist.', 'quest-core' ) . '</p>';
 		endif;
+
+	/* ---------------------------------------------------------------- All quests */
+	elseif ( 'quests' === $view ) :
+		$search_box( array( 'view' => 'quests' ), __( 'Title, number, company or creator', 'quest-core' ), $search, function () use ( $when_q ) {
+			$groups = array( '' => __( 'All quests', 'quest-core' ), 'current' => __( 'Current', 'quest-core' ), 'past' => __( 'Past', 'quest-core' ) );
+			$one    = Quest_Quests::states() + array( 'deleted' => __( 'Deleted', 'quest-core' ) );
+			$opt    = fn( string $k, string $label ): string => '<option value="' . esc_attr( $k ) . '"' . selected( $when_q, $k, false ) . '>' . esc_html( $label ) . '</option>';
+			echo '<label class="screen-reader-text" for="qm-when">' . esc_html__( 'Which quests', 'quest-core' ) . '</label><select name="when" id="qm-when">';
+			foreach ( $groups as $k => $label ) {
+				echo $opt( $k, $label );
+			}
+			echo '<optgroup label="' . esc_attr__( 'By status', 'quest-core' ) . '">';
+			foreach ( $one as $k => $label ) {
+				echo $opt( $k, $label );
+			}
+			echo '</optgroup></select>';
+		} );
+		$res  = Quest_Records::quests( $when_q, $search, $page_1 );
+		$rows = array();
+		foreach ( $res['ids'] as $q ) {
+			$team   = array_unique( array_filter( array_map( fn( $r ) => 'accepted' === $r['status'] ? (int) $r['creator'] : 0, Quest_Quests::roles( $q ) ) ) );
+			$rows[] = array(
+				'<a href="' . esc_url( Quest_Records::quest_url( $q ) ) . '"><strong>' . esc_html( get_post_field( 'post_title', $q ) ?: '#' . $q ) . '</strong></a>',
+				$person( Quest_Quests::company( $q ) ),
+				implode( ', ', array_map( $person, $team ) ) ?: '—',
+				esc_html( Quest_Finances::money( Quest_Quests::budget( $q ) ) ),
+				esc_html( Quest_Records::quest_state( $q ) ),
+				esc_html( $when( (string) get_post_field( 'post_date_gmt', $q ) ) ),
+				'<a class="button" href="' . esc_url( Quest_Records::quest_url( $q ) ) . '">' . esc_html__( 'Conversation', 'quest-core' ) . '</a> <a class="button" href="' . esc_url( Quest_Records::quest_url( $q, 'log' ) ) . '">' . esc_html__( 'History', 'quest-core' ) . '</a>',
+			);
+		}
+		echo '<p>' . esc_html( sprintf( /* translators: %s: number */ _n( '%s quest', '%s quests', $res['total'], 'quest-core' ), number_format_i18n( $res['total'] ) ) ) . '</p>';
+		$table( array( __( 'Quest', 'quest-core' ), __( 'Company', 'quest-core' ), __( 'Team', 'quest-core' ), __( 'Budget', 'quest-core' ), __( 'Status', 'quest-core' ), __( 'Created', 'quest-core' ), '' ), $rows, __( 'No quests.', 'quest-core' ) );
+		$pager( Quest_Records::url( array_filter( array( 'view' => 'quests', 'when' => $when_q, 'q' => rawurlencode( $search ) ) ) ), $page_1, (int) ceil( $res['total'] / $per ) );
 
 	/* ---------------------------------------------------------------- All conversations */
 	elseif ( 'talks' === $view ) :
@@ -218,8 +277,8 @@ $per    = Quest_Records::PER_PAGE;
 					'<a href="' . esc_url( Quest_Quests::url( $p->ID ) ) . '" target="_blank" rel="noopener">' . esc_html( $p->post_title ) . '</a>',
 					$person( Quest_Quests::company( $p->ID ) ),
 					$mine ? esc_html( $mine['title'] . ' · ' . Quest_Finances::money( (int) $mine['pay'] ) ) : '—',
-					esc_html( Quest_Quests::states()[ Quest_Quests::state( $p->ID ) ] ),
-					'<a class="button" href="' . esc_url( Quest_Records::url( array( 'view' => 'talk', 'type' => 'quest', 'id' => $p->ID ) ) ) . '">' . esc_html__( 'Messages and events', 'quest-core' ) . '</a>',
+					esc_html( Quest_Records::quest_state( $p->ID ) ),
+					'<a class="button" href="' . esc_url( Quest_Records::quest_url( $p->ID ) ) . '">' . esc_html__( 'Conversation and history', 'quest-core' ) . '</a>',
 				);
 			}
 			echo '<h2>' . esc_html__( 'Co-op quests', 'quest-core' ) . '</h2>';
