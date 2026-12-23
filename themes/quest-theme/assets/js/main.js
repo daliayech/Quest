@@ -1626,9 +1626,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		track.addEventListener( 'scroll', () => window.requestAnimationFrame( paint ), { passive: true } );
 		paint();
 	} );
+}() );
 
-	// Tile row: arrows show when the row is wider than the page.
-	sc.querySelectorAll( '[data-q-sc-scroller]' ).forEach( ( wrap ) => {
+/* Rows that scroll sideways (Showcase tiles, Solo quest picker): arrows show when the row is wider than the page. */
+( function () {
+	document.querySelectorAll( '[data-q-sc-scroller]' ).forEach( ( wrap ) => {
 		const row = wrap.querySelector( 'ul' );
 		const prev = wrap.querySelector( '[data-dir="-1"]' );
 		const next = wrap.querySelector( '[data-dir="1"]' );
@@ -1645,6 +1647,27 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		window.addEventListener( 'resize', paint );
 		paint();
 	} );
+}() );
+
+/* New service: picking a Solo quest reloads the form, so ask first when something was typed. */
+( function () {
+	const form = document.querySelector( '.q-svcform__form' );
+	const row = document.querySelector( '.q-solopick__row' );
+	if ( ! form || ! row ) {
+		return;
+	}
+	const on = row.querySelector( '[aria-current]' );
+	if ( on ) { // Keep the picked one in sight.
+		const li = on.closest( 'li' );
+		row.scrollLeft = li.offsetLeft - row.offsetLeft;
+	}
+	let typed = !! document.querySelector( '.q-svcform .q-alert' ); // Back with an error: the form holds what was typed.
+	form.addEventListener( 'input', () => { typed = true; } );
+	document.querySelectorAll( '[data-q-pick]' ).forEach( ( a ) => a.addEventListener( 'click', ( e ) => {
+		if ( typed && ! window.confirm( row.dataset.confirmText ) ) {
+			e.preventDefault();
+		}
+	} ) );
 }() );
 
 /* Service page: gallery thumbnails and the package tabs. */

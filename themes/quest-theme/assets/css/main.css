@@ -3770,3 +3770,40 @@ button.q-rail__item { line-height: inherit; }
 	.q-header .q-menu--lang { position: absolute; inset-block-start: 12px; inset-inline-end: 24px; }
 }
 @media (max-width: 480px) { .q-fin__filters { inline-size: 100%; flex-wrap: wrap; } .q-fin__filters select { flex: 1 1 100%; min-inline-size: 0; max-inline-size: 100%; } }
+
+/* 0.66.0: the big "Add a service" button, and picking a Solo quest on the new-service form. */
+.q-sc__head > .q-sc__side { grid-column: 2; grid-row: 1 / span 2; align-self: end; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 14px 18px; }
+.q-sc__side .q-sc__shows { align-self: center; }
+.q-addsvc { display: inline-flex; filter: drop-shadow(0 6px 14px color-mix(in srgb, #6f00b4 45%, transparent)); transition: filter .25s, transform .25s var(--q-ease-out); }
+.q-addsvc:hover { filter: drop-shadow(0 8px 22px color-mix(in srgb, #6f00b4 70%, transparent)); transform: translateY(-2px); }
+.q-addsvc__btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-block-size: 72px; padding-block: 8px; padding-inline: 11px 32px; font-size: 1.25rem; letter-spacing: .04em; text-decoration: none; white-space: nowrap; }
+.q-addsvc__plus { display: grid; place-items: center; inline-size: 50px; block-size: 50px; color: var(--q-on-amber); background: var(--q-amber); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.q-addsvc__btn::after { content: ""; position: absolute; inset-block: 0; left: 0; inline-size: 40%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .38), transparent); transform: translateX(-120%); animation: q-addsvc-shine 5s var(--q-ease-io) 1s infinite; pointer-events: none; }
+@keyframes q-addsvc-shine { 0% { transform: translateX(-120%); } 22%, 100% { transform: translateX(280%); } }
+@media (prefers-reduced-motion: reduce) { .q-addsvc__btn::after { animation: none; } .q-addsvc:hover { transform: none; } }
+@media (max-width: 720px) {
+	.q-sc__head > .q-sc__side { grid-column: 1; grid-row: auto; justify-content: flex-start; }
+	.q-addsvc { flex: 1 1 100%; }
+	.q-addsvc__btn { flex: 1; }
+	.q-orders__sechead { flex-wrap: wrap; }
+}
+.q-solopick { grid-template-columns: minmax(0, 1fr); min-inline-size: 0; }
+.q-solopick__head { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.q-solopick__head p { margin: 6px 0 0; }
+.q-solopick__head .q-btn { flex: none; }
+@media (max-width: 720px) { .q-solopick__head { flex-wrap: wrap; } }
+.q-solopick__wrap { position: relative; min-inline-size: 0; }
+.q-solopick__wrap .q-sc__scroll { inset-block-start: 58px; }
+.q-solopick__row { list-style: none; margin: 0; padding: 2px; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.q-solopick__row li { flex: 0 0 210px; scroll-snap-align: start; }
+.q-solopick__card { display: grid; align-content: start; gap: 6px; block-size: 100%; padding: 8px 8px 12px; color: var(--q-text); text-decoration: none; background: var(--q-surface); border: 1px solid var(--q-line); transition: border-color .2s, background-color .2s; }
+.q-solopick__card:hover { color: var(--q-text); border-color: var(--q-accent); background-color: color-mix(in srgb, var(--q-accent) 7%, var(--q-surface)); }
+.q-solopick__card:focus-visible { outline: 2px solid var(--q-accent); outline-offset: -2px; }
+.q-solopick__card[aria-current] { border-color: var(--q-accent); background-color: color-mix(in srgb, var(--q-accent) 12%, var(--q-surface)); box-shadow: inset 0 0 0 1px var(--q-accent); }
+.q-solopick__cover { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--q-soft); }
+.q-solopick__cover img, .q-solopick__cover video { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.q-solopick__none { display: grid; place-items: center; block-size: 100%; font-size: 2rem; color: var(--q-accent); }
+.q-solopick__tag { position: absolute; inset-block-end: 6px; inset-inline-start: 6px; padding: 3px 8px; font-size: .78rem; font-weight: 700; color: #fff; background: rgba(6, 5, 26, .88); }
+.q-solopick__tag--on { color: var(--q-on-amber); background: var(--q-amber); }
+.q-solopick__title { overflow-wrap: anywhere; line-height: 1.3; }
+[dir="rtl"] .q-solopick__title { unicode-bidi: plaintext; text-align: right; }

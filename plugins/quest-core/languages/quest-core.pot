@@ -12594,10 +12594,6 @@ msgid "Edit your service"
 msgstr ""
 
 #: templates/service-form.php
-msgid "Offer a service"
-msgstr ""
-
-#: templates/service-form.php
 msgid "Say what you do, show your best work and set up to three packages. Buyers pay when they order; Quest holds the money until they accept your delivery."
 msgstr ""
 
@@ -13622,4 +13618,36 @@ msgstr ""
 
 #: templates/admin-members.php
 msgid "Mark the email as confirmed"
+msgstr ""
+
+#: templates/service-form.php
+msgid "Add a service"
+msgstr ""
+
+#: templates/service-form.php
+msgid "Start from one of your Solo quests"
+msgstr ""
+
+#: templates/service-form.php
+msgid "Pick one and we fill in the title, specialty, tools, description and images for you. Or skip this and fill in the form yourself."
+msgstr ""
+
+#: templates/service-form.php
+msgid "Start from scratch"
+msgstr ""
+
+#: templates/service-form.php
+msgid "Switch? What you typed in this form will be replaced."
+msgstr ""
+
+#: templates/service-form.php
+msgid "Picked"
+msgstr ""
+
+#: templates/service-form.php
+msgid "Already a service"
+msgstr ""
+
+#: templates/service-form.php
+msgid "Post a Solo quest first and you can pick it here: it fills in this form for you."
 msgstr ""

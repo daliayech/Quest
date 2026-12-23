@@ -40,7 +40,7 @@ get_header();
 		<section class="q-panel q-orders__services">
 			<div class="q-orders__sechead">
 				<h2 class="q-panel__title"><?php esc_html_e( 'My services', 'quest-core' ); ?></h2>
-				<a class="q-btn q-btn--amber q-btn--small" href="<?php echo esc_url( Quest_Services::new_url() ); ?>"><span aria-hidden="true">+</span> <?php esc_html_e( 'New service', 'quest-core' ); ?></a>
+				<?php echo Quest_Services::add_button(); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 			</div>
 			<?php if ( $mine ) : ?>
 				<ul class="q-orders__svclist" role="list">

@@ -17,6 +17,10 @@ $solo   = $id ? null : Quest_Services::solo_source( absint( $_GET['from_solo'] ?
 $made   = $solo ? Quest_Services::made_from_solo( $solo->ID ) : 0;
 $copy   = $solo ? array_map( 'intval', (array) ( $old['copy'] ?? wp_list_pluck( Quest_Solo::gallery( $solo->ID ), 'id' ) ) ) : array();
 
+// New service: every Solo quest of theirs can be picked as the starting point.
+$solos  = $id ? array() : Quest_Solo::for_creator( $uid );
+$sold   = $solos ? Quest_Services::solos_sold( $uid ) : array();
+
 if ( $old ) {
 	$v = array(
 		'title' => $old['title'], 'text' => $old['text'], 'req' => $old['req'], 'specialty' => (int) $old['specialty'],
@@ -60,9 +64,50 @@ get_header();
 		<span><?php echo $id ? esc_html__( 'Edit service', 'quest-core' ) : esc_html__( 'New service', 'quest-core' ); ?></span>
 	</nav>
 	<header class="q-sc__head">
-		<h1><?php echo $id ? esc_html__( 'Edit your service', 'quest-core' ) : esc_html__( 'Offer a service', 'quest-core' ); ?></h1>
+		<h1><?php echo $id ? esc_html__( 'Edit your service', 'quest-core' ) : esc_html__( 'Add a service', 'quest-core' ); ?></h1>
 		<p class="q-sc__sub"><?php esc_html_e( 'Say what you do, show your best work and set up to three packages. Buyers pay when they order; Quest holds the money until they accept your delivery.', 'quest-core' ); ?></p>
 	</header>
+
+	<?php if ( $solos ) : ?>
+		<section class="q-panel q-svcform__sec q-solopick" aria-labelledby="q-solopick-title">
+			<div class="q-solopick__head">
+				<div>
+					<h2 class="q-panel__title" id="q-solopick-title"><?php esc_html_e( 'Start from one of your Solo quests', 'quest-core' ); ?></h2>
+					<p class="q-muted q-small"><?php esc_html_e( 'Pick one and we fill in the title, specialty, tools, description and images for you. Or skip this and fill in the form yourself.', 'quest-core' ); ?></p>
+				</div>
+				<?php if ( $solo ) : ?><a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( Quest_Services::new_url() ); ?>" data-q-pick><?php esc_html_e( 'Start from scratch', 'quest-core' ); ?></a><?php endif; ?>
+			</div>
+			<div class="q-solopick__wrap" data-q-sc-scroller>
+				<button type="button" class="q-sc__scroll q-sc__scroll--prev" data-dir="-1" aria-label="<?php esc_attr_e( 'Scroll back', 'quest-core' ); ?>" hidden>‹</button>
+				<ul class="q-solopick__row" role="list" data-confirm-text="<?php esc_attr_e( 'Switch? What you typed in this form will be replaced.', 'quest-core' ); ?>">
+					<?php foreach ( $solos as $s ) :
+						$s_on    = $solo && $solo->ID === $s->ID;
+						$s_cover = Quest_Feed::media( $s->ID );
+						$s_spec  = Quest_Solo::specialty( $s->ID );
+						?>
+						<li><a class="q-solopick__card" href="<?php echo esc_url( Quest_Services::from_solo_url( $s->ID ) ); ?>" data-q-pick<?php echo $s_on ? ' aria-current="true"' : ''; ?>>
+							<span class="q-solopick__cover">
+								<?php if ( $s_cover && 'image' === $s_cover['type'] ) : ?>
+									<img src="<?php echo esc_url( (string) wp_get_attachment_image_url( $s_cover['id'], 'medium' ) ?: $s_cover['url'] ); ?>" alt="" loading="lazy">
+								<?php elseif ( $s_cover ) : ?>
+									<video src="<?php echo esc_url( $s_cover['url'] ); ?>#t=0.5" muted playsinline preload="metadata"></video>
+								<?php else : ?>
+									<span class="q-solopick__none" aria-hidden="true">⚔</span>
+								<?php endif; ?>
+								<?php if ( $s_on ) : ?><span class="q-solopick__tag q-solopick__tag--on"><span aria-hidden="true">✓</span> <?php esc_html_e( 'Picked', 'quest-core' ); ?></span>
+								<?php elseif ( isset( $sold[ $s->ID ] ) ) : ?><span class="q-solopick__tag"><?php esc_html_e( 'Already a service', 'quest-core' ); ?></span><?php endif; ?>
+							</span>
+							<b class="q-solopick__title"><?php echo esc_html( Quest_Solo::title( $s->ID ) ); ?></b>
+							<?php if ( $s_spec ) : ?><span class="q-muted q-small"><?php echo esc_html( $s_spec->name ); ?></span><?php endif; ?>
+						</a></li>
+					<?php endforeach; ?>
+				</ul>
+				<button type="button" class="q-sc__scroll q-sc__scroll--next" data-dir="1" aria-label="<?php esc_attr_e( 'Scroll forward', 'quest-core' ); ?>" hidden>›</button>
+			</div>
+		</section>
+	<?php elseif ( ! $id && Quest_Solo::can_post( $uid ) ) : ?>
+		<p class="q-svcform__from"><?php esc_html_e( 'Post a Solo quest first and you can pick it here: it fills in this form for you.', 'quest-core' ); ?> <a href="<?php echo esc_url( Quest_Profiles::profile_url( $uid ) . '#post-solo' ); ?>"><?php esc_html_e( 'Post a Solo quest', 'quest-core' ); ?></a></p>
+	<?php endif; ?>
 
 	<?php if ( $solo ) : ?>
 		<p class="q-svcform__from" role="status">

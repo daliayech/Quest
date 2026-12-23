@@ -12595,10 +12595,6 @@ msgid "Edit your service"
 msgstr "Modifier votre service"
 
 #: templates/service-form.php
-msgid "Offer a service"
-msgstr "Proposer un service"
-
-#: templates/service-form.php
 msgid "Say what you do, show your best work and set up to three packages. Buyers pay when they order; Quest holds the money until they accept your delivery."
 msgstr "Dites ce que vous faites, montrez vos meilleurs travaux et créez jusqu’à trois formules. Les acheteurs paient à la commande ; Quest garde l’argent jusqu’à ce qu’ils acceptent votre livraison."
 
@@ -13624,3 +13620,35 @@ msgstr "non confirmé"
 #: templates/admin-members.php
 msgid "Mark the email as confirmed"
 msgstr "Marquer l’e-mail comme confirmé"
+
+#: templates/service-form.php
+msgid "Add a service"
+msgstr "Ajouter un service"
+
+#: templates/service-form.php
+msgid "Start from one of your Solo quests"
+msgstr "Partir d’une de vos quêtes Solo"
+
+#: templates/service-form.php
+msgid "Pick one and we fill in the title, specialty, tools, description and images for you. Or skip this and fill in the form yourself."
+msgstr "Choisissez-en une et nous remplissons le titre, la spécialité, les outils, la description et les images pour vous. Ou passez cette étape et remplissez le formulaire vous-même."
+
+#: templates/service-form.php
+msgid "Start from scratch"
+msgstr "Partir de zéro"
+
+#: templates/service-form.php
+msgid "Switch? What you typed in this form will be replaced."
+msgstr "Changer ? Ce que vous avez saisi dans ce formulaire sera remplacé."
+
+#: templates/service-form.php
+msgid "Picked"
+msgstr "Choisie"
+
+#: templates/service-form.php
+msgid "Already a service"
+msgstr "Déjà un service"
+
+#: templates/service-form.php
+msgid "Post a Solo quest first and you can pick it here: it fills in this form for you."
+msgstr "Publiez d’abord une quête Solo et vous pourrez la choisir ici : elle remplit ce formulaire pour vous."
