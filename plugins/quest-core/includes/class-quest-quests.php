@@ -528,6 +528,7 @@ final class Quest_Quests {
 		} elseif ( $edits ) {
 			self::add_staff_log( $id, $company_id, __( 'Quest sheet edited.', 'quest-core' ) . "\n" . implode( "\n", $edits ) );
 		}
+		Quest_Matches::announce( (int) $id ); // An invite-only quest may just have been put on the board.
 		return (int) $id;
 	}
 
@@ -547,6 +548,7 @@ final class Quest_Quests {
 			Quest_Badges::bump( $by, 'open_quests' );
 		}
 		do_action( 'quest_published', $id, $by );
+		Quest_Matches::announce( $id );
 		return true;
 	}
 

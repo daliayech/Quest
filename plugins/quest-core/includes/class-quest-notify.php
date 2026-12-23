@@ -9,14 +9,14 @@
  *
  * Members switch whole groups off in Edit profile > Notifications (user meta quest_notify_off).
  * New chat messages are not alerts: they keep their own badge on Messages.
- * Emails are not sent yet; the 'quest_notified' action is where they will plug in.
+ * Alerts still unread after a few minutes also go out by email: see Quest_Mail.
  */
 
 defined( 'ABSPATH' ) || exit;
 
 class Quest_Notify {
 
-	const DB_VERSION = '1';
+	const DB_VERSION = '2'; // 2: mail, mail_at (Quest_Mail's queue)
 	const QUERY_VAR  = 'quest_notifications';
 	const META_OFF   = 'quest_notify_off';
 	const PER_PAGE   = 30;
@@ -55,9 +55,12 @@ class Quest_Notify {
 			data text NULL,
 			created_at datetime NOT NULL,
 			read_at datetime NULL DEFAULT NULL,
+			mail tinyint(3) unsigned NOT NULL DEFAULT 0,
+			mail_at datetime NULL DEFAULT NULL,
 			PRIMARY KEY  (id),
 			KEY inbox (user_id,read_at),
-			KEY latest (user_id,id)
+			KEY latest (user_id,id),
+			KEY mail (mail,mail_at)
 		) $charset;" );
 		update_option( 'quest_notify_db', self::DB_VERSION );
 	}
@@ -74,10 +77,19 @@ class Quest_Notify {
 	/* Kinds and groups                                                    */
 	/* ------------------------------------------------------------------ */
 
-	/** Groups a member can switch off. 'account' (verification results) is always on. */
-	public static function groups(): array {
-		return array(
-			'deals'   => array( __( 'Deals', 'quest-core' ), __( 'Invites, offers and counter-offers, snipes, project pitches, and sheet changes waiting for you.', 'quest-core' ) ),
+	/**
+	 * Groups a member can switch off. 'account' (verification results) is always on.
+	 *
+	 * @param string $role leave out the groups that role never gets; '' = all groups
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	public static function groups( string $role = '' ): array {
+		$creators = array(
+			'new_quests' => array( __( 'New quests to snipe', 'quest-core' ), __( 'A new quest on the board has an open role that fits your specialties. By email, at most once a day.', 'quest-core' ) ),
+			'replies'    => array( __( 'Replies to your pitches and snipes', 'quest-core' ), __( 'A company accepts, counters or declines the project you pitched or the role you sniped.', 'quest-core' ) ),
+		);
+		return ( in_array( $role, array( '', 'creator' ), true ) ? $creators : array() ) + array(
+			'deals'   => array( __( 'Deals', 'quest-core' ), __( 'Invites, offers and counter-offers, new snipes and pitches for companies, and sheet changes waiting for you.', 'quest-core' ) ),
 			'quests'  => array( __( 'Quest progress', 'quest-core' ), __( 'Funding, start of work, files, messages on the quest page, deliveries, changes asked, completion, cancellations and disputes.', 'quest-core' ) ),
 			'orders'  => array( __( 'Showcase orders', 'quest-core' ), __( 'New orders, messages, deliveries, revisions, completed and cancelled orders.', 'quest-core' ) ),
 			'reviews' => array( __( 'Reviews', 'quest-core' ), __( 'Reviews and scores you receive.', 'quest-core' ) ),
@@ -95,12 +107,14 @@ class Quest_Notify {
 			'trade_withdraw'    => 'deals',
 			'trade_expired'     => 'deals',
 			'snipe_new'         => 'deals',
-			'snipe_accept'      => 'deals',
-			'snipe_counter'     => 'deals',
-			'snipe_decline'     => 'deals',
-			'snipe_taken'       => 'deals',
+			'snipe_accept'      => 'replies',
+			'snipe_counter'     => 'replies',
+			'snipe_decline'     => 'replies',
+			'snipe_taken'       => 'replies',
 			'pitch_new'         => 'deals',
-			'pitch_decline'     => 'deals',
+			'pitch_accept'      => 'replies',
+			'pitch_counter'     => 'replies',
+			'pitch_decline'     => 'replies',
 			'pitch_withdraw'    => 'deals',
 			'pitch_expired'     => 'deals',
 			'change_proposed'   => 'deals',
@@ -109,6 +123,7 @@ class Quest_Notify {
 			'change_withdrawn'  => 'deals',
 			'role_removed'      => 'deals',
 			'role_left'         => 'deals',
+			'quest_new'         => 'new_quests',
 			'quest_funded'      => 'quests',
 			'quest_started'     => 'quests',
 			'quest_files'       => 'quests',
@@ -186,10 +201,11 @@ class Quest_Notify {
 		}
 		global $wpdb;
 		$now = current_time( 'mysql', true );
+		$old = null;
 		if ( in_array( $kind, self::DEDUPE, true ) ) {
-			$old = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . self::table() . ' WHERE user_id = %d AND kind = %s AND object_id = %d AND actor = %d AND read_at IS NULL ORDER BY id DESC LIMIT 1', $user_id, $kind, $object_id, $actor ) ); // phpcs:ignore WordPress.DB
+			$old = $wpdb->get_row( $wpdb->prepare( 'SELECT id, mail, mail_at FROM ' . self::table() . ' WHERE user_id = %d AND kind = %s AND object_id = %d AND actor = %d AND read_at IS NULL ORDER BY id DESC LIMIT 1', $user_id, $kind, $object_id, $actor ), ARRAY_A ); // phpcs:ignore WordPress.DB
 			if ( $old ) {
-				$wpdb->delete( self::table(), array( 'id' => $old ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- re-added below so it moves to the top
+				$wpdb->delete( self::table(), array( 'id' => (int) $old['id'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- re-added below so it moves to the top
 			}
 		}
 		$wpdb->insert( self::table(), array( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -199,7 +215,7 @@ class Quest_Notify {
 			'object_id'  => $object_id,
 			'data'       => $data ? wp_json_encode( $data ) : null,
 			'created_at' => $now,
-		) );
+		) + Quest_Mail::stamp( $user_id, $kind, $old ) );
 		do_action( 'quest_notified', (int) $wpdb->insert_id, $user_id, $kind, $object_id, $actor, $data );
 	}
 
@@ -327,6 +343,7 @@ class Quest_Notify {
 			'snipe_new'       => 'trades',
 			'snipe_counter'   => 'trades',
 			'pitch_new'       => 'trades',
+			'pitch_counter'   => 'trades',
 			'change_proposed' => 'changes',
 			'quest_files'     => 'objectives',
 			'quest_objective' => 'objectives',
@@ -407,6 +424,10 @@ class Quest_Notify {
 			/* translators: 1: creator, 2: project */
 			case 'pitch_new':         return sprintf( __( '%1$s pitched you a project: %2$s.', 'quest-core' ), $who, $title );
 			/* translators: 1: company, 2: project */
+			case 'pitch_accept':      return sprintf( __( '%1$s accepted your project pitch %2$s. You are on the team.', 'quest-core' ), $who, $title );
+			/* translators: 1: company, 2: project, 3: pay */
+			case 'pitch_counter':     return sprintf( __( '%1$s answered your project pitch %2$s with a counter-offer: %3$s. Your move.', 'quest-core' ), $who, $title, $money );
+			/* translators: 1: company, 2: project */
 			case 'pitch_decline':     return sprintf( __( '%1$s declined your project pitch %2$s.', 'quest-core' ), $who, $title );
 			/* translators: 1: creator, 2: project */
 			case 'pitch_withdraw':    return sprintf( __( '%1$s withdrew the project pitch %2$s.', 'quest-core' ), $who, $title );
@@ -424,6 +445,9 @@ class Quest_Notify {
 			case 'role_removed':      return sprintf( __( '%1$s took you off the role %2$s on %3$s.', 'quest-core' ), $who, $role, $title );
 			/* translators: 1: creator, 2: role, 3: quest */
 			case 'role_left':         return sprintf( __( '%1$s left the role %2$s on %3$s.', 'quest-core' ), $who, $role, $title );
+			case 'quest_new':
+				/* translators: 1: company, 2: quest */
+				return in_array( Quest_Quests::state( $obj ), array( 'draft', 'cancelled' ), true ) ? '' : sprintf( __( 'New quest to snipe from %1$s: %2$s.', 'quest-core' ), $who, $title );
 			/* translators: 1: company, 2: quest */
 			case 'quest_funded':      return sprintf( __( '%1$s funded %2$s. Work starts soon.', 'quest-core' ), $who, $title );
 			/* translators: %s: quest */
@@ -542,6 +566,23 @@ class Quest_Notify {
 	/* Page, panel and settings                                            */
 	/* ------------------------------------------------------------------ */
 
+	/**
+	 * What a link in an email asks for: go (an alert), chat (a member), quest, board or settings.
+	 * The log-in page carries it along, so a signed-out reader still lands there.
+	 *
+	 * @return array<string, int>
+	 */
+	public static function link_args(): array {
+		$out = array();
+		foreach ( array( 'go', 'chat', 'quest', 'board', 'settings' ) as $key ) {
+			$value = isset( $_GET[ $key ] ) && is_string( $_GET[ $key ] ) ? absint( $_GET[ $key ] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks a page.
+			if ( $value ) {
+				$out[ $key ] = $value;
+			}
+		}
+		return $out;
+	}
+
 	/** /notifications/: the full list; ?go=ID marks one read and opens what it is about. */
 	public static function page(): void {
 		if ( ! get_query_var( self::QUERY_VAR ) ) {
@@ -549,7 +590,20 @@ class Quest_Notify {
 		}
 		$uid = get_current_user_id();
 		if ( ! $uid || '' === Quest_Accounts::role_of( $uid ) ) {
-			wp_safe_redirect( Quest_Accounts::url( 'login' ) );
+			wp_safe_redirect( add_query_arg( self::link_args(), Quest_Accounts::url( 'login' ) ) );
+			exit;
+		}
+		$link = self::link_args();
+		if ( isset( $link['chat'] ) ) {
+			wp_safe_redirect( home_url( '/' ) . '#chat-' . $link['chat'] ); // The theme's messenger opens it.
+			exit;
+		}
+		if ( isset( $link['quest'] ) || isset( $link['board'] ) ) {
+			wp_safe_redirect( isset( $link['quest'] ) && Quest_Quests::get( $link['quest'] ) ? Quest_Quests::url( $link['quest'] ) : Quest_Quests::board_url( array( 'snipe' => 1 ) ) );
+			exit;
+		}
+		if ( isset( $link['settings'] ) ) {
+			wp_safe_redirect( Quest_Profiles::edit_url( 'notifications' ) );
 			exit;
 		}
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- opening your own alert only marks it read.
@@ -595,8 +649,9 @@ class Quest_Notify {
 			exit;
 		}
 		$on  = array_map( 'sanitize_key', (array) wp_unslash( $_POST['notify_on'] ?? array() ) );
-		$off = array_values( array_diff( array_keys( self::groups() ), $on ) );
+		$off = array_values( array_diff( array_keys( self::groups( Quest_Accounts::role_of( $uid ) ) ), $on ) );
 		update_user_meta( $uid, self::META_OFF, $off );
+		Quest_Mail::save_groups( $uid, array_map( 'sanitize_key', (array) wp_unslash( $_POST['mail_on'] ?? array() ) ) );
 		Quest_Profiles::notice( 'success', __( 'Notification settings saved.', 'quest-core' ) );
 		wp_safe_redirect( Quest_Profiles::edit_url( 'notifications' ) );
 		exit;

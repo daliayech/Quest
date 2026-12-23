@@ -373,18 +373,35 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 	<section id="notifications" class="q-card q-tabpanel" role="tabpanel">
 		<form method="post" data-main-form>
 			<fieldset class="q-field">
-				<legend class="q-field__label"><?php esc_html_e( 'Alerts under the bell', 'quest-core' ); ?></legend>
-				<p class="q-muted q-small"><?php esc_html_e( 'Pick what shows up under the bell on the side rail. New chat messages always show on Messages instead.', 'quest-core' ); ?></p>
-				<?php $q_off = Quest_Notify::off_groups( $uid ); ?>
+				<legend class="q-field__label"><?php esc_html_e( 'Alerts and emails', 'quest-core' ); ?></legend>
+				<p class="q-muted q-small"><?php esc_html_e( 'Pick what shows under the bell, and what we also email you when you haven’t read it on Quest within 10 minutes. You get at most one email per hour.', 'quest-core' ); ?></p>
+				<?php
+				$q_off  = Quest_Notify::off_groups( $uid );
+				$q_moff = Quest_Mail::off_groups( $uid );
+				?>
 				<div class="q-notif-prefs">
-					<?php foreach ( Quest_Notify::groups() as $key => list( $label, $hint ) ) : ?>
-						<label class="q-check q-notif-prefs__row">
-							<input type="checkbox" name="notify_on[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( ! in_array( $key, $q_off, true ) ); ?>>
-							<span><b><?php echo esc_html( $label ); ?></b><span class="q-field__hint"><?php echo esc_html( $hint ); ?></span></span>
-						</label>
+					<?php
+					$q_rows = Quest_Notify::groups( $role );
+					if ( 'creator' === $role ) {
+						$q_rows['reminders'] = array( __( 'Reminders', 'quest-core' ), __( 'Now and then, when you haven’t visited for a week: quests that are ready for you.', 'quest-core' ) );
+					}
+					$q_rows['messages'] = array( __( 'Private messages', 'quest-core' ), __( 'They always show on Messages. The email says who wrote, never what.', 'quest-core' ) );
+					$q_rows['account']  = array( __( 'Your account', 'quest-core' ), __( 'Decisions by the Quest team, like company verification, disputes and warnings. They always show under the bell.', 'quest-core' ) );
+					foreach ( $q_rows as $key => list( $label, $hint ) ) :
+						?>
+						<div class="q-notif-prefs__row" role="group" aria-labelledby="q-np-<?php echo esc_attr( $key ); ?>">
+							<div><b id="q-np-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></b><span class="q-field__hint"><?php echo esc_html( $hint ); ?></span></div>
+							<?php if ( isset( Quest_Notify::groups()[ $key ] ) ) : ?>
+								<label class="q-check"><input type="checkbox" name="notify_on[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( ! in_array( $key, $q_off, true ) ); ?>> <span><?php echo esc_html_x( 'Bell', 'notification setting', 'quest-core' ); ?></span></label>
+							<?php endif; ?>
+							<label class="q-check q-notif-prefs__mail"><input type="checkbox" name="mail_on[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( ! in_array( $key, $q_moff, true ) ); ?>> <span><?php echo esc_html_x( 'Email', 'notification setting', 'quest-core' ); ?></span></label>
+						</div>
 					<?php endforeach; ?>
 				</div>
-				<p class="q-muted q-small"><?php esc_html_e( 'Results of company and audience verification always show.', 'quest-core' ); ?></p>
+				<p class="q-muted q-small"><?php
+					/* translators: %s: email address */
+					echo esc_html( sprintf( __( 'Emails go to %s. A group switched off under the bell is not emailed either.', 'quest-core' ), wp_get_current_user()->user_email ) );
+				?></p>
 			</fieldset>
 			<?php echo $nonce( 'notify_prefs' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save notifications', 'quest-core' ); ?></button>

@@ -237,7 +237,7 @@ final class Quest_Trades {
 		$who = 'company' === $side ? Quest_Quests::name( Quest_Quests::company( $quest_id ) ) : Quest_Quests::name( (int) $role['creator'] );
 		/* translators: 1: who, 2: role, 3: pay */
 		Quest_Quests::add_log( $quest_id, $user_id, sprintf( __( '%1$s countered for %2$s: %3$s.', 'quest-core' ), $who, $role['title'], Quest_Finances::money( $offer['pay'] ) ) );
-		Quest_Notify::send( 'company' === $side ? (int) $role['creator'] : Quest_Quests::company( $quest_id ), 'trade_counter', $quest_id, $user_id, Quest_Notify::role_data( $role, $offer ) );
+		Quest_Notify::send( 'company' === $side ? (int) $role['creator'] : Quest_Quests::company( $quest_id ), 'company' === $side && 'pitch' === Quest_Quests::state( $quest_id ) ? 'pitch_counter' : 'trade_counter', $quest_id, $user_id, Quest_Notify::role_data( $role, $offer ) );
 		return true;
 	}
 
@@ -264,7 +264,7 @@ final class Quest_Trades {
 			/* translators: %s: date */
 			Quest_Quests::add_log( $quest_id, $user_id, sprintf( __( 'The deadline moved to %s, as agreed in the deal.', 'quest-core' ), wp_date( 'j M Y', strtotime( $cur['due'] . ' 12:00' ) ) ) );
 		}
-		Quest_Notify::send( 'company' === $side ? $creator : Quest_Quests::company( $quest_id ), 'trade_accept', $quest_id, $user_id, Quest_Notify::role_data( $role ) );
+		Quest_Notify::send( 'company' === $side ? $creator : Quest_Quests::company( $quest_id ), 'company' === $side && 'pitch' === Quest_Quests::state( $quest_id ) ? 'pitch_accept' : 'trade_accept', $quest_id, $user_id, Quest_Notify::role_data( $role ) );
 		self::close_pitches( $quest_id, $rid, $creator );
 		self::count_deal( $creator, $roles[ $rid ] );
 		if ( 'pitch' === Quest_Quests::state( $quest_id ) ) {

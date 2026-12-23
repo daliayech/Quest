@@ -52,7 +52,9 @@ final class Quest_I18n {
 		add_filter( 'locale', array( __CLASS__, 'filter_locale' ), 5 );
 		add_filter( 'determine_locale', array( __CLASS__, 'filter_locale' ), 5 ); // 5: a deliberate switch_to_locale() still wins.
 		add_action( 'setup_theme', array( __CLASS__, 'remember' ) );
+		add_action( 'setup_theme', array( __CLASS__, 'allow_switching' ) );
 		add_action( 'after_setup_theme', array( __CLASS__, 'patch_dates' ), 0 );
+		add_action( 'change_locale', array( __CLASS__, 'patch_dates' ) ); // Emails are written in their reader's language.
 		add_action( 'user_register', array( __CLASS__, 'on_register' ) );
 		add_action( 'send_headers', array( __CLASS__, 'headers' ) );
 		add_action( 'wp_head', array( __CLASS__, 'alternates' ), 2 );
@@ -215,6 +217,16 @@ final class Quest_I18n {
 		foreach ( $missing as $locale ) {
 			wp_download_language_pack( $locale );
 		}
+	}
+
+	/**
+	 * Emails switch to their reader's language, which WordPress only allows for languages whose
+	 * pack it has. It makes that list once, between these two hooks: add ours, pack or not.
+	 */
+	public static function allow_switching(): void {
+		$add = fn( $langs ) => array_unique( array_merge( (array) $langs, array( 'fr_FR', 'ar' ) ) );
+		add_filter( 'get_available_languages', $add );
+		add_action( 'after_setup_theme', fn() => remove_filter( 'get_available_languages', $add ), 0 );
 	}
 
 	/** Without those packs: still write right to left, and use local month and day names. */
