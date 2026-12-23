@@ -232,7 +232,7 @@ $num      = 'number_format_i18n';
 				<?php foreach ( $held as $bid ) :
 					$b = Quest_Badges::badge( $bid );
 					?>
-					<li class="q-titlechip q-titlechip--<?php echo esc_attr( sanitize_html_class( strtolower( $b['rarity'] ) ) ); ?> q-tier q-tier--<?php echo esc_attr( Quest_Badges::title_tier( $bid ) ); ?><?php echo $bid === $show_t ? ' is-current' : ''; ?> q-ttip"<?php echo Quest_Badges::title_tip( $bid, $role ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>><span class="q-tiertext"><?php echo esc_html( $b['name'] ); ?></span></li>
+					<li class="q-titlechip q-titlechip--<?php echo esc_attr( Quest_Badges::title_tier( $bid ) ); ?> q-tier q-tier--<?php echo esc_attr( Quest_Badges::title_tier( $bid ) ); ?><?php echo $bid === $show_t ? ' is-current' : ''; ?> q-ttip"<?php echo Quest_Badges::title_tip( $bid, $role ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>><span class="q-tiertext"><?php echo esc_html( $b['name'] ); ?></span></li>
 				<?php endforeach; ?>
 			</ul>
 		<?php else : ?>

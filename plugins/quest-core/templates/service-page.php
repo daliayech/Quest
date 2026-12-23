@@ -229,7 +229,7 @@ get_header();
 								<input type="hidden" name="quest_action" value="order_place">
 								<input type="hidden" name="service_id" value="<?php echo (int) $sid; ?>">
 								<input type="hidden" name="tier" value="<?php echo esc_attr( $tier ); ?>">
-								<button class="q-btn q-svc__continue" type="submit"><?php esc_html_e( 'Continue', 'quest-core' ); ?> <span aria-hidden="true">→</span></button>
+								<button class="q-btn q-svc__continue" type="submit"><?php esc_html_e( 'Continue', 'quest-core' ); ?> <span aria-hidden="true"><?php echo esc_html( Quest_I18n::arrow() ); ?></span></button>
 							</form>
 						<?php elseif ( ! $viewer ) : ?>
 							<a class="q-btn q-svc__continue" href="<?php echo esc_url( $login ); ?>"><?php esc_html_e( 'Log in to order', 'quest-core' ); ?></a>

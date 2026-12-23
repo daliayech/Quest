@@ -350,7 +350,7 @@ final class Quest_Records {
 		$out = array();
 		foreach ( $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . Quest_Finances::table() . " WHERE object_type = 'quest' AND object_id = %d", $id ) ) ?: array() as $r ) { // phpcs:ignore WordPress.DB
 			$sum   = array_filter( array( (int) $r->amount ? Quest_Finances::money( (int) $r->amount, true ) : '', (int) $r->coins ? Quest_Finances::coins( (int) $r->coins, true ) : '', 'completed' === $r->status ? '' : ( Quest_Finances::statuses()[ $r->status ] ?? $r->status ) ) );
-			$out[] = self::line( (int) $r->user_id, (string) $r->created_at, implode( ' · ', $sum ) . "\n" . $r->description, Quest_Finances::types()[ $r->type ]['label'] ?? $r->type );
+			$out[] = self::line( (int) $r->user_id, (string) $r->created_at, implode( ' · ', $sum ) . "\n" . Quest_I18n::replay( (string) $r->description ), Quest_Finances::types()[ $r->type ]['label'] ?? $r->type );
 		}
 		foreach ( $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . Quest_XP::table() . " WHERE source = 'coop' AND object_id = %d", $id ) ) ?: array() as $r ) { // phpcs:ignore WordPress.DB
 			$out[] = self::line( (int) $r->user_id, (string) $r->created_at, '+' . number_format_i18n( (int) $r->xp ) . ' XP' . ( $r->revoked ? ' (' . __( 'taken back', 'quest-core' ) . ')' : '' ), 'XP' );
@@ -508,9 +508,99 @@ final class Quest_Records {
 		return $out;
 	}
 
+	/** The names label() makes most often, listed so they reach the translation files. */
+	public static function record_words(): array {
+		return array(
+			__( 'Accent', 'quest-core' ),
+			__( 'Audience', 'quest-core' ),
+			__( 'Audience note', 'quest-core' ),
+			__( 'Audience proofs', 'quest-core' ),
+			__( 'Audience sent', 'quest-core' ),
+			__( 'Audience status', 'quest-core' ),
+			__( 'Audience verified', 'quest-core' ),
+			__( 'Avatar', 'quest-core' ),
+			__( 'Banner', 'quest-core' ),
+			__( 'Banner video', 'quest-core' ),
+			__( 'City', 'quest-core' ),
+			__( 'Coin streak', 'quest-core' ),
+			__( 'Coins frozen', 'quest-core' ),
+			__( 'Company doc', 'quest-core' ),
+			__( 'Company founded', 'quest-core' ),
+			__( 'Company hires', 'quest-core' ),
+			__( 'Company industry', 'quest-core' ),
+			__( 'Company name', 'quest-core' ),
+			__( 'Company note', 'quest-core' ),
+			__( 'Company reg', 'quest-core' ),
+			__( 'Company sent', 'quest-core' ),
+			__( 'Company size', 'quest-core' ),
+			__( 'Company status', 'quest-core' ),
+			__( 'Company verified', 'quest-core' ),
+			__( 'Company website', 'quest-core' ),
+			__( 'Contact email', 'quest-core' ),
+			__( 'Contact phone', 'quest-core' ),
+			__( 'Country', 'quest-core' ),
+			__( 'Cv pdf', 'quest-core' ),
+			__( 'Description', 'quest-core' ),
+			__( 'Diplomas', 'quest-core' ),
+			__( 'First name', 'quest-core' ),
+			__( 'Following', 'quest-core' ),
+			__( 'Has social', 'quest-core' ),
+			__( 'Headline', 'quest-core' ),
+			__( 'Hobbies', 'quest-core' ),
+			__( 'Languages', 'quest-core' ),
+			__( 'Last name', 'quest-core' ),
+			__( 'Layout', 'quest-core' ),
+			__( 'Links', 'quest-core' ),
+			__( 'Locale', 'quest-core' ),
+			__( 'Notify off', 'quest-core' ),
+			__( 'Occupation', 'quest-core' ),
+			__( 'Onboarded', 'quest-core' ),
+			__( 'Portfolio site', 'quest-core' ),
+			__( 'Rank points', 'quest-core' ),
+			__( 'Saved posts', 'quest-core' ),
+			__( 'Showcase badges', 'quest-core' ),
+			__( 'Showcase title', 'quest-core' ),
+			__( 'Socials', 'quest-core' ),
+			__( 'Specialties', 'quest-core' ),
+			__( 'Stats', 'quest-core' ),
+			__( 'Suspended', 'quest-core' ),
+			__( 'Tutorial seen', 'quest-core' ),
+			__( 'Warnings', 'quest-core' ),
+			__( 'Xp', 'quest-core' ),
+			__( 'Years experience', 'quest-core' ),
+			__( 'Quality', 'quest-core' ),
+			__( 'Communication', 'quest-core' ),
+			__( 'Speed', 'quest-core' ),
+			__( 'Creativity', 'quest-core' ),
+			__( 'Adaptability', 'quest-core' ),
+			__( 'Professionalism', 'quest-core' ),
+			__( 'Clear brief', 'quest-core' ),
+			__( 'Fair feedback', 'quest-core' ),
+			__( 'Deadlines', 'quest-core' ),
+			__( 'Open', 'quest-core' ),
+			__( 'Upheld', 'quest-core' ),
+			__( 'Rejected', 'quest-core' ),
+			__( 'Declined', 'quest-core' ),
+			__( 'Accepted', 'quest-core' ),
+			__( 'Kept', 'quest-core' ),
+			__( 'Hidden', 'quest-core' ),
+			__( 'Removed', 'quest-core' ),
+			__( 'Gone', 'quest-core' ),
+			__( 'Scheduled', 'quest-core' ),
+			__( 'Running', 'quest-core' ),
+			__( 'Ended', 'quest-core' ),
+			__( 'Cancelled', 'quest-core' ),
+			__( 'Available', 'quest-core' ),
+			__( 'Busy', 'quest-core' ),
+			__( 'Booked', 'quest-core' ),
+			__( 'Off', 'quest-core' ),
+		);
+	}
+
 	/** quest_company_name → Company name */
 	public static function label( string $key ): string {
-		return ucfirst( str_replace( '_', ' ', (string) preg_replace( '/^quest_/', '', $key ) ) );
+		$words = ucfirst( str_replace( '_', ' ', (string) preg_replace( '/^quest_/', '', $key ) ) );
+		return translate( $words, 'quest-core' ); // phpcs:ignore WordPress.WP.I18n -- the common ones are in record_words().
 	}
 
 	/** A saved value in readable, safe HTML. */

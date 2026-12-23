@@ -177,7 +177,7 @@ final class Quest_Coins {
 
 	/** @return array<int, array{name:string, tnd:int, coins:int, bonus:int}> */
 	public static function packs(): array {
-		$names = array( 1 => __( 'Starter', 'quest-core' ), 2 => __( 'Small', 'quest-core' ), 3 => __( 'Medium', 'quest-core' ), 4 => __( 'Large', 'quest-core' ), 5 => __( 'Studio', 'quest-core' ) );
+		$names = array( 1 => _x( 'Starter', 'coin pack', 'quest-core' ), 2 => _x( 'Small', 'coin pack', 'quest-core' ), 3 => _x( 'Medium', 'coin pack', 'quest-core' ), 4 => _x( 'Large', 'coin pack', 'quest-core' ), 5 => _x( 'Studio', 'coin pack', 'quest-core' ) );
 		$base  = max( 1, self::get( 'pack1' ) / max( 1, self::get( 'pack1_tnd' ) ) ); // Coins per TND in the smallest pack.
 		$out   = array();
 		foreach ( $names as $i => $name ) {
@@ -337,7 +337,7 @@ final class Quest_Coins {
 		if ( $list ) {
 			delete_user_meta( $user_id, 'quest_coin_toast' );
 		}
-		return is_array( $list ) ? $list : array();
+		return is_array( $list ) ? Quest_I18n::replay_rows( $list, 'w' ) : array();
 	}
 
 	/* ------------------------------------------------------------------ */

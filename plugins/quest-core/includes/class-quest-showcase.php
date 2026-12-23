@@ -477,22 +477,22 @@ final class Quest_Showcase {
 		return array_map( fn( $k ) => $names[ $k ], array_slice( array_keys( $count ), 0, $limit ) );
 	}
 
-	/** Line icons for the categories, matched by name (the admin can rename, so unknown names get a star). */
-	public static function icon( string $category, int $size = 28 ): string {
+	/** Line icons for the categories, matched by slug (it stays the same when a name is translated or renamed; unknown ones get a star). */
+	public static function icon( string $slug, int $size = 28 ): string {
 		$paths = array(
 			'design'                     => '<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/>',
-			'ui/ux and product'          => '<rect x="3" y="3" width="18" height="14" rx="2"/><path d="M3 7h18M8 21h8M12 17v4"/><path d="M7 11h5M7 14h3"/>',
-			'video and animation'        => '<rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-4v12l-6-4z"/>',
+			'uiux-and-product'          => '<rect x="3" y="3" width="18" height="14" rx="2"/><path d="M3 7h18M8 21h8M12 17v4"/><path d="M7 11h5M7 14h3"/>',
+			'video-and-animation'        => '<rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-4v12l-6-4z"/>',
 			'photography'                => '<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
-			'web and development'        => '<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/>',
-			'ugc and influence'          => '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/><path d="M10.5 8.5v5l4-2.5z"/>',
-			'content and writing'        => '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4M14 20h6"/>',
-			'social media and community' => '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5"/>',
-			'marketing and ads'          => '<path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a5 5 0 0 1 0 8M18 5a9 9 0 0 1 0 14"/>',
-			'audio and music'            => '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
-			'business and strategy'      => '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/><path d="M16 7h4v4"/>',
+			'web-and-development'        => '<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/>',
+			'ugc-and-influence'          => '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/><path d="M10.5 8.5v5l4-2.5z"/>',
+			'content-and-writing'        => '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4M14 20h6"/>',
+			'social-media-and-community' => '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5"/>',
+			'marketing-and-ads'          => '<path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a5 5 0 0 1 0 8M18 5a9 9 0 0 1 0 14"/>',
+			'audio-and-music'            => '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+			'business-and-strategy'      => '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/><path d="M16 7h4v4"/>',
 		);
-		$path = $paths[ mb_strtolower( $category ) ] ?? '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>';
+		$path = $paths[ $slug ] ?? '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>';
 		return '<svg class="q-sc__icon" viewBox="0 0 24 24" width="' . $size . '" height="' . $size . '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $path . '</svg>';
 	}
 }

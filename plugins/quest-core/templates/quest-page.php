@@ -61,7 +61,7 @@ get_header();
 	<?php endif; ?>
 
 	<header class="q-qpage__head">
-		<p class="q-solopage__crumb"><a href="<?php echo esc_url( $is_part ? Quest_Profiles::profile_url( $uid ) . '#quests' : Quest_Quests::board_url() ); ?>">← <?php echo $is_part ? esc_html__( 'My quests', 'quest-core' ) : esc_html__( 'Quest board', 'quest-core' ); ?></a></p>
+		<p class="q-solopage__crumb"><a href="<?php echo esc_url( $is_part ? Quest_Profiles::profile_url( $uid ) . '#quests' : Quest_Quests::board_url() ); ?>"><?php echo esc_html( Quest_I18n::arrow( true ) ); ?> <?php echo $is_part ? esc_html__( 'My quests', 'quest-core' ) : esc_html__( 'Quest board', 'quest-core' ); ?></a></p>
 		<p class="q-qpage__chips">
 			<span class="q-qstate q-qstate--<?php echo esc_attr( $state ); ?>"><?php echo esc_html( $states[ $state ] ); ?></span>
 			<span class="q-post__kind"><?php esc_html_e( 'Co-op quest', 'quest-core' ); ?></span>
@@ -77,7 +77,7 @@ get_header();
 		<dl class="q-qfacts">
 			<div><dt><?php esc_html_e( 'Size', 'quest-core' ); ?></dt><dd><?php echo esc_html( $sizes[ $size ]['label'] ); ?> <span class="q-pill q-pill--amber q-num">+<?php echo esc_html( number_format_i18n( $sizes[ $size ]['xp'] ) ); ?> XP</span></dd></div>
 			<div><dt><?php echo $mine ? esc_html__( 'Your pay', 'quest-core' ) : esc_html__( 'Budget', 'quest-core' ); ?></dt><dd class="q-num"><?php echo esc_html( Quest_Finances::money( $mine ? (int) $mine['pay'] : $budget ) ); ?></dd></div>
-			<div><dt><?php esc_html_e( 'Dates', 'quest-core' ); ?></dt><dd><?php echo esc_html( $date( Quest_Quests::start( $qid ) ) . ' → ' . $date( Quest_Quests::deadline( $qid ) ) ); ?></dd></div>
+			<div><dt><?php esc_html_e( 'Dates', 'quest-core' ); ?></dt><dd><?php echo esc_html( $date( Quest_Quests::start( $qid ) ) . ' ' . Quest_I18n::arrow() . ' ' . $date( Quest_Quests::deadline( $qid ) ) ); ?></dd></div>
 			<?php if ( null !== $days && ! in_array( $state, array( 'completed', 'cancelled' ), true ) ) : ?>
 				<div><dt><?php esc_html_e( 'Time left', 'quest-core' ); ?></dt><dd class="<?php echo $days < 0 ? 'q-late' : ''; ?>"><?php echo $days < 0 ? esc_html( sprintf( /* translators: %d: days */ _n( '%d day late', '%d days late', -$days, 'quest-core' ), -$days ) ) : esc_html( sprintf( /* translators: %d: days */ _n( '%d day', '%d days', $days, 'quest-core' ), $days ) ); ?></dd></div>
 			<?php endif; ?>

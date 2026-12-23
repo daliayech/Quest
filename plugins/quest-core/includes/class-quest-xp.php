@@ -414,7 +414,7 @@ final class Quest_XP {
 	public static function history( int $user_id, int $limit = 20 ): array {
 		global $wpdb;
 		$table = self::table();
-		return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE user_id = %d AND revoked = 0 ORDER BY created_at DESC, id DESC LIMIT %d", $user_id, $limit ) ) ?: array(); // phpcs:ignore WordPress.DB
+		return Quest_I18n::replay_rows( $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE user_id = %d AND revoked = 0 ORDER BY created_at DESC, id DESC LIMIT %d", $user_id, $limit ) ) ?: array(), 'note' ); // phpcs:ignore WordPress.DB
 	}
 
 	/** XP per source, for the summary above the history. */

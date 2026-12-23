@@ -89,6 +89,21 @@ final class Quest_Finances {
 		);
 	}
 
+	/** How it was paid, in words. */
+	public static function method_label( string $method ): string {
+		return array(
+			'konnect'       => 'Konnect',
+			'bank_transfer' => __( 'Bank transfer', 'quest-core' ),
+			'coins'         => __( 'Coins', 'quest-core' ),
+			'work'          => __( 'Work', 'quest-core' ),
+			'free'          => __( 'Mission', 'quest-core' ),
+			'first'         => __( 'First steps', 'quest-core' ),
+			'admin'         => __( 'By an admin', 'quest-core' ),
+			'refund'        => __( 'Refund', 'quest-core' ),
+			'test'          => __( 'Test payment', 'quest-core' ),
+		)[ $method ] ?? ucwords( str_replace( '_', ' ', $method ) );
+	}
+
 	/**
 	 * Write one transaction. Called by the payment, coins and boost modules.
 	 *
@@ -208,7 +223,7 @@ final class Quest_Finances {
 		$table = self::table();
 		$where = self::where( $user_id, $f );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE {$where} ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d", $limit, $offset ) );
+		return Quest_I18n::replay_rows( $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE {$where} ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d", $limit, $offset ) ) ?: array(), 'description' );
 	}
 
 	public static function count( int $user_id, array $f ): int {
@@ -361,16 +376,16 @@ final class Quest_Finances {
 
 	public static function money( int $millimes, bool $signed = false ): string {
 		$text = number_format_i18n( abs( $millimes ) / self::MINOR, 3 ) . ' ' . self::CURRENCY;
-		if ( ! $signed || 0 === $millimes ) {
-			return $text;
+		if ( $signed && 0 !== $millimes ) {
+			$text = ( $millimes > 0 ? '+' : '−' ) . $text;
 		}
-		return ( $millimes > 0 ? '+' : '−' ) . $text;
+		return is_rtl() ? "\u{2066}" . $text . "\u{2069}" : $text; // Keeps sign, number and TND in the same order in Arabic.
 	}
 
 	public static function coins( int $coins, bool $signed = false ): string {
 		/* translators: %s: number of coins */
 		$text = sprintf( _n( '%s coin', '%s coins', abs( $coins ), 'quest-core' ), number_format_i18n( abs( $coins ) ) );
-		return $signed && $coins ? ( $coins > 0 ? '+' : '−' ) . $text : $text;
+		return $signed && $coins ? ( is_rtl() ? "\u{200F}" : '' ) . ( $coins > 0 ? '+' : '−' ) . $text : $text;
 	}
 
 	public static function date( string $utc ): string {
@@ -437,7 +452,7 @@ final class Quest_Finances {
 		fwrite( $out, "\xEF\xBB\xBF" ); // So Excel reads accents and Arabic correctly.
 		$all = ! $user_id;
 		$who = fn( int $id ): array => array( $id ?: '', $id && get_userdata( $id ) ? self::csv_safe( get_userdata( $id )->display_name ) : '' );
-		fputcsv( $out, array_merge( array( 'ID', 'Date', 'Type', 'Description', 'Status', 'Amount (TND)', 'Coins', 'Method', 'Reference' ), $all ? array( 'Member ID', 'Member', 'Other party ID', 'Other party', 'Test' ) : array() ) );
+		fputcsv( $out, array_merge( array( 'ID', __( 'Date', 'quest-core' ), __( 'Type', 'quest-core' ), __( 'Description', 'quest-core' ), __( 'Status', 'quest-core' ), __( 'Amount (TND)', 'quest-core' ), __( 'Coins', 'quest-core' ), __( 'Method', 'quest-core' ), __( 'Reference', 'quest-core' ) ), $all ? array( __( 'Member ID', 'quest-core' ), __( 'Member', 'quest-core' ), __( 'Other party ID', 'quest-core' ), __( 'Other party', 'quest-core' ), __( 'Test', 'quest-core' ) ) : array() ) );
 		for ( $offset = 0; ( $batch = self::rows( $user_id, $f, 1000, $offset ) ); $offset += 1000 ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition
 			foreach ( $batch as $r ) {
 				fputcsv( $out, array_merge( array(
@@ -448,9 +463,9 @@ final class Quest_Finances {
 					self::statuses()[ $r->status ] ?? $r->status,
 					number_format( (int) $r->amount / self::MINOR, 3, '.', '' ),
 					(int) $r->coins,
-					$r->method,
+					self::method_label( $r->method ),
 					self::csv_safe( $r->reference ),
-				), $all ? array_merge( $who( (int) $r->user_id ), $who( (int) $r->counterparty_id ), array( $r->is_sample ? 'yes' : '' ) ) : array() ) );
+				), $all ? array_merge( $who( (int) $r->user_id ), $who( (int) $r->counterparty_id ), array( $r->is_sample ? __( 'Yes', 'quest-core' ) : '' ) ) : array() ) );
 			}
 		}
 		fclose( $out );

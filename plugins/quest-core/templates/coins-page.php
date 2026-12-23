@@ -25,6 +25,7 @@ $young   = ! Quest_Coins::old_enough( $uid );
 global $wpdb;
 $t       = Quest_Finances::table();
 $history = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE user_id = %d AND coins <> 0 AND status = 'completed' AND ( is_sample = 0 OR method = 'test' ) ORDER BY created_at DESC, id DESC LIMIT 15", $uid ) ); // phpcs:ignore WordPress.DB
+$history = Quest_I18n::replay_rows( $history ?: array(), 'description' );
 
 // What this member can boost: their profile, newest Solo quests, services and open quests.
 $items = array();

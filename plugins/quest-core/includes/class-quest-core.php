@@ -21,6 +21,7 @@ final class Quest_Core {
 		add_action( 'init', array( $this, 'load_textdomain' ), 1 );
 		add_action( 'init', array( __CLASS__, 'maybe_upgrade' ), 20 );
 
+		Quest_I18n::init(); // First: everything after it speaks the reader's language.
 		Quest_Specialties::init();
 		Quest_Accounts::init();
 		Quest_Portfolio::init();
@@ -94,6 +95,9 @@ final class Quest_Core {
 		Quest_Boosts::install();
 		Quest_Sanctions::install();
 		Quest_Reports::install();
+		if ( ! wp_next_scheduled( 'quest_language_packs' ) ) {
+			wp_schedule_single_event( time() + 10, 'quest_language_packs' ); // WordPress' own French and Arabic files.
+		}
 		flush_rewrite_rules( false );
 		update_option( 'quest_core_version', QUEST_CORE_VERSION );
 	}

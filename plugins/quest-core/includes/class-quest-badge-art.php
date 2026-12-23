@@ -51,7 +51,7 @@ final class Quest_Badge_Art {
 		$style = $style ?: self::style_for( $step, $steps );
 		if ( 'tier' === $style ) {
 			/* translators: %s: metal name */
-			return sprintf( __( '%s tier', 'quest-core' ), self::TIER_NAMES[ min( $step, 5 ) ] );
+			return sprintf( __( '%s tier', 'quest-core' ), array_values( Quest_Rewards::ranks() )[ min( $step, 5 ) ]['label'] ); // Iron to Diamond, as in the ranks.
 		}
 		return array( 'epic' => __( 'Epic', 'quest-core' ), 'legendary' => __( 'Legendary', 'quest-core' ), 'mythic' => __( 'Mythic', 'quest-core' ) )[ $style ];
 	}

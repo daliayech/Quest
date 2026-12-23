@@ -4,7 +4,10 @@
 	'use strict';
 
 	const root = document.documentElement;
+	// Latin digits in Arabic too, like the numbers PHP prints.
+	const LANG = document.documentElement.lang ? document.documentElement.lang + ( /^ar/.test( document.documentElement.lang ) ? '-u-nu-latn' : '' ) : undefined;
 	const RM = window.matchMedia( '(prefers-reduced-motion: reduce)' );
+	const ARABIC = /[\u0600-\u06FF]/;
 	const lerp = ( a, b, t ) => a + ( b - a ) * t;
 	const clamp = ( v, a, b ) => Math.min( b, Math.max( a, v ) );
 	// map(): turn a value in one range into the matching value in another (clamped).
@@ -30,7 +33,8 @@
 			const text = el.textContent.trim();
 			el.setAttribute( 'aria-label', text );
 			el.textContent = '';
-			Array.from( text ).forEach( ( c, i ) => {
+			// Arabic letters join up, so an Arabic heading moves word by word instead of letter by letter.
+			( ARABIC.test( text ) ? text.split( /(?<=\s)/ ) : Array.from( text ) ).forEach( ( c, i ) => {
 				const s = document.createElement( 'span' );
 				s.className = 'q-ch';
 				s.setAttribute( 'aria-hidden', 'true' );
@@ -42,7 +46,7 @@
 
 		// The showcased title decodes from random glyphs, left to right, once on load.
 		const title = document.querySelector( '[data-q-decode]' );
-		if ( title && motion ) {
+		if ( title && motion && ! ARABIC.test( title.textContent ) ) {
 			const final = title.textContent;
 			const glyphs = '01<>/#*+=$%&ABCDEFX';
 			const t0 = performance.now();
@@ -67,7 +71,7 @@
 			if ( ! isFinite( to ) || to === 0 ) {
 				return;
 			}
-			const fmt = new Intl.NumberFormat( root.lang || undefined );
+			const fmt = new Intl.NumberFormat( LANG );
 			const t0 = performance.now();
 			const step = ( now ) => {
 				const p = easeOut( clamp( ( now - t0 ) / 1100, 0, 1 ) );
@@ -204,7 +208,7 @@
 				x.type = 'button';
 				x.className = 'q-compose__remove';
 				x.textContent = '×';
-				x.setAttribute( 'aria-label', 'Remove' );
+				x.setAttribute( 'aria-label', ( window.QuestText || {} ).remove || 'Remove' );
 				x.addEventListener( 'click', () => {
 					input.value = '';
 					box.textContent = '';
@@ -318,7 +322,7 @@
 			} );
 		} );
 
-		const fmt = new Intl.NumberFormat( root.lang || undefined );
+		const fmt = new Intl.NumberFormat( LANG );
 		document.querySelectorAll( '[data-q-feed]' ).forEach( ( feed ) => feed.addEventListener( 'click', ( e ) => {
 			const btn = e.target.closest( '[data-q-react]' );
 			if ( ! btn ) {
@@ -420,7 +424,7 @@
 		const from = parseInt( box.dataset.from, 10 ) || 0;
 		const to = parseInt( box.dataset.to, 10 ) || 0;
 		const back = document.activeElement;
-		const fmt = new Intl.NumberFormat( document.documentElement.lang || undefined );
+		const fmt = new Intl.NumberFormat( LANG );
 
 		document.body.appendChild( box ); // Out of the page layout so nothing can clip it.
 		if ( motion ) {

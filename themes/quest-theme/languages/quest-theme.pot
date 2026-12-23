@@ -1,0 +1,630 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: quest-theme\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: 404.php
+msgid "This page could not be found"
+msgstr ""
+
+#: 404.php
+msgid "The link may be old, or this profile is not public."
+msgstr ""
+
+#: 404.php
+msgid "Back to home"
+msgstr ""
+
+#: footer.php
+msgid "Language"
+msgstr ""
+
+#: front-page.php
+msgid "Tutorial quest complete! Your profile is set up."
+msgstr ""
+
+#: front-page.php
+msgid "Quest // holo-ID"
+msgstr ""
+
+#: front-page.php
+msgid "Live"
+msgstr ""
+
+#: front-page.php
+msgid "I want to"
+msgstr ""
+
+#: front-page.php
+msgid "Hire"
+msgstr ""
+
+#: front-page.php
+msgid "Work"
+msgstr ""
+
+#: front-page.php
+msgid "Freelance · Social · Game"
+msgstr ""
+
+#: front-page.php
+msgid "Freelance work, played like a game."
+msgstr ""
+
+#: front-page.php
+msgid "Hire creators who level up every project. Post a paid quest, build your team from ranked creators, and pay out only once the work is approved."
+msgstr ""
+
+#: front-page.php
+msgid "Get started"
+msgstr ""
+
+#: front-page.php
+msgid "Build your freelance career on Quest. Take on paid quests, earn XP and climb from Iron to Grandmaster."
+msgstr ""
+
+#: front-page.php
+msgid "Start working"
+msgstr ""
+
+#: front-page.php
+msgid "Browse the Showcase"
+msgstr ""
+
+#: front-page.php
+msgid "Already have an account?"
+msgstr ""
+
+#: front-page.php
+msgid "Log in"
+msgstr ""
+
+#: front-page.php
+msgid "Pick your next move: start a new quest, or see what creators are offering in the Showcase."
+msgstr ""
+
+#: front-page.php
+msgid "Create a quest"
+msgstr ""
+
+#: front-page.php
+msgid "Browse quests"
+msgstr ""
+
+#: front-page.php
+msgid "Go to the Showcase"
+msgstr ""
+
+#: front-page.php
+msgid "What Quest stands for"
+msgstr ""
+
+#: front-page.php
+msgid "Creation, competition and fair play"
+msgstr ""
+
+#: front-page.php
+msgid "Followers can be bought. A track record can't. On Quest your rank comes from reviews of real, paid work, and every payment is protected for both sides."
+msgstr ""
+
+#: front-page.php
+msgid "Skill over followers"
+msgstr ""
+
+#: front-page.php
+msgid "Ranks, levels and badges come from how well you work, not from how loud you are."
+msgstr ""
+
+#: front-page.php
+msgid "Pay held safely"
+msgstr ""
+
+#: front-page.php
+msgid "Companies pay Quest when a quest starts. We hold the money and pay creators once the work is approved."
+msgstr ""
+
+#: front-page.php
+msgid "Reviews both ways"
+msgstr ""
+
+#: front-page.php
+msgid "Companies rate creators and creators rate companies. Neither side sees the other's review until both are in."
+msgstr ""
+
+#: front-page.php
+msgid "Made for creators"
+msgstr ""
+
+#: front-page.php
+msgid "Design, video, web, UI/UX, marketing, content and UGC: one place to work, show off and grow."
+msgstr ""
+
+#: front-page.php
+msgid "Three ways to play"
+msgstr ""
+
+#: front-page.php
+msgid "Pick your side"
+msgstr ""
+
+#: front-page.php
+msgid "Each account is one type, never two, so everyone knows who they are dealing with."
+msgstr ""
+
+#: front-page.php
+msgid "Creator"
+msgstr ""
+
+#: front-page.php
+msgid "Do the work you love and level up"
+msgstr ""
+
+#: front-page.php
+msgid "Join Co-op quests, pitch ideas and send counter-offers"
+msgstr ""
+
+#: front-page.php
+msgid "Post Solo quests to show your own work"
+msgstr ""
+
+#: front-page.php
+msgid "Sell services with priced packages in the Showcase"
+msgstr ""
+
+#: front-page.php
+msgid "Portfolio, CV, availability calendar and audience kit"
+msgstr ""
+
+#: front-page.php
+msgid "Company"
+msgstr ""
+
+#: front-page.php
+msgid "Build the right team for every project"
+msgstr ""
+
+#: front-page.php
+msgid "Post Co-op quests with your pay and your brief"
+msgstr ""
+
+#: front-page.php
+msgid "Add creators from recommendations, by name or from leaderboards"
+msgstr ""
+
+#: front-page.php
+msgid "See ranks, ratings and audience stats before you hire"
+msgstr ""
+
+#: front-page.php
+msgid "Order ready-made services from the Showcase"
+msgstr ""
+
+#: front-page.php
+msgid "Explorer"
+msgstr ""
+
+#: front-page.php
+msgid "Follow the best work as it happens"
+msgstr ""
+
+#: front-page.php
+msgid "Browse quests, the Showcase and the Feed"
+msgstr ""
+
+#: front-page.php
+msgid "Follow, like, comment, share and save"
+msgstr ""
+
+#: front-page.php
+msgid "Review Solo quests and give creators XP"
+msgstr ""
+
+#: front-page.php
+msgid "How a Co-op quest works"
+msgstr ""
+
+#: front-page.php
+msgid "From brief to level-up"
+msgstr ""
+
+#: front-page.php
+msgid "The company posts a quest"
+msgstr ""
+
+#: front-page.php
+msgid "Only companies create Co-op quests. They set the pay, the brief, the roles they need and the deadline."
+msgstr ""
+
+#: front-page.php
+msgid "A team comes together"
+msgstr ""
+
+#. translators: %d: snipe XP bonus in percent
+#: front-page.php
+msgid "The company adds creators from recommendations, by name or from the leaderboards. Creators can pitch their own ideas, and open quests can be sniped by the first good creator for %d%% more XP."
+msgstr ""
+
+#: front-page.php
+msgid "Trade until it's fair"
+msgstr ""
+
+#: front-page.php
+msgid "Like a trade window in a game: both sides send offers and counter-offers until they agree on the deal."
+msgstr ""
+
+#: front-page.php
+msgid "Pay is locked in, work begins"
+msgstr ""
+
+#: front-page.php
+msgid "The company pays Quest through Konnect. We hold the money while the team works, so creators know the pay is there."
+msgstr ""
+
+#: front-page.php
+msgid "Review, get paid, level up"
+msgstr ""
+
+#: front-page.php
+msgid "The company approves the work and rates each creator on quality, communication, speed, creativity, adaptability and professionalism. Creators get paid, earn XP and rank points, and rate the company back."
+msgstr ""
+
+#: front-page.php
+msgid "Two kinds of quests"
+msgstr ""
+
+#: front-page.php
+msgid "Team up, or go solo"
+msgstr ""
+
+#: front-page.php
+msgid "Co-op quests"
+msgstr ""
+
+#: front-page.php
+msgid "Paid projects from companies. The bigger the quest, the bigger the reward, and Co-op always gives far more XP than Solo."
+msgstr ""
+
+#: front-page.php
+msgid "XP base"
+msgstr ""
+
+#: front-page.php
+msgid "Solo quests"
+msgstr ""
+
+#: front-page.php
+msgid "Your own work, posted for everyone to see. Other creators and companies score it out of 20, Explorers can review it too, and you earn a smaller amount of XP."
+msgstr ""
+
+#: front-page.php
+msgid "Show your style before anyone hires you"
+msgstr ""
+
+#: front-page.php
+msgid "Likes, comments, shares and saves count toward badges"
+msgstr ""
+
+#: front-page.php
+msgid "Progression"
+msgstr ""
+
+#: front-page.php
+msgid "Climb from Iron to Grandmaster"
+msgstr ""
+
+#: front-page.php
+msgid "Every review moves your rank points. Your rank colours your profile border for everyone to see, and you can be promoted or demoted."
+msgstr ""
+
+#. translators: %s: rank points
+#: front-page.php
+msgid "%s pts"
+msgstr ""
+
+#: front-page.php
+msgid "Stars move your rank"
+msgstr ""
+
+#. translators: %d: number of stars
+#: front-page.php
+msgid "%d star"
+msgid_plural "%d stars"
+msgstr[0] ""
+msgstr[1] ""
+
+#: front-page.php
+msgid "Levels that feel earned"
+msgstr ""
+
+#: front-page.php
+msgid "XP fills your level bar. Each level takes a little more than the last, so high levels really mean something."
+msgstr ""
+
+#: front-page.php
+msgid "Badges and titles"
+msgstr ""
+
+#: front-page.php
+msgid "Milestones unlock a badge and a title together, like \"Mr 5 Stars\". Show one title and up to five badges next to your level. Averages that drop take their badge with them, so stay sharp."
+msgstr ""
+
+#: front-page.php
+msgid "Everything in one place"
+msgstr ""
+
+#: front-page.php
+msgid "Work, show off, connect"
+msgstr ""
+
+#: front-page.php
+msgid "Profiles you can style"
+msgstr ""
+
+#: front-page.php
+msgid "Choose your layout and colours, add a banner or banner video, and show your rank, level, badges and stats."
+msgstr ""
+
+#: front-page.php
+msgid "Portfolio and CV"
+msgstr ""
+
+#: front-page.php
+msgid "Images, videos and live websites in your portfolio, plus a CV people can read right on your profile."
+msgstr ""
+
+#: front-page.php
+msgid "Availability calendar"
+msgstr ""
+
+#: front-page.php
+msgid "A public calendar shows the days you can work, so companies plan around you."
+msgstr ""
+
+#: front-page.php
+msgid "UGC audience kit"
+msgstr ""
+
+#: front-page.php
+msgid "UGC creators show their views, watch time, countries and ages in a verified media kit."
+msgstr ""
+
+#: front-page.php
+msgid "The Showcase"
+msgstr ""
+
+#: front-page.php
+msgid "Creators list their services with priced packages, and companies order them directly."
+msgstr ""
+
+#: front-page.php
+msgid "Feed and messages"
+msgstr ""
+
+#: front-page.php
+msgid "Post updates, like, comment, share and save, follow anyone, and chat in private."
+msgstr ""
+
+#: front-page.php
+msgid "Search that finds talent"
+msgstr ""
+
+#: front-page.php
+msgid "Search quests and members, and filter by specialty, rank, rating, budget and delivery time."
+msgstr ""
+
+#: front-page.php
+msgid "Finances"
+msgstr ""
+
+#: front-page.php
+msgid "Every payment in and out, with charts per month and a running total."
+msgstr ""
+
+#: front-page.php
+msgid "English, French and Arabic"
+msgstr ""
+
+#: front-page.php
+msgid "Built for three languages, with full right-to-left layout for Arabic."
+msgstr ""
+
+#: front-page.php
+msgid "Your next quest starts here"
+msgstr ""
+
+#: front-page.php
+msgid "Make a profile, pick a quest and start levelling up."
+msgstr ""
+
+#: front-page.php
+msgid "Find a quest"
+msgstr ""
+
+#: front-page.php
+msgid "Visit the Showcase"
+msgstr ""
+
+#: front-page.php
+msgid "Create your account"
+msgstr ""
+
+#: functions.php
+msgid "Main menu"
+msgstr ""
+
+#: functions.php
+msgid "Chat"
+msgstr ""
+
+#: functions.php
+msgid "Remove"
+msgstr ""
+
+#: header.php
+msgid "See all results"
+msgstr ""
+
+#: header.php
+msgid "Nothing found"
+msgstr ""
+
+#: header.php
+msgid "Quests"
+msgstr ""
+
+#: header.php
+msgid "Members"
+msgstr ""
+
+#: header.php
+msgid "See all quests"
+msgstr ""
+
+#: header.php
+msgid "Search quests and members"
+msgstr ""
+
+#: header.php
+msgid "Search quests and members…"
+msgstr ""
+
+#: header.php
+msgid "How Quest works (tutorial)"
+msgstr ""
+
+#: header.php
+msgid "How Quest works"
+msgstr ""
+
+#: header.php
+msgid "Sounds on or off"
+msgstr ""
+
+#: header.php
+msgid "Dark mode"
+msgstr ""
+
+#: header.php
+msgid "AI co-pilot"
+msgstr ""
+
+#: header.php
+msgid "Co-pilot"
+msgstr ""
+
+#. translators: %s: coins
+#: header.php
+msgid "%s coins. Open missions"
+msgstr ""
+
+#: header.php
+msgid "coins"
+msgstr ""
+
+#: header.php
+msgid "Today's missions"
+msgstr ""
+
+#: header.php
+msgid "Coins, missions and boosts"
+msgstr ""
+
+#: header.php
+msgid "Get coins"
+msgstr ""
+
+#: header.php
+msgid "Notifications"
+msgstr ""
+
+#: header.php
+msgid "Account menu"
+msgstr ""
+
+#: header.php
+msgid "My profile"
+msgstr ""
+
+#: header.php
+msgid "Edit profile"
+msgstr ""
+
+#: header.php
+msgid "Coins and boosts"
+msgstr ""
+
+#: header.php
+msgid "Orders"
+msgstr ""
+
+#: header.php
+msgid "waiting for you"
+msgstr ""
+
+#: header.php
+msgid "Log out"
+msgstr ""
+
+#: header.php
+msgid "Join"
+msgstr ""
+
+#: header.php
+msgid "Home"
+msgstr ""
+
+#: header.php
+msgid "Showcase"
+msgstr ""
+
+#: header.php
+msgid "Leaders"
+msgstr ""
+
+#: header.php
+msgid "Leaderboards"
+msgstr ""
+
+#: header.php
+msgid "Feed"
+msgstr ""
+
+#: header.php
+msgid "Messages"
+msgstr ""
+
+#: header.php
+msgid "Main"
+msgstr ""
+
+#: header.php
+msgid "(unread count)"
+msgstr ""
+
+#: header.php
+msgid "Waiting for you"
+msgstr ""
+
+#: index.php
+msgid "Level 1"
+msgstr ""
+
+#: index.php
+msgid "Quest is being built. Creators and companies will team up on quests, earn XP and level up."
+msgstr ""
+
+#: index.php
+msgid "Build progress"
+msgstr ""
+
+#: index.php
+msgid "Build progress: step 4 of 12"
+msgstr ""

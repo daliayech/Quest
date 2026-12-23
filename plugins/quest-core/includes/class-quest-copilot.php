@@ -274,7 +274,7 @@ class Quest_Copilot {
 	}
 
 	private static function system_prompt( int $uid, array $ctx, string $mode ): string {
-		$lang = get_user_meta( $uid, 'locale', true ) ?: get_locale();
+		$lang = array( 'en' => 'English', 'fr' => 'French', 'ar' => 'Arabic' )[ Quest_I18n::current() ];
 		$p    = 'You are the Quest co-pilot, the AI helper built into Quest, a gamified freelance and social platform for creators (design, video, web, UI/UX, marketing, content, UGC) and the companies that hire them. Money is in Tunisian dinars (TND). The site is in English, French and Arabic.
 
 How Quest works, for questions about the site:
@@ -353,7 +353,7 @@ The member you are helping:
 			case 'find_creators':
 				$f = array( 'q' => $text, 'level' => absint( $in['min_level'] ?? 0 ), 'sort' => 'rating' );
 				$spec  = mb_strtolower( sanitize_text_field( (string) ( $in['specialty'] ?? '' ) ) );
-				$exact = '' !== $spec ? get_term_by( 'name', $spec, Quest_Specialties::TAXONOMY ) : null;
+				$exact = '' !== $spec ? Quest_Specialties::find( $spec ) : null;
 				if ( $exact instanceof WP_Term ) {
 					$f[ $exact->parent ? 'specialty' : 'category' ] = (int) $exact->term_id;
 				}

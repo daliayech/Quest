@@ -21,7 +21,7 @@ $quest    = $quests ? (array) reset( $quests ) : null;
 $week     = 'creator' === $role ? Quest_Availability::days( $member_id, Quest_Availability::today(), 7 ) : array();
 $open     = count( array_filter( $week, fn( $s ) => 'available' === $s ) );
 $day_word = array(
-	'available'   => __( 'Open', 'quest-core' ),
+	'available'   => _x( 'Open', 'day', 'quest-core' ),
 	'off'         => __( 'Off', 'quest-core' ),
 	'unavailable' => __( 'Unavailable', 'quest-core' ),
 	'booked'      => __( 'Booked', 'quest-core' ),
@@ -75,7 +75,7 @@ $day_word = array(
 				</ol>
 			<?php endif; ?>
 			<?php if ( ! empty( $quest['url'] ) ) : ?>
-				<div class="q-ov__acts"><a class="q-btn" href="<?php echo esc_url( (string) $quest['url'] ); ?>"><?php esc_html_e( 'Open quest', 'quest-core' ); ?></a></div>
+				<div class="q-ov__acts"><a class="q-btn" href="<?php echo esc_url( (string) $quest['url'] ); ?>"><?php echo esc_html_x( 'Open quest', 'button', 'quest-core' ); ?></a></div>
 			<?php endif; ?>
 			<?php if ( count( $quests ) > 1 ) : ?>
 				<div class="q-ov__more">

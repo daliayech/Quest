@@ -49,7 +49,7 @@ $today       = Quest_Availability::today();
 get_header();
 ?>
 <div class="q-qsheet">
-	<p class="q-solopage__crumb"><a href="<?php echo esc_url( $qid ? Quest_Quests::url( $qid ) : Quest_Quests::board_url() ); ?>">← <?php echo $qid ? esc_html__( 'Back to the quest', 'quest-core' ) : esc_html__( 'Quest board', 'quest-core' ); ?></a></p>
+	<p class="q-solopage__crumb"><a href="<?php echo esc_url( $qid ? Quest_Quests::url( $qid ) : Quest_Quests::board_url() ); ?>"><?php echo esc_html( Quest_I18n::arrow( true ) ); ?> <?php echo $qid ? esc_html__( 'Back to the quest', 'quest-core' ) : esc_html__( 'Quest board', 'quest-core' ); ?></a></p>
 	<h1><?php echo $qid ? esc_html__( 'Edit quest sheet', 'quest-core' ) : esc_html__( 'New Co-op quest', 'quest-core' ); ?></h1>
 	<p class="q-muted"><?php esc_html_e( 'Describe the work, split it into roles with their pay, and list the objectives the team ticks off. You can save a draft and come back.', 'quest-core' ); ?></p>
 

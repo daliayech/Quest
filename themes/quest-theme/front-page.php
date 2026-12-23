@@ -83,26 +83,26 @@ if ( 'company' === $q_role && class_exists( 'Quest_Quests' ) ) {
 				<div data-q-hw-panel="hire">
 					<p class="q-home__lead"><?php esc_html_e( 'Hire creators who level up every project. Post a paid quest, build your team from ranked creators, and pay out only once the work is approved.', 'quest-theme' ); ?></p>
 					<div class="q-home__cta">
-						<a class="q-btn q-home__go" href="<?php echo esc_url( add_query_arg( 'as', 'company', home_url( '/join/' ) ) ); ?>"><?php esc_html_e( 'Get started', 'quest-theme' ); ?> <span aria-hidden="true">→</span></a>
+						<a class="q-btn q-home__go" href="<?php echo esc_url( add_query_arg( 'as', 'company', home_url( '/join/' ) ) ); ?>"><?php esc_html_e( 'Get started', 'quest-theme' ); ?> <span class="q-arrow" aria-hidden="true">→</span></a>
 					</div>
 				</div>
 				<div data-q-hw-panel="work" hidden>
 					<p class="q-home__lead"><?php esc_html_e( 'Build your freelance career on Quest. Take on paid quests, earn XP and climb from Iron to Grandmaster.', 'quest-theme' ); ?></p>
 					<div class="q-home__cta">
-						<a class="q-btn q-home__go" href="<?php echo esc_url( add_query_arg( 'as', 'creator', home_url( '/join/' ) ) ); ?>"><?php esc_html_e( 'Start working', 'quest-theme' ); ?> <span aria-hidden="true">→</span></a>
+						<a class="q-btn q-home__go" href="<?php echo esc_url( add_query_arg( 'as', 'creator', home_url( '/join/' ) ) ); ?>"><?php esc_html_e( 'Start working', 'quest-theme' ); ?> <span class="q-arrow" aria-hidden="true">→</span></a>
 					</div>
 				</div>
 				<?php if ( $q_show ) : // Visitors reach the Showcase only from here. ?>
-					<p class="q-home__login"><a href="<?php echo esc_url( $q_show ); ?>"><?php esc_html_e( 'Browse the Showcase', 'quest-theme' ); ?> <span aria-hidden="true">→</span></a></p>
+					<p class="q-home__login"><a href="<?php echo esc_url( $q_show ); ?>"><?php esc_html_e( 'Browse the Showcase', 'quest-theme' ); ?> <span class="q-arrow" aria-hidden="true">→</span></a></p>
 				<?php endif; ?>
 				<p class="q-home__login"><?php esc_html_e( 'Already have an account?', 'quest-theme' ); ?> <a href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php esc_html_e( 'Log in', 'quest-theme' ); ?></a></p>
 			<?php else : ?>
 				<p class="q-home__lead"><?php esc_html_e( 'Pick your next move: start a new quest, or see what creators are offering in the Showcase.', 'quest-theme' ); ?></p>
 				<div class="q-home__cta">
 					<?php if ( $q_create ) : ?>
-						<a class="q-btn q-home__go" href="<?php echo esc_url( $q_create ); ?>"><?php esc_html_e( 'Create a quest', 'quest-theme' ); ?> <span aria-hidden="true">→</span></a>
+						<a class="q-btn q-home__go" href="<?php echo esc_url( $q_create ); ?>"><?php esc_html_e( 'Create a quest', 'quest-theme' ); ?> <span class="q-arrow" aria-hidden="true">→</span></a>
 					<?php else : // Explorers can't create quests: they browse them. ?>
-						<a class="q-btn q-home__go" href="<?php echo esc_url( $q_board ); ?>"><?php esc_html_e( 'Browse quests', 'quest-theme' ); ?> <span aria-hidden="true">→</span></a>
+						<a class="q-btn q-home__go" href="<?php echo esc_url( $q_board ); ?>"><?php esc_html_e( 'Browse quests', 'quest-theme' ); ?> <span class="q-arrow" aria-hidden="true">→</span></a>
 					<?php endif; ?>
 					<?php if ( $q_show ) : ?>
 						<a class="q-btn q-btn--ghost q-home__alt" href="<?php echo esc_url( $q_show ); ?>"><?php esc_html_e( 'Go to the Showcase', 'quest-theme' ); ?></a>

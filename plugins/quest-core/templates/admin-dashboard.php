@@ -39,7 +39,7 @@ $ago = fn( int $at ): string => $at ? human_time_diff( $at ) : '';
 						echo $n > Quest_Desk::SHOW
 							/* translators: %s: number of things */
 							? esc_html( sprintf( __( 'Open all %s', 'quest-core' ), number_format_i18n( $n ) ) )
-							: esc_html__( 'Open', 'quest-core' );
+							: esc_html_x( 'Open', 'button', 'quest-core' );
 					?></a></p>
 				<?php endif; ?>
 			</div>

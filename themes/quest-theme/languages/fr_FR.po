@@ -1,0 +1,628 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: quest-theme\n"
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Domain: quest-theme\n"
+
+#: 404.php
+msgid "This page could not be found"
+msgstr "Cette page est introuvable"
+
+#: 404.php
+msgid "The link may be old, or this profile is not public."
+msgstr "Le lien est peut-être ancien, ou ce profil n’est pas public."
+
+#: 404.php
+msgid "Back to home"
+msgstr "Retour à l’accueil"
+
+#: footer.php
+msgid "Language"
+msgstr "Langue"
+
+#: front-page.php
+msgid "Tutorial quest complete! Your profile is set up."
+msgstr "Quête du tutoriel terminée ! Votre profil est prêt."
+
+#: front-page.php
+msgid "Quest // holo-ID"
+msgstr "Quest // holo-ID"
+
+#: front-page.php
+msgid "Live"
+msgstr "En direct"
+
+#: front-page.php
+msgid "I want to"
+msgstr "Je veux"
+
+#: front-page.php
+msgid "Hire"
+msgstr "Recruter"
+
+#: front-page.php
+msgid "Work"
+msgstr "Travailler"
+
+#: front-page.php
+msgid "Freelance · Social · Game"
+msgstr "Freelance · Social · Jeu"
+
+#: front-page.php
+msgid "Freelance work, played like a game."
+msgstr "Le freelance, joué comme un jeu."
+
+#: front-page.php
+msgid "Hire creators who level up every project. Post a paid quest, build your team from ranked creators, and pay out only once the work is approved."
+msgstr "Recrutez des créateurs qui font monter chaque projet de niveau. Publiez une quête payée, formez votre équipe parmi des créateurs classés et ne payez qu’une fois le travail approuvé."
+
+#: front-page.php
+msgid "Get started"
+msgstr "Commencer"
+
+#: front-page.php
+msgid "Build your freelance career on Quest. Take on paid quests, earn XP and climb from Iron to Grandmaster."
+msgstr "Construisez votre carrière de freelance sur Quest. Relevez des quêtes payées, gagnez de l’XP et grimpez de Fer à Grand Maître."
+
+#: front-page.php
+msgid "Start working"
+msgstr "Se lancer"
+
+#: front-page.php
+msgid "Browse the Showcase"
+msgstr "Parcourir la Vitrine"
+
+#: front-page.php
+msgid "Already have an account?"
+msgstr "Vous avez déjà un compte ?"
+
+#: front-page.php
+msgid "Log in"
+msgstr "Se connecter"
+
+#: front-page.php
+msgid "Pick your next move: start a new quest, or see what creators are offering in the Showcase."
+msgstr "Choisissez la suite : lancez une nouvelle quête ou découvrez ce que les créateurs proposent dans la Vitrine."
+
+#: front-page.php
+msgid "Create a quest"
+msgstr "Créer une quête"
+
+#: front-page.php
+msgid "Browse quests"
+msgstr "Parcourir les quêtes"
+
+#: front-page.php
+msgid "Go to the Showcase"
+msgstr "Aller à la Vitrine"
+
+#: front-page.php
+msgid "What Quest stands for"
+msgstr "Ce que Quest défend"
+
+#: front-page.php
+msgid "Creation, competition and fair play"
+msgstr "Création, compétition et fair-play"
+
+#: front-page.php
+msgid "Followers can be bought. A track record can't. On Quest your rank comes from reviews of real, paid work, and every payment is protected for both sides."
+msgstr "Des abonnés, ça s’achète. Un parcours, non. Sur Quest, votre rang vient d’avis sur du vrai travail payé, et chaque paiement est protégé des deux côtés."
+
+#: front-page.php
+msgid "Skill over followers"
+msgstr "Le talent avant les abonnés"
+
+#: front-page.php
+msgid "Ranks, levels and badges come from how well you work, not from how loud you are."
+msgstr "Les rangs, niveaux et badges récompensent la qualité de votre travail, pas le bruit que vous faites."
+
+#: front-page.php
+msgid "Pay held safely"
+msgstr "Un paiement en sécurité"
+
+#: front-page.php
+msgid "Companies pay Quest when a quest starts. We hold the money and pay creators once the work is approved."
+msgstr "L’entreprise paie Quest au lancement de la quête. Nous gardons l’argent et payons les créateurs une fois le travail approuvé."
+
+#: front-page.php
+msgid "Reviews both ways"
+msgstr "Des avis dans les deux sens"
+
+#: front-page.php
+msgid "Companies rate creators and creators rate companies. Neither side sees the other's review until both are in."
+msgstr "Les entreprises notent les créateurs et les créateurs notent les entreprises. Personne ne voit l’avis de l’autre avant que les deux soient envoyés."
+
+#: front-page.php
+msgid "Made for creators"
+msgstr "Pensé pour les créateurs"
+
+#: front-page.php
+msgid "Design, video, web, UI/UX, marketing, content and UGC: one place to work, show off and grow."
+msgstr "Design, vidéo, web, UI/UX, marketing, contenu et UGC : un seul endroit pour travailler, se montrer et progresser."
+
+#: front-page.php
+msgid "Three ways to play"
+msgstr "Trois façons de jouer"
+
+#: front-page.php
+msgid "Pick your side"
+msgstr "Choisissez votre camp"
+
+#: front-page.php
+msgid "Each account is one type, never two, so everyone knows who they are dealing with."
+msgstr "Chaque compte est d’un seul type, jamais deux. Tout le monde sait ainsi à qui il a affaire."
+
+#: front-page.php
+msgid "Creator"
+msgstr "Créateur"
+
+#: front-page.php
+msgid "Do the work you love and level up"
+msgstr "Faites ce que vous aimez et montez de niveau"
+
+#: front-page.php
+msgid "Join Co-op quests, pitch ideas and send counter-offers"
+msgstr "Rejoignez des quêtes Co-op, proposez des idées et envoyez des contre-offres"
+
+#: front-page.php
+msgid "Post Solo quests to show your own work"
+msgstr "Publiez des quêtes Solo pour montrer vos propres créations"
+
+#: front-page.php
+msgid "Sell services with priced packages in the Showcase"
+msgstr "Vendez vos services avec des formules à prix fixe dans la Vitrine"
+
+#: front-page.php
+msgid "Portfolio, CV, availability calendar and audience kit"
+msgstr "Portfolio, CV, calendrier de disponibilité et kit d’audience"
+
+#: front-page.php
+msgid "Company"
+msgstr "Entreprise"
+
+#: front-page.php
+msgid "Build the right team for every project"
+msgstr "Formez la bonne équipe pour chaque projet"
+
+#: front-page.php
+msgid "Post Co-op quests with your pay and your brief"
+msgstr "Publiez des quêtes Co-op avec votre budget et votre brief"
+
+#: front-page.php
+msgid "Add creators from recommendations, by name or from leaderboards"
+msgstr "Ajoutez des créateurs recommandés, par leur nom ou depuis les classements"
+
+#: front-page.php
+msgid "See ranks, ratings and audience stats before you hire"
+msgstr "Consultez rangs, notes et audience avant de recruter"
+
+#: front-page.php
+msgid "Order ready-made services from the Showcase"
+msgstr "Commandez des services prêts à l’emploi dans la Vitrine"
+
+#: front-page.php
+msgid "Explorer"
+msgstr "Explorateur"
+
+#: front-page.php
+msgid "Follow the best work as it happens"
+msgstr "Suivez les meilleures créations en temps réel"
+
+#: front-page.php
+msgid "Browse quests, the Showcase and the Feed"
+msgstr "Parcourez les quêtes, la Vitrine et le Fil"
+
+#: front-page.php
+msgid "Follow, like, comment, share and save"
+msgstr "Suivez, aimez, commentez, partagez et enregistrez"
+
+#: front-page.php
+msgid "Review Solo quests and give creators XP"
+msgstr "Évaluez des quêtes Solo et donnez de l’XP aux créateurs"
+
+#: front-page.php
+msgid "How a Co-op quest works"
+msgstr "Comment marche une quête Co-op"
+
+#: front-page.php
+msgid "From brief to level-up"
+msgstr "Du brief au niveau supérieur"
+
+#: front-page.php
+msgid "The company posts a quest"
+msgstr "L’entreprise publie une quête"
+
+#: front-page.php
+msgid "Only companies create Co-op quests. They set the pay, the brief, the roles they need and the deadline."
+msgstr "Seules les entreprises créent des quêtes Co-op. Elles fixent le budget, le brief, les rôles recherchés et la date limite."
+
+#: front-page.php
+msgid "A team comes together"
+msgstr "Une équipe se forme"
+
+#. translators: %d: snipe XP bonus in percent
+#: front-page.php
+msgid "The company adds creators from recommendations, by name or from the leaderboards. Creators can pitch their own ideas, and open quests can be sniped by the first good creator for %d%% more XP."
+msgstr "L’entreprise ajoute des créateurs recommandés, par leur nom ou depuis les classements. Les créateurs peuvent proposer leurs propres idées, et les quêtes ouvertes peuvent être snipées par le premier bon créateur, pour %d%% d’XP en plus."
+
+#: front-page.php
+msgid "Trade until it's fair"
+msgstr "Négociez jusqu’à un accord juste"
+
+#: front-page.php
+msgid "Like a trade window in a game: both sides send offers and counter-offers until they agree on the deal."
+msgstr "Comme la fenêtre d’échange d’un jeu : chacun envoie offres et contre-offres jusqu’à trouver un accord."
+
+#: front-page.php
+msgid "Pay is locked in, work begins"
+msgstr "Le paiement est bloqué, le travail commence"
+
+#: front-page.php
+msgid "The company pays Quest through Konnect. We hold the money while the team works, so creators know the pay is there."
+msgstr "L’entreprise paie Quest via Konnect. Nous gardons l’argent pendant que l’équipe travaille : les créateurs savent que la somme est là."
+
+#: front-page.php
+msgid "Review, get paid, level up"
+msgstr "Avis, paiement, niveau supérieur"
+
+#: front-page.php
+msgid "The company approves the work and rates each creator on quality, communication, speed, creativity, adaptability and professionalism. Creators get paid, earn XP and rank points, and rate the company back."
+msgstr "L’entreprise approuve le travail et note chaque créateur sur la qualité, la communication, la rapidité, la créativité, l’adaptabilité et le professionnalisme. Les créateurs sont payés, gagnent de l’XP et des points de rang, puis notent l’entreprise à leur tour."
+
+#: front-page.php
+msgid "Two kinds of quests"
+msgstr "Deux types de quêtes"
+
+#: front-page.php
+msgid "Team up, or go solo"
+msgstr "En équipe ou en solo"
+
+#: front-page.php
+msgid "Co-op quests"
+msgstr "Quêtes Co-op"
+
+#: front-page.php
+msgid "Paid projects from companies. The bigger the quest, the bigger the reward, and Co-op always gives far more XP than Solo."
+msgstr "Des projets payés, proposés par des entreprises. Plus la quête est grande, plus la récompense l’est aussi, et le Co-op rapporte toujours bien plus d’XP que le Solo."
+
+#: front-page.php
+msgid "XP base"
+msgstr "XP de base"
+
+#: front-page.php
+msgid "Solo quests"
+msgstr "Quêtes Solo"
+
+#: front-page.php
+msgid "Your own work, posted for everyone to see. Other creators and companies score it out of 20, Explorers can review it too, and you earn a smaller amount of XP."
+msgstr "Vos propres créations, visibles par tous. Les autres créateurs et les entreprises les notent sur 20, les Explorateurs peuvent aussi donner leur avis, et vous gagnez un peu d’XP."
+
+#: front-page.php
+msgid "Show your style before anyone hires you"
+msgstr "Montrez votre style avant même d’être recruté"
+
+#: front-page.php
+msgid "Likes, comments, shares and saves count toward badges"
+msgstr "J’aime, commentaires, partages et enregistrements comptent pour les badges"
+
+#: front-page.php
+msgid "Progression"
+msgstr "Progression"
+
+#: front-page.php
+msgid "Climb from Iron to Grandmaster"
+msgstr "Grimpez de Fer à Grand Maître"
+
+#: front-page.php
+msgid "Every review moves your rank points. Your rank colours your profile border for everyone to see, and you can be promoted or demoted."
+msgstr "Chaque avis fait bouger vos points de rang. Votre rang colore le contour de votre profil, visible par tous, et vous pouvez monter comme descendre."
+
+#. translators: %s: rank points
+#: front-page.php
+msgid "%s pts"
+msgstr "%s pts"
+
+#: front-page.php
+msgid "Stars move your rank"
+msgstr "Les étoiles font bouger votre rang"
+
+#. translators: %d: number of stars
+#: front-page.php
+msgid "%d star"
+msgid_plural "%d stars"
+msgstr[0] "%d étoile"
+msgstr[1] "%d étoiles"
+
+#: front-page.php
+msgid "Levels that feel earned"
+msgstr "Des niveaux qui se méritent"
+
+#: front-page.php
+msgid "XP fills your level bar. Each level takes a little more than the last, so high levels really mean something."
+msgstr "L’XP remplit votre barre de niveau. Chaque niveau en demande un peu plus que le précédent : les hauts niveaux ont vraiment du sens."
+
+#: front-page.php
+msgid "Badges and titles"
+msgstr "Badges et titres"
+
+#: front-page.php
+msgid "Milestones unlock a badge and a title together, like \"Mr 5 Stars\". Show one title and up to five badges next to your level. Averages that drop take their badge with them, so stay sharp."
+msgstr "Chaque étape débloque un badge et un titre ensemble, comme « M. 5 étoiles ». Affichez un titre et jusqu’à cinq badges à côté de votre niveau. Une moyenne qui baisse emporte son badge : restez au top."
+
+#: front-page.php
+msgid "Everything in one place"
+msgstr "Tout au même endroit"
+
+#: front-page.php
+msgid "Work, show off, connect"
+msgstr "Travaillez, montrez, échangez"
+
+#: front-page.php
+msgid "Profiles you can style"
+msgstr "Des profils à votre image"
+
+#: front-page.php
+msgid "Choose your layout and colours, add a banner or banner video, and show your rank, level, badges and stats."
+msgstr "Choisissez la mise en page et les couleurs, ajoutez une bannière ou une vidéo, et affichez rang, niveau, badges et statistiques."
+
+#: front-page.php
+msgid "Portfolio and CV"
+msgstr "Portfolio et CV"
+
+#: front-page.php
+msgid "Images, videos and live websites in your portfolio, plus a CV people can read right on your profile."
+msgstr "Images, vidéos et sites en ligne dans votre portfolio, plus un CV lisible directement sur votre profil."
+
+#: front-page.php
+msgid "Availability calendar"
+msgstr "Calendrier de disponibilité"
+
+#: front-page.php
+msgid "A public calendar shows the days you can work, so companies plan around you."
+msgstr "Un calendrier public indique vos jours de travail : les entreprises s’organisent en fonction de vous."
+
+#: front-page.php
+msgid "UGC audience kit"
+msgstr "Kit d’audience UGC"
+
+#: front-page.php
+msgid "UGC creators show their views, watch time, countries and ages in a verified media kit."
+msgstr "Les créateurs UGC affichent vues, durée de visionnage, pays et âges dans un kit média vérifié."
+
+#: front-page.php
+msgid "The Showcase"
+msgstr "La Vitrine"
+
+#: front-page.php
+msgid "Creators list their services with priced packages, and companies order them directly."
+msgstr "Les créateurs proposent leurs services avec des formules à prix fixe, et les entreprises commandent directement."
+
+#: front-page.php
+msgid "Feed and messages"
+msgstr "Fil et messages"
+
+#: front-page.php
+msgid "Post updates, like, comment, share and save, follow anyone, and chat in private."
+msgstr "Publiez, aimez, commentez, partagez, enregistrez, suivez qui vous voulez et discutez en privé."
+
+#: front-page.php
+msgid "Search that finds talent"
+msgstr "Une recherche qui trouve les talents"
+
+#: front-page.php
+msgid "Search quests and members, and filter by specialty, rank, rating, budget and delivery time."
+msgstr "Cherchez des quêtes et des membres, et filtrez par spécialité, rang, note, budget et délai."
+
+#: front-page.php
+msgid "Finances"
+msgstr "Finances"
+
+#: front-page.php
+msgid "Every payment in and out, with charts per month and a running total."
+msgstr "Tous les paiements entrants et sortants, avec des graphiques par mois et un total cumulé."
+
+#: front-page.php
+msgid "English, French and Arabic"
+msgstr "Français, anglais et arabe"
+
+#: front-page.php
+msgid "Built for three languages, with full right-to-left layout for Arabic."
+msgstr "Conçu pour trois langues, avec une mise en page de droite à gauche complète pour l’arabe."
+
+#: front-page.php
+msgid "Your next quest starts here"
+msgstr "Votre prochaine quête commence ici"
+
+#: front-page.php
+msgid "Make a profile, pick a quest and start levelling up."
+msgstr "Créez un profil, choisissez une quête et commencez à monter de niveau."
+
+#: front-page.php
+msgid "Find a quest"
+msgstr "Trouver une quête"
+
+#: front-page.php
+msgid "Visit the Showcase"
+msgstr "Visiter la Vitrine"
+
+#: front-page.php
+msgid "Create your account"
+msgstr "Créer mon compte"
+
+#: functions.php
+msgid "Main menu"
+msgstr "Menu principal"
+
+#: functions.php
+msgid "Chat"
+msgstr "Discussion"
+
+#: functions.php
+msgid "Remove"
+msgstr "Retirer"
+
+#: header.php
+msgid "See all results"
+msgstr "Voir tous les résultats"
+
+#: header.php
+msgid "Nothing found"
+msgstr "Aucun résultat"
+
+#: header.php
+msgid "Quests"
+msgstr "Quêtes"
+
+#: header.php
+msgid "Members"
+msgstr "Membres"
+
+#: header.php
+msgid "See all quests"
+msgstr "Voir toutes les quêtes"
+
+#: header.php
+msgid "Search quests and members"
+msgstr "Rechercher des quêtes et des membres"
+
+#: header.php
+msgid "Search quests and members…"
+msgstr "Rechercher des quêtes et des membres…"
+
+#: header.php
+msgid "How Quest works (tutorial)"
+msgstr "Comment marche Quest (tutoriel)"
+
+#: header.php
+msgid "How Quest works"
+msgstr "Comment marche Quest"
+
+#: header.php
+msgid "Sounds on or off"
+msgstr "Activer ou couper les sons"
+
+#: header.php
+msgid "Dark mode"
+msgstr "Mode sombre"
+
+#: header.php
+msgid "AI co-pilot"
+msgstr "Copilote IA"
+
+#: header.php
+msgid "Co-pilot"
+msgstr "Copilote"
+
+#. translators: %s: coins
+#: header.php
+msgid "%s coins. Open missions"
+msgstr "%s pièces. Ouvrir les missions"
+
+#: header.php
+msgid "coins"
+msgstr "pièces"
+
+#: header.php
+msgid "Today's missions"
+msgstr "Missions du jour"
+
+#: header.php
+msgid "Coins, missions and boosts"
+msgstr "Pièces, missions et boosts"
+
+#: header.php
+msgid "Get coins"
+msgstr "Obtenir des pièces"
+
+#: header.php
+msgid "Notifications"
+msgstr "Notifications"
+
+#: header.php
+msgid "Account menu"
+msgstr "Menu du compte"
+
+#: header.php
+msgid "My profile"
+msgstr "Mon profil"
+
+#: header.php
+msgid "Edit profile"
+msgstr "Modifier le profil"
+
+#: header.php
+msgid "Coins and boosts"
+msgstr "Pièces et boosts"
+
+#: header.php
+msgid "Orders"
+msgstr "Commandes"
+
+#: header.php
+msgid "waiting for you"
+msgstr "en attente de votre action"
+
+#: header.php
+msgid "Log out"
+msgstr "Se déconnecter"
+
+#: header.php
+msgid "Join"
+msgstr "S’inscrire"
+
+#: header.php
+msgid "Home"
+msgstr "Accueil"
+
+#: header.php
+msgid "Showcase"
+msgstr "Vitrine"
+
+#: header.php
+msgid "Leaders"
+msgstr "Top"
+
+#: header.php
+msgid "Leaderboards"
+msgstr "Classements"
+
+#: header.php
+msgid "Feed"
+msgstr "Fil"
+
+#: header.php
+msgid "Messages"
+msgstr "Messages"
+
+#: header.php
+msgid "Main"
+msgstr "Principal"
+
+#: header.php
+msgid "(unread count)"
+msgstr "(non lus)"
+
+#: header.php
+msgid "Waiting for you"
+msgstr "En attente de votre action"
+
+#: index.php
+msgid "Level 1"
+msgstr "Niveau 1"
+
+#: index.php
+msgid "Quest is being built. Creators and companies will team up on quests, earn XP and level up."
+msgstr "Quest est en construction. Créateurs et entreprises feront équipe sur des quêtes, gagneront de l’XP et monteront de niveau."
+
+#: index.php
+msgid "Build progress"
+msgstr "Avancement"
+
+#: index.php
+msgid "Build progress: step 4 of 12"
+msgstr "Avancement : étape 4 sur 12"
