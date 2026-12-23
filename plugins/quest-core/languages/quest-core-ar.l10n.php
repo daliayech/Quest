@@ -1587,7 +1587,7 @@ return array(
 		'Explorers browse, follow and review.' => 'يتصفح المستكشفون ويتابعون ويقيّمون.',
 		'Finding your way' => 'كيف تتنقل',
 		'Everything is one click away' => 'كل شيء على بعد نقرة',
-		'The bar on the left (at the bottom on phones) takes you anywhere. The top bar has search, sounds, dark mode and your account menu.' => 'الشريط الجانبي (في الأسفل على الهاتف) يأخذك إلى أي مكان. وفي الشريط العلوي تجد البحث والأصوات والوضع الداكن وقائمة حسابك.',
+		'The bar on the left (at the bottom on phones) takes you anywhere. The top bar has search, messages, sounds, dark mode and your account menu.' => 'الشريط الجانبي (في الأسفل على الهاتف) يأخذك إلى أي مكان. وفي الشريط العلوي تجد البحث والرسائل والأصوات والوضع الداكن وقائمة حسابك.',
 		'Home: what Quest is and how it works.' => 'الرئيسية: ما هو Quest وكيف يعمل.',
 		'Quests: the board of open quests, and the ones waiting for you.' => 'المهام: لوحة المهام المفتوحة، والمهام التي تنتظرك.',
 		'Showcase: creators\' services and finished work. Feed: everyone\'s posts.' => 'المعرض: خدمات المبدعين وأعمالهم المكتملة. المنشورات: ما ينشره الجميع.',

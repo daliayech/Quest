@@ -40,11 +40,19 @@
 </svg>
 <header class="q-header">
 	<?php
-	// The logo icon is the "Q", so the word next to it drops its first Q and the two read as one word: Q + UEST.
-	$q_name = get_bloginfo( 'name' );
-	$q_word = ( 0 === stripos( $q_name, 'q' ) ) ? mb_substr( $q_name, 1 ) : $q_name;
+	// The Q icon alone. Members on a computer see it at the top of the side rail instead (main.css hides this one there);
+	// it stays here for visitors, who have no rail, and on phones, where the rail is a bar along the bottom.
+	$q_logo = '<a class="q-logo" href="' . esc_url( home_url( '/' ) ) . '" aria-label="' . esc_attr( get_bloginfo( 'name' ) ) . '"><img src="' . esc_url( get_template_directory_uri() . '/assets/img/quest-logo.png' ) . '" alt="" width="38" height="37"></a>';
+	echo $q_logo; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
 	?>
-	<a class="q-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( $q_name ); ?>"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/quest-logo.png' ); ?>" alt="" width="38" height="37"><span aria-hidden="true"><?php echo esc_html( $q_word ); ?></span></a>
+	<?php if ( class_exists( 'Quest_Members' ) && is_user_logged_in() ) : // First in the bar, on the left (user asked). Search results are for accounts only. ?>
+		<form class="q-search" method="get" action="<?php echo esc_url( Quest_Members::url() ); ?>" role="search" data-q-search data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-all="<?php esc_attr_e( 'See all results', 'quest-theme' ); ?>" data-none="<?php esc_attr_e( 'Nothing found', 'quest-theme' ); ?>" data-quests-label="<?php esc_attr_e( 'Quests', 'quest-theme' ); ?>" data-members-label="<?php esc_attr_e( 'Members', 'quest-theme' ); ?>" data-all-quests="<?php esc_attr_e( 'See all quests', 'quest-theme' ); ?>">
+			<label class="screen-reader-text" for="q-search-input"><?php esc_html_e( 'Search quests and members', 'quest-theme' ); ?></label>
+			<svg class="q-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+			<input id="q-search-input" type="search" name="q" autocomplete="off" placeholder="<?php esc_attr_e( 'Search quests and members…', 'quest-theme' ); ?>" role="combobox" aria-expanded="false" aria-controls="q-search-list" aria-autocomplete="list">
+			<ul class="q-search__list" id="q-search-list" role="listbox" hidden></ul>
+		</form>
+	<?php endif; ?>
 	<?php
 	wp_nav_menu( array(
 		'theme_location' => 'primary',
@@ -53,14 +61,6 @@
 		'fallback_cb'    => false,
 	) );
 	?>
-	<?php if ( class_exists( 'Quest_Members' ) && is_user_logged_in() ) : // Search results are for accounts only. ?>
-		<form class="q-search" method="get" action="<?php echo esc_url( Quest_Members::url() ); ?>" role="search" data-q-search data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-all="<?php esc_attr_e( 'See all results', 'quest-theme' ); ?>" data-none="<?php esc_attr_e( 'Nothing found', 'quest-theme' ); ?>" data-quests-label="<?php esc_attr_e( 'Quests', 'quest-theme' ); ?>" data-members-label="<?php esc_attr_e( 'Members', 'quest-theme' ); ?>" data-all-quests="<?php esc_attr_e( 'See all quests', 'quest-theme' ); ?>">
-			<label class="screen-reader-text" for="q-search-input"><?php esc_html_e( 'Search quests and members', 'quest-theme' ); ?></label>
-			<svg class="q-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-			<input id="q-search-input" type="search" name="q" autocomplete="off" placeholder="<?php esc_attr_e( 'Search quests and members…', 'quest-theme' ); ?>" role="combobox" aria-expanded="false" aria-controls="q-search-list" aria-autocomplete="list">
-			<ul class="q-search__list" id="q-search-list" role="listbox" hidden></ul>
-		</form>
-	<?php endif; ?>
 	<div class="q-account">
 		<?php if ( class_exists( 'Quest_Tutorial' ) ) : // Opens the tutorial pop-up again (it also opens by itself after the first sign-in). ?>
 			<button type="button" class="q-ibtn q-ibtn--help" data-q-tutorial-open aria-controls="q-tutorial" aria-label="<?php esc_attr_e( 'How Quest works (tutorial)', 'quest-theme' ); ?>" title="<?php esc_attr_e( 'How Quest works', 'quest-theme' ); ?>">
@@ -121,6 +121,14 @@
 					<?php endforeach; ?>
 				</div>
 			<?php endif; ?>
+		<?php endif; ?>
+		<?php if ( is_user_logged_in() && class_exists( 'Quest_Messages' ) && '' !== Quest_Accounts::role_of( get_current_user_id() ) ) : // Messages: the contacts list drops down under the button. ?>
+			<?php $q_unread = Quest_Messages::unread_total( get_current_user_id() ); ?>
+			<button type="button" class="q-ibtn q-ibtn--bell" data-q-msgr-toggle aria-controls="q-msgr-panel" aria-expanded="false" title="<?php esc_attr_e( 'Messages', 'quest-theme' ); ?>">
+				<span class="screen-reader-text"><?php esc_html_e( 'Messages', 'quest-theme' ); ?></span>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.5-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg>
+				<span class="q-count q-ibtn__count" data-q-msgr-unread<?php echo $q_unread ? '' : ' hidden'; ?>><?php echo esc_html( $q_unread > 99 ? '99+' : (string) $q_unread ); ?></span><span class="screen-reader-text"> <?php esc_html_e( '(unread count)', 'quest-theme' ); ?></span>
+			</button>
 		<?php endif; ?>
 		<?php if ( is_user_logged_in() && class_exists( 'Quest_Notify' ) && '' !== Quest_Accounts::role_of( get_current_user_id() ) ) : // The bell: deals, quest updates, orders, reviews, followers. ?>
 			<?php $q_alerts = Quest_Notify::unread( get_current_user_id() ); ?>
@@ -223,16 +231,6 @@ if ( is_user_logged_in() && class_exists( 'Quest_Feed' ) ) {
 		'icon'  => '<rect x="3" y="3" width="18" height="7" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/><path d="M7 6.5h6M7 17.5h10"/>',
 	);
 }
-if ( is_user_logged_in() && class_exists( 'Quest_Messages' ) && '' !== Quest_Accounts::role_of( get_current_user_id() ) ) {
-	$q_rail['messages'] = array(
-		'url'    => '#q-msgr-panel',
-		'label'  => __( 'Messages', 'quest-theme' ),
-		'count'  => Quest_Messages::unread_total( get_current_user_id() ),
-		'on'     => false,
-		'button' => 'msgr',
-		'icon'   => '<path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.5-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
-	);
-}
 if ( is_user_logged_in() && class_exists( 'Quest_Finances' ) && '' !== Quest_Accounts::role_of( get_current_user_id() ) ) {
 	$q_rail['finances'] = array(
 		'url'   => Quest_Finances::url(),
@@ -245,18 +243,14 @@ if ( is_user_logged_in() && class_exists( 'Quest_Finances' ) && '' !== Quest_Acc
 ?>
 <?php if ( $q_rail && is_user_logged_in() ) : // Visitors with no account get no rail: they start from the home page. ?>
 <nav class="q-rail" aria-label="<?php esc_attr_e( 'Main', 'quest-theme' ); ?>">
+	<?php echo $q_logo; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where it is built. ?>
 	<?php foreach ( $q_rail as $q_key => $q_item ) : ?>
-		<?php if ( ! empty( $q_item['button'] ) ) : ?>
-		<button type="button" class="q-rail__item<?php echo $q_item['on'] ? ' is-on' : ''; ?>" data-q-<?php echo esc_attr( $q_item['button'] ); ?>-toggle aria-controls="q-<?php echo esc_attr( $q_item['button'] ); ?>-panel" aria-expanded="false">
-		<?php else : ?>
 		<a class="q-rail__item<?php echo $q_item['on'] ? ' is-on' : ''; ?>" href="<?php echo esc_url( $q_item['url'] ); ?>"<?php echo $q_item['on'] ? ' aria-current="page"' : ''; ?><?php echo ! empty( $q_item['title'] ) ? ' title="' . esc_attr( $q_item['title'] ) . '"' : ''; ?>>
-		<?php endif; ?>
 			<span class="q-rail__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo $q_item['icon']; // phpcs:ignore WordPress.Security.EscapeOutput -- fixed SVG paths. ?></svg>
-				<?php if ( ! empty( $q_item['button'] ) ) : ?><span class="q-count q-rail__count" data-q-<?php echo esc_attr( $q_item['button'] ); ?>-unread<?php echo $q_item['count'] ? '' : ' hidden'; ?>><?php echo esc_html( $q_item['count'] > 99 ? '99+' : (string) $q_item['count'] ); ?></span><span class="screen-reader-text"> <?php esc_html_e( '(unread count)', 'quest-theme' ); ?></span>
-				<?php elseif ( $q_item['count'] ) : ?><span class="q-count q-rail__count" title="<?php esc_attr_e( 'Waiting for you', 'quest-theme' ); ?>"><?php echo esc_html( number_format_i18n( $q_item['count'] ) ); ?><span class="screen-reader-text"> <?php esc_html_e( 'waiting for you', 'quest-theme' ); ?></span></span><?php endif; ?>
+				<?php if ( $q_item['count'] ) : ?><span class="q-count q-rail__count" title="<?php esc_attr_e( 'Waiting for you', 'quest-theme' ); ?>"><?php echo esc_html( number_format_i18n( $q_item['count'] ) ); ?><span class="screen-reader-text"> <?php esc_html_e( 'waiting for you', 'quest-theme' ); ?></span></span><?php endif; ?>
 			</span>
 			<span class="q-rail__label"><?php echo esc_html( $q_item['label'] ); ?></span>
-		<?php echo empty( $q_item['button'] ) ? '</a>' : '</button>'; ?>
+		</a>
 	<?php endforeach; ?>
 </nav>
 <?php endif; ?>

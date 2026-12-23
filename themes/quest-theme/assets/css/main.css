@@ -912,9 +912,8 @@ html[data-theme="dark"] a:hover { color: #fff; }
 
 /* Header: logo, wide nav, coin and toggle buttons. */
 .q-header { position: relative; z-index: 20; gap: 16px; flex-wrap: wrap; padding: 12px 32px; background: var(--q-bg); border-block-end: 1px solid var(--q-line); }
-.q-logo { display: inline-flex; align-items: center; gap: 12px; color: var(--q-text); font-family: var(--q-display); font-weight: 900; font-size: 1.15rem; letter-spacing: .24em; text-transform: uppercase; }
+.q-logo { display: inline-flex; flex: none; }
 .q-logo img { inline-size: 38px; block-size: auto; }
-.q-logo:hover { color: var(--q-text); }
 .q-nav { flex: 1; }
 .q-nav ul { gap: 2px; }
 .q-nav a { display: block; padding: 14px 12px; font-family: var(--q-display); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--q-muted); text-decoration: none; }
@@ -1192,9 +1191,6 @@ html[data-theme="dark"] .q-profile__title.q-tier--mythic { background-image: lin
 	--q-ease-io: cubic-bezier(.65, 0, .35, 1);
 }
 html[data-theme="dark"] { --q-amber: #ff9a3c; --q-amber-ink: #d2ff5c; }
-
-/* Logo: the icon is the Q, the word finishes it. */
-.q-logo { gap: 3px; }
 
 /* Shader banner (default banner only). The SVG city stays underneath as the fallback. */
 .q-sky { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: none; }
@@ -1868,7 +1864,7 @@ html[dir="rtl"] .q-search input { padding: 8px 38px 8px 12px; }
 .q-search__foot { padding: 8px; border-block-start: 1px solid var(--q-line); color: var(--q-muted); font-size: .9rem; }
 .q-search__foot a { padding: 0; font-weight: 700; color: var(--q-accent); }
 html[data-theme="dark"] .q-search__foot a { color: var(--q-amber); }
-@media (max-width: 760px) { .q-search { order: 3; flex-basis: 100%; } }
+@media (max-width: 760px) { .q-search { flex: 1 1 200px; } } /* beside the logo; the buttons wrap under it */
 
 .q-members { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .q-members__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -2490,7 +2486,13 @@ html[data-theme="dark"] .q-qcard__snipe { color: var(--q-amber); }
 /* 0.38.0: left icon rail (Quests, Feed) and the account menu (profile, Finances, log out). */
 :root { --q-rail: 84px; }
 body:has(.q-rail) { padding-inline-start: var(--q-rail); }
-.q-rail { position: fixed; z-index: 25; inset-block: var(--wp-admin--admin-bar--height, 0px) 0; inset-inline-start: 0; inline-size: var(--q-rail); display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 84px 10px 16px; background: var(--q-bg); border-inline-end: 1px solid var(--q-line); }
+.q-rail { position: fixed; z-index: 25; inset-block: var(--wp-admin--admin-bar--height, 0px) 0; inset-inline-start: 0; inline-size: var(--q-rail); display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 84px 10px; overflow-y: auto; scrollbar-width: none; background: var(--q-bg); border-inline-end: 1px solid var(--q-line); }
+/* The logo sits at the top; the links are centred on the height of the screen (and scroll from the top if it is too short for them). */
+.q-rail .q-logo { position: absolute; inset-block-start: 16px; inset-inline: 0; justify-content: center; }
+.q-rail .q-logo:focus-visible { outline: 2px solid var(--q-accent); outline-offset: 4px; }
+.q-logo + .q-rail__item { margin-block-start: auto; }
+.q-rail__item:last-child { margin-block-end: auto; }
+@media (max-height: 700px) { .q-rail { padding-block-end: 16px; } }
 .q-rail__item { position: relative; display: grid; justify-items: center; gap: 4px; padding: 10px 4px; color: var(--q-muted); text-decoration: none; font-size: .74rem; font-weight: 700; letter-spacing: .02em; transition: color .2s, background-color .2s; }
 .q-rail__icon { position: relative; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 1px solid transparent; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); transition: background-color .2s, border-color .2s; }
 .q-rail__icon svg { inline-size: 24px; block-size: 24px; }
@@ -2519,10 +2521,14 @@ a.q-account__me, a.q-account__me:hover, a.q-account__me:focus, a.q-account__me s
 html[data-theme="dark"] .q-menu__list a:hover { color: var(--q-amber); }
 .q-menu__list li:last-child { border-block-start: 1px solid var(--q-line); margin-block-start: 4px; padding-block-start: 4px; }
 
-/* Phones: the rail becomes a bar along the bottom. */
+@media (min-width: 721px) { body:has(.q-rail) .q-header .q-logo { display: none; } }
+
+/* Phones: the rail becomes a bar along the bottom, and the logo goes back to the top bar. */
 @media (max-width: 720px) {
 	body:has(.q-rail) { padding-inline-start: 0; padding-block-end: 68px; }
 	.q-rail { inset-block: auto 0; inset-inline: 0; inline-size: auto; block-size: 64px; flex-direction: row; justify-content: center; gap: 24px; padding: 4px 12px; border-inline-end: 0; border-block-start: 1px solid var(--q-line); }
+	.q-rail .q-logo { display: none; }
+	.q-rail .q-rail__item { margin-block: 0; }
 	.q-rail__item { padding: 2px 10px; gap: 2px; }
 	.q-rail__icon { inline-size: 36px; block-size: 36px; }
 	.q-rail__item.is-on::before { inset-block: auto -4px; inset-inline: 10px; inline-size: auto; block-size: 3px; }
@@ -2567,18 +2573,13 @@ html[data-theme="dark"] .q-menu__list a:hover { color: var(--q-amber); }
 .q-roles-edit__row .q-roles-edit__remove input { inline-size: 18px; block-size: 18px; accent-color: var(--q-bad); }
 .q-roles-edit__row:has(.q-roles-edit__remove input:checked) > label:not(.q-roles-edit__remove) { opacity: .45; text-decoration: line-through; }
 
-/* 0.45.0: messenger (contacts panel next to the rail + chat windows docked bottom right) and Follow. */
-button.q-rail__item { inline-size: 100%; background: none; border: 0; font: inherit; font-size: .74rem; font-weight: 700; letter-spacing: .02em; cursor: pointer; }
-.q-rail__item[aria-expanded="true"] { color: var(--q-text); }
-.q-rail__item[aria-expanded="true"] .q-rail__icon { background: var(--q-grad); color: #fff; }
-.q-rail__count[hidden] { display: none; }
+/* 0.45.0: messenger (contacts panel under its top bar button + chat windows docked bottom right) and Follow. */
 .q-follow { display: inline; margin: 0; }
 
-.q-msgr__panel { position: fixed; z-index: 60; inset-block: var(--wp-admin--admin-bar--height, 0px) 0; inset-inline-start: var(--q-rail); inline-size: min(340px, calc(100vw - var(--q-rail))); display: flex; flex-direction: column; background: var(--q-surface); border-inline-end: 1px solid var(--q-line-strong); box-shadow: 12px 0 40px rgba(0, 0, 0, .14); animation: q-msgr-in .18s ease-out; }
+/* Both top bar panels, Messages and Notifications (.q-notif), drop down under the bar; main.js sets --q-panel-top. */
+.q-msgr__panel { position: fixed; z-index: 60; inset-block: var(--q-panel-top, calc(var(--wp-admin--admin-bar--height, 0px) + 72px)) auto; inset-inline: auto 16px; inline-size: min(400px, calc(100vw - 32px)); max-block-size: min(600px, calc(100vh - var(--q-panel-top, 88px) - 16px)); display: flex; flex-direction: column; background: var(--q-surface); border: 1px solid var(--q-line-strong); border-radius: 10px; box-shadow: 0 18px 48px rgba(0, 0, 0, .2); animation: q-panel-in .18s ease-out; }
 .q-msgr__panel[hidden] { display: none; }
-@keyframes q-msgr-in { from { transform: translateX(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
-html[dir="rtl"] .q-msgr__panel { animation-name: q-msgr-in-rtl; }
-@keyframes q-msgr-in-rtl { from { transform: translateX(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes q-panel-in { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
 .q-msgr__phead { display: flex; align-items: center; justify-content: space-between; padding: 18px 16px 10px; }
 .q-msgr__phead h2 { margin: 0; font-size: 1.3rem; }
 .q-msgr__search { display: block; padding: 0 16px 10px; }
@@ -2628,7 +2629,7 @@ html[dir="rtl"] .q-msgr__panel { animation-name: q-msgr-in-rtl; }
 .q-chat__send:disabled { opacity: .5; cursor: default; }
 html[data-theme="dark"] .q-chat__btn, html[data-theme="dark"] .q-chat__send { color: var(--q-amber); }
 @media (max-width: 720px) {
-	.q-msgr__panel { inset: 0 0 64px 0; inline-size: auto; border-inline-end: 0; }
+	.q-msgr__panel { inset-inline: 8px; inline-size: auto; max-block-size: calc(100vh - var(--q-panel-top, 72px) - 76px); }
 	.q-msgr__dock { inset-inline: 0; inset-block-end: 64px; }
 	.q-chat { inline-size: 100%; block-size: min(70vh, 520px); border-radius: 10px 10px 0 0; }
 	.q-chat.is-min { inline-size: 100%; }
@@ -3370,7 +3371,7 @@ html[data-theme="dark"] .q-notif__bar a, html[data-theme="dark"] .q-notif__reada
 	.q-notif-prefs__mail { grid-column: auto; }
 }
 
-/* 0.52.0: the bell sits in the top bar (user asked); its panel drops down under it, on the right. */
+/* 0.52.0: the bell sits in the top bar (user asked), and since 0.66.0 Messages beside it; .q-ibtn--bell is a top bar button with a counter. */
 .q-ibtn--bell { position: relative; overflow: visible; clip-path: none; }
 .q-ibtn--bell::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--q-soft); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
 .q-ibtn--bell { background: none; isolation: isolate; }
@@ -3378,13 +3379,6 @@ html[data-theme="dark"] .q-notif__bar a, html[data-theme="dark"] .q-notif__reada
 .q-ibtn--bell[aria-expanded="true"]::before { background: var(--q-grad); }
 .q-ibtn__count { position: absolute; inset-block-start: -7px; inset-inline-end: -7px; pointer-events: none; }
 .q-ibtn__count[hidden] { display: none; }
-.q-msgr__panel.q-notif { inset-block: var(--q-notif-top, calc(var(--wp-admin--admin-bar--height, 0px) + 72px)) auto; inset-inline: auto 16px; inline-size: min(400px, calc(100vw - 32px)); max-block-size: min(600px, calc(100vh - var(--q-notif-top, 88px) - 16px)); border: 1px solid var(--q-line-strong); border-radius: 10px; box-shadow: 0 18px 48px rgba(0, 0, 0, .2); animation-name: q-notif-in; }
-html[dir="rtl"] .q-msgr__panel.q-notif { animation-name: q-notif-in; }
-@keyframes q-notif-in { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (max-width: 720px) {
-	.q-msgr__panel.q-notif { inset-inline: 8px; inline-size: auto; max-block-size: calc(100vh - var(--q-notif-top, 72px) - 76px); }
-}
-
 @media (max-width: 480px) { /* the bell makes one more button: keep the account row on one line */
 	.q-account { gap: 6px; }
 	.q-account .q-ibtn { inline-size: 40px; block-size: 40px; }
@@ -3751,14 +3745,11 @@ input[type="url"], input[type="email"], input[type="tel"], input[type="password"
 [dir="rtl"] .q-cointoast { animation-name: q-cointoast-rtl; }
 @keyframes q-cointoast-rtl { from { opacity: 0; transform: translateX(-24px) scale(.96); } }
 [dir="rtl"] .q-holo::before { inset: 10% 44% 8% 14%; }
-/* The logo always reads Q-U-E-S-T. */
-[dir="rtl"] :is(.q-logo, .q-brand) { direction: ltr; }
+[dir="rtl"] .q-brand { direction: ltr; }
 /* One-line names and titles: full stops stay at the right end of Latin names, the line stays on the right. */
 [dir="rtl"] :is(.q-profile__name, .q-account__me span, .q-dock__who b, .q-qpage__title, .q-svc__title, .q-qcard__title, .q-coopl__title, .q-piece__title, .q-qobj__label, .q-sccard__name) { unicode-bidi: plaintext; text-align: right; }
 [dir="rtl"] .q-fchart__svg { direction: ltr; }
-button.q-rail__item { line-height: inherit; }
 .q-rail__label { line-height: 1.4; }
-@media (max-width: 720px) { button.q-rail__item { font-size: .66rem; } }
 @media (max-width: 720px) {
 	/* Menus from the top bar span the screen instead of hanging off its edge. */
 	.q-header :is(.q-menu, .q-coinmenu) { position: static; }

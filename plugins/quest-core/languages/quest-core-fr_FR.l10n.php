@@ -1587,7 +1587,7 @@ return array(
 		'Explorers browse, follow and review.' => 'Les Explorateurs parcourent, suivent et évaluent.',
 		'Finding your way' => 'S’y retrouver',
 		'Everything is one click away' => 'Tout est à un clic',
-		'The bar on the left (at the bottom on phones) takes you anywhere. The top bar has search, sounds, dark mode and your account menu.' => 'La barre à gauche (en bas sur téléphone) vous emmène partout. La barre du haut contient la recherche, les sons, le mode sombre et le menu de votre compte.',
+		'The bar on the left (at the bottom on phones) takes you anywhere. The top bar has search, messages, sounds, dark mode and your account menu.' => 'La barre à gauche (en bas sur téléphone) vous emmène partout. La barre du haut contient la recherche, les messages, les sons, le mode sombre et le menu de votre compte.',
 		'Home: what Quest is and how it works.' => 'Accueil : ce qu’est Quest et comment ça marche.',
 		'Quests: the board of open quests, and the ones waiting for you.' => 'Quêtes : le tableau des quêtes ouvertes, et celles qui vous attendent.',
 		'Showcase: creators\' services and finished work. Feed: everyone\'s posts.' => 'Vitrine : les services et travaux terminés des créateurs. Fil : les publications de tout le monde.',

@@ -62,7 +62,7 @@ class Quest_Tutorial {
 			'icon'   => 'compass',
 			'kicker' => __( 'Finding your way', 'quest-core' ),
 			'title'  => __( 'Everything is one click away', 'quest-core' ),
-			'text'   => __( 'The bar on the left (at the bottom on phones) takes you anywhere. The top bar has search, sounds, dark mode and your account menu.', 'quest-core' ),
+			'text'   => __( 'The bar on the left (at the bottom on phones) takes you anywhere. The top bar has search, messages, sounds, dark mode and your account menu.', 'quest-core' ),
 			'points' => array(
 				__( 'Home: what Quest is and how it works.', 'quest-core' ),
 				__( 'Quests: the board of open quests, and the ones waiting for you.', 'quest-core' ),

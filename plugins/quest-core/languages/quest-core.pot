@@ -6955,7 +6955,7 @@ msgid "Everything is one click away"
 msgstr ""
 
 #: includes/class-quest-tutorial.php
-msgid "The bar on the left (at the bottom on phones) takes you anywhere. The top bar has search, sounds, dark mode and your account menu."
+msgid "The bar on the left (at the bottom on phones) takes you anywhere. The top bar has search, messages, sounds, dark mode and your account menu."
 msgstr ""
 
 #: includes/class-quest-tutorial.php

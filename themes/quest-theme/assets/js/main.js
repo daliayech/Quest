@@ -1152,7 +1152,15 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	} );
 }() );
 
-/* 0.45.0: messenger. Contacts panel from the side rail + chat windows docked at the bottom (like Facebook).
+/* Top bar panels drop down right under the bar, however tall it is (it wraps on phones). */
+function questPanelTop( panel ) {
+	const head = document.querySelector( '.q-header' );
+	if ( head ) {
+		panel.style.setProperty( '--q-panel-top', Math.max( 0, head.getBoundingClientRect().bottom ) + 6 + 'px' );
+	}
+}
+
+/* 0.45.0: messenger. Contacts panel under the top bar + chat windows docked at the bottom (like Facebook).
    Markup from Quest_Messages::render(); data by AJAX polling. */
 ( function () {
 	const root = document.querySelector( '[data-q-msgr]' );
@@ -1262,6 +1270,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			toggle.classList.toggle( 'is-on', open );
 		}
 		if ( open ) {
+			questPanelTop( panel );
 			document.dispatchEvent( new CustomEvent( 'q:panel', { detail: 'msgr' } ) ); // the bell's panel closes
 			loadList();
 			filter.focus();
@@ -1857,10 +1866,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		panel.hidden = ! on;
 		toggle.setAttribute( 'aria-expanded', on ? 'true' : 'false' );
 		if ( on ) {
-			const head = document.querySelector( '.q-header' );
-			if ( head ) { // Drop down right under the top bar, however tall it is (it wraps on phones).
-				panel.style.setProperty( '--q-notif-top', Math.max( 0, head.getBoundingClientRect().bottom ) + 6 + 'px' );
-			}
+			questPanelTop( panel );
 			document.dispatchEvent( new CustomEvent( 'q:panel', { detail: 'notif' } ) );
 			load();
 			panel.querySelector( '[data-q-notif-close]' ).focus();

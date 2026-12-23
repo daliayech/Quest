@@ -6993,8 +6993,8 @@ msgid "Everything is one click away"
 msgstr "كل شيء على بعد نقرة"
 
 #: includes/class-quest-tutorial.php
-msgid "The bar on the left (at the bottom on phones) takes you anywhere. The top bar has search, sounds, dark mode and your account menu."
-msgstr "الشريط الجانبي (في الأسفل على الهاتف) يأخذك إلى أي مكان. وفي الشريط العلوي تجد البحث والأصوات والوضع الداكن وقائمة حسابك."
+msgid "The bar on the left (at the bottom on phones) takes you anywhere. The top bar has search, messages, sounds, dark mode and your account menu."
+msgstr "الشريط الجانبي (في الأسفل على الهاتف) يأخذك إلى أي مكان. وفي الشريط العلوي تجد البحث والرسائل والأصوات والوضع الداكن وقائمة حسابك."
 
 #: includes/class-quest-tutorial.php
 msgid "Home: what Quest is and how it works."

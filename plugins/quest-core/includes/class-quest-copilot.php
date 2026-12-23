@@ -1,6 +1,6 @@
 <?php
 /**
- * The AI co-pilot: a chat panel opened from the side rail, and "Write with AI" on the big text boxes.
+ * The AI co-pilot: a chat panel opened from the top bar, and "Write with AI" on the big text boxes.
  *
  * Two engines:
  * - Built-in Quest AI: Quest's own Anthropic key (wp-admin → Quest Co-pilot), a free allowance of
@@ -283,7 +283,7 @@ How Quest works, for questions about the site:
 - Solo quests: creators post their own work with the "Post a Solo quest" button; others review it for small XP.
 - Services: creators sell Basic, Standard and Premium packages on the Showcase; anyone can order.
 - Ranks Iron, Bronze, Silver, Gold, Platinum, Diamond, Master, Grandmaster move up and down with review scores. Badges and titles come from milestones.
-- The left rail has Home, Quests, Showcase, Feed, Messages, Finances and this co-pilot. Edit profile is in the menu under your name.
+- The left rail has Home, Quests, Showcase, Leaders (leaderboards), Feed and Finances. Messages, notifications and this co-pilot are in the top bar. Edit profile is in the menu under your name.
 
 Rules:
 - You only write drafts and suggestions. You cannot click, save, send, invite, pay or post anything; the member does that. Never claim you did.

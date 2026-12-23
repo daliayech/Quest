@@ -6953,8 +6953,8 @@ msgid "Everything is one click away"
 msgstr "Tout est à un clic"
 
 #: includes/class-quest-tutorial.php
-msgid "The bar on the left (at the bottom on phones) takes you anywhere. The top bar has search, sounds, dark mode and your account menu."
-msgstr "La barre à gauche (en bas sur téléphone) vous emmène partout. La barre du haut contient la recherche, les sons, le mode sombre et le menu de votre compte."
+msgid "The bar on the left (at the bottom on phones) takes you anywhere. The top bar has search, messages, sounds, dark mode and your account menu."
+msgstr "La barre à gauche (en bas sur téléphone) vous emmène partout. La barre du haut contient la recherche, les messages, les sons, le mode sombre et le menu de votre compte."
 
 #: includes/class-quest-tutorial.php
 msgid "Home: what Quest is and how it works."
