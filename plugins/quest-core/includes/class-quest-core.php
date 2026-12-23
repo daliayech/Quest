@@ -48,6 +48,7 @@ final class Quest_Core {
 		Quest_Audience::init();
 		Quest_Copilot::init();
 		Quest_Coins::init();
+		Quest_Coin_Guard::init();
 		Quest_Boosts::init();
 	}
 

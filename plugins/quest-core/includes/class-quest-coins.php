@@ -47,6 +47,7 @@ final class Quest_Coins {
 		add_action( 'quest_leaderboards_rebuilt', array( __CLASS__, 'on_leaderboards' ) );
 		add_action( 'quest_solo_posted', array( __CLASS__, 'on_solo_posted' ), 10, 2 );
 		add_action( 'quest_published', array( __CLASS__, 'on_quest_published' ), 10, 2 );
+		add_action( 'quest_refunded', array( __CLASS__, 'on_quest_refunded' ) );
 
 		// Activity: alerts tell us most of what members do; a few places fire quest_activity directly.
 		add_action( 'quest_event', array( __CLASS__, 'on_event' ), 10, 5 );
@@ -137,6 +138,8 @@ final class Quest_Coins {
 			'cap_week'   => array( __( 'Free coins: most per week', 'quest-core' ), 120, 'free' ),
 			'explorer_pct' => array( __( 'Explorers get this % of streak and mission coins', 'quest-core' ), 50, 'free' ),
 			'min_age'    => array( __( 'Account age before activity coins (days)', 'quest-core' ), 3, 'free' ),
+			'ring_min'   => array( __( 'Like rings: least interactions in 14 days before checking', 'quest-core' ), 10, 'free' ),
+			'ring_share' => array( __( 'Like rings: flag when this % goes to 1 or 2 accounts that do the same back', 'quest-core' ), 80, 'free' ),
 			'comment_min' => array( __( 'Shortest comment that counts (characters)', 'quest-core' ), 15, 'free' ),
 
 			'f_tutorial' => array( __( 'First step: finish the tutorial', 'quest-core' ), 10, 'first' ),
@@ -145,6 +148,8 @@ final class Quest_Coins {
 			'f_company'  => array( __( 'First step: company verified', 'quest-core' ), 50, 'first' ),
 			'f_audience' => array( __( 'First step: audience kit verified', 'quest-core' ), 50, 'first' ),
 			'f_coop'     => array( __( 'First step: complete a first Co-op quest', 'quest-core' ), 50, 'first' ),
+			'ref_coins'  => array( __( 'Invite a friend: coins when they finish a first quest or order', 'quest-core' ), 50, 'first' ),
+			'ref_max'    => array( __( 'Invite a friend: most friends rewarded', 'quest-core' ), 10, 'first' ),
 
 			'copilot_coins' => array( __( 'Co-pilot pack: price in coins (messages are set under Co-pilot)', 'quest-core' ), 10, 'spend' ),
 		);
@@ -388,6 +393,31 @@ final class Quest_Coins {
 			'object_id'   => $quest_id,
 		) );
 		self::first_step( $company, 'coop', $quest_id );
+	}
+
+	/** A quest refunded after a dispute: coins it paid (snipes, completion) are taken back, once each. */
+	public static function on_quest_refunded( int $quest_id ): void {
+		global $wpdb;
+		$t    = Quest_Finances::table();
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, user_id, coins FROM {$t} WHERE object_type = 'quest' AND object_id = %d AND type = 'coins_earned' AND method <> 'first' AND coins > 0 AND status = 'completed'", $quest_id ) ); // phpcs:ignore WordPress.DB
+		foreach ( $rows as $r ) {
+			$uid = (int) $r->user_id;
+			if ( self::paid( $uid, 'clawback:' . $r->id ) ) {
+				continue;
+			}
+			$take = min( (int) $r->coins, self::balance( $uid ) ); // Never below zero.
+			if ( $take > 0 ) {
+				self::spend( $uid, array(
+					'coins'       => $take,
+					'type'        => 'coin_adjust',
+					'key'         => 'clawback:' . $r->id,
+					/* translators: %s: quest title */
+					'description' => sprintf( __( 'Taken back: the quest “%s” was refunded after a dispute', 'quest-core' ), get_the_title( $quest_id ) ),
+					'object_type' => 'quest',
+					'object_id'   => $quest_id,
+				) );
+			}
+		}
 	}
 
 	/** A creator's Co-op coins, paid when the company's review of them is revealed. */
@@ -661,6 +691,9 @@ final class Quest_Coins {
 	 * Pay free coins inside the daily and weekly caps (Explorers get a share). Returns what was paid.
 	 */
 	private static function free( int $user_id, string $key, int $coins, string $why ): int {
+		if ( Quest_Coin_Guard::in_ring( $user_id ) ) {
+			return 0; // Flagged as a like ring: no streak or mission coins until it lifts or an admin clears it.
+		}
 		if ( 'explorer' === Quest_Accounts::role_of( $user_id ) ) {
 			$coins = (int) ceil( $coins * self::get( 'explorer_pct' ) / 100 );
 		}
@@ -730,9 +763,15 @@ final class Quest_Coins {
 			return;
 		}
 		$mission = 'm_' . $what;
+		if ( $target && empty( $data['off'] ) && in_array( $what, array( 'like', 'comment', 'score', 'follow' ), true ) ) {
+			Quest_Coin_Guard::note( $user_id, $target ); // Counted for the like-ring check.
+		}
+		if ( $target && self::same_device( $user_id, $target ) ) {
+			return; // Accounts on the same network or browser don't earn from each other.
+		}
 		if ( in_array( $what, array( 'comment', 'score' ), true ) ) {
 			$text = trim( (string) ( $data['text'] ?? '' ) );
-			if ( mb_strlen( $text ) < self::get( 'comment_min' ) ) {
+			if ( mb_strlen( $text ) < self::get( 'comment_min' ) || Quest_Coin_Guard::repeated( $user_id, $text ) ) {
 				return;
 			}
 		}
@@ -993,6 +1032,8 @@ final class Quest_Coins {
 			update_option( self::OPTION, $out, false );
 			Quest_Boosts::save_settings( wp_unslash( (array) ( $_POST['b'] ?? array() ) ) );
 			$back = add_query_arg( 'saved', 1, $back );
+		} elseif ( 'clear_ring' === $do ) {
+			Quest_Coin_Guard::clear( absint( $_POST['user'] ?? 0 ) );
 		} elseif ( in_array( $do, array( 'give', 'take', 'freeze', 'unfreeze' ), true ) ) {
 			$uid    = absint( $_POST['user'] ?? 0 );
 			$coins  = absint( $_POST['coins'] ?? 0 );

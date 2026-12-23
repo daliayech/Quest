@@ -6,6 +6,7 @@
  * @var int         $boost_obj
  * @var string      $boost_cls
  * @var object|null $running
+ * @var object|null $waiting a paid boost that starts later
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -15,11 +16,14 @@ $b_kinds  = Quest_Boosts::kinds();
 $b_dialog = 'q-boost-' . $boost_kind . '-' . $boost_obj;
 $b_wallet = Quest_Coins::balance( $b_uid );
 $b_disc   = Quest_Boosts::discount( $b_uid );
-$b_block  = $running ? '' : Quest_Boosts::blocked( $b_uid, $boost_kind, $boost_obj );
+$b_block  = $running || $waiting ? '' : Quest_Boosts::blocked( $b_uid, $boost_kind, $boost_obj );
+$b_fmt    = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
+$b_min    = wp_date( 'Y-m-d\TH:i', time() + 10 * MINUTE_IN_SECONDS );
+$b_max    = wp_date( 'Y-m-d\TH:i', time() + Quest_Boosts::AHEAD * DAY_IN_SECONDS );
 ?>
-<button type="button" class="<?php echo esc_attr( $boost_cls ); ?> q-boostbtn<?php echo $running ? ' is-on' : ''; ?>" data-q-open="<?php echo esc_attr( $b_dialog ); ?>">
+<button type="button" class="<?php echo esc_attr( $boost_cls ); ?> q-boostbtn<?php echo $running || $waiting ? ' is-on' : ''; ?>" data-q-open="<?php echo esc_attr( $b_dialog ); ?>">
 	<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c3 3 4.5 6.5 4.5 10.5L12 17l-4.5-4.5C7.5 8.5 9 5 12 2z"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 20l2 2 2-2"/></svg>
-	<?php echo esc_html( $running ? __( 'Boosted', 'quest-core' ) : __( 'Boost', 'quest-core' ) ); ?>
+	<?php echo esc_html( $running ? __( 'Boosted', 'quest-core' ) : ( $waiting ? __( 'Boost scheduled', 'quest-core' ) : __( 'Boost', 'quest-core' ) ) ); ?>
 </button>
 <dialog class="q-dialog q-finder q-boost" id="<?php echo esc_attr( $b_dialog ); ?>" aria-labelledby="<?php echo esc_attr( $b_dialog ); ?>-t">
 	<div class="q-dialog__head">
@@ -34,6 +38,19 @@ $b_block  = $running ? '' : Quest_Boosts::blocked( $b_uid, $boost_kind, $boost_o
 			<p><b><?php esc_html_e( 'Running now', 'quest-core' ); ?></b> · <?php /* translators: %s: date and time */ echo esc_html( sprintf( __( 'until %s', 'quest-core' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $b_end ) ) ); ?></p>
 			<p class="q-num"><?php /* translators: 1: views, 2: target, 3: clicks */ echo esc_html( sprintf( __( '%1$s of %2$s views · %3$s clicks', 'quest-core' ), number_format_i18n( (int) $running->views ), number_format_i18n( (int) $running->target ), number_format_i18n( (int) $running->clicks ) ) ); ?></p>
 			<a href="<?php echo esc_url( Quest_Coins::url() . '#boosts' ); ?>"><?php esc_html_e( 'See all your boosts', 'quest-core' ); ?></a>
+		</div>
+	<?php elseif ( $waiting ) : ?>
+		<div class="q-boost__live">
+			<p><b><?php esc_html_e( 'Scheduled', 'quest-core' ); ?></b> · <?php /* translators: 1: start, 2: end */ echo esc_html( sprintf( __( 'from %1$s until %2$s', 'quest-core' ), wp_date( $b_fmt, strtotime( $waiting->starts_at . ' UTC' ) ), wp_date( $b_fmt, strtotime( $waiting->ends_at . ' UTC' ) ) ) ); ?></p>
+			<p class="q-small q-muted"><?php esc_html_e( 'The coins are already paid. Cancel before it starts and every coin comes back.', 'quest-core' ); ?></p>
+			<form method="post" action="<?php echo esc_url( Quest_Coins::url() ); ?>">
+				<input type="hidden" name="quest_coins_form" value="1">
+				<input type="hidden" name="do" value="boost">
+				<input type="hidden" name="when" value="cancel">
+				<input type="hidden" name="boost" value="<?php echo esc_attr( (string) $waiting->id ); ?>">
+				<?php wp_nonce_field( 'quest_coins', 'quest_coins_nonce' ); ?>
+				<button type="submit" class="q-btn q-btn--ghost q-btn--small"><?php esc_html_e( 'Cancel the boost and get the coins back', 'quest-core' ); ?></button>
+			</form>
 		</div>
 	<?php elseif ( $b_block ) : ?>
 		<p class="q-alert"><?php echo esc_html( $b_block ); ?></p>
@@ -60,6 +77,13 @@ $b_block  = $running ? '' : Quest_Boosts::blocked( $b_uid, $boost_kind, $boost_o
 						<span class="q-boost__aim q-small q-muted"><?php /* translators: %s: views */ echo esc_html( sprintf( __( 'aims for %s views', 'quest-core' ), number_format_i18n( $b_price * Quest_Boosts::get( 'views_per_coin' ) ) ) ); ?></span>
 					</label>
 				<?php endforeach; ?>
+			</fieldset>
+			<fieldset class="q-boost__when">
+				<legend><?php esc_html_e( 'When it starts', 'quest-core' ); ?></legend>
+				<label><input type="radio" name="when" value="now" checked> <?php esc_html_e( 'Right now', 'quest-core' ); ?></label>
+				<label><input type="radio" name="when" value="later"> <?php esc_html_e( 'Later, on', 'quest-core' ); ?></label>
+				<input type="datetime-local" name="starts_at" class="q-input" min="<?php echo esc_attr( $b_min ); ?>" max="<?php echo esc_attr( $b_max ); ?>" value="<?php echo esc_attr( $b_min ); ?>" aria-label="<?php esc_attr_e( 'Start day and time', 'quest-core' ); ?>" data-q-boost-at>
+				<span class="q-small q-muted"><?php /* translators: %d: days */ echo esc_html( sprintf( __( 'Pick a time in the next %d days, for example when you launch something. The coins are paid now; cancel before it starts to get them all back.', 'quest-core' ), Quest_Boosts::AHEAD ) ); ?></span>
 			</fieldset>
 			<?php if ( $b_disc ) : ?>
 				<p class="q-small q-boost__perk"><?php /* translators: %d: percent */ echo esc_html( sprintf( __( 'Your rank gives you %d%% off.', 'quest-core' ), $b_disc ) ); ?></p>

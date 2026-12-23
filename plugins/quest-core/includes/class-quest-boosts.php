@@ -22,9 +22,12 @@ final class Quest_Boosts {
 
 	const OPTION = 'quest_boosts';
 	const DAYS   = array( 1, 3, 7 );
+	const AHEAD  = 14; // days ahead a boost can be scheduled
 
 	/** @var array<string, object[]> Running boosts by kind, for this request. */
 	private static array $active = array();
+	/** @var object[]|null Boosts waiting to start, for this request. */
+	private static ?array $waiting = null;
 
 	/** @var array<string, int> "kind:id" => boost id, for items placed in a spot on this page. */
 	private static array $placed = array();
@@ -230,7 +233,10 @@ final class Quest_Boosts {
 		if ( self::running_for( $kind, $object_id ) ) {
 			return __( 'This already has a boost running.', 'quest-core' );
 		}
-		if ( count( self::running_of( $user_id ) ) >= self::get( 'max_running' ) ) {
+		if ( self::waiting_for( $kind, $object_id ) ) {
+			return __( 'This already has a boost waiting to start.', 'quest-core' );
+		}
+		if ( count( self::running_of( $user_id ) ) + count( self::waiting_of( $user_id ) ) >= self::get( 'max_running' ) ) {
 			/* translators: %d: most boosts */
 			return sprintf( __( 'You already have %d boosts running, the most at one time.', 'quest-core' ), self::get( 'max_running' ) );
 		}
@@ -242,9 +248,15 @@ final class Quest_Boosts {
 	/* ------------------------------------------------------------------ */
 
 	/** @return int|WP_Error The new boost id. */
-	public static function start( int $user_id, string $kind, int $object_id, int $days ) {
+	public static function start( int $user_id, string $kind, int $object_id, int $days, int $starts = 0 ) {
 		if ( ! in_array( $days, self::DAYS, true ) ) {
 			return new WP_Error( 'boost', __( 'Pick 1, 3 or 7 days.', 'quest-core' ) );
+		}
+		$now    = time();
+		$starts = $starts > $now + 5 * MINUTE_IN_SECONDS ? $starts : $now; // A time in the past (or the next minutes) means now.
+		if ( $starts > $now + self::AHEAD * DAY_IN_SECONDS ) {
+			/* translators: %d: days */
+			return new WP_Error( 'boost', sprintf( __( 'A boost can start at most %d days from now.', 'quest-core' ), self::AHEAD ) );
 		}
 		$why = self::blocked( $user_id, $kind, $object_id );
 		if ( $why ) {
@@ -258,7 +270,6 @@ final class Quest_Boosts {
 			return new WP_Error( 'boost', __( 'Not enough coins for this boost.', 'quest-core' ) );
 		}
 		global $wpdb;
-		$now = time();
 		$wpdb->insert( self::table(), array( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			'user_id'   => $user_id,
 			'kind'      => $kind,
@@ -266,11 +277,12 @@ final class Quest_Boosts {
 			'days'      => $days,
 			'coins'     => $coins,
 			'target'    => max( 1, $coins * self::get( 'views_per_coin' ) ),
-			'starts_at' => gmdate( 'Y-m-d H:i:s', $now ),
-			'ends_at'   => gmdate( 'Y-m-d H:i:s', $now + $days * DAY_IN_SECONDS ),
+			'starts_at' => gmdate( 'Y-m-d H:i:s', $starts ),
+			'ends_at'   => gmdate( 'Y-m-d H:i:s', $starts + $days * DAY_IN_SECONDS ),
 			'status'    => 'active',
 		) );
-		self::$active = array();
+		self::$active  = array();
+		self::$waiting = null;
 		return (int) $wpdb->insert_id;
 	}
 
@@ -279,13 +291,57 @@ final class Quest_Boosts {
 		$kind = sanitize_key( wp_unslash( $_POST['kind'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification -- checked by Quest_Coins::handle_form.
 		$obj  = absint( $_POST['object'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification
 		$days = absint( $_POST['days'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification
-		$res  = self::start( $user_id, $kind, $obj, $days );
+		if ( 'cancel' === sanitize_key( wp_unslash( $_POST['when'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			self::cancel( $user_id, absint( $_POST['boost'] ?? 0 ) ); // phpcs:ignore WordPress.Security.NonceVerification
+			return;
+		}
+		$at = 0;
+		if ( 'later' === sanitize_key( wp_unslash( $_POST['when'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$raw = sanitize_text_field( wp_unslash( $_POST['starts_at'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+			$dt  = DateTime::createFromFormat( 'Y-m-d\TH:i', $raw, wp_timezone() );
+			if ( ! $dt ) {
+				Quest_Profiles::notice( 'error', __( 'Pick the day and time the boost should start.', 'quest-core' ) );
+				return;
+			}
+			$at = $dt->getTimestamp();
+		}
+		$res = self::start( $user_id, $kind, $obj, $days, $at );
 		if ( is_wp_error( $res ) ) {
 			Quest_Profiles::notice( 'error', $res->get_error_message() );
 			return;
 		}
+		if ( $at > time() + 5 * MINUTE_IN_SECONDS ) {
+			/* translators: 1: item name, 2: date and time */
+			Quest_Profiles::notice( 'success', sprintf( __( 'Your boost for “%1$s” will start on %2$s. You can cancel it for a full refund until then.', 'quest-core' ), self::title( $kind, $obj ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $at ) ) );
+			return;
+		}
 		/* translators: %s: item name */
 		Quest_Profiles::notice( 'success', sprintf( __( 'Your boost for “%s” is running. It shows as “Recommended”; its results are below.', 'quest-core' ), self::title( $kind, $obj ) ) );
+	}
+
+	/** Cancel a boost that hasn't started yet: every coin comes back. */
+	public static function cancel( int $user_id, int $id ): void {
+		global $wpdb;
+		$b = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::table() . " WHERE id = %d AND user_id = %d AND status = 'active' AND starts_at > %s", $id, $user_id, gmdate( 'Y-m-d H:i:s' ) ) ); // phpcs:ignore WordPress.DB
+		if ( ! $b ) {
+			Quest_Profiles::notice( 'error', __( 'That boost has already started, so it can no longer be cancelled.', 'quest-core' ) );
+			return;
+		}
+		$wpdb->update( self::table(), array( 'status' => 'cancelled', 'refund' => (int) $b->coins ), array( 'id' => $b->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		Quest_Coins::give( $user_id, array(
+			'key'         => 'boostcancel:' . $b->id,
+			'coins'       => (int) $b->coins,
+			'type'        => 'refund',
+			'method'      => 'refund',
+			/* translators: %s: item name */
+			'description' => sprintf( __( 'Boost cancelled before it started: “%s”', 'quest-core' ), self::title( $b->kind, (int) $b->object_id ) ),
+			'object_type' => $b->kind,
+			'object_id'   => (int) $b->object_id,
+		) );
+		self::$active = array();
+		self::$waiting = null;
+		/* translators: %s: item name */
+		Quest_Profiles::notice( 'success', sprintf( __( 'The boost for “%s” is cancelled and its coins are back in your wallet.', 'quest-core' ), self::title( $b->kind, (int) $b->object_id ) ) );
 	}
 
 	/** End boosts whose time is up, and refund missing views when the site was quiet. */
@@ -344,6 +400,28 @@ final class Quest_Boosts {
 			}
 		}
 		return null;
+	}
+
+	/** @return object[] boosts paid for that start later */
+	public static function waiting(): array {
+		if ( null === self::$waiting ) {
+			global $wpdb;
+			self::$waiting = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . self::table() . " WHERE status = 'active' AND starts_at > %s ORDER BY starts_at", gmdate( 'Y-m-d H:i:s' ) ) ) ?: array(); // phpcs:ignore WordPress.DB
+		}
+		return self::$waiting;
+	}
+
+	public static function waiting_for( string $kind, int $object_id ): ?object {
+		foreach ( self::waiting() as $b ) {
+			if ( $b->kind === $kind && (int) $b->object_id === $object_id ) {
+				return $b;
+			}
+		}
+		return null;
+	}
+
+	public static function waiting_of( int $user_id ): array {
+		return array_values( array_filter( self::waiting(), fn( $b ) => (int) $b->user_id === $user_id ) );
 	}
 
 	public static function running_of( int $user_id ): array {
@@ -542,6 +620,7 @@ final class Quest_Boosts {
 			return '';
 		}
 		$running = self::running_for( $kind, $object_id );
+		$waiting = $running ? null : self::waiting_for( $kind, $object_id );
 		ob_start();
 		$boost_kind = $kind;
 		$boost_obj  = $object_id;
