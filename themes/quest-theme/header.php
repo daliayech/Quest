@@ -155,10 +155,21 @@
 						<?php if ( class_exists( 'Quest_Coins' ) ) : ?><li><a href="<?php echo esc_url( Quest_Coins::url() ); ?>"><?php esc_html_e( 'Coins and boosts', 'quest-theme' ); ?></a></li><?php endif; ?>
 						<li><a href="<?php echo esc_url( Quest_Orders::url() ); ?>"><?php esc_html_e( 'Orders', 'quest-theme' ); ?><?php if ( $q_orders ) : ?> <span class="q-count"><?php echo esc_html( number_format_i18n( $q_orders ) ); ?><span class="screen-reader-text"> <?php esc_html_e( 'waiting for you', 'quest-theme' ); ?></span></span><?php endif; ?></a></li>
 					<?php endif; ?>
+					<?php if ( class_exists( 'Quest_I18n' ) ) : ?>
+						<li class="q-menu__langs"><span><?php esc_html_e( 'Language', 'quest-theme' ); ?></span><?php echo Quest_I18n::menu(); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?></li>
+					<?php endif; ?>
 					<li><a href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Log out', 'quest-theme' ); ?></a></li>
 				</ul>
 			</details>
 		<?php else : ?>
+			<?php if ( class_exists( 'Quest_I18n' ) ) : // Members find this in their account menu. ?>
+				<details class="q-menu q-menu--lang" data-q-menu>
+					<summary class="q-ibtn" aria-label="<?php esc_attr_e( 'Language', 'quest-theme' ); ?>" title="<?php esc_attr_e( 'Language', 'quest-theme' ); ?>">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3 4 6 4 9.5s-1 6.5-4 9.5c-3-3-4-6-4-9.5s1-6.5 4-9.5z"/></svg>
+					</summary>
+					<?php echo Quest_I18n::menu( 'q-menu__list' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
+				</details>
+			<?php endif; ?>
 			<a class="q-btn q-btn--ghost" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php esc_html_e( 'Log in', 'quest-theme' ); ?></a>
 			<a class="q-btn" href="<?php echo esc_url( home_url( '/join/' ) ); ?>"><?php esc_html_e( 'Join', 'quest-theme' ); ?></a>
 		<?php endif; ?>

@@ -6,6 +6,9 @@
 	'use strict';
 
 	const root = document.documentElement;
+	const ARABIC = /[\u0600-\u06FF]/;
+	// Latin digits in Arabic too, like the numbers PHP prints.
+	const LANG = document.documentElement.lang ? document.documentElement.lang + ( /^ar/.test( document.documentElement.lang ) ? '-u-nu-latn' : '' ) : undefined;
 	const RM = window.matchMedia( '(prefers-reduced-motion: reduce)' );
 	const lerp = ( a, b, t ) => a + ( b - a ) * t;
 	const clamp = ( v, a, b ) => Math.min( b, Math.max( a, v ) );
@@ -37,7 +40,7 @@
 				const word = document.createElement( 'span' );
 				word.style.display = 'inline-block';
 				word.setAttribute( 'aria-hidden', 'true' );
-				Array.from( part ).forEach( ( c ) => {
+				( ARABIC.test( part ) ? [ part ] : Array.from( part ) ).forEach( ( c ) => { // Arabic letters join up: keep the word whole.
 					const s = document.createElement( 'span' );
 					s.className = 'q-ch';
 					s.style.setProperty( '--i', i++ );
@@ -54,7 +57,7 @@
 
 		/* ---- The eyebrow decodes from random glyphs, left to right ---- */
 		const eyebrow = home.querySelector( '[data-q-decode]' );
-		if ( eyebrow && motion ) {
+		if ( eyebrow && motion && ! ARABIC.test( eyebrow.textContent ) ) {
 			const final = eyebrow.textContent;
 			const glyphs = '01<>/#*+=$%&ABCDEFX';
 			const t0 = performance.now();
@@ -79,7 +82,7 @@
 			if ( ! isFinite( to ) || to === 0 ) {
 				return;
 			}
-			const fmt = new Intl.NumberFormat( root.lang || undefined );
+			const fmt = new Intl.NumberFormat( LANG );
 			const t0 = performance.now();
 			const step = ( now ) => {
 				const p = easeOut( clamp( ( now - t0 ) / 1300, 0, 1 ) );

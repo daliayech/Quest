@@ -51,7 +51,7 @@ $tiles = array();
 if ( ! $cat ) {
 	$counts = Quest_Showcase::counts( '_q_sc_cat', $show );
 	foreach ( $groups as $g ) {
-		$tiles[] = array( 'name' => $g['term']->name, 'url' => Quest_Showcase::url( $g['term'], null, $in_show ), 'n' => $counts[ $g['term']->term_id ] ?? 0, 'on' => false, 'icon' => $g['term']->name );
+		$tiles[] = array( 'name' => $g['term']->name, 'url' => Quest_Showcase::url( $g['term'], null, $in_show ), 'n' => $counts[ $g['term']->term_id ] ?? 0, 'on' => false, 'icon' => $g['term']->slug );
 	}
 } else {
 	$counts = Quest_Showcase::counts( 'specialty', $show );
@@ -61,7 +61,7 @@ if ( ! $cat ) {
 		}
 		foreach ( $g['specialties'] as $s ) {
 			$on      = $spec && (int) $spec->term_id === (int) $s->term_id;
-			$tiles[] = array( 'name' => $s->name, 'url' => $on ? Quest_Showcase::url( $cat, null, $in_show ) : Quest_Showcase::url( $cat, $s, $in_show ), 'n' => $counts[ $s->term_id ] ?? 0, 'on' => $on, 'icon' => $cat->name );
+			$tiles[] = array( 'name' => $s->name, 'url' => $on ? Quest_Showcase::url( $cat, null, $in_show ) : Quest_Showcase::url( $cat, $s, $in_show ), 'n' => $counts[ $s->term_id ] ?? 0, 'on' => $on, 'icon' => $cat->slug );
 		}
 	}
 	// Specialties with work first, then A to Z.
@@ -331,7 +331,7 @@ get_header();
 					<div class="q-sccard__media" data-q-carousel>
 						<a class="q-sccard__track" href="<?php echo esc_url( $url ); ?>" tabindex="-1" aria-hidden="true">
 							<?php if ( ! $media ) : ?>
-								<span class="q-sccard__slide q-sccard__none"><?php echo Quest_Showcase::icon( $s_spec ? (string) get_term( $s_spec->parent )->name : '', 44 ); // phpcs:ignore WordPress.Security.EscapeOutput -- fixed SVG. ?></span>
+								<span class="q-sccard__slide q-sccard__none"><?php echo Quest_Showcase::icon( $s_spec ? (string) get_term( $s_spec->parent )->slug : '', 44 ); // phpcs:ignore WordPress.Security.EscapeOutput -- fixed SVG. ?></span>
 							<?php endif; ?>
 							<?php foreach ( $media as $i => $m ) : ?>
 								<span class="q-sccard__slide">

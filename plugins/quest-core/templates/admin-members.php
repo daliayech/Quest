@@ -41,7 +41,7 @@ $talks  = function ( string $type, array $res ) use ( $table, $when ): void {
 			'<a class="button" href="' . esc_url( $t['url'] ) . '">' . esc_html__( 'Read', 'quest-core' ) . '</a>',
 		);
 	}
-	$table( array( 'chat' === $type ? __( 'Between', 'quest-core' ) : __( 'About', 'quest-core' ), __( 'Latest', 'quest-core' ), __( 'Messages', 'quest-core' ), __( 'When', 'quest-core' ), '' ), $rows, __( 'No messages.', 'quest-core' ) );
+	$table( array( 'chat' === $type ? __( 'Between', 'quest-core' ) : _x( 'About', 'subject', 'quest-core' ), __( 'Latest', 'quest-core' ), __( 'Messages', 'quest-core' ), __( 'When', 'quest-core' ), '' ), $rows, __( 'No messages.', 'quest-core' ) );
 };
 $lines  = function ( array $list, int $mark = 0 ) use ( $person, $when, $text ): void {
 	echo '<div style="max-width:860px;background:#fff;border:1px solid #c3c4c7;margin:12px 0;">';
@@ -121,7 +121,7 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 				__( 'Status', 'quest-core' )     => '<strong>' . esc_html( Quest_Records::quest_state( $id ) ) . '</strong>',
 				__( 'Company', 'quest-core' )    => $person( Quest_Quests::company( $id ) ),
 				__( 'Budget', 'quest-core' )     => esc_html( Quest_Finances::money( Quest_Quests::budget( $id ) ) ),
-				__( 'Dates', 'quest-core' )      => esc_html( $day( Quest_Quests::start( $id ) ) . ' → ' . $day( Quest_Quests::deadline( $id ) ) ),
+				__( 'Dates', 'quest-core' )      => esc_html( $day( Quest_Quests::start( $id ) ) . ' ' . Quest_I18n::arrow() . ' ' . $day( Quest_Quests::deadline( $id ) ) ),
 				__( 'Created', 'quest-core' )    => esc_html( $when( (string) get_post_field( 'post_date_gmt', $id ) ) ),
 				__( 'Team', 'quest-core' )       => implode( '<br>', $team ) ?: '—',
 				__( 'Objectives', 'quest-core' ) => implode( '<br>', $goals ) ?: '—',
@@ -195,7 +195,7 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 		$role = Quest_Accounts::role_of( $member );
 		$susp = Quest_Sanctions::suspension( $member );
 		?>
-		<p><a href="<?php echo esc_url( Quest_Records::url() ); ?>">← <?php esc_html_e( 'All members', 'quest-core' ); ?></a></p>
+		<p><a href="<?php echo esc_url( Quest_Records::url() ); ?>"><?php echo esc_html( Quest_I18n::arrow( true ) ); ?> <?php esc_html_e( 'All members', 'quest-core' ); ?></a></p>
 		<h2 class="nav-tab-wrapper">
 			<?php foreach ( Quest_Records::tabs() as $k => $label ) : ?>
 				<a class="nav-tab<?php echo $k === $tab ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( Quest_Records::member_url( $member, $k ) ); ?>"><?php echo esc_html( $label ); ?></a>
@@ -264,7 +264,7 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 
 			$rows = array();
 			foreach ( Quest_Records::table_rows( Quest_Boosts::table(), array( 'user_id' ), $member ) as $r ) {
-				$rows[] = array( esc_html( Quest_Boosts::title( $r->kind, (int) $r->object_id ) ), esc_html( $when( $r->starts_at ) . ' → ' . $when( $r->ends_at ) ), esc_html( Quest_Finances::coins( (int) $r->coins ) ), esc_html( number_format_i18n( (int) $r->views ) . ' / ' . number_format_i18n( (int) $r->clicks ) ), esc_html( Quest_Records::label( $r->status ) ) );
+				$rows[] = array( esc_html( Quest_Boosts::title( $r->kind, (int) $r->object_id ) ), esc_html( $when( $r->starts_at ) . ' ' . Quest_I18n::arrow() . ' ' . $when( $r->ends_at ) ), esc_html( Quest_Finances::coins( (int) $r->coins ) ), esc_html( number_format_i18n( (int) $r->views ) . ' / ' . number_format_i18n( (int) $r->clicks ) ), esc_html( Quest_Records::label( $r->status ) ) );
 			}
 			echo '<h2>' . esc_html__( 'Boosts', 'quest-core' ) . '</h2>';
 			$table( array( __( 'What', 'quest-core' ), __( 'When', 'quest-core' ), __( 'Coins', 'quest-core' ), __( 'Views / clicks', 'quest-core' ), __( 'Status', 'quest-core' ) ), $rows, __( 'No boosts.', 'quest-core' ) );
@@ -333,7 +333,7 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 				$rows[] = array( esc_html( $when( $r->created_at ) ), $person( (int) $r->reporter ), $person( (int) $r->subject ), esc_html( ( Quest_Reports::kinds()[ $r->kind ] ?? $r->kind ) . ' · ' . ( Quest_Reports::reasons()[ $r->reason ] ?? $r->reason ) ) . ( $r->details ? '<br>' . $text( $r->details ) : '' ), 'open' === $r->status ? esc_html__( 'Waiting', 'quest-core' ) : esc_html( Quest_Reports::outcome( $r ) ) );
 			}
 			echo '<h2>' . esc_html__( 'Reports by or about them', 'quest-core' ) . '</h2>';
-			$table( array( __( 'When', 'quest-core' ), __( 'Reported by', 'quest-core' ), __( 'About', 'quest-core' ), __( 'Why', 'quest-core' ), __( 'Decision', 'quest-core' ) ), $rows, __( 'None.', 'quest-core' ) );
+			$table( array( __( 'When', 'quest-core' ), __( 'Reported by', 'quest-core' ), _x( 'About', 'subject', 'quest-core' ), __( 'Why', 'quest-core' ), __( 'Decision', 'quest-core' ) ), $rows, __( 'None.', 'quest-core' ) );
 
 			$rows = array();
 			foreach ( Quest_Records::table_rows( Quest_Disputes::table(), array( 'subject', 'writer' ), $member ) as $r ) {
@@ -374,7 +374,7 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 			$table( array( __( 'What', 'quest-core' ), __( 'Saved value', 'quest-core' ) ), $rows, __( 'Nothing saved yet.', 'quest-core' ) );
 			$rows = array();
 			foreach ( Quest_Records::table_rows( Quest_Availability::table(), array( 'user_id' ), $member ) as $r ) {
-				$rows[] = array( esc_html( $r->start_date . ' → ' . $r->end_date ), esc_html( Quest_Records::label( $r->status ) ), $text( (string) $r->note ) );
+				$rows[] = array( esc_html( $r->start_date . ' ' . Quest_I18n::arrow() . ' ' . $r->end_date ), esc_html( Quest_Records::label( $r->status ) ), $text( (string) $r->note ) );
 			}
 			echo '<h2>' . esc_html__( 'Calendar', 'quest-core' ) . '</h2>';
 			$table( array( __( 'Days', 'quest-core' ), __( 'Status', 'quest-core' ), __( 'Note', 'quest-core' ) ), $rows, __( 'None.', 'quest-core' ) );

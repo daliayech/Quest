@@ -88,7 +88,7 @@ $q_when = function ( ?int $days ): string {
 		<div class="q-stat q-record__item"><dt class="q-stat__label"><?php esc_html_e( 'Open quests', 'quest-core' ); ?></dt><dd><span class="q-num" data-q-count="<?php echo esc_attr( (string) $q_count['open'] ); ?>"><?php echo esc_html( number_format_i18n( $q_count['open'] ) ); ?></span></dd></div>
 		<div class="q-stat q-record__item q-mg__sum--soon"><dt class="q-stat__label"><?php esc_html_e( 'Due in 7 days', 'quest-core' ); ?></dt><dd><span class="q-num" data-q-count="<?php echo esc_attr( (string) $q_count['soon'] ); ?>"><?php echo esc_html( number_format_i18n( $q_count['soon'] ) ); ?></span></dd></div>
 		<div class="q-stat q-record__item"><dt class="q-stat__label"><?php esc_html_e( 'Awaiting review', 'quest-core' ); ?></dt><dd><span class="q-num" data-q-count="<?php echo esc_attr( (string) $q_count['review'] ); ?>"><?php echo esc_html( number_format_i18n( $q_count['review'] ) ); ?></span></dd></div>
-		<div class="q-stat q-record__item"><dt class="q-stat__label"><?php esc_html_e( 'Completed', 'quest-core' ); ?></dt><dd><span class="q-num" data-q-count="<?php echo esc_attr( (string) $q_count['done'] ); ?>"><?php echo esc_html( number_format_i18n( $q_count['done'] ) ); ?></span></dd></div>
+		<div class="q-stat q-record__item"><dt class="q-stat__label"><?php echo esc_html_x( 'Completed', 'quest state', 'quest-core' ); ?></dt><dd><span class="q-num" data-q-count="<?php echo esc_attr( (string) $q_count['done'] ); ?>"><?php echo esc_html( number_format_i18n( $q_count['done'] ) ); ?></span></dd></div>
 	</dl>
 
 	<section class="q-mg__main" aria-label="<?php esc_attr_e( 'Co-op quests', 'quest-core' ); ?>">
@@ -103,9 +103,9 @@ $q_when = function ( ?int $days ): string {
 	<?php if ( $coop ) : ?>
 		<div class="q-mg__filters" role="group" aria-label="<?php esc_attr_e( 'Show', 'quest-core' ); ?>" data-q-filters="quests" hidden>
 			<button type="button" class="q-fchip" aria-pressed="true" data-q-filter="all"><?php esc_html_e( 'All', 'quest-core' ); ?> <span class="q-num"><?php echo esc_html( number_format_i18n( count( $coop ) ) ); ?></span></button>
-			<button type="button" class="q-fchip" aria-pressed="false" data-q-filter="open"><?php esc_html_e( 'Open', 'quest-core' ); ?> <span class="q-num"><?php echo esc_html( number_format_i18n( $q_count['open'] ) ); ?></span></button>
+			<button type="button" class="q-fchip" aria-pressed="false" data-q-filter="open"><?php echo esc_html_x( 'Open', 'quest state', 'quest-core' ); ?> <span class="q-num"><?php echo esc_html( number_format_i18n( $q_count['open'] ) ); ?></span></button>
 			<button type="button" class="q-fchip" aria-pressed="false" data-q-filter="review"><?php esc_html_e( 'Awaiting review', 'quest-core' ); ?> <span class="q-num"><?php echo esc_html( number_format_i18n( $q_count['review'] ) ); ?></span></button>
-			<button type="button" class="q-fchip" aria-pressed="false" data-q-filter="done"><?php esc_html_e( 'Completed', 'quest-core' ); ?> <span class="q-num"><?php echo esc_html( number_format_i18n( $q_count['done'] ) ); ?></span></button>
+			<button type="button" class="q-fchip" aria-pressed="false" data-q-filter="done"><?php echo esc_html_x( 'Completed', 'quest state', 'quest-core' ); ?> <span class="q-num"><?php echo esc_html( number_format_i18n( $q_count['done'] ) ); ?></span></button>
 		</div>
 		<ul class="q-coopl">
 			<?php foreach ( $coop as $p ) :
@@ -130,7 +130,7 @@ $q_when = function ( ?int $days ): string {
 								'company' === $role ? '' : Quest_Quests::name( $co ),
 								$mine ? $mine['title'] : '',
 								/* translators: %s: Small, Medium, Large or Epic */
-								sprintf( __( '%s quest', 'quest-core' ), $q_sizes[ $sz ]['label'] ),
+								sprintf( _x( '%s quest', 'quest size', 'quest-core' ), $q_sizes[ $sz ]['label'] ),
 							) ) ) );
 							?>
 						</span>

@@ -47,7 +47,7 @@ get_header();
 	<?php endif; ?>
 
 	<header class="q-solopage__head">
-		<p class="q-solopage__crumb"><a href="<?php echo esc_url( Quest_Profiles::profile_url( $author ) . '#quests' ); ?>">← <?php /* translators: %s: creator name */ echo esc_html( sprintf( __( '%s’s quests', 'quest-core' ), $name ) ); ?></a></p>
+		<p class="q-solopage__crumb"><a href="<?php echo esc_url( Quest_Profiles::profile_url( $author ) . '#quests' ); ?>"><?php echo esc_html( Quest_I18n::arrow( true ) ); ?> <?php /* translators: %s: creator name */ echo esc_html( sprintf( __( '%s’s quests', 'quest-core' ), $name ) ); ?></a></p>
 		<p class="q-eyebrow"><span class="q-post__kind q-post__kind--solo"><?php esc_html_e( 'Solo quest', 'quest-core' ); ?></span>
 			<?php echo Quest_Boosts::label( 'solo', $pid ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<?php if ( $is_owner ) : ?><?php echo Quest_Boosts::button( 'solo', $pid ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php endif; ?></p>

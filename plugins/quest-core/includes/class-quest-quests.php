@@ -89,7 +89,7 @@ final class Quest_Quests {
 		}
 		$ext  = strtoupper( (string) pathinfo( $name, PATHINFO_EXTENSION ) );
 		$size = file_exists( $path ) ? size_format( (int) filesize( $path ) ) : '';
-		$open = $download && 'application/pdf' === $mime ? '<a class="q-btn q-btn--ghost q-btn--small" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open', 'quest-core' ) . '</a>' : '';
+		$open = $download && 'application/pdf' === $mime ? '<a class="q-btn q-btn--ghost q-btn--small" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html_x( 'Open', 'button', 'quest-core' ) . '</a>' : '';
 		$cap  = '<figcaption class="q-file__cap"><span class="q-file__name">' . esc_html( $name ) . '</span><span class="q-muted q-small">' . esc_html( implode( ' · ', array_filter( array( $meta, $size ) ) ) ) . '</span>'
 			. $open . ( $download ? '<a class="q-btn q-btn--ghost q-btn--small" href="' . esc_url( $url ) . '" download>' . esc_html__( 'Download', 'quest-core' ) . '</a>' : '' ) . $extra . '</figcaption>';
 		$guard = $download ? '' : ' oncontextmenu="return false" draggable="false"';
@@ -158,8 +158,8 @@ final class Quest_Quests {
 			'funded'     => __( 'Funded', 'quest-core' ),
 			'active'     => __( 'In progress', 'quest-core' ),
 			'review'     => __( 'In review', 'quest-core' ),
-			'completed'  => __( 'Completed', 'quest-core' ),
-			'cancelled'  => __( 'Cancelled', 'quest-core' ),
+			'completed'  => _x( 'Completed', 'quest state', 'quest-core' ),
+			'cancelled'  => _x( 'Cancelled', 'quest state', 'quest-core' ),
 			'disputed'   => __( 'In dispute', 'quest-core' ),
 		);
 	}
@@ -299,7 +299,7 @@ final class Quest_Quests {
 
 	public static function log( int $id ): array {
 		$log = get_post_meta( $id, '_q_log', true );
-		return is_array( $log ) ? $log : array();
+		return is_array( $log ) ? Quest_I18n::replay_rows( $log, 'text' ) : array();
 	}
 
 	public static function url( int $id, string $sub = '' ): string {
@@ -377,7 +377,7 @@ final class Quest_Quests {
 	/* ------------------------------------------------------------------ */
 
 	public static function add_log( int $id, int $by, string $text ): void {
-		$log   = self::log( $id );
+		$log   = array_filter( (array) get_post_meta( $id, '_q_log', true ), 'is_array' ); // As saved, not translated.
 		$log[] = array( 'at' => current_time( 'mysql', true ), 'by' => $by, 'text' => $text );
 		update_post_meta( $id, '_q_log', array_slice( $log, -self::MAX_LOG ) );
 	}
@@ -385,11 +385,11 @@ final class Quest_Quests {
 	/** History only admins see: sheet edits, files taken back, dispute reasons… Never shown on the quest page. */
 	public static function staff_log( int $id ): array {
 		$log = get_post_meta( $id, '_q_staff_log', true );
-		return is_array( $log ) ? $log : array();
+		return is_array( $log ) ? Quest_I18n::replay_rows( $log, 'text' ) : array();
 	}
 
 	public static function add_staff_log( int $id, int $by, string $text ): void {
-		$log   = self::staff_log( $id );
+		$log   = array_filter( (array) get_post_meta( $id, '_q_staff_log', true ), 'is_array' );
 		$log[] = array( 'at' => current_time( 'mysql', true ), 'by' => $by, 'text' => $text );
 		update_post_meta( $id, '_q_staff_log', wp_slash( array_slice( $log, -self::MAX_LOG ) ) );
 	}
@@ -1057,7 +1057,7 @@ final class Quest_Quests {
 				'company'   => $s['company'],
 				'team'      => $s['team'],
 				/* translators: %s: Small, Medium, Large or Epic */
-				'size'      => sprintf( __( '%s quest', 'quest-core' ), $s['size'] ),
+				'size'      => sprintf( _x( '%s quest', 'quest size', 'quest-core' ), $s['size'] ),
 				'xp'        => $s['xp'],
 				'pay'       => $s['pay'],
 				'days_left' => null === $days ? null : max( 0, $days ),
@@ -1249,7 +1249,7 @@ final class Quest_Quests {
 				'title'     => get_the_title( $post ),
 				'url'       => self::url( $post->ID ),
 				/* translators: %s: Small, Medium, Large or Epic */
-				'size'      => sprintf( __( '%s quest', 'quest-core' ), self::sizes()[ $size ]['label'] ),
+				'size'      => sprintf( _x( '%s quest', 'quest size', 'quest-core' ), self::sizes()[ $size ]['label'] ),
 				'team'      => count( $roles ),
 				'pay'       => Quest_Finances::money( self::budget( $post->ID ) ),
 				'days_left' => self::days_left( $post->ID ),

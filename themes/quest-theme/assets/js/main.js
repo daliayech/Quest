@@ -596,6 +596,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	}
 	const total = box.querySelector( '[data-q-total]' );
 	const size  = box.querySelector( '[data-q-size]' );
+	// Latin digits in Arabic too, like the numbers PHP prints.
+	const LANG = document.documentElement.lang ? document.documentElement.lang + ( /^ar/.test( document.documentElement.lang ) ? '-u-nu-latn' : '' ) : undefined;
 	let sizes   = [];
 	try { sizes = JSON.parse( box.querySelector( '[data-q-sizes]' ).textContent ); } catch ( e ) {}
 	const update = () => {
@@ -610,10 +612,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				sum += v;
 			}
 		} );
-		total.textContent = sum ? sum.toLocaleString( undefined, { maximumFractionDigits: 3 } ) + ' TND' : '—';
+		total.textContent = sum ? sum.toLocaleString( LANG, { maximumFractionDigits: 3 } ) + ' TND' : '—';
 		let pick = null;
 		sizes.forEach( ( s ) => { if ( sum >= s.from ) { pick = s; } } );
-		size.textContent = sum && pick ? '· ' + pick.label + ' · +' + pick.xp.toLocaleString() + ' XP' : '';
+		size.textContent = sum && pick ? '· ' + pick.label + ' · +' + pick.xp.toLocaleString( LANG ) + ' XP' : '';
 	};
 	box.addEventListener( 'input', update );
 	box.addEventListener( 'change', update );
@@ -934,7 +936,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			return;
 		}
 		const NS = 'http://www.w3.org/2000/svg';
-		const lang = document.documentElement.lang || undefined;
+		const lang = document.documentElement.lang ? document.documentElement.lang + ( /^ar/.test( document.documentElement.lang ) ? '-u-nu-latn' : '' ) : undefined;
 		const rtl = document.documentElement.dir === 'rtl';
 		const money = ( m ) => new Intl.NumberFormat( lang, { minimumFractionDigits: 3, maximumFractionDigits: 3 } ).format( m / data.minor ) + ' ' + data.currency;
 		const short = ( m ) => new Intl.NumberFormat( lang, { notation: 'compact', maximumFractionDigits: 1 } ).format( m / data.minor );
@@ -993,7 +995,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			// Gridlines + y labels on each round step.
 			for ( let v = low; v <= top + 1; v += stepV ) {
 				const gy = y( v );
-				el( 'line', { x1: pad.l, x2: W - pad.r, y1: gy, y2: gy, class: 'q-fchart__grid' + ( Math.abs( v ) < 1 ? ' is-zero' : '' ) }, svg );
+				el( 'line', { x1: rtl ? pad.r : pad.l, x2: rtl ? W - pad.l : W - pad.r, y1: gy, y2: gy, class: 'q-fchart__grid' + ( Math.abs( v ) < 1 ? ' is-zero' : '' ) }, svg );
 				const t = el( 'text', { x: rtl ? W - pad.l + 8 : pad.l - 8, y: gy + 4, class: 'q-fchart__ylab', 'text-anchor': rtl ? 'start' : 'end' }, svg );
 				t.textContent = short( v );
 			}
@@ -1045,7 +1047,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			}
 			// Crosshair (moved on hover / keys).
 			const cross = el( 'line', { x1: 0, x2: 0, y1: pad.t, y2: pad.t + ih, class: 'q-fchart__cross', visibility: 'hidden' }, svg );
-			const hit = el( 'rect', { x: pad.l, y: 0, width: iw, height: H, fill: 'transparent' }, svg );
+			const hit = el( 'rect', { x: rtl ? pad.r : pad.l, y: 0, width: iw, height: H, fill: 'transparent' }, svg );
 			const show = ( i ) => {
 				active = i;
 				if ( i < 0 ) {
@@ -1133,7 +1135,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 /* 0.38.0: account menu closes on a click outside it or on Escape. */
 ( function () {
-	const menu = document.querySelector( '[data-q-menu]' );
+	const menu = document.querySelector( '[data-q-menu]' ); // The account menu, or the language menu for visitors.
 	if ( ! menu ) {
 		return;
 	}
@@ -1364,7 +1366,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			closeChat( wins.keys().next().value );
 		}
 		const box  = el( 'section', 'q-chat' );
-		box.setAttribute( 'aria-label', 'Chat' );
+		box.setAttribute( 'aria-label', ( window.QuestText || {} ).chat || 'Chat' );
 		const head = el( 'header', 'q-chat__head' );
 		const picBox = el( 'span', 'q-chat__pic' );
 		const name = el( 'a', 'q-chat__name', '…' );

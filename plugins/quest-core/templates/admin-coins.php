@@ -37,6 +37,7 @@ $post   = admin_url( 'admin-post.php' );
 		global $wpdb;
 		$t    = Quest_Finances::table();
 		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE user_id = %d AND coins <> 0 AND ( is_sample = 0 OR method = 'test' ) ORDER BY id DESC LIMIT 50", $member ) ); // phpcs:ignore WordPress.DB
+		$rows = Quest_I18n::replay_rows( $rows ?: array(), 'description' );
 		?>
 		<div class="card" style="max-width:none">
 			<h3><a href="<?php echo esc_url( Quest_Profiles::profile_url( $member ) ); ?>"><?php echo esc_html( get_userdata( $member )->display_name ); ?></a>

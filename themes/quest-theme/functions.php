@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'QUEST_THEME_VERSION', '0.61.0' );
+define( 'QUEST_THEME_VERSION', '0.62.0' );
 
 /**
  * Is this the real home page? Quest's own pages (/quests/, /showcase/, /finances/…) are built from
@@ -57,6 +57,10 @@ add_action( 'wp_enqueue_scripts', function () {
 	);
 	wp_enqueue_style( 'quest-main', $uri . '/assets/css/main.css', array( 'quest-fonts' ), QUEST_THEME_VERSION );
 	wp_enqueue_script( 'quest-main', $uri . '/assets/js/main.js', array(), QUEST_THEME_VERSION, array( 'in_footer' => true ) );
+	wp_localize_script( 'quest-main', 'QuestText', array(
+		'chat'   => __( 'Chat', 'quest-theme' ),
+		'remove' => __( 'Remove', 'quest-theme' ),
+	) );
 	// Profile motion (shader banner, sticky tab bar, count-ups, letter reveals). Only profile pages have its hooks.
 	wp_enqueue_script( 'quest-fx', $uri . '/assets/js/fx.js', array(), QUEST_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	// Home page: the 3D logo hologram (CSS 3D layers + a WebGL light beam) and the scroll motion.

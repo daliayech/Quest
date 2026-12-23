@@ -83,8 +83,8 @@ final class Quest_Orders {
 			'unpaid'    => __( 'Waiting for payment', 'quest-core' ),
 			'active'    => __( 'In progress', 'quest-core' ),
 			'delivered' => __( 'Delivered', 'quest-core' ),
-			'completed' => __( 'Completed', 'quest-core' ),
-			'cancelled' => __( 'Cancelled', 'quest-core' ),
+			'completed' => _x( 'Completed', 'order state', 'quest-core' ),
+			'cancelled' => _x( 'Cancelled', 'order state', 'quest-core' ),
 		);
 	}
 
@@ -107,7 +107,8 @@ final class Quest_Orders {
 
 	public static function log( int $id ): array {
 		$l = get_post_meta( $id, '_o_log', true );
-		return is_array( $l ) ? $l : array();
+		// Only Quest's own lines: what members wrote stays as they wrote it.
+		return is_array( $l ) ? array_map( fn( $e ) => 'system' === ( $e['kind'] ?? '' ) ? array_merge( $e, array( 'text' => Quest_I18n::replay( (string) $e['text'] ) ) ) : $e, $l ) : array();
 	}
 
 	public static function revisions_left( int $id ): int {
@@ -260,7 +261,7 @@ final class Quest_Orders {
 	}
 
 	private static function add_log( int $id, int $by, string $kind, string $text, array $files = array() ): void {
-		$log   = self::log( $id );
+		$log   = array_filter( (array) get_post_meta( $id, '_o_log', true ), 'is_array' ); // As saved, not translated.
 		$log[] = array( 'by' => $by, 'at' => current_time( 'mysql', true ), 'kind' => $kind, 'text' => $text, 'files' => array_values( array_map( 'intval', $files ) ) );
 		update_post_meta( $id, '_o_log', $log );
 		wp_update_post( array( 'ID' => $id ) ); // Bumps "modified" so the list shows it first.

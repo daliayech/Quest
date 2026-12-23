@@ -34,7 +34,7 @@ $q_ago = human_time_diff( strtotime( $q_change['at'] . ' UTC' ) );
 	</div>
 	<p class="q-muted"><?php esc_html_e( 'Nothing changes until every creator on the quest confirms. If one declines, the quest stays as it was.', 'quest-core' ); ?></p>
 	<ul class="q-qchange__lines">
-		<?php foreach ( (array) $q_change['lines'] as $q_line ) : ?><li><?php echo esc_html( $q_line ); ?></li><?php endforeach; ?>
+		<?php foreach ( (array) $q_change['lines'] as $q_line ) : ?><li><?php echo esc_html( Quest_I18n::replay( (string) $q_line ) ); ?></li><?php endforeach; ?>
 	</ul>
 	<ul class="q-qchange__who" aria-label="<?php esc_attr_e( 'Who has to confirm', 'quest-core' ); ?>">
 		<?php foreach ( $q_need as $q_c ) : $q_yes = in_array( $q_c, $q_ok, true ); ?>

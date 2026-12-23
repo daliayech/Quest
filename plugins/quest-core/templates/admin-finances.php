@@ -108,7 +108,7 @@ $cards    = array(
 		<?php wp_nonce_field( 'quest_finances_sample' ); ?>
 		<select name="user_id">
 			<?php foreach ( $members as $m ) : ?>
-				<option value="<?php echo esc_attr( (string) $m->ID ); ?>"><?php echo esc_html( $m->display_name . ' (' . ucfirst( Quest_Accounts::role_of( $m->ID ) ) . ')' ); ?></option>
+				<option value="<?php echo esc_attr( (string) $m->ID ); ?>"><?php echo esc_html( $m->display_name . ' (' . Quest_Members::types()[ Quest_Accounts::role_of( $m->ID ) ] ?? '' . ')' ); ?></option>
 			<?php endforeach; ?>
 		</select>
 		<button class="button button-primary" type="submit"><?php esc_html_e( 'Add sample transactions', 'quest-core' ); ?></button>

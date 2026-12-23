@@ -168,7 +168,7 @@ if ( $t['pending_n'] ) {
 										<span class="q-muted q-small">
 											<?php echo esc_html( implode( ' · ', array_filter( array(
 												'#' . $r->id,
-												$r->method ? ucwords( str_replace( '_', ' ', $r->method ) ) : '',
+												$r->method ? Quest_Finances::method_label( $r->method ) : '',
 												$r->reference ? __( 'Ref.', 'quest-core' ) . ' ' . $r->reference : '',
 												$r->is_sample ? __( 'Sample', 'quest-core' ) : '',
 											) ) ) ); ?>
