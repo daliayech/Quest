@@ -90,6 +90,7 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 							<span class="q-post__kind q-post__kind--solo"><?php esc_html_e( 'Solo quest', 'quest-core' ); ?></span>
 							<?php echo Quest_Boosts::button( 'solo', $p->ID, 'q-btn q-btn--ghost q-btn--small q-post__boost' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 						<?php endif; ?>
+						<?php echo Quest_Reports::button( 'post', $p->ID, $author, 'q-react q-post__flag' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 						<?php if ( $viewer && ( $viewer === $author || current_user_can( 'delete_others_posts' ) ) ) : ?>
 							<form method="post" class="q-post__del" data-confirm="<?php esc_attr_e( 'Delete this post for good?', 'quest-core' ); ?>">
 								<input type="hidden" name="post_id" value="<?php echo esc_attr( (string) $p->ID ); ?>">
@@ -164,7 +165,7 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 						<?php if ( $comments ) : ?>
 							<ul class="q-comments">
 								<?php foreach ( $comments as $c ) : ?>
-									<li><b><?php echo esc_html( $c->comment_author ); ?></b> <?php echo esc_html( $c->comment_content ); ?> <span class="q-muted q-small"><?php /* translators: %s: time span */ echo esc_html( sprintf( __( '%s ago', 'quest-core' ), human_time_diff( (int) strtotime( $c->comment_date_gmt . ' UTC' ) ) ) ); ?></span></li>
+									<li><b><?php echo esc_html( $c->comment_author ); ?></b> <?php echo esc_html( $c->comment_content ); ?> <span class="q-muted q-small"><?php /* translators: %s: time span */ echo esc_html( sprintf( __( '%s ago', 'quest-core' ), human_time_diff( (int) strtotime( $c->comment_date_gmt . ' UTC' ) ) ) ); ?></span> <?php echo Quest_Reports::button( 'comment', (int) $c->comment_ID, (int) $c->user_id, 'q-reportmini' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?></li>
 								<?php endforeach; ?>
 							</ul>
 						<?php endif; ?>

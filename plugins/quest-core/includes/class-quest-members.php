@@ -53,13 +53,14 @@ final class Quest_Members {
 			'paged'    => max( 1, $page ),
 			'orderby'  => '' === $text ? 'registered' : 'display_name',
 			'order'    => '' === $text ? 'DESC' : 'ASC',
+			'exclude'  => Quest_Sanctions::hidden_ids(),
 		);
 		if ( '' !== $text ) {
 			$args['search']         = '*' . $text . '*';
 			$args['search_columns'] = array( 'display_name', 'user_nicename' );
 		}
 		if ( $only ) { // Boosted spots: the same search, among these members only.
-			$args['include'] = array_map( 'intval', $only );
+			$args['include'] = array_diff( array_map( 'intval', $only ), Quest_Sanctions::hidden_ids() ) ?: array( 0 ); // WordPress ignores exclude next to include.
 			$args['paged']   = 1;
 		}
 		$query = new WP_User_Query( $args );

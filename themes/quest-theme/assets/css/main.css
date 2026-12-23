@@ -3652,3 +3652,33 @@ html[data-theme="dark"] .q-firsts b { color: var(--q-gold); }
 .q-rvact__dispute .q-field, .q-rvact__dispute textarea { inline-size: 100%; margin: 0; }
 section.q-order__wait { display: grid; gap: 10px; }
 section.q-order__wait p { margin: 0; }
+
+/* 0.61.0: report buttons and pop-up, warning bar, suspended page. */
+.q-post__flag { min-block-size: 36px; padding-inline: 8px; margin-inline-start: auto; }
+.q-post__flag + .q-post__del { margin-inline-start: 0; }
+.q-reportmini { display: inline-grid; place-items: center; inline-size: 28px; block-size: 28px; padding: 0; vertical-align: middle; color: var(--q-muted); background: none; border: 0; cursor: pointer; }
+.q-reportmini svg { inline-size: 15px; block-size: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.q-reportmini:hover { color: var(--q-bad); }
+.q-reportmini:focus-visible, .q-chat__flag:focus-visible { outline: 2px solid var(--q-amber); outline-offset: 1px; }
+.q-chat__msg { align-items: center; }
+.q-chat__flag { display: grid; place-items: center; inline-size: 30px; block-size: 30px; padding: 0; color: var(--q-muted); background: none; border: 0; cursor: pointer; opacity: 0; transition: opacity .15s; }
+.q-chat__msg:hover .q-chat__flag, .q-chat__flag:focus-visible { opacity: 1; }
+.q-chat__flag:hover { color: var(--q-bad); }
+@media (hover: none) { .q-chat__flag { opacity: .7; } }
+.q-chat__msg .q-chat__bubble.is-gone { font-style: italic; color: var(--q-muted); background: none; border: 1px dashed var(--q-line-strong); }
+.q-reportbox { inline-size: min(520px, calc(100vw - 24px)); }
+.q-reportbox form, .q-reportbox__done { display: grid; gap: 14px; justify-items: start; margin: 0; padding: 16px 18px 20px; }
+.q-reportbox form[hidden], .q-reportbox__done[hidden] { display: none; }
+.q-reportbox p { margin: 0; }
+.q-reportbox .q-field { inline-size: 100%; margin: 0; padding: 0; border: 0; }
+.q-reportbox textarea { inline-size: 100%; }
+.q-reportbox__opt { display: flex; align-items: center; gap: 10px; min-block-size: 40px; cursor: pointer; }
+.q-reportbox__done:focus { outline: none; }
+.q-warnbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 14px 24px; color: var(--q-text); background-color: var(--q-warn-bg); border-block-end: 1px solid var(--q-warn); }
+.q-warnbar > div { flex: 1 1 320px; }
+.q-warnbar p { margin: 0; overflow-wrap: anywhere; }
+body.q-suspended { display: grid; place-items: center; min-block-size: 100dvh; margin: 0; padding: 20px; }
+.q-suspended main { inline-size: min(560px, 100%); padding: 28px; }
+.q-suspended h1 { margin: 0 0 12px; font-size: 1.6rem; }
+.q-suspended h2 { margin: 20px 0 8px; font-size: 1rem; }
+.q-suspended blockquote { margin: 0; padding: 10px 14px; border-inline-start: 3px solid var(--q-warn); background: var(--q-soft); overflow-wrap: anywhere; }

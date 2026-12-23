@@ -165,6 +165,7 @@ get_header();
 						<div class="q-svc__aboutacts">
 							<a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( Quest_Profiles::profile_url( $seller ) ); ?>"><?php esc_html_e( 'View profile', 'quest-core' ); ?></a>
 							<?php echo $owner ? '' : Quest_Follows::buttons( $seller ); // phpcs:ignore WordPress.Security.EscapeOutput -- built with escaping. ?>
+							<?php echo Quest_Reports::button( 'service', $sid, $seller, 'q-react', true ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 						</div>
 					</div>
 				</div>

@@ -15,6 +15,7 @@
  *   _q_member      one row per creator invited or accepted (for "quests I'm on" queries)
  *   _q_files       attachment ids from the quest sheet
  *   _q_log         timeline: list of {at, by, text}
+ *   _q_staff_log   more history, same shape, that only admins see (Quest_Records)
  *   _q_dispute     {by, reason, at, from}
  *   _q_submitted_at, _q_completed_at (UTC datetimes)
  *
@@ -28,6 +29,7 @@ final class Quest_Quests {
 
 	const POST_TYPE   = 'quest';
 	const MSG_TYPE    = 'quest_msg';
+	const MAX_LOG     = 1000; // events kept per quest
 	const MAX_ROLES   = 10;
 	const MAX_OBJECTIVES = 20;
 	const MAX_FILES_MB = 50;
@@ -288,7 +290,7 @@ final class Quest_Quests {
 		if ( in_array( $state, array( 'draft', 'pitch' ), true ) ) {
 			return false;
 		}
-		if ( 'cancelled' === $state ) {
+		if ( 'cancelled' === $state || Quest_Sanctions::is_suspended( self::company( $id ) ) ) {
 			return false;
 		}
 		// Open quests while recruiting; every quest once it is funded, so anyone can see the work done.
@@ -377,7 +379,19 @@ final class Quest_Quests {
 	public static function add_log( int $id, int $by, string $text ): void {
 		$log   = self::log( $id );
 		$log[] = array( 'at' => current_time( 'mysql', true ), 'by' => $by, 'text' => $text );
-		update_post_meta( $id, '_q_log', array_slice( $log, -200 ) );
+		update_post_meta( $id, '_q_log', array_slice( $log, -self::MAX_LOG ) );
+	}
+
+	/** History only admins see: sheet edits, files taken back, dispute reasons… Never shown on the quest page. */
+	public static function staff_log( int $id ): array {
+		$log = get_post_meta( $id, '_q_staff_log', true );
+		return is_array( $log ) ? $log : array();
+	}
+
+	public static function add_staff_log( int $id, int $by, string $text ): void {
+		$log   = self::staff_log( $id );
+		$log[] = array( 'at' => current_time( 'mysql', true ), 'by' => $by, 'text' => $text );
+		update_post_meta( $id, '_q_staff_log', wp_slash( array_slice( $log, -self::MAX_LOG ) ) );
 	}
 
 	public static function set_state( int $id, string $state ): void {
@@ -411,6 +425,23 @@ final class Quest_Quests {
 		$state = $id ? self::state( $id ) : 'draft';
 		if ( $id && ! in_array( $state, array( 'draft', 'recruiting' ), true ) ) {
 			return new WP_Error( 'quest_locked', __( 'This quest can\'t be edited any more: work has started.', 'quest-core' ) );
+		}
+
+		// What this edit changes, for the admins' history. Taken roles keep their terms unless the team confirmed.
+		$edits = array();
+		if ( $id ) {
+			$was = self::roles( $id );
+			$new = $data;
+			foreach ( $new['roles'] as $i => $row ) {
+				$r = $was[ $row['id'] ] ?? null;
+				if ( $r && 'open' !== $r['status'] ) {
+					$new['roles'][ $i ]['title'] = $row['title'] ?: $r['title'];
+					if ( empty( $data['edit_taken'] ) || 'accepted' !== $r['status'] ) {
+						$new['roles'][ $i ] = array_merge( $new['roles'][ $i ], array( 'specialty' => $r['specialty'], 'pay' => $r['pay'] ) );
+					}
+				}
+			}
+			$edits = Quest_Changes::diff( $id, $new );
 		}
 
 		$postarr = array(
@@ -487,6 +518,8 @@ final class Quest_Quests {
 			update_post_meta( $id, '_q_state', 'draft' );
 			update_post_meta( $id, '_q_changes', 0 );
 			self::add_log( $id, $company_id, __( 'Quest sheet created.', 'quest-core' ) );
+		} elseif ( $edits ) {
+			self::add_staff_log( $id, $company_id, __( 'Quest sheet edited.', 'quest-core' ) . "\n" . implode( "\n", $edits ) );
 		}
 		return (int) $id;
 	}
@@ -539,6 +572,9 @@ final class Quest_Quests {
 		}
 		if ( 'creator' !== Quest_Accounts::role_of( $creator_id ) ) {
 			return new WP_Error( 'quest_role', __( 'Only creators can be invited.', 'quest-core' ) );
+		}
+		if ( Quest_Sanctions::is_suspended( $creator_id ) ) {
+			return new WP_Error( 'quest_role', __( 'This account is suspended, so it can’t be invited.', 'quest-core' ) );
 		}
 		if ( null !== self::role_of( $id, $creator_id ) ) {
 			return new WP_Error( 'quest_role', __( 'This creator is already on this quest.', 'quest-core' ) );
@@ -709,6 +745,7 @@ final class Quest_Quests {
 		foreach ( self::objective_files( $list[ $index ] ) as $f ) {
 			if ( (int) $f['id'] === $file && (int) $f['by'] === $by ) {
 				$gone = true;
+				$name = basename( (string) get_attached_file( $file ) );
 				wp_delete_attachment( $file, true );
 				continue;
 			}
@@ -719,6 +756,8 @@ final class Quest_Quests {
 		}
 		$list[ $index ]['files'] = $keep;
 		update_post_meta( $id, '_q_objectives', $list );
+		/* translators: 1: file name, 2: objective */
+		self::add_staff_log( $id, $by, sprintf( __( 'Took back the file %1$s from "%2$s".', 'quest-core' ), $name, $list[ $index ]['label'] ) );
 		return true;
 	}
 
@@ -844,6 +883,8 @@ final class Quest_Quests {
 			return new WP_Error( 'quest_dispute', __( 'Explain the problem in a sentence or two, so the Quest team can help.', 'quest-core' ) );
 		}
 		update_post_meta( $id, '_q_dispute', array( 'by' => $by, 'reason' => $reason, 'at' => current_time( 'mysql', true ), 'from' => $state ) );
+		/* translators: %s: reason */
+		self::add_staff_log( $id, $by, sprintf( __( 'Reason for the dispute: %s', 'quest-core' ), $reason ) );
 		self::set_state( $id, 'disputed' );
 		/* translators: %s: name */
 		self::add_log( $id, $by, sprintf( __( '%s opened a dispute. The Quest team will look at it.', 'quest-core' ), self::name( $by ) ) );
@@ -1167,7 +1208,7 @@ final class Quest_Quests {
 			$args['post__in'] = array_map( 'intval', $f['ids'] );
 			$args['paged']    = 1;
 		}
-		$q = new WP_Query( $args );
+		$q = new WP_Query( Quest_Sanctions::without_hidden( $args ) );
 		return array( 'posts' => $q->posts, 'total' => (int) $q->found_posts, 'pages' => (int) $q->max_num_pages );
 	}
 
@@ -1709,7 +1750,7 @@ final class Quest_Quests {
 	 * @param array $f q, category, specialty, level (min), overall (min /100), stat + stat_min (/20), free (on the quest dates), sort.
 	 */
 	public static function find_creators( int $quest_id, array $f, int $limit = 20 ): array {
-		$args = array( 'role__in' => array( Quest_Roles::CREATOR ), 'number' => 300, 'orderby' => 'registered', 'order' => 'DESC' );
+		$args = array( 'role__in' => array( Quest_Roles::CREATOR ), 'number' => 300, 'orderby' => 'registered', 'order' => 'DESC', 'exclude' => Quest_Sanctions::hidden_ids() );
 		if ( '' !== ( $f['q'] ?? '' ) ) {
 			$args['search']         = '*' . $f['q'] . '*';
 			$args['search_columns'] = array( 'display_name', 'user_nicename' );
@@ -1864,6 +1905,7 @@ final class Quest_Quests {
 	public static function render_meta_box( WP_Post $post ): void {
 		$state = self::state( $post->ID );
 		echo '<p><strong>' . esc_html( self::states()[ $state ] ) . '</strong> · <a href="' . esc_url( self::url( $post->ID ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open quest page', 'quest-core' ) . '</a></p>';
+		echo '<p><a class="button" href="' . esc_url( Quest_Records::quest_url( $post->ID ) ) . '">' . esc_html__( 'Conversation and history', 'quest-core' ) . '</a></p>';
 		if ( 'disputed' !== $state ) {
 			return;
 		}

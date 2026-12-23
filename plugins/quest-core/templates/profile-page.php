@@ -149,6 +149,7 @@ get_header();
 				<?php if ( $can_pitch ) : ?>
 					<button type="button" class="q-btn q-btn--amber" data-q-open="q-pitchproj"><?php esc_html_e( 'Pitch a project', 'quest-core' ); ?></button>
 				<?php endif; ?>
+				<?php echo Quest_Reports::button( 'profile', $member_id, $member_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 			</div>
 		</div>
 

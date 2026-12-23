@@ -25,6 +25,7 @@ final class Quest_Finances {
 		add_action( 'template_redirect', array( __CLASS__, 'guard' ), 4 );
 		add_action( 'admin_menu', array( __CLASS__, 'admin_menu' ) );
 		add_action( 'admin_post_quest_finances_sample', array( __CLASS__, 'admin_sample' ) );
+		add_action( 'admin_post_quest_finances_csv', array( __CLASS__, 'admin_csv' ) );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -188,6 +189,11 @@ final class Quest_Finances {
 		}
 		if ( ! empty( $f['status'] ) ) {
 			$sql .= $wpdb->prepare( ' AND status = %s', $f['status'] );
+		}
+		if ( '' !== (string) ( $f['search'] ?? '' ) ) { // Admins only: a member's name or email, the details or the reference.
+			$like = '%' . $wpdb->esc_like( $f['search'] ) . '%';
+			$ids  = implode( ',', array_merge( array( 0 ), Quest_Records::find( $f['search'] ) ) );
+			$sql .= $wpdb->prepare( ' AND ( description LIKE %s OR reference LIKE %s', $like, $like ) . " OR user_id IN ($ids) OR ( counterparty_id > 0 AND counterparty_id IN ($ids) ) )";
 		}
 		$since = self::since( $f['period'] ?? 'all' );
 		if ( $since ) {
@@ -422,16 +428,19 @@ final class Quest_Finances {
 		exit;
 	}
 
+	/** One member's transactions, or everyone's with who they belong to ($user_id 0, admins only). */
 	private static function export_csv( int $user_id, array $f ): void {
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="quest-finances-' . gmdate( 'Y-m-d' ) . '.csv"' );
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" ); // So Excel reads accents and Arabic correctly.
-		fputcsv( $out, array( 'ID', 'Date', 'Type', 'Description', 'Status', 'Amount (TND)', 'Coins', 'Method', 'Reference' ) );
+		$all = ! $user_id;
+		$who = fn( int $id ): array => array( $id ?: '', $id && get_userdata( $id ) ? self::csv_safe( get_userdata( $id )->display_name ) : '' );
+		fputcsv( $out, array_merge( array( 'ID', 'Date', 'Type', 'Description', 'Status', 'Amount (TND)', 'Coins', 'Method', 'Reference' ), $all ? array( 'Member ID', 'Member', 'Other party ID', 'Other party', 'Test' ) : array() ) );
 		for ( $offset = 0; ( $batch = self::rows( $user_id, $f, 1000, $offset ) ); $offset += 1000 ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition
 			foreach ( $batch as $r ) {
-				fputcsv( $out, array(
+				fputcsv( $out, array_merge( array(
 					$r->id,
 					self::date( $r->created_at ),
 					self::types()[ $r->type ]['label'] ?? $r->type,
@@ -441,7 +450,7 @@ final class Quest_Finances {
 					(int) $r->coins,
 					$r->method,
 					self::csv_safe( $r->reference ),
-				) );
+				), $all ? array_merge( $who( (int) $r->user_id ), $who( (int) $r->counterparty_id ), array( $r->is_sample ? 'yes' : '' ) ) : array() ) );
 			}
 		}
 		fclose( $out );
@@ -482,12 +491,26 @@ final class Quest_Finances {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		$f      = self::filters();
+		$f      = self::admin_filters();
 		$totals = self::platform_totals( $f['period'] );
-		$pages  = max( 1, (int) ceil( self::count( 0, $f ) / 100 ) );
+		$count  = self::count( 0, $f );
+		$pages  = max( 1, (int) ceil( $count / 100 ) );
 		$f['page'] = min( $f['page'], $pages );
 		$rows   = self::rows( 0, $f, 100, ( $f['page'] - 1 ) * 100 );
 		include QUEST_CORE_DIR . 'templates/admin-finances.php';
+	}
+
+	/** The member filters plus a search over everyone's transactions. */
+	private static function admin_filters(): array {
+		return self::filters() + array( 'search' => trim( sanitize_text_field( wp_unslash( $_GET['fin_q'] ?? '' ) ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
+	}
+
+	/** Every transaction that matches the filters, as a spreadsheet. */
+	public static function admin_csv(): void {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'quest_finances_csv_all' ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'quest-core' ) );
+		}
+		self::export_csv( 0, self::admin_filters() );
 	}
 
 	/** Adds or removes example transactions so the pages can be tried before payments exist. */

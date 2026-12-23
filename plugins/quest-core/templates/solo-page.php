@@ -120,6 +120,7 @@ get_header();
 							<span><?php esc_html_e( 'Save', 'quest-core' ); ?></span>
 						</button>
 					<?php endif; ?>
+					<?php echo Quest_Reports::button( 'post', $pid, $author ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 					<?php if ( $viewer && ( $is_owner || current_user_can( 'delete_others_posts' ) ) ) : ?>
 						<form method="post" class="q-post__del" data-confirm="<?php esc_attr_e( 'Delete this Solo quest for good? Its reviews go with it.', 'quest-core' ); ?>">
 							<input type="hidden" name="post_id" value="<?php echo esc_attr( (string) $pid ); ?>">
@@ -135,7 +136,7 @@ get_header();
 					<?php if ( $comments ) : ?>
 						<ul class="q-comments">
 							<?php foreach ( $comments as $c ) : ?>
-								<li><b><?php echo esc_html( $c->comment_author ); ?></b> <?php echo esc_html( $c->comment_content ); ?> <span class="q-muted q-small"><?php /* translators: %s: time span */ echo esc_html( sprintf( __( '%s ago', 'quest-core' ), human_time_diff( (int) strtotime( $c->comment_date_gmt . ' UTC' ) ) ) ); ?></span></li>
+								<li><b><?php echo esc_html( $c->comment_author ); ?></b> <?php echo esc_html( $c->comment_content ); ?> <span class="q-muted q-small"><?php /* translators: %s: time span */ echo esc_html( sprintf( __( '%s ago', 'quest-core' ), human_time_diff( (int) strtotime( $c->comment_date_gmt . ' UTC' ) ) ) ); ?></span> <?php echo Quest_Reports::button( 'comment', (int) $c->comment_ID, (int) $c->user_id, 'q-reportmini' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?></li>
 							<?php endforeach; ?>
 						</ul>
 					<?php else : ?>

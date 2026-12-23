@@ -89,7 +89,7 @@ $sg_seller   = $sg_viewer && Quest_Services::can_sell( $sg_viewer );
 					<?php if ( $sg_comments ) : ?>
 						<ul class="q-comments">
 							<?php foreach ( array_reverse( $sg_comments ) as $c ) : ?>
-								<li><b><?php echo esc_html( $c->comment_author ); ?></b> <?php echo esc_html( $c->comment_content ); ?> <span class="q-muted q-small"><?php /* translators: %s: time span */ echo esc_html( sprintf( __( '%s ago', 'quest-core' ), human_time_diff( (int) strtotime( $c->comment_date_gmt . ' UTC' ) ) ) ); ?></span></li>
+								<li><b><?php echo esc_html( $c->comment_author ); ?></b> <?php echo esc_html( $c->comment_content ); ?> <span class="q-muted q-small"><?php /* translators: %s: time span */ echo esc_html( sprintf( __( '%s ago', 'quest-core' ), human_time_diff( (int) strtotime( $c->comment_date_gmt . ' UTC' ) ) ) ); ?></span> <?php echo Quest_Reports::button( 'comment', (int) $c->comment_ID, (int) $c->user_id, 'q-reportmini' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?></li>
 							<?php endforeach; ?>
 						</ul>
 						<?php if ( $sg_n_com > 5 ) : ?><a class="q-small" href="<?php echo esc_url( $sg_url ); ?>"><?php esc_html_e( 'See all comments', 'quest-core' ); ?></a><?php endif; ?>

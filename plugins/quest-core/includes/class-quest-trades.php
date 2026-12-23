@@ -344,6 +344,25 @@ final class Quest_Trades {
 		return true;
 	}
 
+	/** How a snipe can end or stand, in words. */
+	public static function snipe_states(): array {
+		return array(
+			'open'      => __( 'waiting', 'quest-core' ),
+			'accepted'  => __( 'accepted', 'quest-core' ),
+			'countered' => __( 'answered with an offer', 'quest-core' ),
+			'declined'  => __( 'declined', 'quest-core' ),
+			'withdrawn' => __( 'taken back', 'quest-core' ),
+			'taken'     => __( 'closed, role filled', 'quest-core' ),
+			'expired'   => __( 'expired', 'quest-core' ),
+		);
+	}
+
+	/** The admins' history says how a snipe ended; the team's timeline doesn't. */
+	private static function note_snipe( int $quest_id, int $by, array $p ): void {
+		/* translators: 1: creator, 2: declined, expired… */
+		Quest_Quests::add_staff_log( $quest_id, $by, sprintf( __( 'Snipe by %1$s: %2$s.', 'quest-core' ), Quest_Quests::name( (int) $p['creator'] ), self::snipe_states()[ $p['status'] ] ?? $p['status'] ) );
+	}
+
 	/** The creator takes back their open pitch. */
 	public static function withdraw_pitch( int $quest_id, string $pid, int $creator_id ) {
 		$all = self::pitches( $quest_id );
@@ -352,6 +371,7 @@ final class Quest_Trades {
 		}
 		$all[ $pid ]['status'] = 'withdrawn';
 		update_post_meta( $quest_id, '_q_pitches', $all );
+		self::note_snipe( $quest_id, $creator_id, $all[ $pid ] );
 		return true;
 	}
 
@@ -374,6 +394,7 @@ final class Quest_Trades {
 		if ( 'decline' === $do ) {
 			$all[ $pid ]['status'] = 'declined';
 			update_post_meta( $quest_id, '_q_pitches', $all );
+			self::note_snipe( $quest_id, $user_id, $all[ $pid ] );
 			Quest_Notify::send( $creator, 'snipe_decline', $quest_id, $user_id, Quest_Notify::role_data( $roles[ $rid ] ?? array() ) );
 			return true;
 		}
@@ -425,6 +446,7 @@ final class Quest_Trades {
 				$all[ $pid ]['status'] = (int) $p['creator'] === $joined ? 'accepted' : 'taken';
 				$changed               = true;
 				if ( 'taken' === $all[ $pid ]['status'] ) {
+					self::note_snipe( $quest_id, 0, $all[ $pid ] );
 					$roles = $roles ?? Quest_Quests::roles( $quest_id );
 					Quest_Notify::send( (int) $p['creator'], 'snipe_taken', $quest_id, 0, Quest_Notify::role_data( $roles[ $rid ] ?? array() ) );
 				}
@@ -470,6 +492,7 @@ final class Quest_Trades {
 		foreach ( $all as $pid => $p ) {
 			if ( 'open' === $p['status'] && strtotime( $p['at'] . ' UTC' ) + self::EXPIRE_DAYS * DAY_IN_SECONDS < $now ) {
 				$all[ $pid ]['status'] = 'expired';
+				self::note_snipe( $quest_id, 0, $all[ $pid ] );
 				$pch                   = true;
 			}
 		}
