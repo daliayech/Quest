@@ -3772,17 +3772,21 @@ button.q-rail__item { line-height: inherit; }
 @media (max-width: 480px) { .q-fin__filters { inline-size: 100%; flex-wrap: wrap; } .q-fin__filters select { flex: 1 1 100%; min-inline-size: 0; max-inline-size: 100%; } }
 
 /* 0.66.0: the big "Add a service" button, and picking a Solo quest on the new-service form. */
-.q-sc__head > .q-sc__side { grid-column: 2; grid-row: 1 / span 2; align-self: end; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 14px 18px; }
-.q-sc__side .q-sc__shows { align-self: center; }
+.q-sc__head > .q-sc__side { grid-column: 2; grid-row: 1 / span 2; align-self: end; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 14px; }
+/* The button and the Services / Work samples switch are the same size. */
+.q-sc__side .q-sc__shows { grid-area: auto; align-self: stretch; }
+.q-sc__side .q-sc__shows a { flex: 1 1 auto; text-align: center; white-space: nowrap; }
+.q-sc__side .q-addsvc__btn { flex: 1; }
 .q-addsvc { display: inline-flex; filter: drop-shadow(0 6px 14px color-mix(in srgb, #6f00b4 45%, transparent)); transition: filter .25s, transform .25s var(--q-ease-out); }
 .q-addsvc:hover { filter: drop-shadow(0 8px 22px color-mix(in srgb, #6f00b4 70%, transparent)); transform: translateY(-2px); }
-.q-addsvc__btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-block-size: 72px; padding-block: 8px; padding-inline: 11px 32px; font-size: 1.25rem; letter-spacing: .04em; text-decoration: none; white-space: nowrap; }
-.q-addsvc__plus { display: grid; place-items: center; inline-size: 50px; block-size: 50px; color: var(--q-on-amber); background: var(--q-amber); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.q-addsvc__btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-block-size: 46px; padding-block: 5px; padding-inline: 14px; font-size: 1rem; letter-spacing: .04em; text-decoration: none; white-space: nowrap; }
+.q-addsvc__plus { display: grid; place-items: center; inline-size: 30px; block-size: 30px; color: var(--q-on-amber); background: var(--q-amber); clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
 .q-addsvc__btn::after { content: ""; position: absolute; inset-block: 0; left: 0; inline-size: 40%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .38), transparent); transform: translateX(-120%); animation: q-addsvc-shine 5s var(--q-ease-io) 1s infinite; pointer-events: none; }
 @keyframes q-addsvc-shine { 0% { transform: translateX(-120%); } 22%, 100% { transform: translateX(280%); } }
 @media (prefers-reduced-motion: reduce) { .q-addsvc__btn::after { animation: none; } .q-addsvc:hover { transform: none; } }
 @media (max-width: 720px) {
-	.q-sc__head > .q-sc__side { grid-column: 1; grid-row: auto; justify-content: flex-start; }
+	.q-sc__head > .q-sc__side { grid-column: 1; grid-row: auto; grid-auto-flow: row; grid-auto-columns: auto; }
+	.q-sc__side .q-sc__shows { justify-self: stretch; }
 	.q-addsvc { flex: 1 1 100%; }
 	.q-addsvc__btn { flex: 1; }
 	.q-orders__sechead { flex-wrap: wrap; }
