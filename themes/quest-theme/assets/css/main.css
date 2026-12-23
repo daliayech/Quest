@@ -3341,8 +3341,16 @@ html[data-theme="dark"] .q-notif__bar a, html[data-theme="dark"] .q-notif__reada
 .q-notifpage__list li + li { border-block-start: 1px solid var(--q-line); }
 .q-notifpage__empty { margin: 0; color: var(--q-muted); }
 .q-notif-prefs { display: grid; gap: 12px; margin-block: 12px; }
-.q-notif-prefs__row { align-items: flex-start; }
-.q-notif-prefs__row > span { display: grid; gap: 2px; }
+.q-notif-prefs__row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; gap: 6px 20px; padding-block-end: 12px; border-block-end: 1px solid var(--q-line); }
+.q-notif-prefs__row > div { display: grid; gap: 2px; }
+.q-notif-prefs__row .q-check { margin: 0; }
+.q-notif-prefs__mail { grid-column: 3; }
+.q-notif-prefs__row:has(input[name="notify_on[]"]:not(:checked)) .q-notif-prefs__mail { opacity: .45; }
+@media (max-width: 560px) {
+	.q-notif-prefs__row { grid-template-columns: auto auto 1fr; }
+	.q-notif-prefs__row > div { grid-column: 1 / -1; }
+	.q-notif-prefs__mail { grid-column: auto; }
+}
 
 /* 0.52.0: the bell sits in the top bar (user asked); its panel drops down under it, on the right. */
 .q-ibtn--bell { position: relative; overflow: visible; clip-path: none; }

@@ -854,6 +854,8 @@ final class Quest_Coins {
 				break;
 			case 'trade_counter':
 			case 'trade_accept':
+			case 'pitch_counter':
+			case 'pitch_accept':
 			case 'trade_decline':
 			case 'snipe_counter':
 				self::activity( $actor, 'trade', 0, $kind . ':' . $object_id );

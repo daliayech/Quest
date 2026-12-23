@@ -1477,6 +1477,13 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		( JSON.parse( localStorage.getItem( KEY ) || '[]' ) || [] ).slice( -maxWins() ).forEach( ( [ id, min ] ) => openChat( id, !! min, false ) );
 	} catch ( e ) {}
 
+	// The link in an email about a private message opens that chat.
+	const linked = location.hash.match( /^#chat-(\d+)$/ );
+	if ( linked ) {
+		history.replaceState( null, '', location.pathname + location.search );
+		openChat( linked[ 1 ] );
+	}
+
 	// Polling: open chats often, the unread count less often; nothing while the tab is hidden.
 	let tick = 0;
 	setInterval( () => {

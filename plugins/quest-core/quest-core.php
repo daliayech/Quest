@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Quest Core
  * Description:       Quests, trades, reviews, XP, levels, coins and search for the Quest platform.
- * Version:           0.54.0
+ * Version:           0.55.0
  * Requires at least: 6.5
  * Requires PHP:      8.2
  * Author:            Quest
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'QUEST_CORE_VERSION', '0.54.0' );
+define( 'QUEST_CORE_VERSION', '0.55.0' );
 define( 'QUEST_CORE_FILE', __FILE__ );
 define( 'QUEST_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'QUEST_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -48,6 +48,8 @@ require_once QUEST_CORE_DIR . 'includes/class-quest-changes.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-follows.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-messages.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-notify.php';
+require_once QUEST_CORE_DIR . 'includes/class-quest-mail.php';
+require_once QUEST_CORE_DIR . 'includes/class-quest-matches.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-tutorial.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-audience.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-copilot-ai.php';

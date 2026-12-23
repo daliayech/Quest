@@ -296,11 +296,13 @@ final class Quest_Accounts {
 
 		if ( is_wp_error( $user ) ) {
 			self::flash( 'login', array( 'general' => __( 'That email and password don\'t match. Try again.', 'quest-core' ) ), array( 'email' => $email ) );
-			wp_safe_redirect( self::url( 'login' ) );
+			wp_safe_redirect( add_query_arg( Quest_Notify::link_args(), self::url( 'login' ) ) );
 			exit;
 		}
 
-		wp_safe_redirect( self::after_login_url( $user ) );
+		// Came from a link in an email: go on to what it was about.
+		$link = self::is_onboarded( $user->ID ) && '' !== self::role_of( $user->ID ) ? Quest_Notify::link_args() : array();
+		wp_safe_redirect( $link ? Quest_Notify::url( $link ) : self::after_login_url( $user ) );
 		exit;
 	}
 
@@ -434,7 +436,7 @@ final class Quest_Accounts {
 
 	/**
 	 * Visitors with no account see only the home page, the Showcase (linked from the home page),
-	 * Join and Log in. Any other address sends them to the home page.
+	 * Join and Log in. Links in emails lead to Log in. Any other address sends them to the home page.
 	 */
 	public static function visitors_gate(): void {
 		if ( is_user_logged_in() || is_admin() || wp_doing_ajax() || is_robots() || is_favicon() ) {
@@ -442,6 +444,9 @@ final class Quest_Accounts {
 		}
 		if ( 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) && 'HEAD' !== ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) {
 			return; // Form posts (Join, Log in) handle themselves.
+		}
+		if ( get_query_var( Quest_Notify::QUERY_VAR ) && Quest_Notify::link_args() ) {
+			return; // A link in an email: Quest_Notify::page() asks to log in first.
 		}
 		if ( class_exists( 'Quest_Showcase' ) && get_query_var( Quest_Showcase::QUERY_VAR ) ) {
 			return;

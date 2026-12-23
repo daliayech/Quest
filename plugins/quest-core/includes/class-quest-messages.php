@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 class Quest_Messages {
 
-	const DB_VERSION = '1';
+	const DB_VERSION = '2'; // 2: mail, mail_at (Quest_Mail's queue)
 	const MAX_LEN    = 2000;
 	const PER_MINUTE = 20;
 
@@ -41,9 +41,12 @@ class Quest_Messages {
 			body text NOT NULL,
 			created_at datetime NOT NULL,
 			read_at datetime NULL DEFAULT NULL,
+			mail tinyint(3) unsigned NOT NULL DEFAULT 0,
+			mail_at datetime NULL DEFAULT NULL,
 			PRIMARY KEY  (id),
 			KEY pair (sender,recipient,id),
-			KEY inbox (recipient,read_at)
+			KEY inbox (recipient,read_at),
+			KEY mail (mail,mail_at)
 		) $charset;" );
 		update_option( 'quest_messages_db', self::DB_VERSION );
 	}
@@ -169,8 +172,16 @@ class Quest_Messages {
 			'body'       => mb_substr( $body, 0, self::MAX_LEN ),
 			'created_at' => current_time( 'mysql', true ),
 		);
-		$wpdb->insert( self::table(), $row ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->insert( self::table(), $row + self::mail_stamp( $from, $to ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		return self::shape( $row + array( 'id' => (int) $wpdb->insert_id, 'read_at' => null ), $from );
+	}
+
+	/** One email per conversation: a message joins the one already waiting or sent for it. */
+	private static function mail_stamp( int $from, int $to ): array {
+		global $wpdb;
+		$old   = $wpdb->get_row( $wpdb->prepare( 'SELECT mail, mail_at FROM ' . self::table() . ' WHERE sender = %d AND recipient = %d AND read_at IS NULL AND mail > 0 ORDER BY id DESC LIMIT 1', $from, $to ), ARRAY_A ); // phpcs:ignore WordPress.DB
+		$stamp = Quest_Mail::stamp( $to, 'message', $old );
+		return $old && $stamp['mail_at'] === $old['mail_at'] ? array() : $stamp;
 	}
 
 	private static function check(): int {

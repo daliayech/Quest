@@ -44,6 +44,8 @@ final class Quest_Core {
 		Quest_Follows::init();
 		Quest_Messages::init();
 		Quest_Notify::init();
+		Quest_Mail::init();
+		Quest_Matches::init();
 		Quest_Tutorial::init();
 		Quest_Badges::init();
 		Quest_Leaderboards::init();
@@ -117,5 +119,7 @@ final class Quest_Core {
 	public static function deactivate(): void {
 		// Roles and data are kept on deactivation so nothing is lost.
 		wp_clear_scheduled_hook( 'quest_daily' );
+		wp_clear_scheduled_hook( Quest_Mail::HOOK );
+		wp_clear_scheduled_hook( Quest_Matches::REMIND_HOOK );
 	}
 }

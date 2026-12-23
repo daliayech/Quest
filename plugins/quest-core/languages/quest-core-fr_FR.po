@@ -3651,10 +3651,6 @@ msgid "Deals"
 msgstr "Accords"
 
 #: includes/class-quest-notify.php
-msgid "Invites, offers and counter-offers, snipes, project pitches, and sheet changes waiting for you."
-msgstr "Invitations, offres et contre-offres, snipes, pitchs de projet et modifications de fiche en attente."
-
-#: includes/class-quest-notify.php
 msgid "Quest progress"
 msgstr "Avancement des quêtes"
 
@@ -11602,18 +11598,6 @@ msgid "Save look"
 msgstr "Enregistrer l’apparence"
 
 #: templates/profile-edit.php
-msgid "Alerts under the bell"
-msgstr "Alertes sous la cloche"
-
-#: templates/profile-edit.php
-msgid "Pick what shows up under the bell on the side rail. New chat messages always show on Messages instead."
-msgstr "Choisissez ce qui s’affiche sous la cloche de la barre latérale. Les nouveaux messages de discussion s’affichent toujours dans Messages."
-
-#: templates/profile-edit.php
-msgid "Results of company and audience verification always show."
-msgstr "Les résultats de vérification d’entreprise et d’audience s’affichent toujours."
-
-#: templates/profile-edit.php
 msgid "Save notifications"
 msgstr "Enregistrer les notifications"
 
@@ -13241,3 +13225,262 @@ msgid "%d quest file is still public because it could not be moved to the privat
 msgid_plural "%d quest files are still public because they could not be moved to the private folder. Quest tries again every day."
 msgstr[0] "%d fichier de quête est encore public, car il n’a pas pu être déplacé vers le dossier privé. Quest réessaie chaque jour."
 msgstr[1] "%d fichiers de quête sont encore publics, car ils n’ont pas pu être déplacés vers le dossier privé. Quest réessaie chaque jour."
+
+#. translators: 1: member, 2: number of messages
+#: includes/class-quest-mail.php
+msgid "%1$s sent you %2$d private message."
+msgid_plural "%1$s sent you %2$d private messages."
+msgstr[0] "%1$s vous a envoyé %2$d message privé."
+msgstr[1] "%1$s vous a envoyé %2$d messages privés."
+
+#. translators: 1: quest, 2: company, 3: total pay
+#: includes/class-quest-mail.php
+msgid "%1$s by %2$s. Total pay: %3$s."
+msgstr "%1$s par %2$s. Rémunération totale : %3$s."
+
+#. translators: %s: number of quests
+#: includes/class-quest-mail.php
+msgid "%s quest is ready for you"
+msgid_plural "%s quests are ready for you"
+msgstr[0] "%s quête est prête pour vous"
+msgstr[1] "%s quêtes sont prêtes pour vous"
+
+#: includes/class-quest-mail.php
+msgid "These quests have open roles that fit your specialties. Snipe one before someone else does."
+msgstr "Ces quêtes ont des rôles ouverts qui correspondent à vos spécialités. Snipez-en un avant quelqu’un d’autre."
+
+#: includes/class-quest-mail.php
+msgid "See the quest board"
+msgstr "Voir le tableau des quêtes"
+
+#. translators: 1: the first notification, 2: how many others are in the email
+#: includes/class-quest-mail.php
+msgid "%1$s (+%2$d more)"
+msgid_plural "%1$s (+%2$d more)"
+msgstr[0] "%1$s (+%2$d autre)"
+msgstr[1] "%1$s (+%2$d autres)"
+
+#. translators: %s: member's name
+#: includes/class-quest-mail.php
+#: templates/email.php
+msgid "Hi %s,"
+msgstr "Bonjour %s,"
+
+#: includes/class-quest-mail.php
+#: templates/email.php
+#: templates/unsubscribe-page.php
+msgid "Choose which emails you get"
+msgstr "Choisir les e-mails que vous recevez"
+
+#: includes/class-quest-mail.php
+#: templates/email.php
+#: templates/unsubscribe-page.php
+msgid "Stop these emails"
+msgstr "Ne plus recevoir ces e-mails"
+
+#: includes/class-quest-mail.php
+#: templates/admin-emails.php
+msgid "Quest Emails"
+msgstr "E-mails Quest"
+
+#: includes/class-quest-mail.php
+msgid "You can’t do that."
+msgstr "Vous ne pouvez pas faire cela."
+
+#: includes/class-quest-notify.php
+msgid "New quests to snipe"
+msgstr "Nouvelles quêtes à sniper"
+
+#: includes/class-quest-notify.php
+msgid "A new quest on the board has an open role that fits your specialties. By email, at most once a day."
+msgstr "Une nouvelle quête du tableau a un rôle ouvert qui correspond à vos spécialités. Par e-mail, une fois par jour au maximum."
+
+#: includes/class-quest-notify.php
+msgid "Replies to your pitches and snipes"
+msgstr "Réponses à vos pitchs et snipes"
+
+#: includes/class-quest-notify.php
+msgid "A company accepts, counters or declines the project you pitched or the role you sniped."
+msgstr "Une entreprise accepte, contre ou refuse le projet que vous avez pitché ou le rôle que vous avez snipé."
+
+#: includes/class-quest-notify.php
+msgid "Invites, offers and counter-offers, new snipes and pitches for companies, and sheet changes waiting for you."
+msgstr "Invitations, offres et contre-offres, nouveaux snipes et pitchs pour les entreprises, et changements de fiche qui vous attendent."
+
+#. translators: 1: company, 2: project
+#: includes/class-quest-notify.php
+msgid "%1$s accepted your project pitch %2$s. You are on the team."
+msgstr "%1$s a accepté votre pitch de projet %2$s. Vous faites partie de l’équipe."
+
+#. translators: 1: company, 2: project, 3: pay
+#: includes/class-quest-notify.php
+msgid "%1$s answered your project pitch %2$s with a counter-offer: %3$s. Your move."
+msgstr "%1$s a répondu à votre pitch de projet %2$s par une contre-offre : %3$s. À vous de jouer."
+
+#. translators: 1: company, 2: quest
+#: includes/class-quest-notify.php
+msgid "New quest to snipe from %1$s: %2$s."
+msgstr "Nouvelle quête à sniper de %1$s : %2$s."
+
+#: templates/admin-emails.php
+msgid "Not saved: the sender address is not a valid email address."
+msgstr "Non enregistré : l’adresse de l’expéditeur n’est pas une adresse e-mail valide."
+
+#. translators: %s: email address
+#: templates/admin-emails.php
+msgid "Test email handed to the mail server, for %s."
+msgstr "E-mail de test remis au serveur de messagerie, pour %s."
+
+#: templates/admin-emails.php
+msgid "The test email could not be sent. The reason is below."
+msgstr "L’e-mail de test n’a pas pu être envoyé. La raison est indiquée ci-dessous."
+
+#: templates/admin-emails.php
+msgid "Members get an email about alerts and private messages they haven’t read on Quest within 10 minutes. Everything waiting goes in one email, at most one per hour, in the member’s language."
+msgstr "Les membres reçoivent un e-mail pour les alertes et les messages privés qu’ils n’ont pas lus sur Quest dans les 10 minutes. Tout ce qui attend part dans un seul e-mail, un par heure au maximum, dans la langue du membre."
+
+#. translators: 1: emails sent, 2: members
+#: templates/admin-emails.php
+msgid "Sent in the last 7 days: %1$s. Members with an email waiting: %2$s."
+msgstr "Envoyés ces 7 derniers jours : %1$s. Membres avec un e-mail en attente : %2$s."
+
+#. translators: 1: how long ago, 2: error
+#: templates/admin-emails.php
+msgid "Last email that failed, %1$s ago: %2$s"
+msgstr "Dernier e-mail en échec, il y a %1$s : %2$s"
+
+#: templates/admin-emails.php
+msgid "Notification emails"
+msgstr "E-mails de notification"
+
+#: templates/admin-emails.php
+msgid "Send them"
+msgstr "Les envoyer"
+
+#: templates/admin-emails.php
+msgid "When off, alerts only show under the bell, and emails that were waiting are dropped. Password resets are still sent."
+msgstr "Si c’est désactivé, les alertes n’apparaissent que sous la cloche et les e-mails en attente sont abandonnés. Les réinitialisations de mot de passe partent toujours."
+
+#: templates/admin-emails.php
+msgid "Sender name"
+msgstr "Nom de l’expéditeur"
+
+#: templates/admin-emails.php
+msgid "Sender address"
+msgstr "Adresse de l’expéditeur"
+
+#: templates/admin-emails.php
+msgid "Use an address on Quest’s own domain, or emails land in spam. Empty = no-reply at the site’s address."
+msgstr "Utilisez une adresse du domaine de Quest, sinon les e-mails arrivent dans les spams. Vide = no-reply à l’adresse du site."
+
+#: templates/admin-emails.php
+msgid "Send a test"
+msgstr "Envoyer un test"
+
+#: templates/admin-emails.php
+msgid "Language"
+msgstr "Langue"
+
+#. translators: %s: email address
+#: templates/admin-emails.php
+msgid "Send to %s"
+msgstr "Envoyer à %s"
+
+#: templates/admin-emails.php
+msgid "This is the copy on your computer: no email leaves it. In the Local app, open your site, then Tools, then Mailpit to read them."
+msgstr "Ceci est la copie sur votre ordinateur : aucun e-mail n’en sort. Dans l’application Local, ouvrez votre site, puis Tools, puis Mailpit pour les lire."
+
+#: templates/admin-emails.php
+msgid "Emails sent by the web server itself often land in spam. Before launch, connect a sending service with an SMTP plugin."
+msgstr "Les e-mails envoyés par le serveur web lui-même arrivent souvent dans les spams. Avant le lancement, connectez un service d’envoi avec une extension SMTP."
+
+#: templates/email.php
+msgid "Open on Quest"
+msgstr "Ouvrir sur Quest"
+
+#: templates/email.php
+msgid "You get this email because you have a Quest account."
+msgstr "Vous recevez cet e-mail parce que vous avez un compte Quest."
+
+#: templates/profile-edit.php
+msgid "Alerts and emails"
+msgstr "Alertes et e-mails"
+
+#: templates/profile-edit.php
+msgid "Pick what shows under the bell, and what we also email you when you haven’t read it on Quest within 10 minutes. You get at most one email per hour."
+msgstr "Choisissez ce qui apparaît sous la cloche, et ce que nous vous envoyons aussi par e-mail si vous ne l’avez pas lu sur Quest dans les 10 minutes. Vous recevez un e-mail par heure au maximum."
+
+#: templates/profile-edit.php
+msgid "Reminders"
+msgstr "Rappels"
+
+#: templates/profile-edit.php
+msgid "Now and then, when you haven’t visited for a week: quests that are ready for you."
+msgstr "De temps en temps, si vous n’êtes pas venu depuis une semaine : les quêtes prêtes pour vous."
+
+#: templates/profile-edit.php
+msgid "Private messages"
+msgstr "Messages privés"
+
+#: templates/profile-edit.php
+msgid "They always show on Messages. The email says who wrote, never what."
+msgstr "Ils apparaissent toujours dans Messages. L’e-mail dit qui a écrit, jamais quoi."
+
+#: templates/profile-edit.php
+msgid "Your account"
+msgstr "Votre compte"
+
+#: templates/profile-edit.php
+msgid "Decisions by the Quest team, like company verification, disputes and warnings. They always show under the bell."
+msgstr "Les décisions de l’équipe Quest, comme la vérification d’entreprise, les litiges et les avertissements. Elles apparaissent toujours sous la cloche."
+
+#: templates/profile-edit.php
+msgctxt "notification setting"
+msgid "Bell"
+msgstr "Cloche"
+
+#: templates/profile-edit.php
+msgctxt "notification setting"
+msgid "Email"
+msgstr "E-mail"
+
+#. translators: %s: email address
+#: templates/profile-edit.php
+msgid "Emails go to %s. A group switched off under the bell is not emailed either."
+msgstr "Les e-mails vont à %s. Un groupe désactivé sous la cloche n’est pas non plus envoyé par e-mail."
+
+#: templates/unsubscribe-page.php
+msgid "Stop Quest emails?"
+msgstr "Arrêter les e-mails de Quest ?"
+
+#: templates/unsubscribe-page.php
+msgid "Quest emails are off"
+msgstr "Les e-mails de Quest sont désactivés"
+
+#: templates/unsubscribe-page.php
+msgid "Quest emails are back on"
+msgstr "Les e-mails de Quest sont réactivés"
+
+#: templates/unsubscribe-page.php
+msgid "This link doesn’t work"
+msgstr "Ce lien ne fonctionne pas"
+
+#: templates/unsubscribe-page.php
+msgid "You will no longer get any notification or reminder by email. Password resets still work."
+msgstr "Vous ne recevrez plus aucune notification ni aucun rappel par e-mail. La réinitialisation du mot de passe fonctionne toujours."
+
+#: templates/unsubscribe-page.php
+msgid "You will still see your alerts under the bell on Quest."
+msgstr "Vous verrez toujours vos alertes sous la cloche sur Quest."
+
+#: templates/unsubscribe-page.php
+msgid "Turn them back on"
+msgstr "Les réactiver"
+
+#: templates/unsubscribe-page.php
+msgid "You get the same emails as before."
+msgstr "Vous recevez les mêmes e-mails qu’avant."
+
+#: templates/unsubscribe-page.php
+msgid "Use the link in your latest Quest email, or log in and open Edit profile, then Notifications."
+msgstr "Utilisez le lien de votre dernier e-mail Quest, ou connectez-vous et ouvrez Modifier le profil, puis Notifications."
