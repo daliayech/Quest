@@ -4467,10 +4467,6 @@ msgid "This PDF could not be shown here. Use Download instead."
 msgstr "تعذر عرض ملف PDF هنا. استخدم التنزيل بدلًا من ذلك."
 
 #: includes/class-quest-quests.php
-msgid "This PDF could not be shown here."
-msgstr "تعذر عرض ملف PDF هنا."
-
-#: includes/class-quest-quests.php
 msgid "Loading PDF…"
 msgstr "جارٍ تحميل PDF…"
 
@@ -13454,3 +13450,30 @@ msgstr "لا يمكنك استخدام Quest حتى يرفع فريق Quest ال
 #: templates/suspended-page.php
 msgid "Until then, others can’t find your profile, posts, services or open quests. Nothing is deleted."
 msgstr "حتى ذلك الحين، لا يمكن للآخرين العثور على ملفك الشخصي أو منشوراتك أو خدماتك أو مهامك المفتوحة. لم يُحذف شيء."
+
+#: includes/class-quest-files.php
+msgid "The file could not be stored privately, so it was not kept. Please try again."
+msgstr "تعذّر حفظ الملف بشكل خاص، لذلك لم يُحتفظ به. حاول مرة أخرى."
+
+#: includes/class-quest-files.php
+msgid "This file is private. Only the people it was shared with can open it."
+msgstr "هذا الملف خاص. لا يمكن فتحه إلا لمن تمت مشاركته معهم."
+
+#: includes/class-quest-files.php
+msgid "Private file"
+msgstr "ملف خاص"
+
+#: includes/class-quest-files.php
+msgid "Back to Quest"
+msgstr "العودة إلى Quest"
+
+#. translators: %d: number of files
+#: includes/class-quest-files.php
+msgid "%d quest file is still public because it could not be moved to the private folder. Quest tries again every day."
+msgid_plural "%d quest files are still public because they could not be moved to the private folder. Quest tries again every day."
+msgstr[0] "لا توجد ملفات مهام عامة."
+msgstr[1] "ما زال ملف مهمة واحد (%d) عامًا لأنه تعذّر نقله إلى المجلد الخاص. يعيد Quest المحاولة كل يوم."
+msgstr[2] "ما زال ملفا مهام (%d) عامين لأنه تعذّر نقلهما إلى المجلد الخاص. يعيد Quest المحاولة كل يوم."
+msgstr[3] "ما زالت %d ملفات مهام عامة لأنه تعذّر نقلها إلى المجلد الخاص. يعيد Quest المحاولة كل يوم."
+msgstr[4] "ما زال %d ملف مهام عامًا لأنه تعذّر نقلها إلى المجلد الخاص. يعيد Quest المحاولة كل يوم."
+msgstr[5] "ما زال %d ملف مهام عامًا لأنه تعذّر نقلها إلى المجلد الخاص. يعيد Quest المحاولة كل يوم."

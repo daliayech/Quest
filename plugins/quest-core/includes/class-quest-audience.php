@@ -236,6 +236,10 @@ class Quest_Audience {
 					'size'     => $files['size'][ $i ] ?? 0,
 				);
 				$id = Quest_Profiles::upload( 'quest_proof', array( 'image/jpeg', 'image/png', 'image/webp' ) );
+				if ( $id && ! is_wp_error( $id ) ) {
+					$kept = Quest_Files::protect_new( array( $id ), 'proof', $user_id );
+					$id   = is_wp_error( $kept ) ? $kept : $id;
+				}
 				if ( is_wp_error( $id ) ) {
 					$errors[] = $id->get_error_message();
 				} elseif ( $id ) {

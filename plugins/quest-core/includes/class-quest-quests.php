@@ -64,18 +64,19 @@ final class Quest_Quests {
 		}
 	}
 
-	/**
-	 * A sent file shown as it is: images as pictures, videos and audio play in place,
-	 * PDFs open in the page reader, anything else as a card with its type and a download button.
-	 * $extra is trusted HTML added to the caption (e.g. a Remove button).
-	 * Without $download (visitors who didn't work on the quest) there are no Open or Download
-	 * buttons, players hide their download option and files that can't be shown stay a card.
-	 */
 	/** Only the company, the team and the Quest staff can download a quest's files. */
 	public static function can_download( int $id, int $user_id ): bool {
 		return $user_id && ( self::is_participant( $id, $user_id ) || user_can( $user_id, 'manage_options' ) );
 	}
 
+	/**
+	 * A sent file shown as it is: images as pictures, videos and audio play in place,
+	 * PDFs open in the page reader, anything else as a card with its type and a download button.
+	 * $extra is trusted HTML added to the caption (e.g. a Remove button).
+	 * Without $download (visitors who didn't work on the quest) there are no Open or Download
+	 * buttons, players hide their download option, PDFs show their first page only and files
+	 * that can't be shown stay a card. Quest_Files checks the same rules when the file is asked for.
+	 */
 	public static function file_preview( int $id, string $meta = '', string $extra = '', bool $download = true ): string {
 		$url = (string) wp_get_attachment_url( $id );
 		if ( ! $url ) {
@@ -105,8 +106,14 @@ final class Quest_Quests {
 		if ( str_starts_with( $mime, 'audio/' ) ) {
 			return '<figure class="q-file q-file--audio"><audio src="' . esc_url( $url ) . '" controls preload="metadata"' . ( $download ? '' : ' controlslist="nodownload"' ) . $guard . '></audio>' . $cap . '</figure>';
 		}
-		if ( 'application/pdf' === $mime ) {
-			return '<figure class="q-file q-file--pdf"' . $guard . '><div class="q-pdf q-pdf--preview q-file__pdf" data-pdf="' . esc_url( $url ) . '" data-pdf-pages="3" data-pdf-error="' . esc_attr( $download ? __( 'This PDF could not be shown here. Use Download instead.', 'quest-core' ) : __( 'This PDF could not be shown here.', 'quest-core' ) ) . '"><p class="q-muted q-pdf__status">' . esc_html__( 'Loading PDF…', 'quest-core' ) . '</p></div>'
+		if ( 'application/pdf' === $mime && ! $download ) { // The reader needs the whole file: show the first page as a picture.
+			$page = (string) wp_get_attachment_image_url( $id, 'large' );
+			if ( $page ) {
+				return '<figure class="q-file q-file--image"><img src="' . esc_url( $page ) . '" alt="' . esc_attr( $name ) . '" loading="lazy"' . $guard . '>' . $cap . '</figure>';
+			}
+		}
+		if ( 'application/pdf' === $mime && $download ) {
+			return '<figure class="q-file q-file--pdf"' . $guard . '><div class="q-pdf q-pdf--preview q-file__pdf" data-pdf="' . esc_url( $url ) . '" data-pdf-pages="3" data-pdf-error="' . esc_attr__( 'This PDF could not be shown here. Use Download instead.', 'quest-core' ) . '"><p class="q-muted q-pdf__status">' . esc_html__( 'Loading PDF…', 'quest-core' ) . '</p></div>'
 				. $cap . '</figure>';
 		}
 		if ( ! $download ) {
@@ -1376,7 +1383,7 @@ final class Quest_Quests {
 					$result = self::mark_objective( $id, $index, $uid, 'done' === $what );
 					$done   = 'done' === $what ? __( 'Objective marked done. On to the next one!', 'quest-core' ) : __( 'Objective reopened.', 'quest-core' );
 				} elseif ( $team && 'send' === $what ) {
-					$files = self::upload_many( 'files' );
+					$files = self::upload_many( 'files', 'work', $id );
 					if ( is_wp_error( $files ) ) {
 						$result = $files;
 					} elseif ( ! $files ) {
@@ -1395,7 +1402,7 @@ final class Quest_Quests {
 				break;
 			case 'coop_message':
 				if ( self::is_participant( $id, $uid ) && ! in_array( self::state( $id ), array( 'draft', 'cancelled' ), true ) ) {
-					$file = self::upload_file( 'file' );
+					$file = self::upload_file( 'file', $id );
 					if ( is_wp_error( $file ) ) {
 						$result = $file;
 					} elseif ( '' === trim( $text ) && ! $file ) {
@@ -1408,7 +1415,7 @@ final class Quest_Quests {
 				break;
 			case 'coop_submit':
 				if ( $team ) {
-					$file   = self::upload_file( 'file' );
+					$file   = self::upload_file( 'file', $id );
 					$result = is_wp_error( $file ) ? $file : self::submit( $id, $uid, mb_substr( $text, 0, 4000 ), (int) $file );
 					$done   = __( 'Delivery sent. The company will review it.', 'quest-core' );
 				}
@@ -1519,11 +1526,12 @@ final class Quest_Quests {
 	}
 
 	/**
-	 * Up to MAX_UPLOAD_AT_ONCE files from a multiple file field (name="files[]").
+	 * Up to MAX_UPLOAD_AT_ONCE files from a multiple file field (name="files[]"),
+	 * stored privately (Quest_Files) as $kind 'work' of quest $of, or 'order' of order $of.
 	 *
 	 * @return int[]|WP_Error attachment ids
 	 */
-	public static function upload_many( string $field ) {
+	public static function upload_many( string $field, string $kind, int $of ) {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput -- checked in handle_forms(); names sanitised below.
 		$raw = $_FILES[ $field ] ?? null;
 		if ( ! $raw || ! is_array( $raw['name'] ) ) {
@@ -1591,12 +1599,17 @@ final class Quest_Quests {
 			array_map( fn( $f ) => wp_delete_attachment( $f, true ), $ids );
 			return $error;
 		}
-		return $ids;
+		return Quest_Files::protect_new( $ids, $kind, $of );
 	}
 
 	/** Optional file on a message or delivery: images, PDF, ZIP or video, up to 50 MB. */
-	private static function upload_file( string $field ) {
-		return Quest_Profiles::upload( $field, array( 'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf', 'application/zip', 'video/mp4', 'video/webm' ), self::MAX_FILES_MB );
+	private static function upload_file( string $field, int $quest ) {
+		$id = Quest_Profiles::upload( $field, array( 'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf', 'application/zip', 'video/mp4', 'video/webm' ), self::MAX_FILES_MB );
+		if ( ! $id || is_wp_error( $id ) ) {
+			return $id;
+		}
+		$kept = Quest_Files::protect_new( array( $id ), 'message', $quest );
+		return is_wp_error( $kept ) ? $kept : $id;
 	}
 
 	/** Save the quest sheet, then publish when asked. */

@@ -1013,7 +1013,6 @@ return array(
 		'button' . "\4" . 'Open' => 'فتح',
 		'Download' => 'تنزيل',
 		'This PDF could not be shown here. Use Download instead.' => 'تعذر عرض ملف PDF هنا. استخدم التنزيل بدلًا من ذلك.',
-		'This PDF could not be shown here.' => 'تعذر عرض ملف PDF هنا.',
 		'Loading PDF…' => 'جارٍ تحميل PDF…',
 		'Only the team and the company can download this file.' => 'يمكن للفريق والشركة فقط تنزيل هذا الملف.',
 		'Quests' => 'المهام',
@@ -3077,5 +3076,10 @@ Edit and deliver' => 'السيناريو
 		'You can use Quest again after the suspension ends. It lasts %s.' => 'يمكنك استخدام Quest مجددًا بعد انتهاء الإيقاف. يستمر %s.',
 		'You can’t use Quest until the Quest team lifts the suspension.' => 'لا يمكنك استخدام Quest حتى يرفع فريق Quest الإيقاف.',
 		'Until then, others can’t find your profile, posts, services or open quests. Nothing is deleted.' => 'حتى ذلك الحين، لا يمكن للآخرين العثور على ملفك الشخصي أو منشوراتك أو خدماتك أو مهامك المفتوحة. لم يُحذف شيء.',
+		'The file could not be stored privately, so it was not kept. Please try again.' => 'تعذّر حفظ الملف بشكل خاص، لذلك لم يُحتفظ به. حاول مرة أخرى.',
+		'This file is private. Only the people it was shared with can open it.' => 'هذا الملف خاص. لا يمكن فتحه إلا لمن تمت مشاركته معهم.',
+		'Private file' => 'ملف خاص',
+		'Back to Quest' => 'العودة إلى Quest',
+		'%d quest file is still public because it could not be moved to the private folder. Quest tries again every day.' . "\0" . '%d quest files are still public because they could not be moved to the private folder. Quest tries again every day.' => 'لا توجد ملفات مهام عامة.' . "\0" . 'ما زال ملف مهمة واحد (%d) عامًا لأنه تعذّر نقله إلى المجلد الخاص. يعيد Quest المحاولة كل يوم.' . "\0" . 'ما زال ملفا مهام (%d) عامين لأنه تعذّر نقلهما إلى المجلد الخاص. يعيد Quest المحاولة كل يوم.' . "\0" . 'ما زالت %d ملفات مهام عامة لأنه تعذّر نقلها إلى المجلد الخاص. يعيد Quest المحاولة كل يوم.' . "\0" . 'ما زال %d ملف مهام عامًا لأنه تعذّر نقلها إلى المجلد الخاص. يعيد Quest المحاولة كل يوم.' . "\0" . 'ما زال %d ملف مهام عامًا لأنه تعذّر نقلها إلى المجلد الخاص. يعيد Quest المحاولة كل يوم.',
 	),
 );

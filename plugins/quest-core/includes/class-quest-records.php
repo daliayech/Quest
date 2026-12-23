@@ -644,7 +644,7 @@ final class Quest_Records {
 	/** A link to an uploaded file. */
 	public static function file( int $id ): string {
 		$url = wp_get_attachment_url( $id );
-		return $url ? '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html( basename( $url ) ) . '</a>' : esc_html__( 'Deleted file', 'quest-core' );
+		return $url ? '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html( wp_basename( (string) get_attached_file( $id ) ) ) . '</a>' : esc_html__( 'Deleted file', 'quest-core' );
 	}
 
 	/* ------------------------------------------------------------------ */
