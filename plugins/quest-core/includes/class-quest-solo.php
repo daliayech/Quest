@@ -318,6 +318,7 @@ final class Quest_Solo {
 		}
 		delete_transient( 'quest_solo_old_' . $user_id );
 		Quest_Badges::bump( $user_id, 'solo_posts' );
+		do_action( 'quest_solo_posted', $user_id, (int) $post_id );
 		Quest_Profiles::notice( 'success', __( 'Solo quest posted. It shows in your feed and in your Quests tab.', 'quest-core' ) );
 		return self::url( $post_id ) . '#solo';
 	}
@@ -384,6 +385,7 @@ final class Quest_Solo {
 			Quest_Badges::bump( (int) $post->post_author, 'solo_reviews' );
 			Quest_Badges::bump( $user_id, 'reviews_given' );
 			Quest_Notify::send( (int) $post->post_author, 'review_solo', $post_id, $user_id );
+			do_action( 'quest_activity', $user_id, 'score', (int) $post->post_author, (string) $post_id, array( 'text' => $review['text'] ) );
 			Quest_XP::pay_solo_review( $post_id, $user_id, array_intersect_key( $review, self::stats() ) );
 		}
 		Quest_Profiles::notice( 'success', $first ? __( 'Thanks, your review is posted.', 'quest-core' ) : __( 'Your review is updated.', 'quest-core' ) );

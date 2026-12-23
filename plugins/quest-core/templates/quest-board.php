@@ -15,6 +15,21 @@ $f = array(
 $page = max( 1, absint( $_GET['pg'] ?? 1 ) );
 // phpcs:enable
 $res    = Quest_Quests::board( $f, $page );
+if ( $res['posts'] ) { // Boosted open quests that pass the same filters.
+	$res['posts'] = Quest_Boosts::fill(
+		array( 'quest' ),
+		$res['posts'],
+		fn( $p ) => array( 'quest', (int) $p->ID ),
+		function ( array $ids ) use ( $f ) {
+			$out = array();
+			foreach ( Quest_Quests::board( $f + array( 'ids' => $ids ), 1, count( $ids ) )['posts'] as $p ) {
+				$out[ (int) $p->ID ] = $p;
+			}
+			return $out;
+		},
+		Quest_Boosts::slots( 12 )
+	);
+}
 $uid    = get_current_user_id();
 $sizes  = Quest_Quests::sizes();
 $cats   = Quest_Quests::categories();
@@ -120,9 +135,10 @@ get_header();
 				$logo    = Quest_Profiles::image_url( $company, 'quest_avatar', 'thumbnail' );
 				?>
 				<li>
-					<a class="q-panel q-qcard q-qcard--<?php echo esc_attr( $size ); ?>" href="<?php echo esc_url( Quest_Quests::url( $qid ) ); ?>">
+					<a class="q-panel q-qcard q-qcard--<?php echo esc_attr( $size ); ?><?php echo Quest_Boosts::placed( 'quest', $qid ) ? ' is-rec' : ''; ?>" href="<?php echo esc_url( Quest_Boosts::link( Quest_Quests::url( $qid ), 'quest', $qid ) ); ?>">
 						<span class="q-qcard__top">
 							<span class="q-qcard__size"><?php echo esc_html( $sizes[ $size ]['label'] ); ?></span>
+							<?php echo Quest_Boosts::label( 'quest', $qid ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 							<span class="q-qcard__xp q-num">+<?php echo esc_html( number_format_i18n( $sizes[ $size ]['xp'] ) ); ?> XP</span>
 						</span>
 						<b class="q-qcard__title"><?php echo esc_html( get_the_title( $p ) ); ?></b>

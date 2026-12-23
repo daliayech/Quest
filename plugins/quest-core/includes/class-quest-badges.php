@@ -347,6 +347,11 @@ final class Quest_Badges {
 	/** @var array<int, string[]> held() results for this request; cleared when counters change. */
 	private static $held_memo = array();
 
+	/** Drop the remembered badge list, so held() looks again (coins check after changes). */
+	public static function forget( int $user_id ): void {
+		unset( self::$held_memo[ $user_id ] );
+	}
+
 	public static function held( int $user_id ): array {
 		$memo = &self::$held_memo;
 		if ( isset( $memo[ $user_id ] ) ) {

@@ -57,6 +57,7 @@ get_header();
 				<span class="q-muted q-small"><?php echo $live ? esc_html__( 'This is your service. Buyers see it on the Showcase.', 'quest-core' ) : esc_html__( 'Paused: only you can see this page.', 'quest-core' ); ?></span></span>
 			<span class="q-svc__owneracts">
 				<a class="q-btn q-btn--ghost q-btn--small" href="<?php echo esc_url( Quest_Services::url( $sid, 'edit' ) ); ?>"><?php esc_html_e( 'Edit service', 'quest-core' ); ?></a>
+				<?php if ( $live ) : ?><?php echo Quest_Boosts::button( 'service', $sid ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php endif; ?>
 				<form method="post">
 					<?php wp_nonce_field( 'quest_service_status', '_quest_nonce' ); ?>
 					<input type="hidden" name="quest_action" value="service_status">

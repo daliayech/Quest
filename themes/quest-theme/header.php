@@ -80,6 +80,48 @@
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
 			</a>
 		<?php endif; ?>
+		<?php if ( is_user_logged_in() && class_exists( 'Quest_Coins' ) && Quest_Coins::has_wallet( get_current_user_id() ) ) : // 0.58.0: coin counter; opens today's missions.
+			$q_cuid   = get_current_user_id();
+			$q_coins  = Quest_Coins::balance( $q_cuid );
+			$q_day    = Quest_Coins::day_state( $q_cuid );
+			$q_ms     = Quest_Coins::missions( Quest_Accounts::role_of( $q_cuid ) );
+			$q_toasts = Quest_Coins::take_toasts( $q_cuid );
+			$q_left   = count( array_diff( $q_day['missions'], $q_day['done'] ) );
+			?>
+			<details class="q-coinmenu" data-q-coinmenu>
+				<summary class="q-coinchip" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: coins */ __( '%s coins. Open missions', 'quest-theme' ), number_format_i18n( $q_coins ) ) ); ?>">
+					<span class="q-coin" aria-hidden="true"></span><b class="q-num"><?php echo esc_html( number_format_i18n( $q_coins ) ); ?></b>
+					<?php if ( $q_left ) : ?><span class="q-coinchip__dot" aria-hidden="true"></span><?php endif; ?>
+				</summary>
+				<div class="q-coinmenu__panel">
+					<p class="q-coinmenu__bal"><span class="q-coin q-coin--big" aria-hidden="true"></span><b class="q-num"><?php echo esc_html( number_format_i18n( $q_coins ) ); ?></b> <?php esc_html_e( 'coins', 'quest-theme' ); ?></p>
+					<p class="q-coinmenu__h"><?php esc_html_e( 'Today\'s missions', 'quest-theme' ); ?></p>
+					<ul class="q-missions q-missions--mini">
+						<?php foreach ( $q_day['missions'] as $q_mk ) :
+							if ( ! isset( $q_ms[ $q_mk ] ) ) {
+								continue;
+							}
+							$q_m    = $q_ms[ $q_mk ];
+							$q_done = in_array( $q_mk, $q_day['done'], true );
+							$q_have = $q_done ? $q_m['target'] : min( $q_m['target'], count( (array) ( $q_day['progress'][ $q_mk ] ?? array() ) ) );
+							?>
+							<li class="q-mission<?php echo $q_done ? ' is-done' : ''; ?>">
+								<span class="q-mission__top"><span><?php echo esc_html( $q_m['label'] ); ?></span><b class="q-num">+<?php echo esc_html( (string) Quest_Coins::share( $q_cuid, $q_m['coins'] ) ); ?></b></span>
+								<span class="q-mission__bar" aria-hidden="true"><i style="inline-size:<?php echo esc_attr( (string) round( 100 * $q_have / max( 1, $q_m['target'] ) ) ); ?>%"></i></span>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+					<p class="q-coinmenu__links"><a href="<?php echo esc_url( Quest_Coins::url() ); ?>"><?php esc_html_e( 'Coins, missions and boosts', 'quest-theme' ); ?></a> · <a href="<?php echo esc_url( Quest_Coins::url() . '#packs' ); ?>"><?php esc_html_e( 'Get coins', 'quest-theme' ); ?></a></p>
+				</div>
+			</details>
+			<?php if ( $q_toasts ) : ?>
+				<div class="q-cointoasts" role="status" data-q-cointoasts>
+					<?php foreach ( $q_toasts as $q_t ) : ?>
+						<p class="q-cointoast"><span class="q-coin" aria-hidden="true"></span><b class="q-num">+<?php echo esc_html( number_format_i18n( (int) $q_t['c'] ) ); ?></b> <span><?php echo esc_html( (string) $q_t['w'] ); ?></span></p>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
+		<?php endif; ?>
 		<?php if ( is_user_logged_in() && class_exists( 'Quest_Notify' ) && '' !== Quest_Accounts::role_of( get_current_user_id() ) ) : // The bell: deals, quest updates, orders, reviews, followers. ?>
 			<?php $q_alerts = Quest_Notify::unread( get_current_user_id() ); ?>
 			<button type="button" class="q-ibtn q-ibtn--bell" data-q-notif-toggle aria-controls="q-notif-panel" aria-expanded="false" aria-label="<?php esc_attr_e( 'Notifications', 'quest-theme' ); ?>" title="<?php esc_attr_e( 'Notifications', 'quest-theme' ); ?>">
@@ -110,6 +152,7 @@
 					<?php if ( class_exists( 'Quest_Orders' ) && '' !== Quest_Accounts::role_of( $q_me ) ) :
 						$q_orders = Quest_Orders::waiting_count( $q_me );
 						?>
+						<?php if ( class_exists( 'Quest_Coins' ) ) : ?><li><a href="<?php echo esc_url( Quest_Coins::url() ); ?>"><?php esc_html_e( 'Coins and boosts', 'quest-theme' ); ?></a></li><?php endif; ?>
 						<li><a href="<?php echo esc_url( Quest_Orders::url() ); ?>"><?php esc_html_e( 'Orders', 'quest-theme' ); ?><?php if ( $q_orders ) : ?> <span class="q-count"><?php echo esc_html( number_format_i18n( $q_orders ) ); ?><span class="screen-reader-text"> <?php esc_html_e( 'waiting for you', 'quest-theme' ); ?></span></span><?php endif; ?></a></li>
 					<?php endif; ?>
 					<li><a href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Log out', 'quest-theme' ); ?></a></li>

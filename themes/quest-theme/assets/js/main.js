@@ -803,6 +803,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		if ( c.rank ) {
 			top.appendChild( el( 'span', 'q-rankchip q-rankchip--' + c.border, c.rank ) );
 		}
+		if ( c.recommended ) { // 0.58.0: a boosted profile in a reserved spot.
+			top.appendChild( el( 'span', 'q-rec', c.recommended ) );
+		}
 		body.appendChild( top );
 		const meta = el( 'p', 'q-finder__meta' );
 		meta.appendChild( el( 'span', 'q-finder__overall', null != c.overall ? c.overall + '/100' : '—/100' ) );
@@ -1703,6 +1706,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		if ( at === steps.length - 1 ) {
 			box.close();
 			sound( 'chime' );
+			// 0.58.0: finishing the tour is a coin "first step" (paid once, server side).
+			const done = new FormData();
+			done.append( 'action', 'quest_tutorial_done' );
+			done.append( 'nonce', box.dataset.nonce || '' );
+			fetch( box.dataset.ajax, { method: 'POST', body: done, credentials: 'same-origin' } ).catch( () => {} );
 		} else {
 			go( at + 1 );
 			sound( 'blip' );
@@ -1904,4 +1912,31 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		}
 		document.dispatchEvent( new CustomEvent( 'q:panel', { detail: 'outside' } ) );
 	} );
+}() );
+
+/* 0.58.0: coin counter in the top bar. Its missions box closes on Escape or a click outside;
+   "+N coins" notes slide in for a few seconds after a reward. */
+( function () {
+	const menu = document.querySelector( '[data-q-coinmenu]' );
+	if ( menu ) {
+		document.addEventListener( 'pointerdown', ( e ) => {
+			if ( menu.open && ! menu.contains( e.target ) ) {
+				menu.open = false;
+			}
+		} );
+		menu.addEventListener( 'keydown', ( e ) => {
+			if ( 'Escape' === e.key && menu.open ) {
+				menu.open = false;
+				menu.querySelector( 'summary' ).focus();
+			}
+		} );
+	}
+	const toasts = document.querySelector( '[data-q-cointoasts]' );
+	if ( toasts ) {
+		if ( window.QuestSound && window.QuestSound.chime ) {
+			window.setTimeout( () => window.QuestSound.chime(), 400 );
+		}
+		window.setTimeout( () => toasts.classList.add( 'is-gone' ), 6000 );
+		window.setTimeout( () => toasts.remove(), 6800 );
+	}
 }() );

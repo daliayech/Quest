@@ -262,6 +262,7 @@ class Quest_Feed {
 		}
 		$user = get_userdata( $user_id );
 		Quest_Notify::send( (int) $post->post_author, 'comment', $post->ID, $user_id );
+		do_action( 'quest_activity', $user_id, 'comment', (int) $post->post_author, (string) $post->ID, array( 'text' => $text ) );
 		wp_insert_comment( array(
 			'comment_post_ID'      => $post->ID,
 			'user_id'              => $user_id,
@@ -307,6 +308,8 @@ class Quest_Feed {
 			$likes = self::likes( $post->ID );
 			if ( $on && ! in_array( $user_id, $likes, true ) ) {
 				Quest_Notify::send( (int) $post->post_author, 'like', $post->ID, $user_id );
+			} elseif ( ! $on && in_array( $user_id, $likes, true ) ) {
+				do_action( 'quest_activity', $user_id, 'like', (int) $post->post_author, (string) $post->ID, array( 'off' => 1 ) );
 			}
 			$likes = $on ? array_values( array_unique( array_merge( $likes, array( $user_id ) ) ) ) : array_values( array_diff( $likes, array( $user_id ) ) );
 			update_post_meta( $post->ID, '_quest_likes', $likes );
@@ -316,6 +319,9 @@ class Quest_Feed {
 			wp_send_json_success( array( 'count' => count( $likes ) ) );
 		}
 		$saved = self::saved( $user_id );
+		if ( (int) $post->post_author !== $user_id ) {
+			do_action( 'quest_activity', $user_id, 'save', (int) $post->post_author, 's' . $post->ID, $on ? array() : array( 'off' => 1 ) );
+		}
 		$saved = $on ? array_values( array_unique( array_merge( $saved, array( $post->ID ) ) ) ) : array_values( array_diff( $saved, array( $post->ID ) ) );
 		update_user_meta( $user_id, 'quest_saved_posts', $saved );
 		wp_send_json_success( array( 'saved' => $on ) );

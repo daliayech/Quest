@@ -28,6 +28,22 @@ $member_id  = $viewer_id;
 $role       = $viewer_id ? Quest_Accounts::role_of( $viewer_id ) : '';
 $is_owner   = $viewer_id && Quest_Feed::can_post( $viewer_id );
 $feed_posts = $found['posts'];
+if ( $feed_posts && 'company' !== $type ) { // 1 boosted Solo quest in every 8 posts, only from people the viewer doesn't follow.
+	$feed_posts = Quest_Boosts::fill(
+		array( 'solo' ),
+		$feed_posts,
+		fn( $p ) => array( 'solo', (int) $p->ID ),
+		function ( array $ids ) {
+			$out = array();
+			foreach ( get_posts( array( 'post_type' => Quest_Feed::POST_TYPE, 'post__in' => $ids, 'posts_per_page' => count( $ids ), 'post_status' => 'publish', 'meta_key' => '_quest_kind', 'meta_value' => 'solo' ) ) as $p ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+				$out[ (int) $p->ID ] = $p;
+			}
+			return $out;
+		},
+		array( 4, 12, 20 ),
+		$viewer_id ? Quest_Follows::following( $viewer_id ) : array()
+	);
+}
 
 get_header();
 ?>

@@ -191,6 +191,8 @@ final class Quest_Leaderboards {
 		$data = array( 'at' => time(), 'boards' => $boards );
 		update_option( self::OPTION, $data, false );
 		self::move_badges( $boards );
+		/** Fires after every rebuild with each board's top rows (coins for first-time podium places). */
+		do_action( 'quest_leaderboards_rebuilt', $boards );
 		return $data;
 	}
 

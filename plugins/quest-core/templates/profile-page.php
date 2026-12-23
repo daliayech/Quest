@@ -132,6 +132,9 @@ get_header();
 			</div>
 
 			<div class="q-profile__actions">
+				<?php if ( $is_owner && in_array( $role, array( 'creator', 'company' ), true ) ) : // 0.47.0: boost this profile with coins. ?>
+					<?php echo Quest_Boosts::button( 'company' === $role ? 'company' : 'profile', $member_id ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				<?php endif; ?>
 				<?php if ( $badge ) : ?>
 					<span class="q-status q-status--<?php echo esc_attr( $badge['key'] ); ?>"><?php echo esc_html( $badge['label'] ); ?></span>
 				<?php endif; ?>

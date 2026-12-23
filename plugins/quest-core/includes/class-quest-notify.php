@@ -165,6 +165,8 @@ class Quest_Notify {
 	 * account and groups the member switched off.
 	 */
 	public static function send( int $user_id, string $kind, int $object_id = 0, int $actor = 0, array $data = array() ): void {
+		/** Fires for every alert, even one the member switched off (coins and missions listen). */
+		do_action( 'quest_event', $user_id, $kind, $object_id, $actor, $data );
 		if ( ! $user_id || $user_id === $actor || ! isset( self::kinds()[ $kind ] ) || '' === Quest_Accounts::role_of( $user_id ) || ! self::wants( $user_id, $kind ) ) {
 			return;
 		}
