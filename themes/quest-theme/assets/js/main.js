@@ -1940,3 +1940,36 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		window.setTimeout( () => toasts.remove(), 6800 );
 	}
 }() );
+
+/* 0.59.0: "Copy" buttons (invite link) and the boost start time: picking a time picks "Later". */
+( function () {
+	document.addEventListener( 'click', ( e ) => {
+		const btn = e.target.closest( '[data-q-copy]' );
+		if ( ! btn ) {
+			return;
+		}
+		const field = document.getElementById( btn.dataset.qCopy );
+		if ( ! field ) {
+			return;
+		}
+		const done = () => {
+			const was = btn.textContent;
+			btn.textContent = btn.dataset.qCopied || was;
+			window.setTimeout( () => { btn.textContent = was; }, 1600 );
+		};
+		if ( navigator.clipboard && window.isSecureContext ) {
+			navigator.clipboard.writeText( field.value ).then( done, () => { field.select(); } );
+		} else {
+			field.select();
+			try { document.execCommand( 'copy' ); done(); } catch ( err ) { /* the text stays selected for Ctrl+C */ }
+		}
+	} );
+	document.addEventListener( 'input', ( e ) => {
+		if ( e.target.matches( '[data-q-boost-at]' ) ) {
+			const later = e.target.form && e.target.form.querySelector( 'input[name="when"][value="later"]' );
+			if ( later ) {
+				later.checked = true;
+			}
+		}
+	} );
+}() );

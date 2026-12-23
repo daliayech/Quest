@@ -830,6 +830,8 @@ final class Quest_Quests {
 			'object_id'   => $id,
 		) );
 		delete_post_meta( $id, '_q_paid' );
+		/** Fires after a quest's money goes back to the company (coins it paid are taken back). */
+		do_action( 'quest_refunded', $id );
 	}
 
 	/** After work starts, problems go to the admin. */

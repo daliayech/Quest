@@ -138,6 +138,21 @@ get_header();
 					<li class="<?php echo $got ? 'is-done' : ''; ?>"><span class="q-firsts__tick" aria-hidden="true"><?php echo $got ? '✓' : ''; ?></span><span><?php echo esc_html( $fs['label'] ); ?><?php if ( $got ) : ?><span class="screen-reader-text"> <?php esc_html_e( '(done)', 'quest-core' ); ?></span><?php endif; ?></span><b class="q-num">+<?php echo esc_html( number_format_i18n( $fs['coins'] ) ); ?></b></li>
 				<?php endforeach; ?>
 			</ul>
+
+			<?php
+			$ref_max  = Quest_Coins::get( 'ref_max' );
+			$ref_paid = Quest_Coin_Guard::rewarded( $uid );
+			$ref_all  = count( Quest_Coin_Guard::friends( $uid ) );
+			?>
+			<div class="q-invite">
+				<h3><?php esc_html_e( 'Invite a friend', 'quest-core' ); ?></h3>
+				<p class="q-small"><?php /* translators: 1: coins, 2: most friends */ echo esc_html( sprintf( __( 'Send your link to a friend. When they join and finish their first Co-op quest or service order, you get %1$s coins (for up to %2$d friends).', 'quest-core' ), number_format_i18n( Quest_Coins::get( 'ref_coins' ) ), $ref_max ) ); ?></p>
+				<div class="q-invite__row">
+					<input type="text" class="q-input" readonly value="<?php echo esc_attr( Quest_Coin_Guard::invite_url( $uid ) ); ?>" id="q-invite-link" aria-label="<?php esc_attr_e( 'Your invite link', 'quest-core' ); ?>">
+					<button type="button" class="q-btn q-btn--small" data-q-copy="q-invite-link" data-q-copied="<?php esc_attr_e( 'Copied', 'quest-core' ); ?>"><?php esc_html_e( 'Copy', 'quest-core' ); ?></button>
+				</div>
+				<p class="q-small q-muted"><?php /* translators: 1: friends joined, 2: friends rewarded, 3: most */ echo esc_html( sprintf( __( '%1$d joined with your link · %2$d of %3$d rewarded. Accounts made on your own network or device don\'t count.', 'quest-core' ), $ref_all, $ref_paid, $ref_max ) ); ?></p>
+			</div>
 		</section>
 	</div>
 
@@ -171,13 +186,14 @@ get_header();
 						</tr></thead>
 						<tbody>
 							<?php foreach ( $boosts as $b ) :
-								$live = 'active' === $b->status && strtotime( $b->ends_at . ' UTC' ) > time();
+								$soon = 'active' === $b->status && strtotime( $b->starts_at . ' UTC' ) > time();
+								$live = ! $soon && 'active' === $b->status && strtotime( $b->ends_at . ' UTC' ) > time();
 								$pct  = $b->target ? min( 100, (int) round( 100 * $b->views / $b->target ) ) : 0;
 								?>
 								<tr>
 									<td><span class="q-boostkind"><?php echo esc_html( $kinds[ $b->kind ]['label'] ?? $b->kind ); ?></span> <a href="<?php echo esc_url( Quest_Boosts::item_url( $b->kind, (int) $b->object_id ) ); ?>"><?php echo esc_html( Quest_Boosts::title( $b->kind, (int) $b->object_id ) ); ?></a>
-										<?php if ( $live ) : ?><span class="q-rec q-rec--live"><?php esc_html_e( 'Running', 'quest-core' ); ?></span><?php endif; ?></td>
-									<td class="q-small"><?php echo esc_html( wp_date( get_option( 'date_format' ), strtotime( $b->starts_at . ' UTC' ) ) ); ?> · <?php /* translators: %d: days */ echo esc_html( sprintf( _n( '%d day', '%d days', (int) $b->days, 'quest-core' ), (int) $b->days ) ); ?></td>
+										<?php if ( $live ) : ?><span class="q-rec q-rec--live"><?php esc_html_e( 'Running', 'quest-core' ); ?></span><?php elseif ( $soon ) : ?><span class="q-rec q-rec--soon"><?php esc_html_e( 'Scheduled', 'quest-core' ); ?></span><?php elseif ( 'cancelled' === $b->status ) : ?><span class="q-small q-muted"><?php esc_html_e( 'Cancelled', 'quest-core' ); ?></span><?php endif; ?></td>
+									<td class="q-small"><?php echo esc_html( wp_date( $soon ? get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) : get_option( 'date_format' ), strtotime( $b->starts_at . ' UTC' ) ) ); ?> · <?php /* translators: %d: days */ echo esc_html( sprintf( _n( '%d day', '%d days', (int) $b->days, 'quest-core' ), (int) $b->days ) ); ?></td>
 									<td><span class="q-num"><?php echo esc_html( number_format_i18n( (int) $b->views ) ); ?></span> <span class="q-small q-muted">/ <?php echo esc_html( number_format_i18n( (int) $b->target ) ); ?></span>
 										<span class="q-mission__bar q-boostres__bar" aria-hidden="true"><i style="inline-size:<?php echo esc_attr( (string) $pct ); ?>%"></i></span></td>
 									<td class="q-num"><?php echo esc_html( number_format_i18n( (int) $b->clicks ) ); ?></td>

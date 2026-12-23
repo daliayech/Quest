@@ -3628,3 +3628,15 @@ html[data-theme="dark"] .q-firsts b { color: var(--q-gold); }
 .q-cointoasts { white-space: normal; }
 .q-cointoast span:last-child { min-inline-size: 0; }
 .q-boostkind { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--q-muted); }
+
+/* 0.59.0: boost start time, scheduled chip, invite link. */
+.q-boost__when { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 14px; padding: 0; border: 0; }
+.q-boost__when legend { margin-block-end: 6px; font-weight: 700; }
+.q-boost__when label { display: inline-flex; align-items: center; gap: 6px; }
+.q-boost__when .q-input { inline-size: auto; min-inline-size: 13rem; }
+.q-boost__when .q-small { flex-basis: 100%; }
+.q-rec--soon { color: var(--q-accent, #6f00b4); background-color: transparent; border-color: currentColor; }
+.q-invite { margin-block-start: 18px; padding-block-start: 14px; border-block-start: 1px solid var(--q-line); }
+.q-invite h3 { margin-block-start: 0; }
+.q-invite__row { display: flex; gap: 8px; margin-block: 8px; }
+.q-invite__row .q-input { flex: 1; min-inline-size: 0; font-family: var(--q-mono, monospace); font-size: .85em; }

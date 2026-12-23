@@ -70,6 +70,33 @@ $post   = admin_url( 'admin-post.php' );
 		<p><?php esc_html_e( 'No member found.', 'quest-core' ); ?></p>
 	<?php endif; ?>
 
+	<h2><?php esc_html_e( 'Possible like rings', 'quest-core' ); ?></h2>
+	<p class="description"><?php /* translators: 1: percent, 2: interactions */ echo esc_html( sprintf( __( 'Checked once a day. A member is listed when, over the last 14 days, at least %1$d%% of their likes, comments, scores and follows (and at least %2$d of them) went to one or two accounts that do the same back. Listed members get no streak or mission coins. Work coins are not touched. The flag lifts by itself when the pattern stops; “Looks fine” keeps paying them.', 'quest-core' ), Quest_Coins::get( 'ring_share' ), Quest_Coins::get( 'ring_min' ) ) ); ?></p>
+	<?php $rings = Quest_Coin_Guard::flagged(); ?>
+	<table class="widefat striped" style="max-width:900px">
+		<thead><tr><th><?php esc_html_e( 'Member', 'quest-core' ); ?></th><th><?php esc_html_e( 'Mostly with', 'quest-core' ); ?></th><th><?php esc_html_e( 'Same network or device', 'quest-core' ); ?></th><th><?php esc_html_e( 'Flagged', 'quest-core' ); ?></th><th></th></tr></thead>
+		<tbody>
+			<?php foreach ( $rings as $rid => $r ) : ?>
+				<tr>
+					<td><a href="<?php echo esc_url( add_query_arg( array( 'page' => 'quest-coins', 'member' => $rid ), admin_url( 'admin.php' ) ) ); ?>"><?php echo esc_html( get_the_author_meta( 'display_name', $rid ) ); ?></a></td>
+					<td><?php echo esc_html( implode( ', ', array_map( fn( $o ) => get_the_author_meta( 'display_name', (int) $o ), (array) $r['with'] ) ) ); ?></td>
+					<td><?php echo esc_html( array_filter( (array) $r['with'], fn( $o ) => Quest_Coin_Guard::same( $rid, (int) $o ) ) ? __( 'Yes', 'quest-core' ) : __( 'No', 'quest-core' ) ); ?></td>
+					<td><?php echo esc_html( Quest_Finances::date( (string) $r['at'] ) ); ?><?php if ( ! empty( $r['cleared'] ) ) : ?> · <em><?php esc_html_e( 'cleared, paying again', 'quest-core' ); ?></em><?php endif; ?></td>
+					<td><?php if ( empty( $r['cleared'] ) ) : ?>
+						<form method="post" action="<?php echo esc_url( $post ); ?>">
+							<input type="hidden" name="action" value="quest_coins_admin">
+							<input type="hidden" name="do" value="clear_ring">
+							<input type="hidden" name="user" value="<?php echo esc_attr( (string) $rid ); ?>">
+							<?php wp_nonce_field( 'quest_coins_admin' ); ?>
+							<button class="button button-small"><?php esc_html_e( 'Looks fine', 'quest-core' ); ?></button>
+						</form>
+					<?php endif; ?></td>
+				</tr>
+			<?php endforeach; ?>
+			<?php if ( ! $rings ) : ?><tr><td colspan="5"><?php esc_html_e( 'Nobody is flagged.', 'quest-core' ); ?></td></tr><?php endif; ?>
+		</tbody>
+	</table>
+
 	<form method="post" action="<?php echo esc_url( $post ); ?>">
 		<input type="hidden" name="action" value="quest_coins_admin">
 		<input type="hidden" name="do" value="settings">
