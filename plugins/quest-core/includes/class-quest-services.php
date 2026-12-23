@@ -76,6 +76,23 @@ final class Quest_Services {
 		return add_query_arg( 'from_solo', $solo_id, self::new_url() );
 	}
 
+	/** The big "Add a service" button, for creators. */
+	public static function add_button(): string {
+		return '<span class="q-addsvc"><a class="q-btn q-addsvc__btn" href="' . esc_url( self::new_url() ) . '"><span class="q-addsvc__plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3.6"><path d="M12 4v16M4 12h16"/></svg></span>' . esc_html__( 'Add a service', 'quest-core' ) . '</a></span>';
+	}
+
+	/** @return array<int, int> Solo quest id => the service (live or paused) this creator made from it. */
+	public static function solos_sold( int $user_id ): array {
+		$out = array();
+		foreach ( self::for_creator( $user_id, true ) as $service ) {
+			$solo = (int) get_post_meta( $service->ID, '_s_from_solo', true );
+			if ( $solo ) {
+				$out[ $solo ] = $service->ID;
+			}
+		}
+		return $out;
+	}
+
 	/** The Solo quest a creator may turn into a service: their own, or null. */
 	public static function solo_source( int $solo_id, int $user_id ): ?WP_Post {
 		$post = $solo_id ? get_post( $solo_id ) : null;
@@ -348,7 +365,9 @@ final class Quest_Services {
 		if ( $is_up ? ! ( self::is_service( $id ) && self::can_edit( $id, $uid ) ) : ! self::can_sell( $uid ) ) {
 			return Quest_Showcase::url();
 		}
-		$back = $is_up ? self::url( $id, 'edit' ) : self::new_url();
+		$solo  = $is_up ? null : self::solo_source( absint( $_POST['from_solo'] ?? 0 ), $uid );
+		// After an error the form comes back with the Solo quest still picked.
+		$back  = $is_up ? self::url( $id, 'edit' ) : ( $solo ? self::from_solo_url( $solo->ID ) : self::new_url() );
 
 		$title     = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['s_title'] ?? '' ) ) ), 0, self::MAX_TITLE );
 		$text      = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['s_text'] ?? '' ) ) ), 0, self::MAX_TEXT );
@@ -414,8 +433,7 @@ final class Quest_Services {
 		}
 
 		// Made from a Solo quest: the ticked Solo files are copied, so the Solo quest keeps its own.
-		$solo  = $is_up ? null : self::solo_source( absint( $_POST['from_solo'] ?? 0 ), $uid );
-		$copy  = array();
+		$copy = array();
 		if ( $solo ) {
 			$solo_files = wp_list_pluck( Quest_Solo::gallery( $solo->ID ), 'id' );
 			$copy       = array_values( array_intersect( array_map( 'intval', (array) ( $_POST['s_copy'] ?? array() ) ), array_map( 'intval', $solo_files ) ) );

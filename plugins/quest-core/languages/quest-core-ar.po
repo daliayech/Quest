@@ -12803,10 +12803,6 @@ msgid "Edit your service"
 msgstr "تعديل خدمتك"
 
 #: templates/service-form.php
-msgid "Offer a service"
-msgstr "قدّم خدمة"
-
-#: templates/service-form.php
 msgid "Say what you do, show your best work and set up to three packages. Buyers pay when they order; Quest holds the money until they accept your delivery."
 msgstr "اذكر ما تقدمه، واعرض أفضل أعمالك، وأعدّ حتى ثلاث باقات. يدفع المشترون عند الطلب، ويحتفظ Quest بالمال حتى يقبلوا تسليمك."
 
@@ -13872,3 +13868,35 @@ msgstr "غير مؤكد"
 #: templates/admin-members.php
 msgid "Mark the email as confirmed"
 msgstr "اعتبار البريد الإلكتروني مؤكدًا"
+
+#: templates/service-form.php
+msgid "Add a service"
+msgstr "أضف خدمة"
+
+#: templates/service-form.php
+msgid "Start from one of your Solo quests"
+msgstr "ابدأ من إحدى مهامك الفردية"
+
+#: templates/service-form.php
+msgid "Pick one and we fill in the title, specialty, tools, description and images for you. Or skip this and fill in the form yourself."
+msgstr "اختر واحدة وسنملأ عنك العنوان والتخصص والأدوات والوصف والصور. أو تخطَّ هذه الخطوة واملأ النموذج بنفسك."
+
+#: templates/service-form.php
+msgid "Start from scratch"
+msgstr "ابدأ من الصفر"
+
+#: templates/service-form.php
+msgid "Switch? What you typed in this form will be replaced."
+msgstr "هل تريد التبديل؟ سيُستبدل ما كتبته في هذا النموذج."
+
+#: templates/service-form.php
+msgid "Picked"
+msgstr "تم الاختيار"
+
+#: templates/service-form.php
+msgid "Already a service"
+msgstr "خدمة بالفعل"
+
+#: templates/service-form.php
+msgid "Post a Solo quest first and you can pick it here: it fills in this form for you."
+msgstr "انشر مهمة فردية أولاً ثم اخترها هنا: ستملأ هذا النموذج عنك."

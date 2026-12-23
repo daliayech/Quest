@@ -217,15 +217,16 @@ get_header();
 		<p class="q-sc__sub"><?php echo esc_html( $sub ); ?>
 			<?php if ( $work && Quest_Solo::can_post( $viewer ) ) : ?>
 				<span class="q-sc__subsep" aria-hidden="true"></span><a class="q-sc__how" href="<?php echo esc_url( Quest_Profiles::profile_url( $viewer ) . '#post-solo' ); ?>"><span aria-hidden="true">+</span> <?php esc_html_e( 'Show your own work', 'quest-core' ); ?></a>
-			<?php elseif ( ! $work && Quest_Services::can_sell( $viewer ) ) : ?>
-				<span class="q-sc__subsep" aria-hidden="true"></span><a class="q-sc__how" href="<?php echo esc_url( Quest_Services::new_url() ); ?>"><span aria-hidden="true">+</span> <?php esc_html_e( 'Offer a service', 'quest-core' ); ?></a>
 			<?php endif; ?>
 		</p>
+		<div class="q-sc__side">
+		<?php if ( Quest_Services::can_sell( $viewer ) ) { echo Quest_Services::add_button(); } // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 		<nav class="q-sc__shows" aria-label="<?php esc_attr_e( 'Show', 'quest-core' ); ?>">
 			<?php foreach ( Quest_Showcase::shows() as $key => $label ) : ?>
 				<a href="<?php echo esc_url( Quest_Showcase::url( $cat, $spec, array( 'show' => $key ) ) ); ?>"<?php echo $key === $show ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
 			<?php endforeach; ?>
 		</nav>
+		</div>
 	</header>
 
 	<?php if ( $tiles ) : ?>
