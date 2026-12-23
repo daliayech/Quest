@@ -126,6 +126,25 @@ final class Quest_Rewards {
 		return $given ? array_sum( $given ) / count( $given ) : 0.0;
 	}
 
+	/** Take one review's scores out of the running averages again (the review was removed). */
+	public static function remove_scores( int $user_id, array $scores ): void {
+		Quest_XP::for_member( $user_id, function () use ( $user_id, $scores ) {
+			$saved = get_user_meta( $user_id, 'quest_stats', true );
+			$saved = is_array( $saved ) ? $saved : array();
+			foreach ( $scores as $key => $score ) {
+				$n = (int) ( $saved[ $key ]['count'] ?? 0 );
+				if ( $n <= 1 ) {
+					unset( $saved[ $key ] );
+					continue;
+				}
+				$score         = max( 0, min( self::STAT_MAX, (float) $score ) );
+				$avg           = ( (float) $saved[ $key ]['avg'] * $n - $score ) / ( $n - 1 );
+				$saved[ $key ] = array( 'avg' => max( 0, min( self::STAT_MAX, $avg ) ), 'count' => $n - 1 );
+			}
+			update_user_meta( $user_id, 'quest_stats', $saved );
+		} );
+	}
+
 	/** Simple counters shown on the Stats tab. Filled by later steps. */
 	public static function counters( int $user_id, string $role ): array {
 		$get = fn( string $k ) => (int) get_user_meta( $user_id, 'quest_count_' . $k, true );

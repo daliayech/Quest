@@ -14,6 +14,8 @@
  *   _q_rev_creator  creator id => {scores, text, at}   the company's review of each creator
  *   _q_rev_company  creator id => {scores, text, at}   each creator's review of the company
  *   _q_rev_shown    creator id => {at, xp, points}     revealed pairs, with what the creator earned
+ *   _q_rev_gone     kind => creator id => time         reviews removed after they were shown (Quest_Disputes);
+ *                                                      they can't be written again
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -54,6 +56,25 @@ final class Quest_Coop_Reviews {
 
 	public static function is_shown( int $quest_id, int $creator ): bool {
 		return isset( self::shown( $quest_id )[ $creator ] );
+	}
+
+	/** Was this review removed after it was shown? $kind is coop_creator or coop_company (see Quest_Disputes). */
+	public static function is_gone( int $quest_id, int $creator, string $kind ): bool {
+		return isset( self::get( $quest_id, '_q_rev_gone' )[ $kind ][ $creator ] );
+	}
+
+	/** Team members the company still has to review. @return array<int, array> */
+	public static function to_review( int $quest_id ): array {
+		return array_filter(
+			array_diff_key( self::team( $quest_id ), self::of_creators( $quest_id ) ),
+			fn( $creator ) => ! self::is_gone( $quest_id, (int) $creator, 'coop_creator' ),
+			ARRAY_FILTER_USE_KEY
+		);
+	}
+
+	/** Does this creator still have to rate the company? */
+	public static function to_rate( int $quest_id, int $creator ): bool {
+		return isset( self::team( $quest_id )[ $creator ] ) && ! isset( self::of_company( $quest_id )[ $creator ] ) && ! self::is_gone( $quest_id, $creator, 'coop_company' );
 	}
 
 	/** Creators who finished the quest on the team. */
@@ -118,7 +139,7 @@ final class Quest_Coop_Reviews {
 			return new WP_Error( 'quest_review', __( 'You can review the team once the quest is completed.', 'quest-core' ) );
 		}
 		$all = self::of_creators( $quest_id );
-		if ( isset( $all[ $creator ] ) ) {
+		if ( isset( $all[ $creator ] ) || self::is_gone( $quest_id, $creator, 'coop_creator' ) ) {
 			return new WP_Error( 'quest_review', __( 'You already reviewed this creator.', 'quest-core' ) );
 		}
 		$clean = self::clean_scores( $scores, Quest_Rewards::stat_keys( 'creator' ) );
@@ -145,7 +166,7 @@ final class Quest_Coop_Reviews {
 			return new WP_Error( 'quest_review', __( 'You can rate the company once the quest is completed.', 'quest-core' ) );
 		}
 		$all = self::of_company( $quest_id );
-		if ( isset( $all[ $creator ] ) ) {
+		if ( isset( $all[ $creator ] ) || self::is_gone( $quest_id, $creator, 'coop_company' ) ) {
 			return new WP_Error( 'quest_review', __( 'You already rated this company.', 'quest-core' ) );
 		}
 		$clean = self::clean_scores( $scores, Quest_Rewards::stat_keys( 'company' ) );
@@ -218,6 +239,83 @@ final class Quest_Coop_Reviews {
 		}
 	}
 
+	/* ------------------------------------------------------------------ */
+	/* Removing (called by Quest_Disputes)                                 */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Remove a review: coop_creator is the company's review of $creator, coop_company is $creator's
+	 * rating of the company. Before the reveal it simply goes and can be written again. After it,
+	 * the scores and rank points are undone, the creator's XP is kept, and it can't be written again
+	 * (the writer has now seen the other side's review).
+	 */
+	public static function remove_review( int $quest_id, int $creator, string $kind ): bool {
+		return (bool) Quest_Disputes::locked( $quest_id, function () use ( $quest_id, $creator, $kind ) {
+			$key = 'coop_creator' === $kind ? '_q_rev_creator' : '_q_rev_company';
+			$all = self::get( $quest_id, $key );
+			$r   = $all[ $creator ] ?? null;
+			if ( ! $r ) {
+				return false;
+			}
+			unset( $all[ $creator ] );
+			update_post_meta( $quest_id, $key, $all );
+			$shown = self::shown( $quest_id );
+			if ( ! isset( $shown[ $creator ] ) ) {
+				return true;
+			}
+			$gone                      = self::get( $quest_id, '_q_rev_gone' );
+			$gone[ $kind ][ $creator ] = current_time( 'mysql', true );
+			update_post_meta( $quest_id, '_q_rev_gone', $gone );
+
+			$subject = 'coop_creator' === $kind ? $creator : Quest_Quests::company( $quest_id );
+			// A review written after a time-out reveal never counted, so there is nothing to undo.
+			if ( (string) $r['at'] <= (string) $shown[ $creator ]['at'] ) {
+				Quest_Rewards::remove_scores( $subject, $r['scores'] );
+				Quest_Badges::bump( $subject, 'reviews', -1 );
+				if ( 'coop_creator' === $kind ) {
+					if ( min( $r['scores'] ) >= Quest_Rewards::STAT_MAX ) {
+						Quest_Badges::bump( $creator, 'perfect_quests', -1 );
+					}
+					Quest_XP::revoke_points( 'coop:' . $quest_id . ':' . $creator );
+					$shown[ $creator ]['points'] = 0;
+					update_post_meta( $quest_id, '_q_rev_shown', $shown );
+				}
+			}
+			self::refresh_latest( $subject );
+			return true;
+		} );
+	}
+
+	/** Blank a review's comment and keep its scores. */
+	public static function hide_text( int $quest_id, int $creator, string $kind ): bool {
+		return (bool) Quest_Disputes::locked( $quest_id, function () use ( $quest_id, $creator, $kind ) {
+			$key = 'coop_creator' === $kind ? '_q_rev_creator' : '_q_rev_company';
+			$all = self::get( $quest_id, $key );
+			if ( ! isset( $all[ $creator ] ) ) {
+				return false;
+			}
+			$all[ $creator ]['text']        = '';
+			$all[ $creator ]['text_hidden'] = 1;
+			update_post_meta( $quest_id, $key, $all );
+			return true;
+		} );
+	}
+
+	/** Point the profile's "latest review" at the newest shown review that still exists. */
+	private static function refresh_latest( int $user_id ): void {
+		$company = 'company' === Quest_Accounts::role_of( $user_id );
+		$best    = null;
+		foreach ( Quest_Quests::for_member( $user_id, array( 'completed' ) ) as $post ) {
+			$reviews = $company ? self::of_company( $post->ID ) : self::of_creators( $post->ID );
+			foreach ( self::shown( $post->ID ) as $creator => $s ) {
+				if ( isset( $reviews[ $creator ] ) && ( $company || (int) $creator === $user_id ) && ( ! $best || $s['at'] > $best['at'] ) ) {
+					$best = array( 'quest' => $post->ID, 'creator' => (int) $creator, 'at' => $s['at'] );
+				}
+			}
+		}
+		$best ? update_user_meta( $user_id, 'quest_last_coop_review', $best ) : delete_user_meta( $user_id, 'quest_last_coop_review' );
+	}
+
 	/** Daily: reveal pairs whose waiting time is over. */
 	public static function reveal_due(): void {
 		$ids = get_posts( array(
@@ -255,12 +353,12 @@ final class Quest_Coop_Reviews {
 		$text   = mb_substr( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ), 0, 3000 );
 		if ( 'review_coop_creator' === $action ) {
 			$creator = absint( $_POST['creator'] ?? 0 );
-			$result  = self::review_creator( $id, $creator, $uid, $scores, $text );
+			$result  = Quest_Disputes::locked( $id, fn() => self::review_creator( $id, $creator, $uid, $scores, $text ) );
 			$done    = self::is_shown( $id, $creator )
 				? __( 'Review sent. Both sides have rated, so the reviews are now visible.', 'quest-core' )
 				: __( 'Review sent. It stays hidden until the creator rates you too.', 'quest-core' );
 		} else {
-			$result = self::review_company( $id, $uid, $scores, $text );
+			$result = Quest_Disputes::locked( $id, fn() => self::review_company( $id, $uid, $scores, $text ) );
 			$done   = self::is_shown( $id, $uid )
 				? __( 'Rating sent. Both sides have rated: your review and XP are in.', 'quest-core' )
 				: __( 'Rating sent. You will see the company’s review of you once it has rated you too.', 'quest-core' );

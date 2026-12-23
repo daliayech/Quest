@@ -22,6 +22,7 @@ $notice = Quest_Profiles::take_notice();
 $left   = Quest_Orders::days_left( $oid );
 $due    = (string) get_post_meta( $oid, '_o_due', true );
 $review = get_post_meta( $oid, '_o_review', true );
+$gone   = (bool) get_post_meta( $oid, '_o_review_gone', true );
 $other  = $is_b ? $seller : $buyer;
 $cover  = $sid ? ( Quest_Services::gallery( $sid )[0] ?? null ) : null;
 $can_up = current_user_can( 'quest_upload' );
@@ -119,7 +120,7 @@ get_header();
 				</section>
 			<?php elseif ( 'delivered' === $state && $is_s ) : ?>
 				<p class="q-panel q-order__wait"><?php esc_html_e( 'Delivered. Waiting for the buyer to accept or ask for a revision.', 'quest-core' ); ?></p>
-			<?php elseif ( 'completed' === $state && $is_b && ! $review ) : ?>
+			<?php elseif ( 'completed' === $state && $is_b && ! $review && ! $gone ) : ?>
 				<section class="q-panel q-order__next">
 					<h2 class="q-panel__title"><?php esc_html_e( 'Score the work', 'quest-core' ); ?></h2>
 					<p class="q-muted"><?php esc_html_e( 'Your scores show on the service and count toward the creator\'s stats. Each is out of 20.', 'quest-core' ); ?></p>
@@ -134,7 +135,20 @@ get_header();
 					?>
 				</section>
 			<?php elseif ( 'completed' === $state ) : ?>
-				<p class="q-panel q-order__wait"><?php echo $review ? esc_html__( 'Completed and scored. Thank you!', 'quest-core' ) : esc_html__( 'Completed. Waiting for the buyer\'s scores.', 'quest-core' ); ?></p>
+				<?php if ( $review ) : ?>
+					<section class="q-panel q-order__wait" id="review">
+						<p><?php esc_html_e( 'Completed and scored. Thank you!', 'quest-core' ); ?></p>
+						<p class="q-rev__scores">
+							<?php foreach ( Quest_Services::stats() as $key => $label ) : ?>
+								<span class="q-pill"><?php echo esc_html( $label ); ?> <b class="q-num"><?php echo (int) ( $review[ $key ] ?? 0 ); ?></b>/<?php echo (int) Quest_Rewards::STAT_MAX; ?></span>
+							<?php endforeach; ?>
+						</p>
+						<?php if ( '' !== (string) ( $review['text'] ?? '' ) ) : ?><p class="q-rev__text"><?php echo esc_html( $review['text'] ); ?></p><?php endif; ?>
+						<?php echo Quest_Disputes::controls( 'order', $oid, 0 ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
+					</section>
+				<?php else : ?>
+					<p class="q-panel q-order__wait"><?php echo $gone ? esc_html__( 'Completed. The scores of this order were removed.', 'quest-core' ) : esc_html__( 'Completed. Waiting for the buyer\'s scores.', 'quest-core' ); ?></p>
+				<?php endif; ?>
 			<?php endif; ?>
 
 			<section class="q-panel q-order__logbox" id="q-order-log">

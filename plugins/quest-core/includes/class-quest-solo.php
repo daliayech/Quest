@@ -11,7 +11,8 @@
  *   _q_tools      list of tool names
  *   _q_link       optional link to the full piece
  *   _q_gallery    extra image attachment ids (the first image or the video is _quest_media)
- *   _q_reviews    map reviewer id => {quality, creativity, text, at, role}
+ *   _q_reviews    map reviewer id => {quality, creativity, text, at, role, text_hidden}
+ *   _q_rev_barred reviewer ids whose review staff removed or whose comment staff hid: no new review here
  *
  * Each Solo quest has its own page at /solo/{id}/. Other members score it out of 20 on
  * Quality and Creativity. Each first review pays the author a little XP (Quest_XP::pay_solo_review).
@@ -146,10 +147,21 @@ final class Quest_Solo {
 		return 'creator' === Quest_Accounts::role_of( $user_id ) && user_can( $user_id, 'quest_create_solo' );
 	}
 
+	/** @return int[] members who can't review this Solo quest any more, after a staff decision. */
+	private static function barred( int $post_id ): array {
+		$ids = get_post_meta( $post_id, '_q_rev_barred', true );
+		return is_array( $ids ) ? array_map( 'intval', $ids ) : array();
+	}
+
+	private static function bar( int $post_id, int $reviewer ): void {
+		update_post_meta( $post_id, '_q_rev_barred', array_values( array_unique( array_merge( self::barred( $post_id ), array( $reviewer ) ) ) ) );
+	}
+
 	public static function can_review( int $post_id, int $user_id ): bool {
 		return $user_id
 			&& (int) get_post_field( 'post_author', $post_id ) !== $user_id
 			&& user_can( $user_id, 'quest_review_solo' )
+			&& ! in_array( $user_id, self::barred( $post_id ), true )
 			&& '' !== Quest_Accounts::role_of( $user_id );
 	}
 
@@ -377,10 +389,17 @@ final class Quest_Solo {
 		$review['at']   = current_time( 'mysql', true );
 		$review['role'] = Quest_Accounts::role_of( $user_id );
 
-		$reviews = self::reviews( $post_id );
-		$first   = ! isset( $reviews[ $user_id ] );
-		$reviews[ $user_id ] = $review;
-		update_post_meta( $post_id, '_q_reviews', $reviews );
+		$first = Quest_Disputes::locked( $post_id, function () use ( $post_id, $user_id, &$review ) {
+			$reviews = self::reviews( $post_id );
+			if ( ! empty( $reviews[ $user_id ]['text_hidden'] ) ) { // Staff hid the comment: the scores can change, the comment stays hidden.
+				$review['text']        = '';
+				$review['text_hidden'] = 1;
+			}
+			$first               = ! isset( $reviews[ $user_id ] );
+			$reviews[ $user_id ] = $review;
+			update_post_meta( $post_id, '_q_reviews', $reviews );
+			return $first;
+		} );
 		if ( $first ) { // Counters and XP go up once per reviewer, even when a review is edited later.
 			Quest_Badges::bump( (int) $post->post_author, 'solo_reviews' );
 			Quest_Badges::bump( $user_id, 'reviews_given' );
@@ -398,15 +417,47 @@ final class Quest_Solo {
 			return home_url( '/' );
 		}
 		$who     = current_user_can( 'moderate_comments' ) ? absint( $_POST['reviewer'] ?? $user_id ) : $user_id;
-		$reviews = self::reviews( $post_id );
-		if ( isset( $reviews[ $who ] ) ) {
-			unset( $reviews[ $who ] );
-			update_post_meta( $post_id, '_q_reviews', $reviews );
-			Quest_XP::revoke( 'solo:' . $post_id . ':' . $who ); // A removed review takes its XP and rank points back.
-			Quest_Badges::bump( (int) get_post_field( 'post_author', $post_id ), 'solo_reviews', -1 );
-			Quest_Badges::bump( $who, 'reviews_given', -1 );
+		if ( self::remove_review( $post_id, $who, $who !== $user_id ) ) {
+			Quest_Disputes::close( 'solo', $post_id, $who );
 			Quest_Profiles::notice( 'success', __( 'Review removed.', 'quest-core' ) );
 		}
 		return self::url( $post_id ) . '#reviews';
+	}
+
+	/**
+	 * Remove one member's review. Taken back by its writer, the XP it paid goes too; removed by
+	 * staff, the author keeps the XP and the reviewer can't review this work again.
+	 */
+	public static function remove_review( int $post_id, int $reviewer, bool $by_staff ): bool {
+		return (bool) Quest_Disputes::locked( $post_id, function () use ( $post_id, $reviewer, $by_staff ) {
+			$reviews = self::reviews( $post_id );
+			if ( ! isset( $reviews[ $reviewer ] ) ) {
+				return false;
+			}
+			if ( $by_staff || ! empty( $reviews[ $reviewer ]['text_hidden'] ) ) {
+				self::bar( $post_id, $reviewer );
+			}
+			unset( $reviews[ $reviewer ] );
+			update_post_meta( $post_id, '_q_reviews', $reviews );
+			$key = 'solo:' . $post_id . ':' . $reviewer;
+			$by_staff ? Quest_XP::revoke_points( $key ) : Quest_XP::revoke( $key );
+			Quest_Badges::bump( (int) get_post_field( 'post_author', $post_id ), 'solo_reviews', -1 );
+			Quest_Badges::bump( $reviewer, 'reviews_given', -1 );
+			return true;
+		} );
+	}
+
+	/** Blank a review's comment and keep its scores. */
+	public static function hide_text( int $post_id, int $reviewer ): bool {
+		return (bool) Quest_Disputes::locked( $post_id, function () use ( $post_id, $reviewer ) {
+			$reviews = self::reviews( $post_id );
+			if ( ! isset( $reviews[ $reviewer ] ) ) {
+				return false;
+			}
+			$reviews[ $reviewer ]['text']        = '';
+			$reviews[ $reviewer ]['text_hidden'] = 1;
+			update_post_meta( $post_id, '_q_reviews', $reviews );
+			return true;
+		} );
 	}
 }

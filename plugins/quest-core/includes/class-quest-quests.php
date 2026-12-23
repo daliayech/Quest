@@ -349,9 +349,9 @@ final class Quest_Quests {
 				continue;
 			}
 			if ( 'company' === $role ) {
-				$n += array_diff_key( Quest_Coop_Reviews::team( $post->ID ), Quest_Coop_Reviews::of_creators( $post->ID ) ) ? 1 : 0;
-			} elseif ( 'creator' === $role && isset( Quest_Coop_Reviews::team( $post->ID )[ $user_id ] ) ) {
-				$n += isset( Quest_Coop_Reviews::of_company( $post->ID )[ $user_id ] ) ? 0 : 1;
+				$n += Quest_Coop_Reviews::to_review( $post->ID ) ? 1 : 0;
+			} elseif ( 'creator' === $role ) {
+				$n += Quest_Coop_Reviews::to_rate( $post->ID, $user_id ) ? 1 : 0;
 			}
 		}
 		return $n;
