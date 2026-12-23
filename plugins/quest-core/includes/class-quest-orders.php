@@ -15,6 +15,7 @@
  *   _o_rev_used  revisions asked for so far
  *   _o_log       list of {by, at, kind (msg|delivery|revision|system), text, files[]}
  *   _o_review    the buyer's scores once given
+ *   _o_review_gone  set once those scores were removed: the buyer can't score again
  *   _o_paid      1 once the (test) payment is recorded
  *
  * Until Konnect is connected (step 6) "Pay" is a test payment written as a sample row in Finances.
@@ -474,7 +475,7 @@ final class Quest_Orders {
 	}
 
 	private static function review( int $id, int $uid, string $text ) {
-		if ( self::buyer( $id ) !== $uid || 'completed' !== self::state( $id ) || get_post_meta( $id, '_o_review', true ) ) {
+		if ( self::buyer( $id ) !== $uid || 'completed' !== self::state( $id ) || get_post_meta( $id, '_o_review', true ) || get_post_meta( $id, '_o_review_gone', true ) ) {
 			return new WP_Error( 'quest_order', __( 'You can\'t score this order.', 'quest-core' ) );
 		}
 		$review = array();
@@ -492,13 +493,7 @@ final class Quest_Orders {
 		$review['at']   = current_time( 'mysql', true );
 		$review['tier'] = (string) get_post_meta( $id, '_o_tier', true );
 		update_post_meta( $id, '_o_review', $review );
-		$sid = (int) get_post_meta( $id, '_o_service', true );
-		if ( Quest_Services::is_service( $sid ) ) {
-			$all        = Quest_Services::reviews( $sid );
-			$all[ $id ] = $review;
-			update_post_meta( $sid, '_s_reviews', $all );
-			Quest_Showcase::sync( $sid );
-		}
+		self::sync_service( $id, $review );
 		// Feeds the creator's stats, and pays XP and rank points.
 		Quest_Rewards::add_scores( self::seller( $id ), $scores );
 		Quest_Notify::send( self::seller( $id ), 'review_order', $id, $uid );
@@ -506,6 +501,58 @@ final class Quest_Orders {
 		Quest_Badges::bump( self::seller( $id ), 'reviews' );
 		Quest_Badges::bump( $uid, 'reviews_given' );
 		return __( 'Thanks, your scores are posted on the service.', 'quest-core' );
+	}
+
+	/** Remove the buyer's scores: off the service, out of the creator's stats and rank. The XP is kept. */
+	public static function remove_review( int $id ): bool {
+		return (bool) Quest_Disputes::locked( $id, function () use ( $id ) {
+			$review = get_post_meta( $id, '_o_review', true );
+			if ( ! is_array( $review ) || ! $review ) {
+				return false;
+			}
+			delete_post_meta( $id, '_o_review' );
+			update_post_meta( $id, '_o_review_gone', current_time( 'mysql', true ) );
+			self::sync_service( $id, null );
+			$seller = self::seller( $id );
+			Quest_Rewards::remove_scores( $seller, array_intersect_key( $review, Quest_Services::stats() ) );
+			Quest_XP::revoke_points( 'order:' . $id );
+			Quest_Badges::bump( $seller, 'reviews', -1 );
+			Quest_Badges::bump( self::buyer( $id ), 'reviews_given', -1 );
+			return true;
+		} );
+	}
+
+	/** Blank the buyer's comment and keep the scores. */
+	public static function hide_text( int $id ): bool {
+		return (bool) Quest_Disputes::locked( $id, function () use ( $id ) {
+			$review = get_post_meta( $id, '_o_review', true );
+			if ( ! is_array( $review ) || ! $review ) {
+				return false;
+			}
+			$review['text']        = '';
+			$review['text_hidden'] = 1;
+			update_post_meta( $id, '_o_review', $review );
+			self::sync_service( $id, $review );
+			return true;
+		} );
+	}
+
+	/** Write an order's review into its service's list, or take it out (null). */
+	private static function sync_service( int $id, ?array $review ): void {
+		$sid = (int) get_post_meta( $id, '_o_service', true );
+		if ( ! Quest_Services::is_service( $sid ) ) {
+			return;
+		}
+		Quest_Disputes::locked( $sid, function () use ( $id, $sid, $review ) {
+			$all = Quest_Services::reviews( $sid );
+			if ( $review ) {
+				$all[ $id ] = $review;
+			} else {
+				unset( $all[ $id ] );
+			}
+			update_post_meta( $sid, '_s_reviews', $all );
+		} );
+		Quest_Showcase::sync( $sid );
 	}
 
 	/** Daily: deliveries nobody answered for AUTO_DAYS days are accepted. */

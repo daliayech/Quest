@@ -46,7 +46,7 @@ $wait_note = $days > 0
 	<div class="q-ov__head">
 		<h2 class="q-panel__title"><?php esc_html_e( 'Reviews and assessments', 'quest-core' ); ?></h2>
 	</div>
-	<p class="q-muted q-small q-qpage__note"><?php echo esc_html( $wait_note ); ?> <?php esc_html_e( 'Sent reviews can’t be changed.', 'quest-core' ); ?></p>
+	<p class="q-muted q-small q-qpage__note"><?php echo esc_html( $wait_note ); ?> <?php esc_html_e( 'Sent reviews can’t be edited, but you can take yours back.', 'quest-core' ); ?></p>
 
 	<?php if ( $is_co ) : ?>
 		<ul class="q-qrev__list">
@@ -54,14 +54,18 @@ $wait_note = $days > 0
 				$mine  = $of_creator[ $cid ] ?? null;
 				$back  = $of_company[ $cid ] ?? null;
 				$open  = isset( $shown[ $cid ] );
+				$gone  = Quest_Coop_Reviews::is_gone( $qid, (int) $cid, 'coop_creator' );
+				$lost  = Quest_Coop_Reviews::is_gone( $qid, (int) $cid, 'coop_company' );
 				?>
 				<li class="q-qrev__item">
 					<p class="q-qrev__who"><span class="q-post__pic"><?php echo $pic( $cid, 32 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 						<span><b><?php echo esc_html( Quest_Quests::name( $cid ) ); ?></b> <span class="q-muted q-small"><?php echo esc_html( $role['title'] ); ?></span></span>
 						<?php if ( $open && $mine ) : ?><span class="q-pill q-pill--amber q-num">+<?php echo esc_html( number_format_i18n( (int) $shown[ $cid ]['xp'] ) ); ?> XP</span><?php endif; ?>
 					</p>
-					<?php if ( ! $mine ) : ?>
-						<form method="post" class="q-rvform" data-confirm="<?php esc_attr_e( 'Send this review? It can’t be changed afterwards.', 'quest-core' ); ?>">
+					<?php if ( $gone ) : ?>
+						<p class="q-qrev__wait"><?php esc_html_e( 'Your review of this creator was removed. Its scores no longer count.', 'quest-core' ); ?></p>
+					<?php elseif ( ! $mine ) : ?>
+						<form method="post" class="q-rvform" data-confirm="<?php esc_attr_e( 'Send this review? You can’t edit it afterwards.', 'quest-core' ); ?>">
 							<?php echo $nonce( 'review_coop_creator' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 							<input type="hidden" name="creator" value="<?php echo (int) $cid; ?>">
 							<p class="q-field__label"><?php /* translators: %s: creator */ echo esc_html( sprintf( __( 'Score %s out of 20 on each stat', 'quest-core' ), Quest_Quests::name( $cid ) ) ); ?></p>
@@ -71,9 +75,13 @@ $wait_note = $days > 0
 							<button class="q-btn q-btn--amber" type="submit"><?php esc_html_e( 'Send review', 'quest-core' ); ?></button>
 						</form>
 					<?php else : ?>
-						<?php echo $show_review( $mine, $c_stats, __( 'Your review', 'quest-core' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+						<?php echo $show_review( $mine, $c_stats, __( 'Your review', 'quest-core' ) ) . Quest_Disputes::controls( 'coop_creator', $qid, (int) $cid ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+					<?php endif; ?>
+					<?php if ( $mine || $gone ) : ?>
 						<?php if ( $open && $back ) : ?>
-							<?php echo $show_review( $back, $k_stats, sprintf( /* translators: %s: creator */ __( '%s rated you', 'quest-core' ), Quest_Quests::name( $cid ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+							<?php echo $show_review( $back, $k_stats, sprintf( /* translators: %s: creator */ __( '%s rated you', 'quest-core' ), Quest_Quests::name( $cid ) ) ) . Quest_Disputes::controls( 'coop_company', $qid, (int) $cid ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+						<?php elseif ( $lost ) : ?>
+							<p class="q-qrev__wait"><?php /* translators: %s: creator */ echo esc_html( sprintf( __( '%s’s rating of you was removed.', 'quest-core' ), Quest_Quests::name( $cid ) ) ); ?></p>
 						<?php elseif ( ! $open ) : ?>
 							<p class="q-qrev__wait"><?php /* translators: %s: creator */ echo esc_html( sprintf( __( 'Waiting for %s to rate you. Your review stays hidden until then.', 'quest-core' ), Quest_Quests::name( $cid ) ) ); ?></p>
 						<?php endif; ?>
@@ -86,6 +94,8 @@ $wait_note = $days > 0
 		$mine = $of_company[ $uid ] ?? null;
 		$got  = $of_creator[ $uid ] ?? null;
 		$open = isset( $shown[ $uid ] );
+		$gone = Quest_Coop_Reviews::is_gone( $qid, $uid, 'coop_company' );
+		$lost = Quest_Coop_Reviews::is_gone( $qid, $uid, 'coop_creator' );
 		?>
 		<div class="q-qrev__item">
 			<?php if ( $open && $got ) : ?>
@@ -93,15 +103,20 @@ $wait_note = $days > 0
 					<span class="q-pill q-pill--amber q-num">+<?php echo esc_html( number_format_i18n( (int) $shown[ $uid ]['xp'] ) ); ?> XP</span>
 					<span class="q-pill q-num"><?php echo esc_html( sprintf( /* translators: %s: signed number */ __( '%s rank points', 'quest-core' ), ( $shown[ $uid ]['points'] > 0 ? '+' : '' ) . number_format_i18n( (int) $shown[ $uid ]['points'] ) ) ); ?></span>
 				</p>
-				<?php echo $show_review( $got, $c_stats, sprintf( /* translators: %s: company */ __( '%s’s assessment of you', 'quest-core' ), $co_name ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				<?php echo $show_review( $got, $c_stats, sprintf( /* translators: %s: company */ __( '%s’s assessment of you', 'quest-core' ), $co_name ) ) . Quest_Disputes::controls( 'coop_creator', $qid, $uid ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<?php elseif ( $lost ) : ?>
+				<p class="q-qrev__wait"><?php /* translators: 1: company, 2: XP */ echo esc_html( sprintf( __( '%1$s’s review of you was removed. Its scores and rank points no longer count, and you keep the %2$s XP.', 'quest-core' ), $co_name, number_format_i18n( (int) ( $shown[ $uid ]['xp'] ?? 0 ) ) ) ); ?></p>
+			<?php elseif ( $gone ) : ?>
 			<?php elseif ( $mine ) : ?>
 				<p class="q-qrev__wait"><?php /* translators: %s: company */ echo esc_html( sprintf( __( 'Waiting for %s’s review of you. Your rating stays hidden until then.', 'quest-core' ), $co_name ) ); ?></p>
 			<?php else : ?>
 				<p class="q-qrev__wait"><?php echo $got ? esc_html( sprintf( /* translators: %s: company */ __( '%s has reviewed you. Rate them to see your review, scores and XP.', 'quest-core' ), $co_name ) ) : esc_html__( 'Rate the company. You see their review of you once both sides have rated.', 'quest-core' ); ?></p>
 			<?php endif; ?>
 
-			<?php if ( ! $mine ) : ?>
-				<form method="post" class="q-rvform" data-confirm="<?php esc_attr_e( 'Send this rating? It can’t be changed afterwards.', 'quest-core' ); ?>">
+			<?php if ( $gone ) : ?>
+				<p class="q-qrev__wait"><?php esc_html_e( 'Your rating of the company was removed. Its scores no longer count.', 'quest-core' ); ?></p>
+			<?php elseif ( ! $mine ) : ?>
+				<form method="post" class="q-rvform" data-confirm="<?php esc_attr_e( 'Send this rating? You can’t edit it afterwards.', 'quest-core' ); ?>">
 					<?php echo $nonce( 'review_coop_company' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 					<p class="q-field__label"><?php /* translators: %s: company */ echo esc_html( sprintf( __( 'Rate %s out of 20', 'quest-core' ), $co_name ) ); ?></p>
 					<?php echo $score_fields( $k_stats ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
@@ -110,7 +125,7 @@ $wait_note = $days > 0
 					<button class="q-btn q-btn--amber" type="submit"><?php esc_html_e( 'Send rating', 'quest-core' ); ?></button>
 				</form>
 			<?php else : ?>
-				<?php echo $show_review( $mine, $k_stats, __( 'Your rating of the company', 'quest-core' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				<?php echo $show_review( $mine, $k_stats, __( 'Your rating of the company', 'quest-core' ) ) . Quest_Disputes::controls( 'coop_company', $qid, $uid ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<?php endif; ?>
 		</div>
 	<?php endif; ?>

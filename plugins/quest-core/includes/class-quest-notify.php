@@ -131,6 +131,14 @@ class Quest_Notify {
 			'review_company'    => 'reviews',
 			'review_solo'       => 'reviews',
 			'review_order'      => 'reviews',
+			'review_taken_back' => 'reviews',
+			'dispute_opened'    => 'reviews',
+			'dispute_kept'      => 'account',
+			'dispute_hidden'    => 'account',
+			'dispute_removed'   => 'account',
+			'disputed_kept'     => 'account',
+			'disputed_hidden'   => 'account',
+			'disputed_removed'  => 'account',
 			'follow'            => 'social',
 			'comment'           => 'social',
 			'like'              => 'social',
@@ -294,6 +302,10 @@ class Quest_Notify {
 			$post = get_post( $obj );
 			return $post ? Quest_Feed::permalink( $post ) : home_url( '/' );
 		}
+		if ( 'review_taken_back' === $kind || str_starts_with( $kind, 'dispute' ) ) {
+			$review = Quest_Solo::is_solo( $obj ) ? 'solo' : ( Quest_Orders::POST_TYPE === get_post_type( $obj ) ? 'order' : 'coop_creator' );
+			return Quest_Disputes::object_url( $review, $obj );
+		}
 		if ( 'review_solo' === $kind ) {
 			return Quest_Solo::url( $obj ) . '#reviews';
 		}
@@ -428,6 +440,22 @@ class Quest_Notify {
 			case 'review_solo':       return sprintf( __( '%1$s reviewed your Solo quest %2$s.', 'quest-core' ), $who, $title );
 			/* translators: 1: buyer, 2: service */
 			case 'review_order':      return sprintf( __( '%1$s scored your order %2$s.', 'quest-core' ), $who, $title );
+			/* translators: 1: name, 2: quest or service */
+			case 'review_taken_back': return sprintf( __( '%1$s took back their review on %2$s.', 'quest-core' ), $who, $title );
+			/* translators: 1: name, 2: quest or service */
+			case 'dispute_opened':    return sprintf( __( '%1$s disputed your review on %2$s. The Quest team will decide.', 'quest-core' ), $who, $title );
+			/* translators: 1: quest or service, 2: reason */
+			case 'dispute_kept':      return sprintf( __( 'Your dispute on %1$s: the review stays. %2$s', 'quest-core' ), $title, $note );
+			/* translators: 1: quest or service, 2: reason */
+			case 'dispute_hidden':    return sprintf( __( 'Your dispute on %1$s: the comment is hidden, the scores stay. %2$s', 'quest-core' ), $title, $note );
+			/* translators: 1: quest or service, 2: reason */
+			case 'dispute_removed':   return sprintf( __( 'Your dispute on %1$s: the review is removed. %2$s', 'quest-core' ), $title, $note );
+			/* translators: 1: quest or service, 2: reason */
+			case 'disputed_kept':     return sprintf( __( 'Your disputed review on %1$s stays. %2$s', 'quest-core' ), $title, $note );
+			/* translators: 1: quest or service, 2: reason */
+			case 'disputed_hidden':   return sprintf( __( 'The Quest team hid the comment of your review on %1$s. %2$s', 'quest-core' ), $title, $note );
+			/* translators: 1: quest or service, 2: reason */
+			case 'disputed_removed':  return sprintf( __( 'The Quest team removed your review on %1$s. %2$s', 'quest-core' ), $title, $note );
 			/* translators: %s: name */
 			case 'follow':            return sprintf( __( '%s started following you.', 'quest-core' ), $who );
 			/* translators: 1: name, 2: post */

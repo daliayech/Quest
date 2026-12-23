@@ -327,6 +327,25 @@ final class Quest_XP {
 		} );
 	}
 
+	/** Reverse only the rank points a key moved and keep its XP: the review is gone, the work was still done. */
+	public static function revoke_points( string $key ): bool {
+		global $wpdb;
+		$table = self::table();
+		$uid   = (int) $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM {$table} WHERE ukey = %s AND revoked = 0", $key ) ); // phpcs:ignore WordPress.DB
+		if ( ! $uid ) {
+			return false;
+		}
+		return (bool) self::for_member( $uid, function () use ( $wpdb, $table, $key, $uid ) {
+			$row = $wpdb->get_row( $wpdb->prepare( "SELECT id, points FROM {$table} WHERE ukey = %s AND revoked = 0", $key ) ); // phpcs:ignore WordPress.DB
+			if ( ! $row || ! (int) $row->points ) {
+				return false;
+			}
+			$wpdb->update( $table, array( 'points' => 0, 'note' => __( 'Review removed: the XP is kept, its rank points are reversed.', 'quest-core' ) ), array( 'id' => $row->id ), array( '%d', '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			update_user_meta( $uid, 'quest_rank_points', max( 0, Quest_Rewards::rank_points( $uid ) - (int) $row->points ) );
+			return true;
+		} );
+	}
+
 	/** Solo XP still allowed for this Solo quest and this day. */
 	private static function solo_room( int $user_id, int $post_id, string $at ): int {
 		global $wpdb;

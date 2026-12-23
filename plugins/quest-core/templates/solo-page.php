@@ -249,8 +249,9 @@ get_header();
 							<?php if ( '' !== (string) ( $r['text'] ?? '' ) ) : ?>
 								<p class="q-rev__text"><?php echo esc_html( (string) $r['text'] ); ?></p>
 							<?php endif; ?>
+							<?php echo Quest_Disputes::controls( 'solo', $pid, (int) $rid ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 						</div>
-						<?php if ( $viewer && ( (int) $rid === $viewer || current_user_can( 'moderate_comments' ) ) ) : ?>
+						<?php if ( $viewer && (int) $rid !== $viewer && current_user_can( 'moderate_comments' ) ) : ?>
 							<form method="post" class="q-rev__del" data-confirm="<?php esc_attr_e( 'Remove this review?', 'quest-core' ); ?>">
 								<input type="hidden" name="post_id" value="<?php echo esc_attr( (string) $pid ); ?>">
 								<input type="hidden" name="reviewer" value="<?php echo esc_attr( (string) $rid ); ?>">

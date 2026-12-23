@@ -186,7 +186,7 @@ get_header();
 						</ul>
 					</div>
 					<ul class="q-svc__reviews" role="list">
-						<?php foreach ( array_reverse( $reviews, true ) as $r ) :
+						<?php foreach ( array_reverse( $reviews, true ) as $rv_order => $r ) :
 							$by  = (int) ( $r['by'] ?? 0 );
 							$avg = array_sum( array_map( fn( $k ) => (int) ( $r[ $k ] ?? 0 ), array_keys( Quest_Services::stats() ) ) ) / count( Quest_Services::stats() );
 							?>
@@ -196,6 +196,7 @@ get_header();
 								<span class="q-svc__reviewscore"><b class="q-num"><?php echo esc_html( number_format_i18n( $avg, 1 ) ); ?></b><span class="q-muted q-small">/20</span>
 									<?php foreach ( Quest_Services::stats() as $key => $label ) : ?><span class="q-small q-muted"><?php echo esc_html( $label . ' ' . (int) ( $r[ $key ] ?? 0 ) ); ?></span><?php endforeach; ?></span>
 								<?php if ( '' !== (string) ( $r['text'] ?? '' ) ) : ?><p><?php echo esc_html( $r['text'] ); ?></p><?php endif; ?>
+								<?php echo Quest_Disputes::controls( 'order', (int) $rv_order, 0 ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 							</li>
 						<?php endforeach; ?>
 					</ul>

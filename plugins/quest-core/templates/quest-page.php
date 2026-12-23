@@ -193,8 +193,8 @@ get_header();
 	}
 	if ( 'completed' === $state && $is_part ) {
 		$rv_todo = $is_co
-			? count( array_diff_key( Quest_Coop_Reviews::team( $qid ), Quest_Coop_Reviews::of_creators( $qid ) ) )
-			: (int) ( $on_team && ! isset( Quest_Coop_Reviews::of_company( $qid )[ $uid ] ) );
+			? count( Quest_Coop_Reviews::to_review( $qid ) )
+			: (int) ( $on_team && Quest_Coop_Reviews::to_rate( $qid, $uid ) );
 		echo '<h2>' . esc_html__( 'Quest completed', 'quest-core' ) . '</h2><p>' . esc_html( $rv_todo
 			? ( $is_co ? __( 'Well played. Now review each creator: a score out of 20 per stat and a short assessment. This sets their XP and rank.', 'quest-core' ) : __( 'Well played. Rate the company to see its review of you and the XP you earned.', 'quest-core' ) )
 			: __( 'Well played. Your reviews are sent. Payouts arrive with Konnect.', 'quest-core' ) ) . '</p>';

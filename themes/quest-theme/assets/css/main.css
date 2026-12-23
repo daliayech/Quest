@@ -3640,3 +3640,15 @@ html[data-theme="dark"] .q-firsts b { color: var(--q-gold); }
 .q-invite h3 { margin-block-start: 0; }
 .q-invite__row { display: flex; gap: 8px; margin-block: 8px; }
 .q-invite__row .q-input { flex: 1; min-inline-size: 0; font-family: var(--q-mono, monospace); font-size: .85em; }
+
+/* 0.60.0: take back or dispute a review. */
+.q-rvact { display: grid; gap: 8px; justify-items: start; }
+.q-rvact p { margin: 0; }
+.q-rvact__state { padding: 8px 12px; border-inline-start: 3px solid var(--q-amber); background: var(--q-soft); font-size: .9rem; }
+.q-rvact__dispute { inline-size: 100%; }
+.q-rvact__dispute > summary { display: inline-flex; list-style: none; cursor: pointer; }
+.q-rvact__dispute > summary::-webkit-details-marker { display: none; }
+.q-rvact__dispute form { display: grid; gap: 10px; justify-items: start; margin-block-start: 10px; }
+.q-rvact__dispute .q-field, .q-rvact__dispute textarea { inline-size: 100%; margin: 0; }
+section.q-order__wait { display: grid; gap: 10px; }
+section.q-order__wait p { margin: 0; }

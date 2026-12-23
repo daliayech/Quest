@@ -35,6 +35,7 @@ final class Quest_Core {
 		Quest_Companies::init();
 		Quest_Quests::init();
 		Quest_Coop_Reviews::init();
+		Quest_Disputes::init();
 		Quest_Trades::init();
 		Quest_Pitches::init();
 		Quest_Changes::init();
@@ -83,6 +84,7 @@ final class Quest_Core {
 		Quest_Notify::install();
 		Quest_Notify::rewrite();
 		Quest_XP::install();
+		Quest_Disputes::install();
 		Quest_Copilot::install();
 		Quest_Coins::rewrite();
 		Quest_Boosts::install();
