@@ -316,7 +316,7 @@ get_header();
 				?>
 				<section class="q-panel" id="messages">
 					<h2 class="q-panel__title"><?php esc_html_e( 'Messages', 'quest-core' ); ?></h2>
-					<p class="q-muted q-small q-qpage__note"><?php esc_html_e( 'Only the company and the team see these.', 'quest-core' ); ?></p>
+					<p class="q-muted q-small q-qpage__note"><?php esc_html_e( 'Only the company, the team and the Quest team see these.', 'quest-core' ); ?></p>
 					<?php if ( $msgs ) : ?>
 						<ol class="q-qmsgs">
 							<?php foreach ( $msgs as $m ) :

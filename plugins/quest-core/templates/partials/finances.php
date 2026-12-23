@@ -41,7 +41,7 @@ if ( $t['pending_n'] ) {
 ?>
 <div class="q-fin">
 	<header class="q-fin__head">
-		<p class="q-muted"><span aria-hidden="true">🔒</span> <?php esc_html_e( 'Only you can see this page. Every payment, payout, boost and coin on your account is listed here.', 'quest-core' ); ?></p>
+		<p class="q-muted"><span aria-hidden="true">🔒</span> <?php esc_html_e( 'Only you and the Quest team can see this. Every payment, payout, boost and coin on your account is listed here.', 'quest-core' ); ?></p>
 		<a class="q-btn q-btn--ghost" href="<?php echo esc_url( Quest_Finances::export_url( $f ) ); ?>"><?php esc_html_e( 'Download as spreadsheet (CSV)', 'quest-core' ); ?></a>
 	</header>
 

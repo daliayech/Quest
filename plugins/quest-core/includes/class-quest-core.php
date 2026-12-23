@@ -54,6 +54,7 @@ final class Quest_Core {
 		Quest_Sanctions::init();
 		Quest_Reports::init();
 		Quest_Desk::init();
+		Quest_Records::init();
 	}
 
 	public function load_textdomain(): void {

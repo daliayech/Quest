@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
 		</fieldset>
 		<label class="q-field"><span class="q-field__label"><?php esc_html_e( 'Anything the Quest team should know? (needed for “Something else”)', 'quest-core' ); ?></span>
 			<textarea name="details" rows="3" maxlength="<?php echo (int) Quest_Reports::MAX_DETAILS; ?>" data-q-noai></textarea></label>
-		<p class="q-muted q-small" data-for="message" hidden><?php /* translators: %d: number of messages */ echo esc_html( sprintf( __( 'The Quest team will see this message and up to %d messages before it, nothing else from your chats.', 'quest-core' ), Quest_Reports::CONTEXT ) ); ?></p>
+		<p class="q-muted q-small" data-for="message" hidden><?php esc_html_e( 'The Quest team can read this whole conversation to decide.', 'quest-core' ); ?></p>
 		<p class="q-muted q-small"><?php esc_html_e( 'The member is not told who reported them.', 'quest-core' ); ?></p>
 		<p class="q-alert" role="alert" data-q-report-err hidden></p>
 		<button type="submit" class="q-btn q-btn--amber"><?php esc_html_e( 'Send report', 'quest-core' ); ?></button>

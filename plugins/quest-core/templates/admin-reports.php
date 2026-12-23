@@ -97,6 +97,9 @@ $tab     = function ( string $key, string $label ) use ( $view ): void {
 									<a href="<?php echo esc_url( $copy['media'] ); ?>" target="_blank" rel="noopener"><img src="<?php echo esc_url( $copy['media'] ); ?>" alt="" style="max-width:320px;max-height:240px;margin-top:8px;"></a>
 								<?php endif; ?>
 							<?php endif; ?>
+							<?php if ( 'message' === $kind && Quest_Records::message_url( $object ) ) : ?>
+								<p><a class="button" href="<?php echo esc_url( Quest_Records::message_url( $object ) ); ?>"><?php esc_html_e( 'Read the whole conversation', 'quest-core' ); ?></a></p>
+							<?php endif; ?>
 							<?php if ( ! $now ) : ?>
 								<p><em><?php esc_html_e( 'It is no longer on the site. This is the copy saved with the report.', 'quest-core' ); ?></em></p>
 							<?php elseif ( $now['text'] !== (string) ( $copy['text'] ?? '' ) ) : ?>
@@ -195,7 +198,7 @@ $tab     = function ( string $key, string $label ) use ( $view ): void {
 			$what = array( 'warning' => __( 'Warning', 'quest-core' ), 'suspension' => __( 'Suspension', 'quest-core' ), 'lifted' => __( 'Suspension lifted', 'quest-core' ) );
 			?>
 			<div class="card" style="max-width:860px;padding:12px 16px;">
-				<h2 style="margin:.2em 0;"><?php echo esc_html( Quest_Quests::name( $member ) ); ?> <a style="font-size:13px;font-weight:400;" href="<?php echo esc_url( Quest_Profiles::profile_url( $member ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'See profile', 'quest-core' ); ?></a></h2>
+				<h2 style="margin:.2em 0;"><?php echo esc_html( Quest_Quests::name( $member ) ); ?> <a style="font-size:13px;font-weight:400;" href="<?php echo esc_url( Quest_Profiles::profile_url( $member ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'See profile', 'quest-core' ); ?></a> · <a style="font-size:13px;font-weight:400;" href="<?php echo esc_url( Quest_Records::member_url( $member ) ); ?>"><?php esc_html_e( 'Full record', 'quest-core' ); ?></a></h2>
 				<p><?php echo $susp ? '<strong>' . esc_html( ucfirst( sprintf( /* translators: %s: "until 3 January" */ __( 'suspended %s', 'quest-core' ), Quest_Sanctions::until_text( $susp ) ) ) ) . '</strong>' : esc_html__( 'Active account', 'quest-core' ); ?> · <?php echo esc_html( $record( $member ) ); ?></p>
 				<?php if ( '' !== $busy ) : ?><p><?php echo esc_html( $busy ); ?></p><?php endif; ?>
 				<?php if ( $log ) : ?>

@@ -10,8 +10,8 @@
  *
  * Each report is a row in {prefix}quest_reports with a copy of what was reported, so deleting it
  * afterwards hides nothing from staff. For a message the copy holds that message and the few
- * before it in the same chat; staff can't read anything else. Reports about the same thing are
- * decided together.
+ * before it in the same chat; the whole chat is in Quest Members (Quest_Records). Reports about
+ * the same thing are decided together.
  *
  * Decision: dismiss, or act: take the content down, warn or suspend the member, or both.
  * Content goes to the WordPress trash (30 days), so "Put it back" can undo it.
