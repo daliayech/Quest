@@ -173,19 +173,37 @@ a { color: var(--q-accent); }
 .q-check { display: flex; gap: 10px; align-items: flex-start; margin-block: 0 12px; }
 
 /* Account type cards */
-.q-choice { border: 0; padding: 0; margin: 0 0 20px; display: grid; gap: 10px; }
-.q-choice legend { font-weight: 600; margin-block-end: 8px; padding: 0; }
-.q-choice__card {
-	display: grid;
-	grid-template-columns: auto 1fr;
-	column-gap: 12px;
-	padding: 14px 16px;
-	border: 2px solid var(--q-line-strong);
-	border-radius: var(--q-radius);
-	cursor: pointer;
+/* Sign-up: the account type, as three big icons. */
+.q-types { border: 0; padding: 0; margin: 0 0 20px; min-inline-size: 0; }
+.q-types legend { font-weight: 600; margin-block-end: 8px; padding: 0; }
+.q-types__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.q-type { position: relative; cursor: pointer; }
+.q-type input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
+.q-type__tile {
+	--cut: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+	position: relative; z-index: 0; display: grid; justify-items: center; align-content: center; gap: 12px; grid-template-columns: minmax(0, 1fr);
+	block-size: 100%; min-block-size: 164px; padding: 18px 6px;
+	color: var(--q-accent); background: var(--q-line-strong); clip-path: var(--cut);
+	transition: color .2s;
 }
-.q-choice__card:has(input:checked) { border-color: var(--q-gold); background: rgba(245, 197, 66, .06); }
-.q-choice__card input { grid-row: span 2; margin-block-start: 4px; accent-color: var(--q-gold); }
+.q-type__tile::before { content: ""; position: absolute; inset: 1px; z-index: -1; background: var(--q-surface); clip-path: var(--cut); transition: background .2s; }
+.q-type__tile svg { inline-size: 88px; max-inline-size: 90%; block-size: auto; transition: transform .25s; }
+.q-type__name { color: var(--q-text); font-family: var(--q-display); font-weight: 700; font-size: .95rem; }
+.q-type:hover .q-type__tile { background: var(--q-grad); }
+.q-type:hover .q-type__tile::before { background: var(--q-soft); }
+.q-type:hover svg { transform: translateY(-2px); }
+.q-type input:checked + .q-type__tile { color: #fff; background: var(--q-grad); }
+.q-type input:checked + .q-type__tile::before { background: none; }
+.q-type input:checked + .q-type__tile .q-type__name { color: #fff; }
+.q-type input:focus-visible + .q-type__tile::after { content: ""; position: absolute; inset: 5px; border: 2px solid currentColor; clip-path: var(--cut); }
+.q-type__hint { display: none; margin: 12px 0 0; color: var(--q-muted); text-align: center; }
+.q-types:has([value="creator"]:checked) [data-type="creator"],
+.q-types:has([value="company"]:checked) [data-type="company"],
+.q-types:has([value="explorer"]:checked) [data-type="explorer"] { display: block; }
+@media (max-width: 420px) { .q-types__row { gap: 6px; } .q-type__tile { min-block-size: 124px; padding-inline: 2px; } .q-type__tile svg { inline-size: 60px; } .q-type__name { font-size: .78rem; } }
+@media (max-width: 350px) { .q-type__tile svg { inline-size: 48px; } .q-type__name { font-size: .62rem; } }
+@media (prefers-reduced-motion: reduce) { .q-type__tile svg { transition: none; } }
+
 .q-choice__title { font-weight: 700; }
 .q-choice__hint { color: var(--q-muted); font-size: .9rem; }
 
@@ -890,7 +908,7 @@ html[data-theme="dark"] a:hover { color: #fff; }
 }
 .q-field input:focus-visible, .q-field select:focus-visible, .q-field textarea:focus-visible, .q-daypanel__card textarea:focus-visible { outline: 2px solid var(--q-accent); outline-offset: 1px; border-color: var(--q-accent); box-shadow: 0 0 0 5px var(--q-glow); }
 .q-chip input:checked + span, .q-tabs__tab.is-active, .q-tabs__link.is-active { background: var(--q-grad); border-color: transparent; color: #fff; }
-.q-choice__card, .q-layout, .q-daychoice, .q-pick { border-radius: 0; }
+.q-layout, .q-daychoice, .q-pick { border-radius: 0; }
 
 /* Header: logo, wide nav, coin and toggle buttons. */
 .q-header { position: relative; z-index: 20; gap: 16px; flex-wrap: wrap; padding: 12px 32px; background: var(--q-bg); border-block-end: 1px solid var(--q-line); }
