@@ -69,7 +69,7 @@ class Quest_Feed {
 	 */
 	public static function community( string $type = '', int $page = 1 ): array {
 		$roles = array( 'creator' => Quest_Roles::CREATOR, 'company' => Quest_Roles::COMPANY );
-		$ids   = get_users( array( 'role__in' => isset( $roles[ $type ] ) ? array( $roles[ $type ] ) : array_values( $roles ), 'fields' => 'ID' ) );
+		$ids   = get_users( array( 'role__in' => isset( $roles[ $type ] ) ? array( $roles[ $type ] ) : array_values( $roles ), 'fields' => 'ID', 'exclude' => Quest_Sanctions::hidden_ids() ) );
 		if ( ! $ids ) {
 			return array( 'posts' => array(), 'total' => 0 );
 		}
@@ -123,8 +123,9 @@ class Quest_Feed {
 		);
 		if ( ! $owner ) {
 			$args['author'] = $member_id;
+			return get_posts( $args );
 		}
-		return get_posts( $args );
+		return get_posts( Quest_Sanctions::without_hidden( $args ) );
 	}
 
 	/** @return array{id:int, type:string, url:string}|null The post's photo or video. */

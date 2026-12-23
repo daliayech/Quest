@@ -51,6 +51,9 @@ final class Quest_Core {
 		Quest_Coins::init();
 		Quest_Coin_Guard::init();
 		Quest_Boosts::init();
+		Quest_Sanctions::init();
+		Quest_Reports::init();
+		Quest_Desk::init();
 	}
 
 	public function load_textdomain(): void {
@@ -88,6 +91,8 @@ final class Quest_Core {
 		Quest_Copilot::install();
 		Quest_Coins::rewrite();
 		Quest_Boosts::install();
+		Quest_Sanctions::install();
+		Quest_Reports::install();
 		flush_rewrite_rules( false );
 		update_option( 'quest_core_version', QUEST_CORE_VERSION );
 	}

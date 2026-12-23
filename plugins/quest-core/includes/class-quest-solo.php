@@ -61,7 +61,10 @@ final class Quest_Solo {
 	public static function viewed(): ?WP_Post {
 		$id   = absint( get_query_var( self::QUERY_VAR ) );
 		$post = $id ? get_post( $id ) : null;
-		return ( $post && 'publish' === $post->post_status && self::is_solo( $post ) ) ? $post : null;
+		if ( ! $post || 'publish' !== $post->post_status || ! self::is_solo( $post ) ) {
+			return null;
+		}
+		return Quest_Sanctions::is_suspended( (int) $post->post_author ) && ! current_user_can( 'manage_options' ) ? null : $post;
 	}
 
 	public static function url( int $id ): string {

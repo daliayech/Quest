@@ -73,6 +73,9 @@ final class Quest_Profiles {
 		}
 		// Members are public. Anyone else (such as the site admin) can still see their own page.
 		$is_member = '' !== Quest_Accounts::role_of( $user->ID );
+		if ( Quest_Sanctions::is_suspended( $user->ID ) && ! current_user_can( 'manage_options' ) ) {
+			return null; // Only staff see a suspended member's profile.
+		}
 		return ( $is_member || get_current_user_id() === $user->ID ) ? $user : null;
 	}
 

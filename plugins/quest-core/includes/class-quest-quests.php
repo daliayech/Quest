@@ -288,7 +288,7 @@ final class Quest_Quests {
 		if ( in_array( $state, array( 'draft', 'pitch' ), true ) ) {
 			return false;
 		}
-		if ( 'cancelled' === $state ) {
+		if ( 'cancelled' === $state || Quest_Sanctions::is_suspended( self::company( $id ) ) ) {
 			return false;
 		}
 		// Open quests while recruiting; every quest once it is funded, so anyone can see the work done.
@@ -539,6 +539,9 @@ final class Quest_Quests {
 		}
 		if ( 'creator' !== Quest_Accounts::role_of( $creator_id ) ) {
 			return new WP_Error( 'quest_role', __( 'Only creators can be invited.', 'quest-core' ) );
+		}
+		if ( Quest_Sanctions::is_suspended( $creator_id ) ) {
+			return new WP_Error( 'quest_role', __( 'This account is suspended, so it can’t be invited.', 'quest-core' ) );
 		}
 		if ( null !== self::role_of( $id, $creator_id ) ) {
 			return new WP_Error( 'quest_role', __( 'This creator is already on this quest.', 'quest-core' ) );
@@ -1167,7 +1170,7 @@ final class Quest_Quests {
 			$args['post__in'] = array_map( 'intval', $f['ids'] );
 			$args['paged']    = 1;
 		}
-		$q = new WP_Query( $args );
+		$q = new WP_Query( Quest_Sanctions::without_hidden( $args ) );
 		return array( 'posts' => $q->posts, 'total' => (int) $q->found_posts, 'pages' => (int) $q->max_num_pages );
 	}
 
@@ -1709,7 +1712,7 @@ final class Quest_Quests {
 	 * @param array $f q, category, specialty, level (min), overall (min /100), stat + stat_min (/20), free (on the quest dates), sort.
 	 */
 	public static function find_creators( int $quest_id, array $f, int $limit = 20 ): array {
-		$args = array( 'role__in' => array( Quest_Roles::CREATOR ), 'number' => 300, 'orderby' => 'registered', 'order' => 'DESC' );
+		$args = array( 'role__in' => array( Quest_Roles::CREATOR ), 'number' => 300, 'orderby' => 'registered', 'order' => 'DESC', 'exclude' => Quest_Sanctions::hidden_ids() );
 		if ( '' !== ( $f['q'] ?? '' ) ) {
 			$args['search']         = '*' . $f['q'] . '*';
 			$args['search_columns'] = array( 'display_name', 'user_nicename' );

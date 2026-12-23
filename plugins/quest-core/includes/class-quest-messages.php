@@ -53,6 +53,9 @@ class Quest_Messages {
 		if ( ! $from || ! $to || $from === $to || '' === Quest_Accounts::role_of( $from ) || '' === Quest_Accounts::role_of( $to ) ) {
 			return false;
 		}
+		if ( Quest_Sanctions::is_suspended( $from ) || Quest_Sanctions::is_suspended( $to ) ) {
+			return false;
+		}
 		return Quest_Follows::is_following( $from, $to ) || self::has_written( $to, $from );
 	}
 
@@ -98,7 +101,7 @@ class Quest_Messages {
 			$last          = $wpdb->get_row( $wpdb->prepare( "SELECT sender, body, created_at FROM $t WHERE id = %d", (int) $r['last_id'] ), ARRAY_A ); // phpcs:ignore WordPress.DB
 			$out[ $other ] = self::person( $other ) + array(
 				'unread'    => (int) $r['unread'],
-				'last'      => $last ? ( (int) $last['sender'] === $user_id ? __( 'You:', 'quest-core' ) . ' ' : '' ) . mb_substr( $last['body'], 0, 60 ) : '',
+				'last'      => $last ? ( (int) $last['sender'] === $user_id ? __( 'You:', 'quest-core' ) . ' ' : '' ) . mb_substr( self::shown( $last['body'] ), 0, 60 ) : '',
 				'lastAt'    => $last ? human_time_diff( strtotime( $last['created_at'] . ' UTC' ) ) : '',
 				'following' => Quest_Follows::is_following( $user_id, $other ),
 			);
@@ -124,12 +127,18 @@ class Quest_Messages {
 		return array_map( fn( $r ) => self::shape( $r, $user_id ), $rows );
 	}
 
+	/** An empty body means staff took the message down (Quest_Reports): nobody can send an empty one. */
+	private static function shown( string $body ): string {
+		return '' !== $body ? $body : __( 'Removed by the Quest team', 'quest-core' );
+	}
+
 	private static function shape( array $r, int $user_id ): array {
 		$ts = strtotime( $r['created_at'] . ' UTC' );
 		return array(
 			'id'   => (int) $r['id'],
 			'mine' => (int) $r['sender'] === $user_id,
-			'body' => (string) $r['body'],
+			'body' => self::shown( (string) $r['body'] ),
+			'gone' => '' === $r['body'], // taken down after a report
 			'at'   => wp_date( 'j M, H:i', $ts ),
 			'seen' => ! empty( $r['read_at'] ),
 		);
@@ -141,6 +150,9 @@ class Quest_Messages {
 		$body = trim( str_replace( "\r\n", "\n", $body ) );
 		if ( '' === $body ) {
 			return new WP_Error( 'quest_msg', __( 'Write a message first.', 'quest-core' ) );
+		}
+		if ( Quest_Sanctions::is_suspended( $to ) ) {
+			return new WP_Error( 'quest_msg', __( 'This account is suspended.', 'quest-core' ) );
 		}
 		if ( ! self::can_message( $from, $to ) ) {
 			return new WP_Error( 'quest_msg', __( 'Follow this member to send them a message.', 'quest-core' ) );
@@ -184,6 +196,7 @@ class Quest_Messages {
 		wp_send_json_success( array(
 			'person'   => self::person( $other ),
 			'canWrite' => self::can_message( $uid, $other ),
+			'suspended' => Quest_Sanctions::is_suspended( $other ),
 			'messages' => self::thread( $uid, $other, absint( $_POST['after'] ?? 0 ) ),
 			'unread'   => self::unread_total( $uid ),
 		) );
@@ -209,6 +222,8 @@ class Quest_Messages {
 			data-t-empty="<?php esc_attr_e( 'Follow creators and companies to message them here.', 'quest-core' ); ?>"
 			data-t-say="<?php esc_attr_e( 'Say hello 👋', 'quest-core' ); ?>"
 			data-t-locked="<?php esc_attr_e( 'Follow this member to send them a message.', 'quest-core' ); ?>"
+			data-t-suspended="<?php esc_attr_e( 'This account is suspended.', 'quest-core' ); ?>"
+			data-t-report="<?php esc_attr_e( 'Report this message', 'quest-core' ); ?>"
 			data-t-close="<?php esc_attr_e( 'Close chat', 'quest-core' ); ?>"
 			data-t-min="<?php esc_attr_e( 'Minimize chat', 'quest-core' ); ?>"
 			data-t-seen="<?php esc_attr_e( 'Seen', 'quest-core' ); ?>"

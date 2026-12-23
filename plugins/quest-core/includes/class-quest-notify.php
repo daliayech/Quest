@@ -148,6 +148,12 @@ class Quest_Notify {
 			'audience_rejected' => 'account',
 			'lb_first'          => 'account',
 			'lb_lost'           => 'account',
+			'mod_warning'       => 'account',
+			'mod_removed'       => 'account',
+			'mod_restored'      => 'account',
+			'mod_lifted'        => 'account',
+			'report_acted'      => 'account',
+			'report_dismissed'  => 'account',
 		);
 	}
 
@@ -286,6 +292,9 @@ class Quest_Notify {
 	/** Where an alert leads. */
 	public static function target( string $kind, int $obj, int $actor ): string {
 		$group = self::kinds()[ $kind ] ?? '';
+		if ( str_starts_with( $kind, 'mod_' ) || str_starts_with( $kind, 'report_' ) ) {
+			return self::url(); // The alert says it all.
+		}
 		if ( 'follow' === $kind ) {
 			return Quest_Profiles::profile_url( $actor );
 		}
@@ -348,7 +357,31 @@ class Quest_Notify {
 		$money = isset( $d['pay'] ) ? Quest_Finances::money( (int) $d['pay'] ) : '';
 		$label = (string) ( $d['label'] ?? '' );
 		$note  = (string) ( $d['note'] ?? '' );
+		$what  = (string) ( $d['what'] ?? '' );
 		switch ( $kind ) {
+			/* translators: %s: reason */
+			case 'mod_warning':       return sprintf( __( 'The Quest team gave you a warning: %s', 'quest-core' ), $note );
+			case 'mod_lifted':        return __( 'Your suspension is over. Welcome back.', 'quest-core' );
+			case 'mod_removed':
+				return sprintf( match ( $what ) {
+					/* translators: %s: reason */
+					'comment' => __( 'The Quest team took down one of your comments: %s', 'quest-core' ),
+					/* translators: %s: reason */
+					'service' => __( 'The Quest team took down one of your services: %s', 'quest-core' ),
+					/* translators: %s: reason */
+					'message' => __( 'The Quest team took down one of your messages: %s', 'quest-core' ),
+					/* translators: %s: reason */
+					default   => __( 'The Quest team took down one of your posts: %s', 'quest-core' ),
+				}, $note );
+			case 'mod_restored':
+				return match ( $what ) {
+					'comment' => __( 'The Quest team put your comment back.', 'quest-core' ),
+					'service' => __( 'The Quest team put your service back.', 'quest-core' ),
+					'message' => __( 'The Quest team put your message back.', 'quest-core' ),
+					default   => __( 'The Quest team put your post back.', 'quest-core' ),
+				};
+			case 'report_acted':      return __( 'Thanks for your report. The Quest team checked it and took action.', 'quest-core' );
+			case 'report_dismissed':  return __( 'Thanks for your report. The Quest team checked it and found nothing against the rules.', 'quest-core' );
 			/* translators: 1: company, 2: quest, 3: role, 4: pay */
 			case 'trade_invite':      return sprintf( __( '%1$s invited you to %2$s as %3$s for %4$s.', 'quest-core' ), $who, $title, $role, $money );
 			/* translators: 1: name, 2: role, 3: quest, 4: pay */

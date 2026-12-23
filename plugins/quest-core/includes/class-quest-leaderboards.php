@@ -153,7 +153,7 @@ final class Quest_Leaderboards {
 	 * @return array<int, array{id:int, points:int, overall:int, reviews:int, cats:int[]}>
 	 */
 	private static function entries(): array {
-		$ids = get_users( array( 'role' => Quest_Roles::CREATOR, 'fields' => 'ID', 'number' => -1 ) );
+		$ids = get_users( array( 'role' => Quest_Roles::CREATOR, 'fields' => 'ID', 'number' => -1, 'exclude' => Quest_Sanctions::hidden_ids() ) );
 		$out = array();
 		foreach ( $ids as $id ) {
 			$id      = (int) $id;

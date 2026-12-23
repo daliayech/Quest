@@ -417,7 +417,7 @@ final class Quest_Showcase {
 			$args['post__in'] = array_map( 'intval', $f['ids'] );
 			$args['paged']    = 1;
 		}
-		$q = new WP_Query( $args );
+		$q = new WP_Query( Quest_Sanctions::without_hidden( $args ) );
 		return array( 'posts' => $q->posts, 'total' => (int) $q->found_posts, 'pages' => (int) $q->max_num_pages );
 	}
 
@@ -433,12 +433,14 @@ final class Quest_Showcase {
 			$key = $work ? '_q_specialty' : '_s_specialty';
 		}
 		$kind = $work ? "JOIN {$wpdb->postmeta} k ON k.post_id = p.ID AND k.meta_key = '_quest_kind' AND k.meta_value = 'solo'" : '';
+		$hidden = Quest_Sanctions::hidden_ids();
+		$not    = $hidden ? 'AND p.post_author NOT IN (' . implode( ',', $hidden ) . ')' : ''; // Suspended members' work is off the Showcase.
 		$rows = $wpdb->get_results( $wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			"SELECT m.meta_value AS term, COUNT(*) AS n FROM {$wpdb->postmeta} m
 			 JOIN {$wpdb->posts} p ON p.ID = m.post_id
 			 {$kind}
-			 WHERE m.meta_key = %s AND p.post_type = %s AND p.post_status = 'publish'
-			 GROUP BY m.meta_value", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $kind is fixed SQL.
+			 WHERE m.meta_key = %s AND p.post_type = %s AND p.post_status = 'publish' {$not}
+			 GROUP BY m.meta_value", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $kind is fixed SQL, $not holds only ids.
 			$key,
 			$work ? Quest_Feed::POST_TYPE : Quest_Services::POST_TYPE
 		) );

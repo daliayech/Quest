@@ -207,7 +207,8 @@ final class Quest_Services {
 		return $user_id
 			&& '' !== Quest_Accounts::role_of( $user_id )
 			&& 'publish' === get_post_status( $service_id )
-			&& (int) get_post_field( 'post_author', $service_id ) !== $user_id;
+			&& (int) get_post_field( 'post_author', $service_id ) !== $user_id
+			&& ! Quest_Sanctions::is_suspended( (int) get_post_field( 'post_author', $service_id ) );
 	}
 
 	public static function can_edit( int $service_id, int $user_id ): bool {
@@ -238,6 +239,9 @@ final class Quest_Services {
 			return null;
 		}
 		if ( 'draft' === $post->post_status && ! self::can_edit( $post->ID, get_current_user_id() ) ) {
+			return null;
+		}
+		if ( Quest_Sanctions::is_suspended( (int) $post->post_author ) && ! current_user_can( 'manage_options' ) ) {
 			return null;
 		}
 		return $post;

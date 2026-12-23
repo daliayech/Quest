@@ -1289,7 +1289,17 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			}
 			w.last = m.id;
 			const row = el( 'li', 'q-chat__msg ' + ( m.mine ? 'is-mine' : 'is-theirs' ) );
-			row.append( el( 'span', 'q-chat__bubble', m.body ) );
+			row.append( el( 'span', 'q-chat__bubble' + ( m.gone ? ' is-gone' : '' ), m.body ) );
+			if ( ! m.mine && ! m.gone && document.getElementById( 'q-reportbox' ) ) {
+				const flag = el( 'button', 'q-chat__flag' );
+				flag.type = 'button';
+				flag.dataset.qReport = 'message';
+				flag.dataset.id = m.id;
+				flag.title = t.tReport;
+				flag.setAttribute( 'aria-label', t.tReport );
+				flag.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></svg>';
+				row.append( flag );
+			}
 			row.title = m.at;
 			w.list.append( row );
 		} );
@@ -1313,6 +1323,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			w.picBox.replaceChildren( pic( p, 32 ) );
 			w.form.hidden = ! r.data.canWrite;
 			w.locked.hidden = r.data.canWrite;
+			w.locked.textContent = r.data.suspended ? t.tSuspended : t.tLocked;
 			const fresh = r.data.messages.some( ( m ) => ! m.mine && m.id > w.last );
 			addMsgs( w, r.data.messages );
 			setUnread( r.data.unread );
@@ -1970,6 +1981,75 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			if ( later ) {
 				later.checked = true;
 			}
+		}
+	} );
+}() );
+
+/* 0.61.0: the Report pop-up, opened from any flag button ([data-q-report="post|comment|service|profile|message"]). */
+( function () {
+	const box = document.getElementById( 'q-reportbox' );
+	if ( ! box || 'function' !== typeof box.showModal ) {
+		return;
+	}
+	const form  = box.querySelector( '[data-q-report-form]' );
+	const title = box.querySelector( '#q-reportbox-title' );
+	const err   = box.querySelector( '[data-q-report-err]' );
+	const done  = box.querySelector( '[data-q-report-done]' );
+	const send  = form.querySelector( '[type=submit]' );
+	let what    = null;
+
+	const fail = ( text ) => {
+		err.textContent = text || box.dataset.tFail;
+		err.hidden = false;
+	};
+	document.addEventListener( 'click', ( e ) => {
+		const b = e.target.closest( '[data-q-report]' );
+		if ( ! b ) {
+			return;
+		}
+		e.preventDefault();
+		what = { kind: b.dataset.qReport, object: b.dataset.id };
+		form.reset();
+		form.hidden = false;
+		done.hidden = true;
+		err.hidden = true;
+		title.textContent = title.dataset[ what.kind ] || '';
+		box.querySelector( '[data-for="message"]' ).hidden = 'message' !== what.kind;
+		box.showModal();
+		form.querySelector( 'input[type=radio]' ).focus();
+	} );
+	// "Something else" needs a few words.
+	form.addEventListener( 'change', () => {
+		form.elements.details.required = 'other' === form.elements.reason.value;
+	} );
+	form.addEventListener( 'submit', ( e ) => {
+		e.preventDefault();
+		if ( send.disabled ) {
+			return;
+		}
+		const data = new FormData( form );
+		data.append( 'action', 'quest_report' );
+		data.append( 'nonce', box.dataset.nonce );
+		data.append( 'kind', what.kind );
+		data.append( 'object', what.object );
+		send.disabled = true;
+		err.hidden = true;
+		fetch( box.dataset.ajax, { method: 'POST', body: data, credentials: 'same-origin' } ).then( ( r ) => r.json() ).then( ( r ) => {
+			if ( ! r.success ) {
+				fail( r.data && r.data.message );
+				return;
+			}
+			form.hidden = true;
+			done.hidden = false;
+			done.focus();
+		} ).catch( () => fail() ).finally( () => {
+			send.disabled = false;
+		} );
+	} );
+	box.querySelectorAll( '[data-q-close]' ).forEach( ( x ) => x.addEventListener( 'click', () => box.close() ) );
+	box.addEventListener( 'click', ( e ) => {
+		if ( e.target === box ) {
+			box.close();
 		}
 	} );
 }() );
