@@ -323,8 +323,11 @@ final class Quest_Showcase {
 		}
 		$args = array( 'role' => Quest_Roles::CREATOR, 'fields' => 'ID', 'number' => 5000 );
 		if ( $f['audience'] ) {
-			$args['meta_key']   = 'quest_audience_status'; // phpcs:ignore WordPress.DB.SlowDBQuery
-			$args['meta_value'] = 'verified'; // phpcs:ignore WordPress.DB.SlowDBQuery
+			$args['meta_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery
+				'relation' => 'OR',
+				array( 'key' => 'quest_audience_status', 'value' => 'verified' ),
+				array( 'key' => Quest_Social_Links::LIVE, 'compare' => 'EXISTS' ),
+			);
 		}
 		$today = Quest_Availability::today();
 		$out   = array();

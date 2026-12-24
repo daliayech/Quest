@@ -17,7 +17,8 @@ endif;
 
 $aud      = Quest_Audience::data( $uid );
 $status   = Quest_Audience::status( $uid );
-$verified = Quest_Audience::verified( $uid );
+$verified = Quest_Audience::approved( $uid );
+$links    = Quest_Social_Links::working( $uid );
 $proofs   = Quest_Audience::proofs( $uid );
 $note     = (string) get_user_meta( $uid, 'quest_audience_note', true );
 $n_input  = fn( string $name, int $value, string $label, int $max = 0 ) => '<input type="number" min="0"' . ( $max ? ' max="' . $max . '"' : '' ) . ' step="1" inputmode="numeric" name="' . esc_attr( $name ) . '" value="' . ( $value ? esc_attr( (string) $value ) : '' ) . '" aria-label="' . esc_attr( $label ) . '">';
@@ -36,6 +37,8 @@ $n_input  = fn( string $name, int $value, string $label, int $max = 0 ) => '<inp
 		<p class="q-aud-status q-aud-status--rejected" role="status"><strong><?php esc_html_e( 'Not approved.', 'quest-core' ); ?></strong> <?php echo $note ? esc_html( $note ) : esc_html__( 'Check that your screenshots show the same numbers, then send again.', 'quest-core' ); ?></p>
 	<?php endif; ?>
 
+	<?php include QUEST_CORE_DIR . 'templates/partials/social-links.php'; ?>
+
 	<form method="post" enctype="multipart/form-data" data-main-form>
 		<fieldset class="q-field">
 			<legend class="q-field__label"><?php esc_html_e( 'Platforms', 'quest-core' ); ?></legend>
@@ -51,6 +54,19 @@ $n_input  = fn( string $name, int $value, string $label, int $max = 0 ) => '<inp
 				<?php foreach ( Quest_Audience::platforms() as $slug => $label ) :
 					$p    = $aud['platforms'][ $slug ] ?? array( 'handle' => '', 'followers' => 0, 'views' => 0, 'watch' => 0 );
 					$base = 'audience[platforms][' . $slug . ']';
+					if ( isset( $links[ $slug ] ) ) :
+						$l = $links[ $slug ];
+						?>
+						<div class="q-aud-table__row" role="row">
+							<span class="q-aud-table__name" role="rowheader"><?php echo esc_html( $label ); ?></span>
+							<span role="cell">@<?php echo esc_html( $l['handle'] ); ?></span>
+							<span role="cell"><?php echo esc_html( number_format_i18n( $l['data']['followers'] ) ); ?></span>
+							<span role="cell"><?php echo $l['data']['views'] ? esc_html( number_format_i18n( $l['data']['views'] ) ) : '—'; ?></span>
+							<span role="cell"><?php echo $l['data']['watch'] ? esc_html( number_format_i18n( $l['data']['watch'] ) ) : '—'; ?></span>
+						</div>
+						<?php
+						continue;
+					endif;
 					?>
 					<div class="q-aud-table__row" role="row">
 						<span class="q-aud-table__name" role="rowheader"><?php echo esc_html( $label ); ?></span>

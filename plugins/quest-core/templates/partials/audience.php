@@ -38,19 +38,24 @@ $bars      = function ( array $rows ): void {
 
 <?php
 $d     = $audience['data'];
-$total = Quest_Audience::total( $d );
+$reach = Quest_Audience::reach( $audience );
+$auto  = ! array_diff_key( $d['platforms'], $audience['linked'] ); // Every number comes from a connected account.
+$day   = fn( int $t ) => wp_date( get_option( 'date_format' ), $t );
 ?>
 <div class="q-aud">
 	<div class="q-aud__head">
 		<div class="q-aud__total">
-			<span class="q-aud__num"><?php echo esc_html( Quest_Audience::short( $total ) ); ?></span>
-			<span class="q-aud__cap"><?php esc_html_e( 'people reached across all platforms', 'quest-core' ); ?></span>
+			<span class="q-aud__num"><?php echo esc_html( Quest_Audience::short( $reach['total'] ) ); ?></span>
+			<span class="q-aud__cap"><?php
+				/* translators: %s: number of subscribers */
+				echo $reach['youtube'] ? esc_html( sprintf( __( 'followers, plus %s YouTube subscribers', 'quest-core' ), Quest_Audience::short( $reach['youtube'] ) ) ) : esc_html__( 'people reached across all platforms', 'quest-core' );
+			?></span>
 		</div>
 		<?php /* translators: %s: date */ ?>
-		<span class="q-aud__tick" title="<?php echo esc_attr( sprintf( __( 'Checked by Quest on %s', 'quest-core' ), wp_date( get_option( 'date_format' ), $audience['at'] ) ) ); ?>">
+		<span class="q-aud__tick" title="<?php echo esc_attr( $auto ? sprintf( __( 'Read from the connected accounts on %s', 'quest-core' ), $day( max( $audience['linked'] ) ) ) : sprintf( __( 'Checked by Quest on %s', 'quest-core' ), $day( $audience['at'] ) ) ); ?>">
 			<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 1l2.6 2.3 3.5-.3.9 3.4 3 1.9-1.4 3.2 1.4 3.2-3 1.9-.9 3.4-3.5-.3L12 23l-2.6-2.3-3.5.3-.9-3.4-3-1.9L3.4 12 2 8.8l3-1.9.9-3.4 3.5.3z"/><path fill="#fff" d="M10.6 15.6l-3.2-3.2 1.4-1.4 1.8 1.8 4.6-4.6 1.4 1.4z"/></svg>
 			<?php /* translators: %s: date */ ?>
-			<?php echo esc_html( sprintf( __( 'Verified %s', 'quest-core' ), wp_date( 'M Y', $audience['at'] ) ) ); ?>
+			<?php echo esc_html( sprintf( __( 'Verified %s', 'quest-core' ), wp_date( 'M Y', $auto ? max( $audience['linked'] ) : $audience['at'] ) ) ); ?>
 		</span>
 	</div>
 
@@ -63,11 +68,19 @@ $total = Quest_Audience::total( $d );
 					<?php if ( $p['views'] ) : ?><div><dt><?php esc_html_e( 'Avg views', 'quest-core' ); ?></dt><dd><?php echo esc_html( Quest_Audience::short( $p['views'] ) ); ?></dd></div><?php endif; ?>
 					<?php if ( $p['watch'] ) : ?><div><dt><?php esc_html_e( 'Avg watch time', 'quest-core' ); ?></dt><dd><?php echo esc_html( Quest_Audience::watch( $p['watch'] ) ); ?></dd></div><?php endif; ?>
 				</dl>
+				<?php if ( isset( $audience['linked'][ $slug ] ) ) : ?>
+					<?php /* translators: %s: date */ ?>
+					<p class="q-aud-plat__live"><?php echo esc_html( sprintf( __( 'Connected, updated %s', 'quest-core' ), $day( $audience['linked'][ $slug ] ) ) ); ?></p>
+				<?php endif; ?>
 			</article>
 		<?php endforeach; ?>
 	</div>
 
 	<?php if ( $d['countries'] || $d['ages'] || $d['gender'] ) : ?>
+		<?php if ( '' !== $audience['source'] ) : ?>
+			<?php /* translators: %s: platform */ ?>
+			<p class="q-muted q-aud__source"><?php echo esc_html( sprintf( __( 'Countries, ages and gender: %s audience.', 'quest-core' ), $platforms[ $audience['source'] ] ) ); ?></p>
+		<?php endif; ?>
 		<div class="q-window__body--grid q-aud__split">
 			<?php if ( $d['countries'] ) : ?>
 				<section class="q-panel">

@@ -14814,6 +14814,282 @@ msgstr "إرسال اعتراضي"
 msgid "This member appealed: read it and answer"
 msgstr "اعترض هذا العضو: اقرأ اعتراضه ورد عليه"
 
+#: includes/class-quest-audience.php
+msgid "Saved. Your connected accounts need no review."
+msgstr "تم الحفظ. حساباتك المرتبطة لا تحتاج إلى مراجعة."
+
+#: includes/class-quest-notify.php
+msgid "Quest can’t read your %s numbers any more, so they no longer show. Connect it again to bring them back."
+msgstr "لم يعد بإمكان Quest قراءة أرقامك على %s، لذلك لم تعد تظهر. اربط الحساب من جديد لإعادتها."
+
+#: templates/partials/audience.php
+msgid "followers, plus %s YouTube subscribers"
+msgstr "متابع، إضافة إلى %s مشترك على YouTube"
+
+#: templates/partials/audience.php
+msgid "Read from the connected accounts on %s"
+msgstr "قُرئت من الحسابات المرتبطة في %s"
+
+#: templates/partials/audience.php
+msgid "Connected, updated %s"
+msgstr "مرتبط، آخر تحديث %s"
+
+#: templates/partials/audience.php
+msgid "Countries, ages and gender: %s audience."
+msgstr "البلدان والأعمار والجنس: جمهور %s."
+
+#: includes/class-quest-social-links.php
+msgid "Subscribers, average views, watch time, countries, ages and gender."
+msgstr "المشتركون ومتوسط المشاهدات ومدة المشاهدة والبلدان والأعمار والجنس."
+
+#: includes/class-quest-social-links.php
+msgid "Subscribers and average views show on your profile. Watch time, countries and ages show only to you."
+msgstr "يظهر المشتركون ومتوسط المشاهدات في ملفك الشخصي. أما مدة المشاهدة والبلدان والأعمار فتظهر لك وحدك."
+
+#: includes/class-quest-social-links.php
+msgid "Followers, average views, reel watch time, countries, ages and gender. Needs a Creator or Business account, and 100 followers for countries and ages."
+msgstr "المتابعون ومتوسط المشاهدات ومدة مشاهدة مقاطع الريلز والبلدان والأعمار والجنس. يلزم حساب منشئ محتوى أو حساب أعمال، و100 متابع للبلدان والأعمار."
+
+#: includes/class-quest-social-links.php
+msgid "Followers and average views. TikTok doesn’t share watch time, countries or ages."
+msgstr "المتابعون ومتوسط المشاهدات. لا تشارك TikTok مدة المشاهدة ولا البلدان ولا الأعمار."
+
+#: includes/class-quest-social-links.php
+msgid "Followers and average views of your past streams. Twitch doesn’t share countries or ages."
+msgstr "المتابعون ومتوسط مشاهدات بثوثك السابقة. لا تشارك Twitch البلدان ولا الأعمار."
+
+#: includes/class-quest-social-links.php
+msgid "This platform can’t be connected right now. Type your numbers by hand instead."
+msgstr "لا يمكن ربط هذه المنصة حالياً. اكتب أرقامك يدوياً."
+
+#: includes/class-quest-social-links.php
+msgid "The link to %s expired. Press Connect again."
+msgstr "انتهت صلاحية الرابط إلى %s. اضغط على «ربط» من جديد."
+
+#: includes/class-quest-social-links.php
+msgid "%s wasn’t connected, because the access was refused. Nothing changed."
+msgstr "لم يتم ربط %s لأن الوصول رُفض. لم يتغير شيء."
+
+#: includes/class-quest-social-links.php
+msgid "%s is connected. Your numbers now update by themselves every day."
+msgstr "تم ربط %s. ستتحدث أرقامك تلقائياً كل يوم."
+
+#: includes/class-quest-social-links.php
+msgid "%s is disconnected, and the numbers Quest read from it are deleted."
+msgstr "تم فصل %s، وحُذفت الأرقام التي قرأتها Quest منه."
+
+#: includes/class-quest-social-links.php
+msgid "Your numbers were updated a few minutes ago. Try again a little later."
+msgstr "حُدّثت أرقامك قبل بضع دقائق. حاول مرة أخرى لاحقاً."
+
+#: includes/class-quest-social-links.php
+msgid "Your numbers are up to date."
+msgstr "أرقامك محدّثة."
+
+#: includes/class-quest-social-links.php
+msgid "%s wasn’t connected, because Quest needs every box ticked on its page to read your numbers. Press Connect again and leave them ticked."
+msgstr "لم يتم ربط %s، لأن Quest تحتاج إلى تحديد كل الخانات في صفحته لقراءة أرقامك. اضغط على «ربط» من جديد واتركها محددة."
+
+#: includes/class-quest-social-links.php
+msgid "This %s account is already connected to another Quest account. Disconnect it there first."
+msgstr "حساب %s هذا مرتبط بالفعل بحساب Quest آخر. افصله هناك أولاً."
+
+#: includes/class-quest-social-links.php
+msgid "This Google account has no YouTube channel. Press Connect again and pick the account of your channel."
+msgstr "لا توجد قناة YouTube لحساب Google هذا. اضغط على «ربط» من جديد واختر حساب قناتك."
+
+#: includes/class-quest-social-links.php
+msgid "%s no longer lets Quest read your numbers. Connect it again."
+msgstr "لم تعد %s تسمح لـ Quest بقراءة أرقامك. اربط الحساب من جديد."
+
+#: includes/class-quest-social-links.php
+msgid "%s didn’t answer as expected. Try again in a few minutes."
+msgstr "لم تستجب %s كما هو متوقع. حاول مرة أخرى بعد بضع دقائق."
+
+#: includes/class-quest-social-links.php
+msgid "Connections"
+msgstr "الحسابات المرتبطة"
+
+#: templates/admin-connections.php
+msgid "Disconnected. The numbers read from that account are deleted."
+msgstr "تم الفصل. حُذفت الأرقام المقروءة من ذلك الحساب."
+
+#: templates/admin-connections.php
+msgid "Saved, but a platform needs both its ID and its secret before it can be switched on."
+msgstr "تم الحفظ، لكن المنصة تحتاج إلى المعرّف والمفتاح السري معاً قبل تشغيلها."
+
+#: templates/admin-connections.php
+msgid "Saved, except the test address. It must look like http://localhost:10003"
+msgstr "تم الحفظ، ما عدا عنوان الاختبار. يجب أن يكون مثل http://localhost:10003"
+
+#: templates/admin-connections.php
+msgid "Google Cloud: make a project, switch on “YouTube Data API v3” and “YouTube Analytics API”, then create an OAuth client of type “Web application”. While the app is in testing, add each Google account that may connect as a test user. Test connections end after 7 days."
+msgstr "Google Cloud: أنشئ مشروعاً، وفعّل «YouTube Data API v3» و«YouTube Analytics API»، ثم أنشئ عميل OAuth من نوع «تطبيق ويب». ما دام التطبيق قيد الاختبار، أضف كل حساب Google يُسمح له بالربط كمستخدم تجريبي. تنتهي روابط الاختبار بعد 7 أيام."
+
+#: templates/admin-connections.php
+msgid "Meta for Developers: make a Business app, add “Instagram”, and choose “API setup with Instagram login”. Until Meta has reviewed the app and verified the company, only accounts added to the app can connect. The address must start with https."
+msgstr "Meta for Developers: أنشئ تطبيقاً من نوع Business، وأضف «Instagram»، واختر إعداد الواجهة مع تسجيل الدخول عبر Instagram. إلى أن تراجع Meta التطبيق وتتحقق من الشركة، لا يمكن الربط إلا للحسابات المضافة إلى التطبيق. يجب أن يبدأ العنوان بـ https."
+
+#: templates/admin-connections.php
+msgid "TikTok for Developers: make an app with a Sandbox, add “Login Kit” and the permissions user.info.profile, user.info.stats and video.list. On a test address pick the Desktop platform, on the real site pick Web. Until TikTok has reviewed the app, only the sandbox’s accounts can connect."
+msgstr "TikTok for Developers: أنشئ تطبيقاً مع Sandbox، وأضف «Login Kit» والأذونات user.info.profile وuser.info.stats وvideo.list. مع عنوان الاختبار اختر منصة Desktop، وعلى الموقع الحقيقي اختر Web. إلى أن تراجع TikTok التطبيق، لا يمكن الربط إلا لحسابات Sandbox."
+
+#: templates/admin-connections.php
+msgid "Twitch: turn on two-factor login for your Twitch account, then register an application with the client type “Confidential”. No review is needed."
+msgstr "Twitch: فعّل المصادقة الثنائية لحسابك على Twitch، ثم سجّل تطبيقاً بنوع العميل «Confidential». لا حاجة إلى أي مراجعة."
+
+#: templates/admin-connections.php
+msgid "Members can connect these accounts, so their audience numbers fill in by themselves every day. Each platform first needs an app that belongs to Quest: make it on the platform’s site, then paste its ID and secret here. Facebook, Snapchat, X and LinkedIn stay typed by hand, with screenshots."
+msgstr "يمكن للأعضاء ربط هذه الحسابات لتمتلئ أرقام جمهورهم تلقائياً كل يوم. تحتاج كل منصة أولاً إلى تطبيق تملكه Quest: أنشئه على موقع المنصة، ثم الصق معرّفه ومفتاحه السري هنا. تبقى Facebook وSnapchat وX وLinkedIn تُكتب يدوياً مع لقطات شاشة."
+
+#: templates/admin-connections.php
+msgid "On"
+msgstr "مفعّل"
+
+#: templates/admin-connections.php
+msgid "Open the platform’s site"
+msgstr "فتح موقع المنصة"
+
+#: templates/admin-connections.php
+msgid "Redirect address"
+msgstr "عنوان إعادة التوجيه"
+
+#: templates/admin-connections.php
+msgid "Copy it into the app exactly as it is."
+msgstr "انسخه إلى التطبيق كما هو تماماً."
+
+#: templates/admin-connections.php
+msgid "App ID (client ID or client key)"
+msgstr "معرّف التطبيق (client ID أو client key)"
+
+#: templates/admin-connections.php
+msgid "App secret"
+msgstr "المفتاح السري للتطبيق"
+
+#: templates/admin-connections.php
+msgid "Saved. Leave empty to keep it."
+msgstr "محفوظ. اتركه فارغاً للإبقاء عليه."
+
+#: templates/admin-connections.php
+msgid "Kept encrypted. Never share it in a chat or an email."
+msgstr "يُحفظ مشفّراً. لا تشاركه أبداً في محادثة أو بريد إلكتروني."
+
+#: templates/admin-connections.php
+msgid "Show the Connect button"
+msgstr "إظهار زر الربط"
+
+#: templates/admin-connections.php
+msgid "YouTube has agreed in writing that Quest may show watch time, countries and ages on profiles, and add subscribers to the total"
+msgstr "وافقت YouTube كتابياً على أن تعرض Quest مدة المشاهدة والبلدان والأعمار في الملفات الشخصية، وأن تضيف المشتركين إلى المجموع"
+
+#: templates/admin-connections.php
+msgid "YouTube’s rules say that numbers which aren’t public may only be shown to the channel’s owner, and may not be added to other platforms’. Leave this off until YouTube agrees, or it can cut off Quest’s access."
+msgstr "تنص قواعد YouTube على أن الأرقام غير العلنية لا تُعرض إلا لصاحب القناة، ولا تُضاف إلى أرقام المنصات الأخرى. اترك هذا الخيار مغلقاً حتى توافق YouTube، وإلا فقد تقطع وصول Quest."
+
+#: templates/admin-connections.php
+msgid "Testing on your own computer"
+msgstr "الاختبار على حاسوبك"
+
+#: templates/admin-connections.php
+msgid "The platforms don’t accept this site’s address yet, because it isn’t a public https address. Fill this in to test."
+msgstr "لا تقبل المنصات عنوان هذا الموقع بعد، لأنه ليس عنوان https عاماً. املأ هذا الحقل للاختبار."
+
+#: templates/admin-connections.php
+msgid "Test address"
+msgstr "عنوان الاختبار"
+
+#: templates/admin-connections.php
+msgid "The localhost address of this site, with its port number. Google, TikTok and Twitch accept it, Instagram doesn’t. Leave it empty once the site is online."
+msgstr "عنوان localhost لهذا الموقع مع رقم المنفذ. تقبله Google وTikTok وTwitch، ولا تقبله Instagram. اتركه فارغاً بعد نشر الموقع."
+
+#: templates/admin-connections.php
+msgid "Connected members"
+msgstr "الأعضاء المرتبطون"
+
+#: templates/admin-connections.php
+msgid "No one has connected an account yet."
+msgstr "لم يربط أحد حساباً بعد."
+
+#: templates/admin-connections.php
+msgid "Last update"
+msgstr "آخر تحديث"
+
+#: templates/admin-connections.php
+msgid "Access ended"
+msgstr "انتهى الوصول"
+
+#: templates/admin-connections.php
+msgid "The last update failed"
+msgstr "فشل آخر تحديث"
+
+#: templates/admin-connections.php
+msgid "Disconnect"
+msgstr "فصل"
+
+#: templates/partials/social-links.php
+msgid "Connect your accounts"
+msgstr "اربط حساباتك"
+
+#: templates/partials/social-links.php
+msgid "Your numbers fill in by themselves, update every day and show on your profile right away, with no screenshots and no review. Quest can only read them. It can’t post or change anything."
+msgstr "تمتلئ أرقامك تلقائياً، وتتحدث كل يوم، وتظهر في ملفك الشخصي فوراً، من دون لقطات شاشة ولا مراجعة. يمكن لـ Quest قراءتها فقط، ولا يمكنها نشر أي شيء أو تغييره."
+
+#: templates/partials/social-links.php
+msgid "Connected. Updated %s ago."
+msgstr "مرتبط. آخر تحديث قبل %s."
+
+#: templates/partials/social-links.php
+msgid "The last update didn’t work. Quest tries again by itself."
+msgstr "لم ينجح آخر تحديث. ستحاول Quest من جديد تلقائياً."
+
+#: templates/partials/social-links.php
+msgid "Only you see: watch time, countries, ages"
+msgstr "تظهر لك وحدك: مدة المشاهدة والبلدان والأعمار"
+
+#: templates/partials/social-links.php
+msgid "YouTube doesn’t let Quest show these to others. To put them on your profile, type them below and add a screenshot."
+msgstr "لا تسمح YouTube لـ Quest بعرضها للآخرين. لوضعها في ملفك الشخصي، اكتبها في الأسفل وأضف لقطة شاشة."
+
+#: templates/partials/social-links.php
+msgid "The access ended, so these numbers no longer show. Connect again to bring them back."
+msgstr "انتهى الوصول، لذلك لم تعد هذه الأرقام تظهر. اربط الحساب من جديد لإعادتها."
+
+#: templates/partials/social-links.php
+msgid "Update now"
+msgstr "تحديث الآن"
+
+#: templates/partials/social-links.php
+msgid "Connect again"
+msgstr "ربط من جديد"
+
+#: templates/partials/social-links.php
+msgid "Connect"
+msgstr "ربط"
+
+#: templates/partials/social-links.php
+msgid "YouTube numbers come from YouTube API Services. By connecting it you accept the %1$s and the %2$s. You can also remove Quest in %3$s."
+msgstr "تأتي أرقام YouTube من خدمات YouTube API. بربط الحساب، فإنك توافق على %1$s و%2$s. يمكنك أيضاً إزالة Quest من %3$s."
+
+#: templates/partials/social-links.php
+msgid "YouTube Terms of Service"
+msgstr "شروط خدمة YouTube"
+
+#: templates/partials/social-links.php
+msgid "Google Privacy Policy"
+msgstr "سياسة خصوصية Google"
+
+#: templates/partials/social-links.php
+msgid "your Google account"
+msgstr "حسابك على Google"
+
+#: templates/partials/social-links.php
+msgid "Disconnecting deletes the numbers Quest read from that account."
+msgstr "يؤدي الفصل إلى حذف الأرقام التي قرأتها Quest من ذلك الحساب."
+
+#: templates/partials/social-links.php
+msgid "Other platforms, by hand"
+msgstr "منصات أخرى، يدوياً"
+
 #: includes/class-quest-read-log.php
 msgid "Private chat"
 msgstr "محادثة خاصة"

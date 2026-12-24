@@ -14562,6 +14562,282 @@ msgstr "Envoyer mon appel"
 msgid "This member appealed: read it and answer"
 msgstr "Ce membre a fait appel : lire et répondre"
 
+#: includes/class-quest-audience.php
+msgid "Saved. Your connected accounts need no review."
+msgstr "Enregistré. Vos comptes connectés n’ont pas besoin de vérification."
+
+#: includes/class-quest-notify.php
+msgid "Quest can’t read your %s numbers any more, so they no longer show. Connect it again to bring them back."
+msgstr "Quest ne peut plus lire vos chiffres %s, ils ne s’affichent donc plus. Reconnectez le compte pour les faire revenir."
+
+#: templates/partials/audience.php
+msgid "followers, plus %s YouTube subscribers"
+msgstr "abonnés, plus %s abonnés YouTube"
+
+#: templates/partials/audience.php
+msgid "Read from the connected accounts on %s"
+msgstr "Lu depuis les comptes connectés le %s"
+
+#: templates/partials/audience.php
+msgid "Connected, updated %s"
+msgstr "Connecté, mis à jour le %s"
+
+#: templates/partials/audience.php
+msgid "Countries, ages and gender: %s audience."
+msgstr "Pays, âges et genre : audience %s."
+
+#: includes/class-quest-social-links.php
+msgid "Subscribers, average views, watch time, countries, ages and gender."
+msgstr "Abonnés, vues moyennes, durée de visionnage, pays, âges et genre."
+
+#: includes/class-quest-social-links.php
+msgid "Subscribers and average views show on your profile. Watch time, countries and ages show only to you."
+msgstr "Les abonnés et les vues moyennes s’affichent sur votre profil. La durée de visionnage, les pays et les âges ne s’affichent que pour vous."
+
+#: includes/class-quest-social-links.php
+msgid "Followers, average views, reel watch time, countries, ages and gender. Needs a Creator or Business account, and 100 followers for countries and ages."
+msgstr "Abonnés, vues moyennes, durée de visionnage des reels, pays, âges et genre. Il faut un compte Créateur ou Entreprise, et 100 abonnés pour les pays et les âges."
+
+#: includes/class-quest-social-links.php
+msgid "Followers and average views. TikTok doesn’t share watch time, countries or ages."
+msgstr "Abonnés et vues moyennes. TikTok ne partage pas la durée de visionnage, les pays ni les âges."
+
+#: includes/class-quest-social-links.php
+msgid "Followers and average views of your past streams. Twitch doesn’t share countries or ages."
+msgstr "Abonnés et vues moyennes de vos streams passés. Twitch ne partage pas les pays ni les âges."
+
+#: includes/class-quest-social-links.php
+msgid "This platform can’t be connected right now. Type your numbers by hand instead."
+msgstr "Cette plateforme ne peut pas être connectée pour le moment. Saisissez vos chiffres à la main."
+
+#: includes/class-quest-social-links.php
+msgid "The link to %s expired. Press Connect again."
+msgstr "Le lien vers %s a expiré. Appuyez à nouveau sur Connecter."
+
+#: includes/class-quest-social-links.php
+msgid "%s wasn’t connected, because the access was refused. Nothing changed."
+msgstr "%s n’a pas été connecté, car l’accès a été refusé. Rien n’a changé."
+
+#: includes/class-quest-social-links.php
+msgid "%s is connected. Your numbers now update by themselves every day."
+msgstr "%s est connecté. Vos chiffres se mettent maintenant à jour tout seuls chaque jour."
+
+#: includes/class-quest-social-links.php
+msgid "%s is disconnected, and the numbers Quest read from it are deleted."
+msgstr "%s est déconnecté, et les chiffres que Quest y a lus sont supprimés."
+
+#: includes/class-quest-social-links.php
+msgid "Your numbers were updated a few minutes ago. Try again a little later."
+msgstr "Vos chiffres ont été mis à jour il y a quelques minutes. Réessayez un peu plus tard."
+
+#: includes/class-quest-social-links.php
+msgid "Your numbers are up to date."
+msgstr "Vos chiffres sont à jour."
+
+#: includes/class-quest-social-links.php
+msgid "%s wasn’t connected, because Quest needs every box ticked on its page to read your numbers. Press Connect again and leave them ticked."
+msgstr "%s n’a pas été connecté, car Quest a besoin que toutes les cases de sa page soient cochées pour lire vos chiffres. Appuyez à nouveau sur Connecter et laissez-les cochées."
+
+#: includes/class-quest-social-links.php
+msgid "This %s account is already connected to another Quest account. Disconnect it there first."
+msgstr "Ce compte %s est déjà connecté à un autre compte Quest. Déconnectez-le d’abord là-bas."
+
+#: includes/class-quest-social-links.php
+msgid "This Google account has no YouTube channel. Press Connect again and pick the account of your channel."
+msgstr "Ce compte Google n’a pas de chaîne YouTube. Appuyez à nouveau sur Connecter et choisissez le compte de votre chaîne."
+
+#: includes/class-quest-social-links.php
+msgid "%s no longer lets Quest read your numbers. Connect it again."
+msgstr "%s ne laisse plus Quest lire vos chiffres. Reconnectez le compte."
+
+#: includes/class-quest-social-links.php
+msgid "%s didn’t answer as expected. Try again in a few minutes."
+msgstr "%s n’a pas répondu comme prévu. Réessayez dans quelques minutes."
+
+#: includes/class-quest-social-links.php
+msgid "Connections"
+msgstr "Connexions"
+
+#: templates/admin-connections.php
+msgid "Disconnected. The numbers read from that account are deleted."
+msgstr "Déconnecté. Les chiffres lus depuis ce compte sont supprimés."
+
+#: templates/admin-connections.php
+msgid "Saved, but a platform needs both its ID and its secret before it can be switched on."
+msgstr "Enregistré, mais une plateforme a besoin de son identifiant et de son secret avant de pouvoir être activée."
+
+#: templates/admin-connections.php
+msgid "Saved, except the test address. It must look like http://localhost:10003"
+msgstr "Enregistré, sauf l’adresse de test. Elle doit ressembler à http://localhost:10003"
+
+#: templates/admin-connections.php
+msgid "Google Cloud: make a project, switch on “YouTube Data API v3” and “YouTube Analytics API”, then create an OAuth client of type “Web application”. While the app is in testing, add each Google account that may connect as a test user. Test connections end after 7 days."
+msgstr "Google Cloud : créez un projet, activez « YouTube Data API v3 » et « YouTube Analytics API », puis créez un client OAuth de type « Application Web ». Tant que l’application est en test, ajoutez comme utilisateur test chaque compte Google qui peut se connecter. Les connexions de test s’arrêtent après 7 jours."
+
+#: templates/admin-connections.php
+msgid "Meta for Developers: make a Business app, add “Instagram”, and choose “API setup with Instagram login”. Until Meta has reviewed the app and verified the company, only accounts added to the app can connect. The address must start with https."
+msgstr "Meta for Developers : créez une application Business, ajoutez « Instagram » et choisissez la configuration de l’API avec connexion Instagram. Tant que Meta n’a pas examiné l’application et vérifié l’entreprise, seuls les comptes ajoutés à l’application peuvent se connecter. L’adresse doit commencer par https."
+
+#: templates/admin-connections.php
+msgid "TikTok for Developers: make an app with a Sandbox, add “Login Kit” and the permissions user.info.profile, user.info.stats and video.list. On a test address pick the Desktop platform, on the real site pick Web. Until TikTok has reviewed the app, only the sandbox’s accounts can connect."
+msgstr "TikTok for Developers : créez une application avec une Sandbox, ajoutez « Login Kit » et les autorisations user.info.profile, user.info.stats et video.list. Avec une adresse de test, choisissez la plateforme Desktop ; sur le vrai site, choisissez Web. Tant que TikTok n’a pas examiné l’application, seuls les comptes de la sandbox peuvent se connecter."
+
+#: templates/admin-connections.php
+msgid "Twitch: turn on two-factor login for your Twitch account, then register an application with the client type “Confidential”. No review is needed."
+msgstr "Twitch : activez la double authentification sur votre compte Twitch, puis enregistrez une application avec le type de client « Confidentiel ». Aucun examen n’est nécessaire."
+
+#: templates/admin-connections.php
+msgid "Members can connect these accounts, so their audience numbers fill in by themselves every day. Each platform first needs an app that belongs to Quest: make it on the platform’s site, then paste its ID and secret here. Facebook, Snapchat, X and LinkedIn stay typed by hand, with screenshots."
+msgstr "Les membres peuvent connecter ces comptes pour que leurs chiffres d’audience se remplissent tout seuls chaque jour. Chaque plateforme a d’abord besoin d’une application qui appartient à Quest : créez-la sur le site de la plateforme, puis collez ici son identifiant et son secret. Facebook, Snapchat, X et LinkedIn restent saisis à la main, avec des captures d’écran."
+
+#: templates/admin-connections.php
+msgid "On"
+msgstr "Activé"
+
+#: templates/admin-connections.php
+msgid "Open the platform’s site"
+msgstr "Ouvrir le site de la plateforme"
+
+#: templates/admin-connections.php
+msgid "Redirect address"
+msgstr "Adresse de redirection"
+
+#: templates/admin-connections.php
+msgid "Copy it into the app exactly as it is."
+msgstr "Copiez-la telle quelle dans l’application."
+
+#: templates/admin-connections.php
+msgid "App ID (client ID or client key)"
+msgstr "Identifiant de l’application (client ID ou client key)"
+
+#: templates/admin-connections.php
+msgid "App secret"
+msgstr "Secret de l’application"
+
+#: templates/admin-connections.php
+msgid "Saved. Leave empty to keep it."
+msgstr "Enregistré. Laissez vide pour le garder."
+
+#: templates/admin-connections.php
+msgid "Kept encrypted. Never share it in a chat or an email."
+msgstr "Conservé chiffré. Ne le partagez jamais dans une discussion ou un e-mail."
+
+#: templates/admin-connections.php
+msgid "Show the Connect button"
+msgstr "Afficher le bouton Connecter"
+
+#: templates/admin-connections.php
+msgid "YouTube has agreed in writing that Quest may show watch time, countries and ages on profiles, and add subscribers to the total"
+msgstr "YouTube a accepté par écrit que Quest affiche la durée de visionnage, les pays et les âges sur les profils, et ajoute les abonnés au total"
+
+#: templates/admin-connections.php
+msgid "YouTube’s rules say that numbers which aren’t public may only be shown to the channel’s owner, and may not be added to other platforms’. Leave this off until YouTube agrees, or it can cut off Quest’s access."
+msgstr "Selon les règles de YouTube, les chiffres qui ne sont pas publics ne peuvent être montrés qu’au propriétaire de la chaîne, et ne peuvent pas être ajoutés à ceux d’autres plateformes. Laissez cette case décochée tant que YouTube n’a pas accepté, sinon il peut couper l’accès de Quest."
+
+#: templates/admin-connections.php
+msgid "Testing on your own computer"
+msgstr "Tester sur votre propre ordinateur"
+
+#: templates/admin-connections.php
+msgid "The platforms don’t accept this site’s address yet, because it isn’t a public https address. Fill this in to test."
+msgstr "Les plateformes n’acceptent pas encore l’adresse de ce site, car ce n’est pas une adresse https publique. Remplissez ce champ pour tester."
+
+#: templates/admin-connections.php
+msgid "Test address"
+msgstr "Adresse de test"
+
+#: templates/admin-connections.php
+msgid "The localhost address of this site, with its port number. Google, TikTok and Twitch accept it, Instagram doesn’t. Leave it empty once the site is online."
+msgstr "L’adresse localhost de ce site, avec son numéro de port. Google, TikTok et Twitch l’acceptent, pas Instagram. Laissez vide une fois le site en ligne."
+
+#: templates/admin-connections.php
+msgid "Connected members"
+msgstr "Membres connectés"
+
+#: templates/admin-connections.php
+msgid "No one has connected an account yet."
+msgstr "Personne n’a encore connecté de compte."
+
+#: templates/admin-connections.php
+msgid "Last update"
+msgstr "Dernière mise à jour"
+
+#: templates/admin-connections.php
+msgid "Access ended"
+msgstr "Accès terminé"
+
+#: templates/admin-connections.php
+msgid "The last update failed"
+msgstr "La dernière mise à jour a échoué"
+
+#: templates/admin-connections.php
+msgid "Disconnect"
+msgstr "Déconnecter"
+
+#: templates/partials/social-links.php
+msgid "Connect your accounts"
+msgstr "Connectez vos comptes"
+
+#: templates/partials/social-links.php
+msgid "Your numbers fill in by themselves, update every day and show on your profile right away, with no screenshots and no review. Quest can only read them. It can’t post or change anything."
+msgstr "Vos chiffres se remplissent tout seuls, se mettent à jour chaque jour et s’affichent aussitôt sur votre profil, sans capture d’écran ni vérification. Quest peut seulement les lire. Il ne peut rien publier ni modifier."
+
+#: templates/partials/social-links.php
+msgid "Connected. Updated %s ago."
+msgstr "Connecté. Mis à jour il y a %s."
+
+#: templates/partials/social-links.php
+msgid "The last update didn’t work. Quest tries again by itself."
+msgstr "La dernière mise à jour n’a pas marché. Quest réessaie tout seul."
+
+#: templates/partials/social-links.php
+msgid "Only you see: watch time, countries, ages"
+msgstr "Visibles par vous seul : durée de visionnage, pays, âges"
+
+#: templates/partials/social-links.php
+msgid "YouTube doesn’t let Quest show these to others. To put them on your profile, type them below and add a screenshot."
+msgstr "YouTube ne laisse pas Quest les montrer aux autres. Pour les mettre sur votre profil, saisissez-les ci-dessous et ajoutez une capture d’écran."
+
+#: templates/partials/social-links.php
+msgid "The access ended, so these numbers no longer show. Connect again to bring them back."
+msgstr "L’accès a pris fin, ces chiffres ne s’affichent donc plus. Reconnectez le compte pour les faire revenir."
+
+#: templates/partials/social-links.php
+msgid "Update now"
+msgstr "Mettre à jour"
+
+#: templates/partials/social-links.php
+msgid "Connect again"
+msgstr "Reconnecter"
+
+#: templates/partials/social-links.php
+msgid "Connect"
+msgstr "Connecter"
+
+#: templates/partials/social-links.php
+msgid "YouTube numbers come from YouTube API Services. By connecting it you accept the %1$s and the %2$s. You can also remove Quest in %3$s."
+msgstr "Les chiffres YouTube viennent des services API YouTube. En le connectant, vous acceptez les %1$s et les %2$s. Vous pouvez aussi retirer Quest dans %3$s."
+
+#: templates/partials/social-links.php
+msgid "YouTube Terms of Service"
+msgstr "Conditions d’utilisation de YouTube"
+
+#: templates/partials/social-links.php
+msgid "Google Privacy Policy"
+msgstr "Règles de confidentialité de Google"
+
+#: templates/partials/social-links.php
+msgid "your Google account"
+msgstr "votre compte Google"
+
+#: templates/partials/social-links.php
+msgid "Disconnecting deletes the numbers Quest read from that account."
+msgstr "La déconnexion supprime les chiffres que Quest a lus depuis ce compte."
+
+#: templates/partials/social-links.php
+msgid "Other platforms, by hand"
+msgstr "Autres plateformes, à la main"
+
 #: includes/class-quest-read-log.php
 msgid "Private chat"
 msgstr "Discussion privée"

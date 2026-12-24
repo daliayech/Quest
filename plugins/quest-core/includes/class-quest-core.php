@@ -54,6 +54,7 @@ final class Quest_Core {
 		Quest_Leaderboards::init();
 		Quest_XP::init();
 		Quest_Audience::init();
+		Quest_Social_Links::init();
 		Quest_Copilot::init();
 		Quest_Coins::init();
 		Quest_Coin_Guard::init();
@@ -111,6 +112,8 @@ final class Quest_Core {
 		Quest_Bugs::install();
 		Quest_Read_Log::install();
 		Quest_Legal::rewrite();
+		Quest_Social_Links::rewrite();
+		Quest_Social_Links::install();
 		if ( ! wp_next_scheduled( 'quest_language_packs' ) ) {
 			wp_schedule_single_event( time() + 10, 'quest_language_packs' ); // WordPress' own French and Arabic files.
 		}
@@ -133,5 +136,6 @@ final class Quest_Core {
 		wp_clear_scheduled_hook( 'quest_daily' );
 		wp_clear_scheduled_hook( Quest_Mail::HOOK );
 		wp_clear_scheduled_hook( Quest_Matches::REMIND_HOOK );
+		wp_clear_scheduled_hook( Quest_Social_Links::HOOK );
 	}
 }

@@ -167,6 +167,7 @@ class Quest_Notify {
 			'company_rejected'  => 'account',
 			'audience_verified' => 'account',
 			'audience_rejected' => 'account',
+			'social_ended'      => 'account',
 			'lb_first'          => 'account',
 			'lb_lost'           => 'account',
 			'mod_warning'       => 'account',
@@ -324,7 +325,7 @@ class Quest_Notify {
 		if ( in_array( $kind, array( 'company_verified', 'company_rejected' ), true ) ) {
 			return Quest_Profiles::edit_url( 'company' );
 		}
-		if ( in_array( $kind, array( 'audience_verified', 'audience_rejected' ), true ) ) {
+		if ( in_array( $kind, array( 'audience_verified', 'audience_rejected', 'social_ended' ), true ) ) {
 			return Quest_Profiles::edit_url( 'audience' );
 		}
 		if ( in_array( $kind, array( 'lb_first', 'lb_lost' ), true ) && class_exists( 'Quest_Leaderboards' ) ) {
@@ -551,6 +552,8 @@ class Quest_Notify {
 			case 'audience_rejected':
 				/* translators: %s: reason */
 				return '' !== $note ? sprintf( __( 'Your audience numbers were turned down: %s', 'quest-core' ), $note ) : __( 'Your audience numbers were turned down.', 'quest-core' );
+			/* translators: %s: platform, e.g. YouTube */
+			case 'social_ended':      return sprintf( __( 'Quest can’t read your %s numbers any more, so they no longer show. Connect it again to bring them back.', 'quest-core' ), Quest_Social_Links::label( (string) ( $d['platform'] ?? '' ) ) );
 			/* translators: %s: leaderboard name, e.g. Overall or Video */
 			case 'lb_first':          return sprintf( __( 'You are number 1 on the %s leaderboard. Your new badge and title are on your profile.', 'quest-core' ), Quest_Leaderboards::label( Quest_Leaderboards::board_from_id( $obj ) ) );
 			/* translators: %s: leaderboard name */

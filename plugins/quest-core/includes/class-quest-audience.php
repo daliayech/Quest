@@ -5,8 +5,8 @@
  * and approve or reject. Only the approved copy is shown on the profile, and its
  * total audience feeds the "Verified UGC audience" badge ladder.
  *
- * Linking the real accounts (OAuth) comes later; this module stays the place that
- * stores and shows the numbers.
+ * YouTube, Instagram, TikTok and Twitch can be connected instead (Quest_Social_Links): their
+ * numbers come from the platform, skip the review and replace the typed ones. verified() mixes both.
  *
  * User meta:
  * - quest_audience           the member's current numbers (array, see clean()).
@@ -76,10 +76,61 @@ class Quest_Audience {
 		return self::clean( (array) get_user_meta( $user_id, 'quest_audience', true ) );
 	}
 
-	/** The approved copy: array with data and at, or null. */
-	public static function verified( int $user_id ): ?array {
+	/** The numbers typed by hand that staff approved: array with data and at, or null. */
+	public static function approved( int $user_id ): ?array {
 		$v = get_user_meta( $user_id, 'quest_audience_verified', true );
 		return is_array( $v ) && ! empty( $v['data'] ) ? array( 'data' => self::clean( (array) $v['data'] ), 'at' => (int) ( $v['at'] ?? 0 ) ) : null;
+	}
+
+	/**
+	 * What the profile shows: the approved numbers, with those of connected accounts on top.
+	 * linked: slug => time of the last update. source: the platform the countries, ages and gender
+	 * come from ('' when typed by hand). They can't be mixed, so the biggest account that has them wins.
+	 *
+	 * @return array{data:array,at:int,linked:array<string,int>,source:string}|null
+	 */
+	public static function verified( int $user_id ): ?array {
+		$typed = self::approved( $user_id );
+		$shown = Quest_Social_Links::shown( $user_id );
+		if ( ! $shown ) {
+			return $typed ? $typed + array( 'linked' => array(), 'source' => '' ) : null;
+		}
+		$data   = $typed['data'] ?? self::clean( array() );
+		$source = '';
+		$most   = -1;
+		foreach ( $shown as $slug => $s ) {
+			$data['platforms'][ $slug ] = array_intersect_key( $s, array( 'handle' => 1, 'followers' => 1, 'views' => 1, 'watch' => 1 ) );
+			if ( ( $s['countries'] || $s['ages'] || $s['gender'] ) && $s['followers'] > $most ) {
+				$source = $slug;
+				$most   = $s['followers'];
+			}
+		}
+		$data['platforms'] = array_replace( array_intersect_key( self::platforms(), $data['platforms'] ), $data['platforms'] ); // Usual order.
+		if ( '' !== $source ) {
+			$data['countries'] = array_map( fn( $c ) => array( 'name' => Quest_Social_Links::country( $c['code'] ), 'pct' => $c['pct'] ), $shown[ $source ]['countries'] );
+			$data['ages']      = $shown[ $source ]['ages'];
+			$data['gender']    = $shown[ $source ]['gender'];
+		}
+		$linked = array_map( fn( $s ) => $s['synced'], $shown );
+		return array( 'data' => $data, 'at' => $typed['at'] ?? max( $linked ), 'linked' => $linked, 'source' => $source );
+	}
+
+	/**
+	 * Followers in all. YouTube doesn't allow the numbers it gives to be added to those of other
+	 * platforms, so a connected YouTube account is counted apart until it agrees.
+	 *
+	 * @return array{total:int,youtube:int} youtube: subscribers that are not in the total.
+	 */
+	public static function reach( array $verified ): array {
+		$total = self::total( $verified['data'] );
+		$yt    = isset( $verified['linked']['youtube'] ) && ! Quest_Social_Links::youtube_full() ? (int) $verified['data']['platforms']['youtube']['followers'] : 0;
+		return $total === $yt ? array( 'total' => $total, 'youtube' => 0 ) : array( 'total' => $total - $yt, 'youtube' => $yt );
+	}
+
+	/** The number behind the "Verified UGC audience" badges. */
+	public static function recount( int $user_id ): void {
+		$v = self::verified( $user_id );
+		Quest_Badges::set_count( $user_id, 'ugc_audience', $v ? max( self::reach( $v ) ) : 0 );
 	}
 
 	public static function status( int $user_id ): string {
@@ -198,7 +249,15 @@ class Quest_Audience {
 			return $tab;
 		}
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- checked in Quest_Profiles::handle_forms().
-		$data = self::clean( (array) wp_unslash( $_POST['audience'] ?? array() ) );
+		$raw    = (array) wp_unslash( $_POST['audience'] ?? array() );
+		$before = self::data( $user_id );
+		// Connected platforms have no fields: keep what was typed before, it comes back on disconnect.
+		$linked = Quest_Social_Links::working( $user_id );
+		foreach ( array_keys( $linked ) as $slug ) {
+			$raw['platforms']          = (array) ( $raw['platforms'] ?? array() );
+			$raw['platforms'][ $slug ] = $before['platforms'][ $slug ] ?? array();
+		}
+		$data = self::clean( $raw );
 
 		$errors = array();
 		if ( array_sum( $data['ages'] ) > 100 || array_sum( $data['gender'] ) > 100 || array_sum( array_column( $data['countries'], 'pct' ) ) > 100 ) {
@@ -252,15 +311,16 @@ class Quest_Audience {
 		// phpcs:enable
 		update_user_meta( $user_id, 'quest_audience_proofs', $proofs );
 
-		$before = self::data( $user_id );
 		update_user_meta( $user_id, 'quest_audience', $data );
 
-		if ( ! $data['platforms'] ) {
+		if ( ! $data['platforms'] && ! ( $linked && ( $data['countries'] || $data['ages'] || $data['gender'] ) ) ) {
 			// Nothing to show: drop out of the review queue. A verified copy stays until staff remove it.
 			if ( 'pending' === self::status( $user_id ) ) {
 				delete_user_meta( $user_id, 'quest_audience_status' );
 			}
-			self::notice( $errors, __( 'Saved. Add at least one platform to send your audience for review.', 'quest-core' ) );
+			self::notice( $errors, $linked
+				? __( 'Saved. Your connected accounts need no review.', 'quest-core' )
+				: __( 'Saved. Add at least one platform to send your audience for review.', 'quest-core' ) );
 			return $tab;
 		}
 		if ( ! $proofs ) {
@@ -269,7 +329,7 @@ class Quest_Audience {
 			return $tab;
 		}
 
-		$verified = self::verified( $user_id );
+		$verified = self::approved( $user_id );
 		$same     = $verified && $verified['data'] === $data && ! $added;
 		if ( $same ) {
 			update_user_meta( $user_id, 'quest_audience_status', 'verified' );
@@ -305,7 +365,7 @@ class Quest_Audience {
 		update_user_meta( $user_id, 'quest_audience_verified', array( 'data' => $data, 'at' => time() ) );
 		update_user_meta( $user_id, 'quest_audience_status', 'verified' );
 		delete_user_meta( $user_id, 'quest_audience_note' );
-		Quest_Badges::set_count( $user_id, 'ugc_audience', self::total( $data ) );
+		self::recount( $user_id );
 		Quest_Notify::send( $user_id, 'audience_verified', 0, 0 );
 	}
 
@@ -316,7 +376,7 @@ class Quest_Audience {
 		Quest_Notify::send( $user_id, 'audience_rejected', 0, 0, array( 'note' => mb_substr( $note, 0, 300 ) ) );
 		if ( $unverify ) {
 			delete_user_meta( $user_id, 'quest_audience_verified' );
-			Quest_Badges::set_count( $user_id, 'ugc_audience', 0 );
+			self::recount( $user_id ); // Connected accounts still count.
 		}
 	}
 
