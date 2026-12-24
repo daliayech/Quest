@@ -30,6 +30,7 @@ final class Quest_Profiles {
 		add_filter( 'body_class', fn( $classes ) => get_query_var( self::QUERY_VAR ) ? array_merge( $classes, array( 'q-wide' ) ) : $classes );
 		add_filter( 'pre_get_document_title', array( __CLASS__, 'document_title' ) );
 		add_filter( 'pre_get_avatar_data', array( __CLASS__, 'avatar_data' ), 10, 2 );
+		add_filter( 'pre_get_avatar', array( __CLASS__, 'avatar_initial' ), 10, 3 );
 		add_action( 'template_redirect', array( __CLASS__, 'handle_forms' ), 5 );
 		add_shortcode( 'quest_profile_edit', array( __CLASS__, 'render_edit' ) );
 	}
@@ -175,8 +176,8 @@ final class Quest_Profiles {
 		return $id ? (string) wp_get_attachment_image_url( $id, $size ) : '';
 	}
 
-	/** Use the member's uploaded photo everywhere WordPress shows an avatar. */
-	public static function avatar_data( array $args, $id_or_email ): array {
+	/** The member WordPress asks a picture for, or 0. */
+	private static function avatar_user( $id_or_email ): int {
 		$user_id = 0;
 		if ( is_numeric( $id_or_email ) ) {
 			$user_id = (int) $id_or_email;
@@ -187,14 +188,37 @@ final class Quest_Profiles {
 		} elseif ( $id_or_email instanceof WP_Comment ) {
 			$user_id = (int) $id_or_email->user_id;
 		}
-		if ( $user_id ) {
-			$url = self::image_url( $user_id, 'quest_avatar', 'thumbnail' );
-			if ( $url ) {
-				$args['url']          = $url;
-				$args['found_avatar'] = true;
-			}
-		}
+		return $user_id;
+	}
+
+	/**
+	 * Use the member's uploaded photo everywhere WordPress shows an avatar. Without one, a plain picture
+	 * of ours: WordPress would otherwise ask Gravatar, which sends it a code made from the member's email.
+	 */
+	public static function avatar_data( array $args, $id_or_email ): array {
+		$user_id = self::avatar_user( $id_or_email );
+		$url     = $user_id ? self::image_url( $user_id, 'quest_avatar', 'thumbnail' ) : '';
+
+		$args['url']          = $url ?: QUEST_CORE_URL . 'assets/img/member.svg';
+		$args['found_avatar'] = (bool) $url;
 		return $args;
+	}
+
+	/** No photo: the member's first letter on the Quest colours, like everywhere else on the site. */
+	public static function avatar_initial( $html, $id_or_email, $args ) {
+		$user_id = self::avatar_user( $id_or_email );
+		$name    = $user_id ? (string) get_the_author_meta( 'display_name', $user_id ) : '';
+		if ( null !== $html || '' === $name || self::image_url( $user_id, 'quest_avatar', 'thumbnail' ) ) {
+			return $html;
+		}
+		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1001f3"/><stop offset=".55" stop-color="#6f00b4"/><stop offset="1" stop-color="#9300a4"/></linearGradient></defs><rect width="96" height="96" fill="url(#g)"/><text x="48" y="50" fill="#fff" font-family="Arial, sans-serif" font-size="46" font-weight="700" text-anchor="middle" dominant-baseline="central">' . esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ) . '</text></svg>';
+		return sprintf(
+			'<img alt="%1$s" src="data:image/svg+xml,%2$s" class="%3$s" height="%4$d" width="%4$d">',
+			esc_attr( $args['alt'] ),
+			esc_attr( rawurlencode( $svg ) ),
+			esc_attr( implode( ' ', array_merge( array( 'avatar', 'avatar-' . (int) $args['size'], 'photo' ), (array) $args['class'] ) ) ),
+			(int) $args['size']
+		);
 	}
 
 	/** @return array{occupation: ?WP_Term, specialties: WP_Term[]} */

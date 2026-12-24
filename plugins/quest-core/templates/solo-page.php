@@ -191,9 +191,6 @@ get_header();
 					<p class="q-muted"><?php echo $is_owner ? esc_html__( 'No reviews yet. Share the link so other members can score your work.', 'quest-core' ) : esc_html__( 'No reviews yet. Be the first to score this work.', 'quest-core' ); ?></p>
 				<?php endif; ?>
 				<p class="q-muted q-small"><?php /* translators: %d: maximum score */ echo esc_html( sprintf( __( 'Members score Quality and Creativity out of %d. Overall is both together, out of 100.', 'quest-core' ), Quest_Rewards::STAT_MAX ) ); ?></p>
-				<?php if ( $is_owner ) : ?>
-					<p class="q-muted q-small"><?php esc_html_e( 'The XP these reviews give you is switched on in a later step (Reviews and XP).', 'quest-core' ); ?></p>
-				<?php endif; ?>
 			</section>
 
 			<?php if ( $can_rev ) : ?>

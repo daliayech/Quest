@@ -121,7 +121,9 @@ get_header();
 			}
 			echo '</div>';
 		} elseif ( 'recruiting' === $state ) {
-			if ( Quest_Quests::ready_to_fund( $qid ) ) {
+			if ( Quest_Quests::ready_to_fund( $qid ) && Quest_Changes::pending( $qid ) ) {
+				echo '<h2>' . esc_html__( 'Your team is ready', 'quest-core' ) . '</h2><p>' . esc_html__( 'Your proposed changes are still waiting for the team. Wait for them to confirm, or withdraw the changes, before you fund.', 'quest-core' ) . '</p>';
+			} elseif ( Quest_Quests::ready_to_fund( $qid ) ) {
 				echo '<h2>' . esc_html__( 'Your team is ready', 'quest-core' ) . '</h2><p>' . esc_html( sprintf( /* translators: %s: amount */ __( 'Fund the quest: Quest holds %s until you approve the work. Payments arrive with Konnect; for now this is a test payment.', 'quest-core' ), Quest_Finances::money( $budget ) ) ) . '</p>';
 				echo '<div class="q-qnext__acts"><form method="post">' . $nonce( 'coop_fund' ) . '<button class="q-btn q-btn--amber" type="submit">' . esc_html__( 'Fund the quest (test)', 'quest-core' ) . '</button></form><a class="q-btn q-btn--ghost" href="' . esc_url( Quest_Quests::url( $qid, 'edit' ) ) . '">' . esc_html__( 'Edit sheet', 'quest-core' ) . '</a></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 			} else {
@@ -328,7 +330,7 @@ get_header();
 									<span class="q-post__pic" aria-hidden="true"><?php echo $pic( $by, 32 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 									<div class="q-qmsg__body">
 										<p class="q-qmsg__meta"><b><?php echo esc_html( Quest_Quests::name( $by ) ); ?></b><?php echo $by === $company ? ' · ' . esc_html__( 'Company', 'quest-core' ) : ''; ?> · <time datetime="<?php echo esc_attr( mysql2date( 'c', $m->comment_date_gmt ) ); ?>"><?php echo esc_html( wp_date( 'j M, H:i', strtotime( $m->comment_date_gmt . ' UTC' ) ) ); ?></time><?php if ( $dlv ) : ?> <span class="q-pill q-pill--amber"><?php esc_html_e( 'Final delivery', 'quest-core' ); ?></span><?php endif; ?></p>
-										<div class="q-qmsg__text"><?php echo wp_kses_post( wpautop( make_clickable( esc_html( $m->comment_content ) ) ) ); ?></div>
+										<div class="q-qmsg__text"><?php echo wp_kses_post( wpautop( make_clickable( esc_html( Quest_I18n::replay_first( (string) $m->comment_content ) ) ) ) ); ?></div>
 										<?php if ( $file && wp_get_attachment_url( $file ) ) : ?>
 											<?php echo Quest_Quests::file_preview( $file ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 										<?php endif; ?>

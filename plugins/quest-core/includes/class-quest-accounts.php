@@ -51,6 +51,7 @@ final class Quest_Accounts {
 		add_action( 'template_redirect', array( __CLASS__, 'handle_forms' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'redirects' ), 20 );
 		add_action( 'template_redirect', array( __CLASS__, 'visitors_gate' ), 0 );
+		add_filter( 'rest_pre_dispatch', array( __CLASS__, 'rest_gate' ), 10, 3 );
 		add_action( 'admin_init', array( __CLASS__, 'block_admin' ) );
 		add_filter( 'show_admin_bar', array( __CLASS__, 'show_admin_bar' ) );
 		add_filter( 'login_redirect', array( __CLASS__, 'login_redirect' ), 10, 3 );
@@ -241,7 +242,7 @@ final class Quest_Accounts {
 		}
 
 		$user_id = wp_insert_user( array(
-			'user_login'   => self::unique_login( $email ),
+			'user_login'   => self::unique_login( $name ),
 			'user_email'   => $email,
 			'user_pass'    => $password,
 			'display_name' => $name,
@@ -271,9 +272,10 @@ final class Quest_Accounts {
 	}
 
 	/** Usernames are never shown; build one from the email. */
-	private static function unique_login( string $email ): string {
-		$base  = sanitize_user( strstr( $email, '@', true ) ?: 'member', true );
-		$base  = $base ?: 'member';
+	/** The public address /u/{login}/ comes from this, so it is made from the name shown, never from the email. */
+	private static function unique_login( string $name ): string {
+		$base  = preg_replace( '/[^a-z0-9]+/', '-', strtolower( remove_accents( $name ) ) );
+		$base  = trim( substr( $base, 0, 40 ), '-' ) ?: 'member';
 		$login = $base;
 		$i     = 1;
 		while ( username_exists( $login ) ) {
@@ -432,6 +434,18 @@ final class Quest_Accounts {
 			wp_safe_redirect( self::url( 'welcome' ) );
 			exit;
 		}
+	}
+
+	/**
+	 * WordPress's own data addresses (/wp-json/wp/v2/…) list users, posts and comments to anyone.
+	 * Quest doesn't use them, so only staff, who need them for the wp-admin editor, get an answer.
+	 */
+	public static function rest_gate( $result, $server, $request ) {
+		$route = strtolower( (string) $request->get_route() );
+		if ( null === $result && preg_match( '#^/(wp/v2|oembed/1\.0/embed|batch/v1)(/|$)#', $route ) && ! current_user_can( 'edit_others_posts' ) ) {
+			return new WP_Error( 'quest_rest', __( 'You can\'t open this.', 'quest-core' ), array( 'status' => rest_authorization_required_code() ) );
+		}
+		return $result;
 	}
 
 	/**

@@ -466,7 +466,7 @@ final class Quest_Coins {
 
 	public static function on_order_completed( int $order_id ): void {
 		$tnd    = (int) floor( (int) Quest_Orders::pkg( $order_id )['price'] / Quest_Finances::MINOR );
-		$title  = get_the_title( $order_id );
+		$title  = get_post_field( 'post_title', $order_id );
 		$seller = Quest_Orders::seller( $order_id );
 		$buyer  = Quest_Orders::buyer( $order_id );
 		/* translators: %s: order title */
