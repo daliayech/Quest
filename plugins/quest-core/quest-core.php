@@ -66,6 +66,7 @@ require_once QUEST_CORE_DIR . 'includes/class-quest-reports.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-bugs.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-desk.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-records.php';
+require_once QUEST_CORE_DIR . 'includes/class-quest-read-log.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-i18n.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-legal.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-core.php';

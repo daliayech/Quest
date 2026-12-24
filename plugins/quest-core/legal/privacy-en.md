@@ -21,7 +21,7 @@ We never see your card number. Konnect handles card payments on its own page. We
 - **Anyone, without an account:** the Showcase, with the work and services that creators publish there.
 - **Signed-in members:** profiles, posts, reviews, ranks, public contact details, and the objectives and previews of funded Co-op quests.
 - **Only the people in a quest or an order:** its messages and original files. Private chats are only for the two people in them.
-- **The Quest team:** all of the above, plus private messages, quest and order messages, co-pilot chats, transactions and account records. The team uses them to handle reports, disputes, payments and safety. It can’t see your password or your own AI key.
+- **The Quest team:** all of the above, plus private messages, quest and order messages, co-pilot chats, transactions and account records. The team uses them to handle reports, disputes, payments and safety. Each time an admin opens members’ messages, we record who did, when, and which conversation. It can’t see your password or your own AI key.
 
 ## 4. Who we share it with
 - **Konnect**, to take payments, and **our bank**, to send payouts.
@@ -52,6 +52,7 @@ Your browser also remembers your theme, your sound setting and your open chat wi
 | View counts for recommended items | 30 days |
 | Payments, orders and invoices | 10 years, as accounting law requires |
 | Reports, warnings, disputes and order problems | 3 years after they are closed |
+| Record of which admin read which messages | 3 years |
 | Bug reports | Until you close your account |
 | Backups | 30 days |
 
