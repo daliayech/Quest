@@ -457,7 +457,7 @@ final class Quest_XP {
 				return array( Quest_Solo::url( $id ), $title ?: __( 'Solo quest', 'quest-core' ) );
 			case 'order':
 				$sid = (int) get_post_meta( $id, '_o_service', true );
-				return array( $sid ? Quest_Services::url( $sid ) : '', $sid ? get_the_title( $sid ) : get_the_title( $id ) );
+				return array( $sid ? Quest_Services::url( $sid ) : '', get_post_field( 'post_title', $sid ?: $id ) );
 		}
 		return array( '', '' );
 	}

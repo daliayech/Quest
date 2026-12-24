@@ -12523,7 +12523,7 @@ msgid "Edit quest sheet"
 msgstr ""
 
 #: templates/quest-sheet.php
-msgid "Describe the work, split it into roles with their pay, and list the objectives the team ticks off. You can save a draft and come back."
+msgid "Describe the work, split it into roles with their pay, and list the objectives. You can save a draft and come back."
 msgstr ""
 
 #: templates/quest-sheet.php
@@ -12606,7 +12606,7 @@ msgid "Leave a row empty to drop it. Save to get more rows (up to 10)."
 msgstr ""
 
 #: templates/quest-sheet.php
-msgid "Add them one by one, in the order the team works through them. The team ticks each one off as they go."
+msgid "Add them one by one, in the order the team works through them. You mark each one done as the work moves on."
 msgstr ""
 
 #: templates/quest-sheet.php
@@ -13223,10 +13223,6 @@ msgstr ""
 #. translators: %d: maximum score
 #: templates/solo-page.php
 msgid "Members score Quality and Creativity out of %d. Overall is both together, out of 100."
-msgstr ""
-
-#: templates/solo-page.php
-msgid "The XP these reviews give you is switched on in a later step (Reviews and XP)."
 msgstr ""
 
 #: templates/solo-page.php
@@ -14916,4 +14912,20 @@ msgstr ""
 
 #: templates/admin-members.php
 msgid "See all"
+msgstr ""
+
+#: includes/class-quest-quests.php
+msgid "Refund, lower total pay: %s (test)"
+msgstr ""
+
+#: includes/class-quest-quests.php
+msgid "Co-op quest: %s (test)"
+msgstr ""
+
+#: includes/class-quest-quests.php
+msgid "Objective marked done. That was the last one!"
+msgstr ""
+
+#: includes/class-quest-accounts.php
+msgid "You can't open this."
 msgstr ""

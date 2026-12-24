@@ -649,6 +649,12 @@ final class Quest_Quests {
 		return true;
 	}
 
+	/** Millimes Quest holds for this quest. Quests funded before 0.66.0 only saved "1": theirs is the budget. */
+	public static function held( int $id ): int {
+		$paid = (int) get_post_meta( $id, '_q_paid', true );
+		return 1 === $paid ? self::budget( $id ) : $paid;
+	}
+
 	/**
 	 * Recruiting → Funded. Until Konnect is connected (step 6) this is a test payment:
 	 * it writes a sample transaction that the Quest Finances test tool can remove.
@@ -660,20 +666,27 @@ final class Quest_Quests {
 		if ( Quest_Changes::pending( $id ) ) {
 			return new WP_Error( 'quest_change', __( 'Your proposed changes are still waiting for the team. Wait for them to confirm, or withdraw the changes, before you fund.', 'quest-core' ) );
 		}
-		if ( ! get_post_meta( $id, '_q_paid', true ) ) {
+		// Money can already be held (a role was refilled after funding): only the difference moves.
+		$budget = self::budget( $id );
+		$due    = $budget - self::held( $id );
+		if ( $due ) {
+			$title = get_post_field( 'post_title', $id );
 			Quest_Finances::record( array(
-				'user_id'     => $by,
-				'type'        => 'quest_payment',
-				'amount'      => -self::budget( $id ),
+				'user_id'     => self::company( $id ),
+				'type'        => $due > 0 ? 'quest_payment' : 'refund',
+				'amount'      => -$due,
 				'method'      => 'test',
 				'is_sample'   => 1,
-				/* translators: %s: quest title */
-				'description' => sprintf( __( 'Co-op quest: %s (test payment)', 'quest-core' ), get_the_title( $id ) ),
+				'description' => $due > 0
+					/* translators: %s: quest title */
+					? sprintf( __( 'Co-op quest: %s (test payment)', 'quest-core' ), $title )
+					/* translators: %s: quest title */
+					: sprintf( __( 'Refund, lower total pay: %s (test)', 'quest-core' ), $title ),
 				'object_type' => 'quest',
 				'object_id'   => $id,
 			) );
-			update_post_meta( $id, '_q_paid', 1 );
 		}
+		update_post_meta( $id, '_q_paid', $budget );
 		self::set_state( $id, 'funded' );
 		/* translators: %s: amount */
 		self::add_log( $id, $by, sprintf( __( 'Funded: %s held by Quest (test payment).', 'quest-core' ), Quest_Finances::money( self::budget( $id ) ) ) );
@@ -869,11 +882,11 @@ final class Quest_Quests {
 		Quest_Finances::record( array(
 			'user_id'     => self::company( $id ),
 			'type'        => 'refund',
-			'amount'      => self::budget( $id ),
+			'amount'      => self::held( $id ),
 			'method'      => 'test',
 			'is_sample'   => 1,
 			/* translators: %s: quest title */
-			'description' => sprintf( __( 'Refund, cancelled quest: %s (test)', 'quest-core' ), get_the_title( $id ) ),
+			'description' => sprintf( __( 'Refund, cancelled quest: %s (test)', 'quest-core' ), get_post_field( 'post_title', $id ) ),
 			'object_type' => 'quest',
 			'object_id'   => $id,
 		) );
@@ -948,11 +961,19 @@ final class Quest_Quests {
 		$submitted = (string) get_post_meta( $id, '_q_submitted_at', true );
 		$sent_day  = $submitted ? wp_date( 'Y-m-d', strtotime( $submitted . ' UTC' ) ) : '';
 		$big       = in_array( self::size( self::budget( $id ) ), array( 'large', 'epic' ), true );
+		$paid      = (bool) get_post_meta( $id, '_q_paid', true );
+		/* translators: %s: quest title */
+		$desc = sprintf( __( 'Co-op quest: %s (test)', 'quest-core' ), get_post_field( 'post_title', $id ) );
 
 		foreach ( self::roles( $id ) as $role ) {
 			$creator = (int) $role['creator'];
 			if ( 'accepted' !== $role['status'] || ! $creator ) {
 				continue;
+			}
+			if ( $paid && (int) $role['pay'] > 0 ) { // The held money goes to the creator, minus the Quest fee.
+				$fee = (int) round( (int) $role['pay'] * Quest_Orders::FEE_PERCENT / 100 );
+				Quest_Finances::record( array( 'user_id' => $creator, 'type' => 'quest_earning', 'amount' => (int) $role['pay'], 'method' => 'test', 'is_sample' => 1, 'description' => $desc, 'object_type' => 'quest', 'object_id' => $id, 'counterparty_id' => $company ) );
+				Quest_Finances::record( array( 'user_id' => $creator, 'type' => 'platform_fee', 'amount' => -$fee, 'method' => 'test', 'is_sample' => 1, 'description' => $desc, 'object_type' => 'quest', 'object_id' => $id ) );
 			}
 			Quest_Badges::bump( $creator, 'coop_done' );
 			if ( $big ) {
@@ -1383,7 +1404,12 @@ final class Quest_Quests {
 				$what   = sanitize_key( wp_unslash( $_POST['do'] ?? '' ) );
 				if ( $company && in_array( $what, array( 'done', 'reopen' ), true ) ) {
 					$result = self::mark_objective( $id, $index, $uid, 'done' === $what );
-					$done   = 'done' === $what ? __( 'Objective marked done. On to the next one!', 'quest-core' ) : __( 'Objective reopened.', 'quest-core' );
+					$left   = array_filter( self::objectives( $id ), fn( $o ) => empty( $o['done'] ) );
+					if ( 'done' !== $what ) {
+						$done = __( 'Objective reopened.', 'quest-core' );
+					} else {
+						$done = $left ? __( 'Objective marked done. On to the next one!', 'quest-core' ) : __( 'Objective marked done. That was the last one!', 'quest-core' );
+					}
 				} elseif ( $team && 'send' === $what ) {
 					$files = self::upload_many( 'files', 'work', $id );
 					if ( is_wp_error( $files ) ) {

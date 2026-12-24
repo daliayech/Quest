@@ -51,7 +51,7 @@ get_header();
 <div class="q-qsheet">
 	<p class="q-solopage__crumb"><a href="<?php echo esc_url( $qid ? Quest_Quests::url( $qid ) : Quest_Quests::board_url() ); ?>"><?php echo esc_html( Quest_I18n::arrow( true ) ); ?> <?php echo $qid ? esc_html__( 'Back to the quest', 'quest-core' ) : esc_html__( 'Quest board', 'quest-core' ); ?></a></p>
 	<h1><?php echo $qid ? esc_html__( 'Edit quest sheet', 'quest-core' ) : esc_html__( 'New Co-op quest', 'quest-core' ); ?></h1>
-	<p class="q-muted"><?php esc_html_e( 'Describe the work, split it into roles with their pay, and list the objectives the team ticks off. You can save a draft and come back.', 'quest-core' ); ?></p>
+	<p class="q-muted"><?php esc_html_e( 'Describe the work, split it into roles with their pay, and list the objectives. You can save a draft and come back.', 'quest-core' ); ?></p>
 
 	<?php if ( $errors ) : ?>
 		<div class="q-alert" role="alert"><ul class="q-alert__list"><?php foreach ( $errors as $e ) : ?><li><?php echo esc_html( $e ); ?></li><?php endforeach; ?></ul></div>
@@ -155,7 +155,7 @@ get_header();
 		<p class="q-field__hint"><?php esc_html_e( 'Leave a row empty to drop it. Save to get more rows (up to 10).', 'quest-core' ); ?></p>
 
 		<h2 class="q-qsheet__step"><span>4</span> <?php esc_html_e( 'Objectives', 'quest-core' ); ?></h2>
-		<p class="q-field__hint"><?php esc_html_e( 'Add them one by one, in the order the team works through them. The team ticks each one off as they go.', 'quest-core' ); ?></p>
+		<p class="q-field__hint"><?php esc_html_e( 'Add them one by one, in the order the team works through them. You mark each one done as the work moves on.', 'quest-core' ); ?></p>
 		<div class="q-objlist" data-q-objlist data-max="<?php echo esc_attr( (string) Quest_Quests::MAX_OBJECTIVES ); ?>"
 			data-up="<?php esc_attr_e( 'Move up', 'quest-core' ); ?>" data-down="<?php esc_attr_e( 'Move down', 'quest-core' ); ?>" data-remove="<?php esc_attr_e( 'Remove', 'quest-core' ); ?>" data-item="<?php esc_attr_e( 'Objective', 'quest-core' ); ?>">
 			<ol class="q-objlist__items" data-q-objitems>

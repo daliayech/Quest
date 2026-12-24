@@ -12732,7 +12732,7 @@ msgid "Edit quest sheet"
 msgstr "تعديل ورقة المهمة"
 
 #: templates/quest-sheet.php
-msgid "Describe the work, split it into roles with their pay, and list the objectives the team ticks off. You can save a draft and come back."
+msgid "Describe the work, split it into roles with their pay, and list the objectives. You can save a draft and come back."
 msgstr "صف العمل، وقسّمه إلى أدوار مع أجورها، واذكر الأهداف التي يجب إنجازها. يمكنك حفظ مسودة والعودة لاحقًا."
 
 #: templates/quest-sheet.php
@@ -12815,8 +12815,8 @@ msgid "Leave a row empty to drop it. Save to get more rows (up to 10)."
 msgstr "اترك السطر فارغًا لحذفه. احفظ للحصول على أسطر أكثر (حتى 10)."
 
 #: templates/quest-sheet.php
-msgid "Add them one by one, in the order the team works through them. The team ticks each one off as they go."
-msgstr "أضفها واحدًا تلو الآخر، بترتيب تنفيذ الفريق لها. يُعلَّم كل هدف كمنجز أثناء التقدم."
+msgid "Add them one by one, in the order the team works through them. You mark each one done as the work moves on."
+msgstr "أضفها واحدًا تلو الآخر، بترتيب تنفيذ الفريق لها. تضع أنت علامة الإنجاز على كل هدف مع تقدم العمل."
 
 #: templates/quest-sheet.php
 msgid "Move up"
@@ -13457,10 +13457,6 @@ msgstr "لا تقييمات بعد. كن أول من يقيّم هذا العم�
 #: templates/solo-page.php
 msgid "Members score Quality and Creativity out of %d. Overall is both together, out of 100."
 msgstr "يقيّم الأعضاء الجودة والإبداع من %d. تجمع النتيجة العامة الاثنين، من 100."
-
-#: templates/solo-page.php
-msgid "The XP these reviews give you is switched on in a later step (Reviews and XP)."
-msgstr "تُفعَّل XP التي تعطيها هذه التقييمات في خطوة لاحقة (التقييمات وXP)."
 
 #: templates/solo-page.php
 msgid "Review this work"
@@ -15178,3 +15174,19 @@ msgstr "المشرفون الذين قرؤوا رسائله"
 #: templates/admin-members.php
 msgid "See all"
 msgstr "عرض الكل"
+
+#: includes/class-quest-quests.php
+msgid "Refund, lower total pay: %s (test)"
+msgstr "استرداد، انخفض مجموع الأجور: %s (تجريبي)"
+
+#: includes/class-quest-quests.php
+msgid "Co-op quest: %s (test)"
+msgstr "مهمة تعاونية: %s (تجريبي)"
+
+#: includes/class-quest-quests.php
+msgid "Objective marked done. That was the last one!"
+msgstr "أُنجز الهدف. كان هذا آخر هدف!"
+
+#: includes/class-quest-accounts.php
+msgid "You can't open this."
+msgstr "لا يمكنك فتح هذا."

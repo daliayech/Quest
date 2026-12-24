@@ -3885,3 +3885,32 @@ button.q-rail__item { line-height: inherit; }
 .q-shared--gone { margin-block-end: 0; }
 .q-sharebox__link { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 18px 18px; border-block-start: 1px solid var(--q-line); }
 #q-sharebox [hidden] { display: none; }
+
+/* 0.73.0: fixes from the full test before launch. */
+.q-rail__count { inset-block-start: 4px; inset-inline-end: auto; inset-inline-start: calc(50% + 10px); pointer-events: none; }
+@media (max-width: 720px) { .q-rail__count { inset-block-start: -2px; inset-inline-start: calc(50% + 6px); } }
+/* Quest sheet: the role rows look like every other field, and each step has room above it. */
+.q-roles-edit__row :is(input:not([type="hidden"]), select) { min-block-size: 46px; padding: 10px 12px; border: 1px solid var(--q-line); background: var(--q-soft); color: var(--q-text); font: inherit; }
+.q-roles-edit__row :is(input, select):focus { outline: 2px solid var(--q-accent); outline-offset: 1px; }
+.q-qsheet__step:not(:first-of-type) { margin-block-start: 34px; }
+/* "Write with AI" sits under the text box, not under the picture (it pushed the box sideways). */
+.q-compose__top > .q-cop-wbtn { grid-column: 2; justify-self: start; }
+/* A filled tag can carry any member's accent colour: black or white text, whichever reads best. */
+.q-tag--strong { color: #fff; }
+@supports (color: color(from red xyz-d65 x y z)) {
+	.q-tag--strong { color: color(from var(--q-profile-accent, var(--q-accent)) xyz-d65 clamp(0, (.179 - y) * 1000, .95) clamp(0, (.179 - y) * 1000, 1) clamp(0, (.179 - y) * 1000, 1.09)); }
+}
+.q-cal__day.is-available, .q-cal__swatch.is-available { background: #007a48; }
+.q-qpage__by a.q-post__pic, a.q-post__pic { color: #fff; }
+@media (max-width: 720px) {
+	/* Members on a phone: logo, bell, picture and menu on the first row, then search, then the other buttons. */
+	.q-header:has(.q-account__me) { gap: 10px 8px; padding: 10px 16px; }
+	.q-header:has(.q-account__me) .q-account { display: contents; }
+	.q-header:has(.q-account__me) .q-account > * { order: 4; }
+	.q-header:has(.q-account__me) .q-account > .q-ibtn--bell { order: 1; margin-inline-start: auto; }
+	.q-header:has(.q-account__me) .q-account > .q-account__me { order: 1; }
+	.q-header:has(.q-account__me) .q-account > .q-menu { order: 1; }
+	.q-header .q-account__me span { display: none; }
+	.q-header:has(.q-account__me) .q-search { order: 3; }
+	.q-header:has(.q-account__me) .q-coinmenu { margin-inline-end: auto; }
+}

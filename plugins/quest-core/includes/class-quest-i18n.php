@@ -369,7 +369,7 @@ final class Quest_I18n {
 		'Problem decided by the Quest team: the order is complete and the creator is paid. Reason: %s' => false,
 		'Problem decided by the Quest team: the order is cancelled and the buyer refunded. Reason: %s' => false,
 		// Money.
-		'Co-op quest: %s (test payment)' => false, 'Refund, cancelled quest: %s (test)' => false,
+		'Co-op quest: %s (test payment)' => false, 'Co-op quest: %s (test)' => false, 'Refund, lower total pay: %s (test)' => false, 'Refund, cancelled quest: %s (test)' => false,
 		'Service order: %s (test payment)' => false, 'Service order: %s (test)' => false, 'Refund, cancelled order: %s (test)' => false,
 		'Order reopened after a problem: %s (test)' => false,
 		// Coins and boosts.
@@ -396,6 +396,13 @@ final class Quest_I18n {
 			return $text;
 		}
 		return $memo[ $text ] ??= implode( "\n", array_map( array( __CLASS__, 'replay_line' ), explode( "\n", $text ) ) );
+	}
+
+	/** For quest messages: only the first line can be a sentence Quest wrote ("Sent 2 files for…"). */
+	public static function replay_first( string $text ): string {
+		$lines    = explode( "\n", $text, 2 );
+		$lines[0] = self::match_line( $lines[0] ) ?? $lines[0];
+		return implode( "\n", $lines );
 	}
 
 	/** The same for a list of rows; $field is the property (or key) holding the sentence. */
@@ -536,7 +543,19 @@ final class Quest_I18n {
 				return self::say( $key );
 			}
 		}
-		return isset( $back[ $text ] ) ? self::say( $back[ $text ] ) : ( self::match_line( $text ) ?? $text );
+		if ( isset( $back[ $text ] ) ) {
+			return self::say( $back[ $text ] );
+		}
+		// The leaderboard titles are built from a category: "Video Champion".
+		foreach ( array_keys( self::LANGS ) as $lang ) {
+			list( $before, $after ) = explode( '%s', self::lookup( $lang, '%s Champion' ) ?? '%s Champion' );
+			$name = substr( $text, strlen( $before ), max( 0, strlen( $text ) - strlen( $before . $after ) ) );
+			if ( '' !== $name && $text === $before . $name . $after ) {
+				/* translators: %s: category name. A title, e.g. "Video Champion". */
+				return sprintf( __( '%s Champion', 'quest-core' ), self::word( $name ) );
+			}
+		}
+		return self::match_line( $text ) ?? $text;
 	}
 
 	private static function say( string $key ): string {
