@@ -3845,6 +3845,9 @@ button.q-rail__item { line-height: inherit; }
 .q-order__cancel .q-check { margin: 0; }
 .q-suspended__row { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 20px; }
 .q-suspended__row form { margin: 0; }
+.q-appeal { margin-block-start: 24px; padding-block-start: 4px; border-block-start: 1px solid var(--q-line); }
+.q-appeal .q-field { margin-block-end: 16px; }
+.q-suspended__out { margin-block: 24px 0; }
 .q-closedprofile { max-inline-size: 640px; margin-inline: auto; padding: 28px; }
 #account h2 { margin-block: 0 12px; }
 .q-closing__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-block: 16px; }

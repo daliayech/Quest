@@ -58,7 +58,7 @@ Le copilote est facultatif et fonctionne avec votre propre clé d’une sociét�
 ## 10. Signalements, avertissements et suspensions
 Toute personne qui a un compte peut signaler une publication, un commentaire, un service, un profil ou un message. L’équipe Quest peut lire les messages privés, les messages de quête et les messages de commande pour traiter les signalements et les litiges et pour garder Quest sûr.
 
-Si vous ne respectez pas ces conditions, nous pouvons retirer un contenu, vous avertir, ou suspendre votre compte pour un temps ou jusqu’à nouvel ordre. Nous vous en donnons la raison. Vous pouvez nous demander de revoir la décision en écrivant à {email}.
+Si vous ne respectez pas ces conditions, nous pouvons retirer un contenu, vous avertir, ou suspendre votre compte pour un temps ou jusqu’à nouvel ordre. Nous vous en donnons la raison. Si vous pensez que c’est une erreur, connectez-vous et faites appel, ou écrivez à {email}. Nous réexaminons la décision et nous vous répondons.
 
 Si vous avez un travail payé en cours au moment de la suspension, nous décidons avec l’autre partie comment le terminer ou le rembourser.
 

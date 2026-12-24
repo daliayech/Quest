@@ -58,7 +58,7 @@ The co-pilot is optional and works with your own key from an AI company. That co
 ## 10. Reports, warnings and suspensions
 Anyone with an account can report a post, comment, service, profile or message. The Quest team can read private messages, quest messages and order messages to handle reports and disputes and to keep Quest safe.
 
-If you break these terms we can remove content, warn you, or suspend your account for a time or until further notice. We give you the reason. You can ask us to look again by writing to {email}.
+If you break these terms we can remove content, warn you, or suspend your account for a time or until further notice. We give you the reason. If you think it is a mistake, sign in and send us an appeal, or write to {email}. We look again and give you an answer.
 
 If you have paid work under way when you are suspended, we decide with the other side how to finish or refund it.
 
