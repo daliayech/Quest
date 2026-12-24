@@ -8805,8 +8805,8 @@ msgid "%1$d (Bronze) to %2$s (Grandmaster)"
 msgstr "%1$d (Bronze) à %2$s (Grand Maître)"
 
 #: templates/coins-page.php
-msgid "Leaderboard podium (first time, each board)"
-msgstr "Podium d’un classement (première fois, chaque classement)"
+msgid "Leaderboard podium (first time, each board with at least %s ranked creators)"
+msgstr "Podium d’un classement (première fois, chaque classement d’au moins %s créateurs classés)"
 
 #. translators: 1: first, 2: second, 3: third
 #: templates/coins-page.php
@@ -14930,3 +14930,7 @@ msgstr "Objectif validé. C’était le dernier !"
 #: includes/class-quest-accounts.php
 msgid "You can't open this."
 msgstr "Vous ne pouvez pas ouvrir ceci."
+
+#: includes/class-quest-coins.php
+msgid "Leaderboard: ranked creators a board needs before it pays coins"
+msgstr "Classement : nombre de créateurs classés nécessaire avant de donner des pièces"

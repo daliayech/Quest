@@ -8901,8 +8901,8 @@ msgid "%1$d (Bronze) to %2$s (Grandmaster)"
 msgstr "من %1$d (برونز) إلى %2$s (خبير أعظم)"
 
 #: templates/coins-page.php
-msgid "Leaderboard podium (first time, each board)"
-msgstr "منصة الصدارة (لأول مرة، لكل لوحة)"
+msgid "Leaderboard podium (first time, each board with at least %s ranked creators)"
+msgstr "منصة الصدارة (لأول مرة، لكل لوحة فيها %s مبدعين مصنفين على الأقل)"
 
 #. translators: 1: first, 2: second, 3: third
 #: templates/coins-page.php
@@ -15190,3 +15190,7 @@ msgstr "أُنجز الهدف. كان هذا آخر هدف!"
 #: includes/class-quest-accounts.php
 msgid "You can't open this."
 msgstr "لا يمكنك فتح هذا."
+
+#: includes/class-quest-coins.php
+msgid "Leaderboard: ranked creators a board needs before it pays coins"
+msgstr "لوحة الصدارة: عدد المبدعين المصنفين اللازم قبل منح العملات"
