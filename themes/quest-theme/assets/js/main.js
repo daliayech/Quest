@@ -2087,6 +2087,61 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	} );
 }() );
 
+/* 0.69.0: the bug button in the top bar ([data-q-bug-open]) and its pop-up. */
+( function () {
+	const box = document.getElementById( 'q-bugbox' );
+	if ( ! box || 'function' !== typeof box.showModal ) {
+		return;
+	}
+	const form = box.querySelector( '[data-q-bug-form]' );
+	const err  = box.querySelector( '[data-q-bug-err]' );
+	const done = box.querySelector( '[data-q-bug-done]' );
+	const send = form.querySelector( '[type=submit]' );
+
+	const fail = ( text ) => {
+		err.textContent = text || box.dataset.tFail;
+		err.hidden = false;
+	};
+	document.querySelectorAll( '[data-q-bug-open]' ).forEach( ( b ) => b.addEventListener( 'click', () => {
+		form.hidden = false; // Words typed but not sent yet are still there.
+		done.hidden = true;
+		err.hidden = true;
+		box.showModal();
+		form.elements.body.focus();
+	} ) );
+	form.addEventListener( 'submit', ( e ) => {
+		e.preventDefault();
+		if ( send.disabled ) {
+			return;
+		}
+		const data = new FormData( form );
+		data.append( 'action', 'quest_bug' );
+		data.append( 'nonce', box.dataset.nonce );
+		data.append( 'page', location.pathname );
+		data.append( 'screen', window.innerWidth + 'x' + window.innerHeight );
+		send.disabled = true;
+		err.hidden = true;
+		fetch( box.dataset.ajax, { method: 'POST', body: data, credentials: 'same-origin' } ).then( ( r ) => r.json() ).then( ( r ) => {
+			if ( ! r.success ) {
+				fail( r.data && r.data.message );
+				return;
+			}
+			form.reset();
+			form.hidden = true;
+			done.hidden = false;
+			done.focus();
+		} ).catch( () => fail() ).finally( () => {
+			send.disabled = false;
+		} );
+	} );
+	box.querySelectorAll( '[data-q-close]' ).forEach( ( x ) => x.addEventListener( 'click', () => box.close() ) );
+	box.addEventListener( 'click', ( e ) => {
+		if ( e.target === box ) {
+			box.close();
+		}
+	} );
+}() );
+
 /* 0.64.0: a new member who hasn't confirmed their email. The server refuses what has to wait; here it isn't
    even sent, so nothing typed is lost, and the bar with "Send it again" comes to the bottom of the screen. */
 ( function () {

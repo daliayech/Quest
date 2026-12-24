@@ -14222,3 +14222,65 @@ msgstr ""
 #: includes/class-quest-closing.php
 msgid "These members closed their account, but something has to be settled first."
 msgstr ""
+
+#: includes/class-quest-bugs.php
+msgid "Write what went wrong first."
+msgstr ""
+
+#: includes/class-quest-bugs.php
+msgid "Bug reports"
+msgstr ""
+
+#: includes/class-quest-bugs.php
+msgid "Things people say are broken on the site."
+msgstr ""
+
+#: includes/class-quest-bugs.php
+msgid "Quest Bugs"
+msgstr ""
+
+#: templates/partials/bug-dialog.php
+msgid "Report a bug"
+msgstr ""
+
+#: templates/partials/bug-dialog.php
+msgid "What went wrong?"
+msgstr ""
+
+#: templates/partials/bug-dialog.php
+msgid "What did you do, and what happened?"
+msgstr ""
+
+#: templates/partials/bug-dialog.php
+msgid "The page you are on, your browser and your screen size are sent with it."
+msgstr ""
+
+#: templates/admin-bugs.php
+msgctxt "bug"
+msgid "To fix"
+msgstr ""
+
+#: templates/admin-bugs.php
+msgctxt "bug"
+msgid "Fixed"
+msgstr ""
+
+#: templates/admin-bugs.php
+msgid "Sent with the bug button at the top of every page."
+msgstr ""
+
+#: templates/admin-bugs.php
+msgid "No bugs to fix."
+msgstr ""
+
+#: templates/admin-bugs.php
+msgid "No bug is marked as fixed yet."
+msgstr ""
+
+#: templates/admin-bugs.php
+msgid "Mark as fixed"
+msgstr ""
+
+#: templates/admin-bugs.php
+msgid "Not fixed: open it again"
+msgstr ""

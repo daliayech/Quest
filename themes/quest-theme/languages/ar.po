@@ -634,3 +634,7 @@ msgstr "تقدم البناء: الخطوة 4 من 12"
 #: footer.php
 msgid "Legal"
 msgstr "قانوني"
+
+#: header.php
+msgid "Report a bug"
+msgstr "الإبلاغ عن عطل"

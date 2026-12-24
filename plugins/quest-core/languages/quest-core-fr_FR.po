@@ -14223,3 +14223,65 @@ msgstr "Comptes qui ne peuvent pas encore être supprimés"
 #: includes/class-quest-closing.php
 msgid "These members closed their account, but something has to be settled first."
 msgstr "Ces membres ont fermé leur compte, mais il reste quelque chose à régler d’abord."
+
+#: includes/class-quest-bugs.php
+msgid "Write what went wrong first."
+msgstr "Décrivez d’abord le problème."
+
+#: includes/class-quest-bugs.php
+msgid "Bug reports"
+msgstr "Bugs signalés"
+
+#: includes/class-quest-bugs.php
+msgid "Things people say are broken on the site."
+msgstr "Ce qui ne marche pas sur le site, d’après les membres."
+
+#: includes/class-quest-bugs.php
+msgid "Quest Bugs"
+msgstr "Bugs Quest"
+
+#: templates/partials/bug-dialog.php
+msgid "Report a bug"
+msgstr "Signaler un bug"
+
+#: templates/partials/bug-dialog.php
+msgid "What went wrong?"
+msgstr "Quel est le problème ?"
+
+#: templates/partials/bug-dialog.php
+msgid "What did you do, and what happened?"
+msgstr "Qu’avez-vous fait, et que s’est-il passé ?"
+
+#: templates/partials/bug-dialog.php
+msgid "The page you are on, your browser and your screen size are sent with it."
+msgstr "La page où vous êtes, votre navigateur et la taille de votre écran sont envoyés avec."
+
+#: templates/admin-bugs.php
+msgctxt "bug"
+msgid "To fix"
+msgstr "À corriger"
+
+#: templates/admin-bugs.php
+msgctxt "bug"
+msgid "Fixed"
+msgstr "Corrigés"
+
+#: templates/admin-bugs.php
+msgid "Sent with the bug button at the top of every page."
+msgstr "Envoyés avec le bouton bug en haut de chaque page."
+
+#: templates/admin-bugs.php
+msgid "No bugs to fix."
+msgstr "Aucun bug à corriger."
+
+#: templates/admin-bugs.php
+msgid "No bug is marked as fixed yet."
+msgstr "Aucun bug n’est encore marqué comme corrigé."
+
+#: templates/admin-bugs.php
+msgid "Mark as fixed"
+msgstr "Marquer comme corrigé"
+
+#: templates/admin-bugs.php
+msgid "Not fixed: open it again"
+msgstr "Pas corrigé : rouvrir"

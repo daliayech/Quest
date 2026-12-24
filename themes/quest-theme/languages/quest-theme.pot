@@ -632,3 +632,7 @@ msgstr ""
 #: footer.php
 msgid "Legal"
 msgstr ""
+
+#: header.php
+msgid "Report a bug"
+msgstr ""

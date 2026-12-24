@@ -132,6 +132,11 @@
 		<?php if ( is_user_logged_in() ) :
 			$q_me = get_current_user_id();
 			?>
+			<?php if ( class_exists( 'Quest_Bugs' ) ) : // Opens the "Report a bug" pop-up. ?>
+				<button type="button" class="q-ibtn q-ibtn--bug" data-q-bug-open aria-haspopup="dialog" aria-label="<?php esc_attr_e( 'Report a bug', 'quest-theme' ); ?>" title="<?php esc_attr_e( 'Report a bug', 'quest-theme' ); ?>">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11a5 5 0 0 1 10 0v4a5 5 0 0 1-10 0z"/><path d="M9 7a3 3 0 0 1 6 0M8 3l1.5 2M16 3l-1.5 2M12 11v9M7 13H3M21 13h-4M7.3 9.5 4 7.5M16.7 9.5 20 7.5M7.5 17 4 19.5M16.5 17l3.5 2.5"/></svg>
+				</button>
+			<?php endif; ?>
 			<?php if ( class_exists( 'Quest_Profiles' ) ) : // Name and picture open your profile; the arrow opens the menu. ?>
 				<a class="q-account__me" href="<?php echo esc_url( Quest_Profiles::profile_url( $q_me ) ); ?>">
 					<?php echo get_avatar( $q_me, 32 ); ?>
