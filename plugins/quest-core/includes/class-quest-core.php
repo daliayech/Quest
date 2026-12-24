@@ -64,6 +64,7 @@ final class Quest_Core {
 		Quest_Bugs::init();
 		Quest_Desk::init();
 		Quest_Records::init();
+		Quest_Read_Log::init();
 		Quest_Legal::init();
 	}
 
@@ -106,6 +107,7 @@ final class Quest_Core {
 		Quest_Sanctions::install();
 		Quest_Reports::install();
 		Quest_Bugs::install();
+		Quest_Read_Log::install();
 		Quest_Legal::rewrite();
 		Quest_Social_Links::rewrite();
 		Quest_Social_Links::install();

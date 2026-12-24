@@ -8,6 +8,7 @@
  * - Messages: every conversation on Quest (private chats, quest messages, order messages).
  *
  * Reading here changes nothing: messages stay unread for the member they were sent to.
+ * Every conversation or list of messages shown goes in Quest_Read_Log.
  * Passwords can't be shown (WordPress only keeps a scrambled form) and SECRET data never is.
  */
 
@@ -675,6 +676,7 @@ final class Quest_Records {
 		if ( 'talk' === $view || 'talks' === $view ) {
 			$type = isset( self::talk_types()[ $type ] ) ? $type : 'chat';
 		}
+		$who    = absint( $_GET['who'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		include QUEST_CORE_DIR . 'templates/admin-members.php';
 	}
 }
