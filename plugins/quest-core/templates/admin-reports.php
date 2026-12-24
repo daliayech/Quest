@@ -73,6 +73,9 @@ $appeals = Quest_Appeals::waiting();
 			$last    = end( $list );
 			$copy    = $last ? json_decode( (string) $last->copy, true ) : array();
 			$copy    = is_array( $copy ) ? $copy : array();
+			if ( 'message' === $kind && $last ) {
+				Quest_Read_Log::add( 'report', $object, $subject, (int) $last->reporter, 1 + count( (array) ( $copy['before'] ?? array() ) ) );
+			}
 			$now     = Quest_Reports::target( $kind, $object );
 			$can     = Quest_Sanctions::can_sanction( $subject );
 			$busy    = $can ? $work( $subject ) : '';
@@ -158,6 +161,9 @@ $appeals = Quest_Appeals::waiting();
 				<?php if ( ! $rows ) : ?><tr><td colspan="5"><?php esc_html_e( 'Nothing decided yet.', 'quest-core' ); ?></td></tr><?php endif; ?>
 				<?php foreach ( $rows as $r ) :
 					$copy = json_decode( (string) $r->copy, true );
+					if ( 'message' === $r->kind ) {
+						Quest_Read_Log::add( 'report', (int) $r->object_id, (int) $r->subject, (int) $r->reporter, 1 );
+					}
 					?>
 					<tr>
 						<td><?php echo esc_html( $when( (string) $r->decided_at ) ); ?><br><?php echo esc_html( Quest_Quests::name( (int) $r->decided_by ) ); ?></td>

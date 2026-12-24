@@ -14721,3 +14721,92 @@ msgstr "إرسال اعتراضي"
 #: templates/admin-reports.php
 msgid "This member appealed: read it and answer"
 msgstr "اعترض هذا العضو: اقرأ اعتراضه ورد عليه"
+
+#: includes/class-quest-read-log.php
+msgid "Private chat"
+msgstr "محادثة خاصة"
+
+#: includes/class-quest-read-log.php
+msgid "Reported message"
+msgstr "رسالة مبلَّغ عنها"
+
+#: includes/class-quest-read-log.php
+msgid "Lists and searches"
+msgstr "القوائم وعمليات البحث"
+
+#. translators: %s: words the admin searched for
+#: includes/class-quest-read-log.php
+msgid "Searched for: %s"
+msgstr "بحث عن: %s"
+
+#. translators: %s: number
+#: includes/class-quest-read-log.php
+msgid "%s conversation, latest message only"
+msgid_plural "%s conversations, latest message of each"
+msgstr[0] "%s محادثات، آخر رسالة في كل منها"
+msgstr[1] "محادثة واحدة، آخر رسالة فقط"
+msgstr[2] "محادثتان، آخر رسالة في كل منهما"
+msgstr[3] "%s محادثات، آخر رسالة في كل منها"
+msgstr[4] "%s محادثة، آخر رسالة في كل منها"
+msgstr[5] "%s محادثة، آخر رسالة في كل منها"
+
+#. translators: %s: number
+#: includes/class-quest-read-log.php
+msgid "%s message"
+msgid_plural "%s messages"
+msgstr[0] "%s رسائل"
+msgstr[1] "رسالة واحدة"
+msgstr[2] "رسالتان"
+msgstr[3] "%s رسائل"
+msgstr[4] "%s رسالة"
+msgstr[5] "%s رسالة"
+
+#. translators: %s: date and time
+#: includes/class-quest-read-log.php
+msgid "again until %s"
+msgstr "مجددًا حتى %s"
+
+#: includes/class-quest-read-log.php
+msgid "Account deleted"
+msgstr "حساب محذوف"
+
+#: includes/class-quest-read-log.php
+msgid "Admin"
+msgstr "المشرف"
+
+#: includes/class-quest-read-log.php
+msgid "What they read"
+msgstr "ما تمت قراءته"
+
+#: includes/class-quest-read-log.php
+msgid "Messages shown"
+msgstr "الرسائل المعروضة"
+
+#: templates/admin-members.php
+msgid "Nobody has read any messages yet."
+msgstr "لم يقرأ أحد أي رسائل بعد."
+
+#: templates/admin-members.php
+msgid "Reading log"
+msgstr "سجل القراءة"
+
+#. translators: %d: years
+#: templates/admin-members.php
+msgid "Every time an admin is shown members’ messages, here, in Quest Reports or on an order’s page, it is written down. The log keeps who, when and which conversation, not the messages. Nobody can edit it here, and each line stays for %d years."
+msgstr "في كل مرة تُعرض فيها رسائل الأعضاء على مشرف، هنا أو في البلاغات أو في صفحة طلب، يُسجَّل ذلك. يحفظ السجل من قرأ ومتى وأي محادثة، وليس الرسائل نفسها. لا يمكن لأحد تعديله هنا، ويبقى كل سطر %d سنوات."
+
+#: templates/admin-members.php
+msgid "Member’s name or email"
+msgstr "اسم العضو أو بريده الإلكتروني"
+
+#: templates/admin-members.php
+msgid "All admins"
+msgstr "كل المشرفين"
+
+#: templates/admin-members.php
+msgid "Admins who read their messages"
+msgstr "المشرفون الذين قرؤوا رسائله"
+
+#: templates/admin-members.php
+msgid "See all"
+msgstr "عرض الكل"

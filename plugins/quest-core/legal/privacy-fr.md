@@ -21,7 +21,7 @@ Nous ne voyons jamais votre numéro de carte. Konnect traite les paiements par c
 - **Tout le monde, sans compte :** la Vitrine, avec les travaux et les services que les créateurs y publient.
 - **Les membres connectés :** les profils, publications, avis, rangs, coordonnées publiques, ainsi que les objectifs et les aperçus des quêtes Co-op financées.
 - **Seulement les personnes d’une quête ou d’une commande :** ses messages et ses fichiers d’origine. Les discussions privées sont réservées aux deux personnes concernées.
-- **L’équipe Quest :** tout ce qui précède, plus les messages privés, les messages de quête et de commande, les discussions avec le copilote, les transactions et les dossiers des comptes. L’équipe s’en sert pour les signalements, les litiges, les paiements et la sécurité. Elle ne peut voir ni votre mot de passe ni votre propre clé d’IA.
+- **L’équipe Quest :** tout ce qui précède, plus les messages privés, les messages de quête et de commande, les discussions avec le copilote, les transactions et les dossiers des comptes. L’équipe s’en sert pour les signalements, les litiges, les paiements et la sécurité. Chaque fois qu’un admin ouvre des messages de membres, nous notons qui l’a fait, quand et quelle conversation. Elle ne peut voir ni votre mot de passe ni votre propre clé d’IA.
 
 ## 4. Avec qui nous les partageons
 - **Konnect**, pour encaisser les paiements, et **notre banque**, pour envoyer les versements.
@@ -52,6 +52,7 @@ Votre navigateur retient aussi votre thème, votre réglage du son et vos fenêt
 | Nombre de vues des éléments recommandés | 30 jours |
 | Paiements, commandes et factures | 10 ans, comme l’exige la loi comptable |
 | Signalements, avertissements, litiges et problèmes de commande | 3 ans après leur clôture |
+| Relevé des messages lus par chaque admin | 3 ans |
 | Bugs signalés et appels | Jusqu’à la fermeture de votre compte |
 | Sauvegardes | 30 jours |
 

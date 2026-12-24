@@ -1,7 +1,7 @@
 <?php
 /**
  * wp-admin → Quest Members: accounts, their records, and every conversation.
- * Vars: $view ('' | quests | talks | talk), $type, $when_q, $part, $tab, $search, $page, $member, $user, $id, $a, $b, $at.
+ * Vars: $view ('' | quests | talks | talk | reads), $type, $when_q, $part, $tab, $search, $page, $member, $user, $id, $a, $b, $at, $who.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -79,6 +79,9 @@ $types_row = function ( string $now, array $args ): void {
 	}
 	echo '</ul>';
 };
+$reads = function ( array $items ) use ( $table ): void {
+	$table( Quest_Read_Log::head(), array_map( array( 'Quest_Read_Log', 'cells' ), $items ), __( 'Nobody has read any messages yet.', 'quest-core' ) );
+};
 $page_1 = max( 1, $page );
 $per    = Quest_Records::PER_PAGE;
 $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
@@ -90,7 +93,8 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 		<h2 class="nav-tab-wrapper">
 			<a class="nav-tab<?php echo '' === $view ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( Quest_Records::url() ); ?>"><?php esc_html_e( 'Members', 'quest-core' ); ?></a>
 			<a class="nav-tab<?php echo $on_quests ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( Quest_Records::url( array( 'view' => 'quests' ) ) ); ?>"><?php esc_html_e( 'All quests', 'quest-core' ); ?></a>
-			<a class="nav-tab<?php echo '' !== $view && ! $on_quests ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( Quest_Records::url( array( 'view' => 'talks' ) ) ); ?>"><?php esc_html_e( 'All messages', 'quest-core' ); ?></a>
+			<a class="nav-tab<?php echo '' !== $view && 'reads' !== $view && ! $on_quests ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( Quest_Records::url( array( 'view' => 'talks' ) ) ); ?>"><?php esc_html_e( 'All messages', 'quest-core' ); ?></a>
+			<a class="nav-tab<?php echo 'reads' === $view ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( Quest_Read_Log::url() ); ?>"><?php esc_html_e( 'Reading log', 'quest-core' ); ?></a>
 			<a class="nav-tab" href="<?php echo esc_url( admin_url( 'admin.php?page=quest-finances' ) ); ?>"><?php esc_html_e( 'All transactions', 'quest-core' ); ?></a>
 		</h2>
 	<?php endif; ?>
@@ -100,6 +104,9 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 	if ( 'talk' === $view ) :
 		if ( 'chat' === $type ) :
 			$chat = Quest_Records::chat_lines( $a, $b, $page, $at );
+			if ( $chat['lines'] ) {
+				Quest_Read_Log::add( 'chat', 0, min( $a, $b ), max( $a, $b ), count( $chat['lines'] ), $chat['lines'] );
+			}
 			?>
 			<h2><?php echo $person( $a ) . ' · ' . $person( $b ); ?></h2>
 			<p class="description"><?php /* translators: %s: number */ echo esc_html( sprintf( _n( '%s message, oldest first.', '%s messages, oldest first.', $chat['total'], 'quest-core' ), number_format_i18n( $chat['total'] ) ) ); ?> <?php esc_html_e( 'Reading here doesn’t mark anything as seen.', 'quest-core' ); ?></p>
@@ -137,13 +144,19 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 				<?php foreach ( Quest_Records::quest_parts() as $k => $label ) : ?><a class="nav-tab<?php echo $k === $part ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( Quest_Records::quest_url( $id, $k ) ); ?>"><?php echo esc_html( $label ); ?></a><?php endforeach; ?>
 			</h2>
 			<?php
+			if ( ( 'talk' === $part || 'all' === $part ) && ! Quest_Quests::is_participant( $id, get_current_user_id() ) ) {
+				$read = Quest_Records::quest_lines( $id, 'talk' );
+				Quest_Read_Log::add( 'quest', $id, Quest_Quests::company( $id ), 0, count( $read ), $read );
+			}
 			$lines( Quest_Records::quest_lines( $id, $part ) );
 		elseif ( 'order' === $type && Quest_Orders::POST_TYPE === get_post_type( $id ) ) :
 			?>
 			<h2><a href="<?php echo esc_url( Quest_Orders::url( $id ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( (string) get_post_meta( $id, '_o_title', true ) ); ?></a></h2>
 			<p><?php echo esc_html( Quest_Orders::states()[ Quest_Orders::state( $id ) ] ?? '' ); ?> · <?php echo esc_html( Quest_Finances::money( (int) Quest_Orders::pkg( $id )['price'] ) ); ?> · <?php esc_html_e( 'Buyer:', 'quest-core' ); ?> <?php echo $person( Quest_Orders::buyer( $id ) ); ?> · <?php esc_html_e( 'Creator:', 'quest-core' ); ?> <?php echo $person( Quest_Orders::seller( $id ) ); ?></p>
 			<?php
-			$lines( Quest_Records::order_lines( $id ) );
+			$read = Quest_Records::order_lines( $id );
+			Quest_Read_Log::add( 'order', $id, Quest_Orders::buyer( $id ), Quest_Orders::seller( $id ), count( $read ), $read );
+			$lines( $read );
 		else :
 			echo '<p>' . esc_html__( 'This conversation doesn’t exist.', 'quest-core' ) . '</p>';
 		endif;
@@ -187,8 +200,31 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 		$types_row( $type, array_filter( array( 'view' => 'talks', 'q' => rawurlencode( $search ) ) ) );
 		$search_box( array( 'view' => 'talks', 'type' => $type ), __( 'Words in the messages', 'quest-core' ), $search );
 		$res = Quest_Records::talks( $type, 0, $search, $page_1 );
+		if ( $res['items'] || '' !== $search ) {
+			Quest_Read_Log::add( 'list_' . $type, 0, 0, 0, count( $res['items'] ), array(), $search );
+		}
 		$talks( $type, $res );
 		$pager( Quest_Records::url( array_filter( array( 'view' => 'talks', 'type' => $type, 'q' => rawurlencode( $search ) ) ) ), $page_1, (int) ceil( $res['total'] / $per ) );
+
+	/* ---------------------------------------------------------------- Reading log */
+	elseif ( 'reads' === $view ) :
+		$kind   = isset( Quest_Read_Log::kinds()[ $type ] ) ? $type : '';
+		$admins = Quest_Read_Log::admins();
+		echo '<p class="description" style="max-width:860px;margin-top:12px;">' . esc_html( sprintf( /* translators: %d: years */ __( 'Every time an admin is shown members’ messages, here, in Quest Reports or on an order’s page, it is written down. The log keeps who, when and which conversation, not the messages. Nobody can edit it here, and each line stays for %d years.', 'quest-core' ), (int) round( Quest_Read_Log::KEEP_DAYS / 365 ) ) ) . '</p>';
+		$search_box( array( 'view' => 'reads' ), __( 'Member’s name or email', 'quest-core' ), $search, function () use ( $kind, $who, $admins ) {
+			echo '<label class="screen-reader-text" for="qm-who">' . esc_html__( 'Admin', 'quest-core' ) . '</label><select name="who" id="qm-who"><option value="">' . esc_html__( 'All admins', 'quest-core' ) . '</option>';
+			foreach ( $admins as $k => $label ) {
+				echo '<option value="' . (int) $k . '"' . selected( $who, $k, false ) . '>' . esc_html( $label ) . '</option>';
+			}
+			echo '</select><label class="screen-reader-text" for="qm-kind">' . esc_html__( 'What they read', 'quest-core' ) . '</label><select name="type" id="qm-kind"><option value="">' . esc_html__( 'All messages', 'quest-core' ) . '</option>';
+			foreach ( Quest_Read_Log::kinds() as $k => $label ) {
+				echo '<option value="' . esc_attr( $k ) . '"' . selected( $kind, $k, false ) . '>' . esc_html( $label ) . '</option>';
+			}
+			echo '</select>';
+		} );
+		$res = Quest_Read_Log::rows( $who, $kind, '' !== $search ? Quest_Records::find( $search ) : null, $page_1 );
+		$reads( $res['items'] );
+		$pager( Quest_Read_Log::url( array_filter( array( 'who' => $who, 'type' => $kind, 'q' => rawurlencode( $search ) ) ) ), $page_1, (int) ceil( $res['total'] / Quest_Read_Log::PER_PAGE ) );
 
 	/* ---------------------------------------------------------------- One member */
 	elseif ( $user ) :
@@ -288,6 +324,9 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 			$types_row( $type, array_filter( array( 'member' => $member, 'tab' => 'talks', 'q' => rawurlencode( $search ) ) ) );
 			$search_box( array( 'member' => $member, 'tab' => 'talks', 'type' => $type ), __( 'Words in the messages', 'quest-core' ), $search );
 			$res = Quest_Records::talks( $type, $member, $search, $page_1 );
+			if ( $res['items'] || '' !== $search ) {
+				Quest_Read_Log::add( 'list_' . $type, 0, $member, 0, count( $res['items'] ), array(), $search );
+			}
 			$talks( $type, $res );
 			$pager( Quest_Records::url( array_filter( array( 'member' => $member, 'tab' => 'talks', 'type' => $type, 'q' => rawurlencode( $search ) ) ) ), $page_1, (int) ceil( $res['total'] / $per ) );
 
@@ -414,9 +453,18 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 			echo '<h2>' . esc_html__( 'Latest notifications', 'quest-core' ) . '</h2>';
 			$table( array( __( 'When', 'quest-core' ), __( 'Notification', 'quest-core' ), '' ), $rows, __( 'None.', 'quest-core' ) );
 
+			$res = Quest_Read_Log::rows( 0, '', array( $member ), 1 );
+			echo '<h2>' . esc_html__( 'Admins who read their messages', 'quest-core' ) . '</h2>';
+			$reads( $res['items'] );
+			echo $res['total'] > count( $res['items'] ) ? '<p><a class="button" href="' . esc_url( Quest_Read_Log::url( array( 'q' => rawurlencode( $user->user_email ) ) ) ) . '">' . esc_html__( 'See all', 'quest-core' ) . '</a></p>' : '';
+
 		elseif ( 'copilot' === $tab ) :
 			echo '<p class="description">' . esc_html( sprintf( /* translators: %d: days */ __( 'What they asked the co-pilot and what it answered. Quest keeps it for %d days.', 'quest-core' ), Quest_Copilot::KEEP_DAYS ) ) . '</p>';
-			$lines( Quest_Records::copilot_lines( $member ) );
+			$read = Quest_Records::copilot_lines( $member );
+			if ( $read ) {
+				Quest_Read_Log::add( 'copilot', 0, $member, 0, count( $read ), $read );
+			}
+			$lines( $read );
 
 		else :
 			?>
