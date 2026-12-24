@@ -110,10 +110,7 @@ get_header();
 						<span class="q-react"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="screen-reader-text"><?php esc_html_e( 'Likes', 'quest-core' ); ?></span><span class="q-num"><?php echo esc_html( number_format_i18n( count( $likes ) ) ); ?></span></span>
 					<?php endif; ?>
 					<span class="q-react"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="screen-reader-text"><?php esc_html_e( 'Comments', 'quest-core' ); ?></span><span class="q-num"><?php echo esc_html( number_format_i18n( count( $comments ) ) ); ?></span></span>
-					<button type="button" class="q-react" data-q-react="share" data-url="<?php echo esc_url( Quest_Solo::url( $pid ) ); ?>" data-title="<?php echo esc_attr( Quest_Solo::title( $pid ) ); ?>" data-done="<?php esc_attr_e( 'Link copied', 'quest-core' ); ?>">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-6 6M20 10H9a5 5 0 0 0-5 5v5"/></svg>
-						<span data-share-label><?php esc_html_e( 'Share', 'quest-core' ); ?></span>
-					</button>
+					<?php echo Quest_Shares::button( $pid ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 					<?php if ( $viewer ) : ?>
 						<button type="button" class="q-react q-react--save" aria-pressed="<?php echo $is_saved ? 'true' : 'false'; ?>" data-q-react="save" data-id="<?php echo esc_attr( (string) $pid ); ?>">
 							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>

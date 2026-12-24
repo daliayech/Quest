@@ -29,6 +29,7 @@ final class Quest_Core {
 		Quest_Files::init();
 		Quest_Finances::init();
 		Quest_Feed::init();
+		Quest_Shares::init();
 		Quest_Solo::init();
 		Quest_Showcase::init();
 		Quest_Services::init();
@@ -59,6 +60,7 @@ final class Quest_Core {
 		Quest_Coin_Guard::init();
 		Quest_Boosts::init();
 		Quest_Sanctions::init();
+		Quest_Appeals::init();
 		Quest_Closing::init();
 		Quest_Reports::init();
 		Quest_Bugs::init();
@@ -105,6 +107,7 @@ final class Quest_Core {
 		Quest_Coins::rewrite();
 		Quest_Boosts::install();
 		Quest_Sanctions::install();
+		Quest_Appeals::install();
 		Quest_Reports::install();
 		Quest_Bugs::install();
 		Quest_Read_Log::install();

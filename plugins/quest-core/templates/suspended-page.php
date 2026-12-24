@@ -1,8 +1,8 @@
 <?php
 /**
- * What a suspended member sees instead of every page: the reason, the end date and Log out.
+ * What a suspended member sees instead of every page: the reason, the end date, the appeal and Log out.
  * On its own, without the site header, because nothing in the header works for them.
- * Vars: $s { until, reason }.
+ * Vars: $s { until, reason, at }, $appeal and $form (see partials/appeal.php).
  */
 defined( 'ABSPATH' ) || exit;
 ?>
@@ -31,7 +31,8 @@ defined( 'ABSPATH' ) || exit;
 		<h2><?php esc_html_e( 'Reason', 'quest-core' ); ?></h2>
 		<blockquote><?php echo nl2br( esc_html( (string) $s['reason'] ) ); ?></blockquote>
 		<p class="q-muted"><?php esc_html_e( 'Until then, others can’t find your profile, posts, services or open quests. Nothing is deleted.', 'quest-core' ); ?></p>
-		<p><a class="q-btn" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Log out', 'quest-core' ); ?></a></p>
+		<?php include QUEST_CORE_DIR . 'templates/partials/appeal.php'; ?>
+		<p class="q-suspended__out"><a class="q-btn q-btn--ghost" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Log out', 'quest-core' ); ?></a></p>
 	</main>
 </body>
 </html>

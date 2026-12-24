@@ -393,7 +393,7 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 					$name = $solo ? (string) get_post_meta( $p->ID, '_q_title', true ) : ( Quest_Services::POST_TYPE === $pt ? $p->post_title : wp_strip_all_tags( $p->post_content ) );
 					$name = esc_html( wp_html_excerpt( $name, 200, '…' ) ?: '#' . $p->ID );
 					$link = 'trash' === $p->post_status ? '' : ( Quest_Services::POST_TYPE === $pt ? Quest_Services::url( $p->ID ) : ( $solo ? Quest_Solo::url( $p->ID ) : '' ) );
-					$rows[] = array( ( $solo ? '<strong>' . esc_html__( 'Solo quest', 'quest-core' ) . '</strong> · ' : '' ) . ( $link ? '<a href="' . esc_url( $link ) . '" target="_blank" rel="noopener">' . $name . '</a>' : $name ), esc_html( $live[ $p->post_status ] ?? $p->post_status ), esc_html( $when( $p->post_date_gmt ) ) );
+					$rows[] = array( ( $solo ? '<strong>' . esc_html__( 'Solo quest', 'quest-core' ) . '</strong> · ' : ( Quest_Shares::is_share( $p->ID ) ? '<strong>' . esc_html__( 'Shared post', 'quest-core' ) . '</strong> · ' : '' ) ) . ( $link ? '<a href="' . esc_url( $link ) . '" target="_blank" rel="noopener">' . $name . '</a>' : $name ), esc_html( $live[ $p->post_status ] ?? $p->post_status ), esc_html( $when( $p->post_date_gmt ) ) );
 				}
 				echo '<h2>' . esc_html( $label ) . '</h2>';
 				$table( array( __( 'What', 'quest-core' ), __( 'Status', 'quest-core' ), __( 'When', 'quest-core' ) ), $rows, __( 'None.', 'quest-core' ) );
@@ -414,6 +414,13 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 			}
 			echo '<h2>' . esc_html__( 'Warnings and suspensions', 'quest-core' ) . '</h2>';
 			$table( array( __( 'When', 'quest-core' ), __( 'What', 'quest-core' ), __( 'Reason', 'quest-core' ), __( 'By', 'quest-core' ) ), $rows, __( 'None.', 'quest-core' ) );
+
+			$rows = array();
+			foreach ( Quest_Records::table_rows( Quest_Appeals::table(), array( 'user_id' ), $member ) as $r ) {
+				$rows[] = array( esc_html( $when( $r->created_at ) ), $text( (string) $r->body ), esc_html( Quest_Appeals::outcome( $r ) ) . ( $r->note ? '<br>' . $text( $r->note ) : '' ), $r->decided_by ? $person( (int) $r->decided_by ) : '' );
+			}
+			echo '<h2>' . esc_html__( 'Appeals', 'quest-core' ) . '</h2>';
+			$table( array( __( 'When', 'quest-core' ), __( 'Their appeal', 'quest-core' ), __( 'Decision', 'quest-core' ), __( 'By', 'quest-core' ) ), $rows, __( 'None.', 'quest-core' ) );
 
 			$rows = array();
 			foreach ( Quest_Records::table_rows( Quest_Reports::table(), array( 'subject', 'reporter' ), $member ) as $r ) {

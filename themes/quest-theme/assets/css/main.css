@@ -3863,6 +3863,9 @@ button.q-rail__item { line-height: inherit; }
 .q-order__cancel .q-check { margin: 0; }
 .q-suspended__row { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 20px; }
 .q-suspended__row form { margin: 0; }
+.q-appeal { margin-block-start: 24px; padding-block-start: 4px; border-block-start: 1px solid var(--q-line); }
+.q-appeal .q-field { margin-block-end: 16px; }
+.q-suspended__out { margin-block: 24px 0; }
 .q-closedprofile { max-inline-size: 640px; margin-inline: auto; padding: 28px; }
 #account h2 { margin-block: 0 12px; }
 .q-closing__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-block: 16px; }
@@ -3875,3 +3878,10 @@ button.q-rail__item { line-height: inherit; }
 .q-closing__open a { color: var(--q-text); font-weight: 600; overflow-wrap: anywhere; }
 .q-closing__form { max-inline-size: 420px; margin-block-start: 16px; }
 @media (max-width: 640px) { .q-closing__cols { grid-template-columns: 1fr; } }
+
+/* 0.71.0: a shared post shows the original in a box inside it, and the Share pop-up. */
+.q-shared { margin-block-start: 14px; padding: 14px; border: 1px solid var(--q-line-strong); }
+.q-shared .q-post__title { margin-block: 12px 0; }
+.q-shared--gone { margin-block-end: 0; }
+.q-sharebox__link { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 18px 18px; border-block-start: 1px solid var(--q-line); }
+#q-sharebox [hidden] { display: none; }

@@ -12,7 +12,7 @@
 | Messages | To deliver them, handle reports and disputes, and keep Quest safe | No |
 | Payments, payouts, bank details for payouts, coins | To take and send money, and keep accounts | Yes, to pay or be paid |
 | XP, ranks, badges, missions, likes, follows, saved items | To run the game and social side of Quest | They come from what you do |
-| Reports, warnings and suspensions | To keep Quest safe | They come from what happens |
+| Reports, warnings, suspensions and appeals | To keep Quest safe | They come from what happens |
 | Bug reports: what you write, the page, your browser and your screen size | To fix the site | No |
 | Login sessions (IP address, browser), and a scrambled code for your last 5 networks and browsers | To protect accounts and stop cheating with several accounts | Yes |
 
@@ -55,7 +55,7 @@ Your browser also remembers your theme, your sound setting and your open chat wi
 | Payments, orders and invoices | 10 years, as accounting law requires |
 | Reports, warnings, disputes and order problems | 3 years after they are closed |
 | Record of which admin read which messages | 3 years |
-| Bug reports | Until you close your account |
+| Bug reports and appeals | Until you close your account |
 | Numbers and access keys of connected social accounts | Until you disconnect them or ask to close your account. Deleted too if Quest can’t refresh them for 30 days |
 | Backups | 30 days |
 

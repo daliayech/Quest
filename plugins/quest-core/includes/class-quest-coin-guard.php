@@ -5,7 +5,7 @@
  *  - Same device or network: each member's recent networks (IP addresses, stored only as
  *    keyed hashes) and browsers (a random "quest_dev" cookie) are remembered. Two accounts
  *    that share one don't earn coins from each other, and can't invite each other.
- *  - Like rings: who each member likes, comments on, scores and follows is counted per day.
+ *  - Like rings: who each member likes, comments on, scores, follows and shares is counted per day.
  *    Once a day, accounts that mostly interact only with one or two others who do the same
  *    back are flagged: their streak and mission coins stop, and wp-admin lists them.
  *  - Repeated comments: the same comment text posted again doesn't count for missions.

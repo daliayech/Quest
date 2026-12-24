@@ -12,7 +12,7 @@
 | Messages | Les transmettre, traiter les signalements et les litiges, garder Quest sûr | Non |
 | Paiements, versements, coordonnées bancaires, pièces | Recevoir et envoyer l’argent, tenir les comptes | Oui, pour payer ou être payé |
 | XP, rangs, badges, missions, likes, abonnements, éléments enregistrés | Faire fonctionner le jeu et le côté social de Quest | Ils viennent de ce que vous faites |
-| Signalements, avertissements et suspensions | Garder Quest sûr | Ils viennent de ce qui se passe |
+| Signalements, avertissements, suspensions et appels | Garder Quest sûr | Ils viennent de ce qui se passe |
 | Bugs signalés : ce que vous écrivez, la page, votre navigateur et la taille de votre écran | Corriger le site | Non |
 | Sessions de connexion (adresse IP, navigateur), et un code brouillé pour vos 5 derniers réseaux et navigateurs | Protéger les comptes et empêcher la triche avec plusieurs comptes | Oui |
 
@@ -55,7 +55,7 @@ Votre navigateur retient aussi votre thème, votre réglage du son et vos fenêt
 | Paiements, commandes et factures | 10 ans, comme l’exige la loi comptable |
 | Signalements, avertissements, litiges et problèmes de commande | 3 ans après leur clôture |
 | Relevé des messages lus par chaque admin | 3 ans |
-| Bugs signalés | Jusqu’à la fermeture de votre compte |
+| Bugs signalés et appels | Jusqu’à la fermeture de votre compte |
 | Chiffres et clés d’accès des comptes sociaux connectés | Jusqu’à ce que vous les déconnectiez ou demandiez la fermeture de votre compte. Supprimés aussi si Quest ne peut pas les actualiser pendant 30 jours |
 | Sauvegardes | 30 jours |
 

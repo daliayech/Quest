@@ -72,6 +72,8 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 			$n_com    = (int) get_comments_number( $p->ID );
 			$link     = Quest_Boosts::link( Quest_Feed::permalink( $p ), 'solo', $p->ID );
 			$is_solo  = Quest_Solo::is_solo( $p );
+			$is_share = Quest_Shares::is_share( $p->ID );
+			$shared   = $is_share ? Quest_Shares::original( $p->ID ) : null;
 			$extra    = $is_solo ? count( Quest_Solo::gallery( $p->ID ) ) - 1 : 0;
 			?>
 			<li class="q-post<?php echo $is_solo && Quest_Boosts::placed( 'solo', $p->ID ) ? ' is-rec' : ''; ?>" id="post-<?php echo esc_attr( (string) $p->ID ); ?>" data-q-group="<?php echo $mine ? 'mine' : 'others'; ?>"<?php echo $is_saved ? ' data-q-saved' : ''; ?>>
@@ -85,6 +87,9 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 								<time datetime="<?php echo esc_attr( (string) get_post_time( 'c', true, $p ) ); ?>"><?php /* translators: %s: time span such as "3 hours" */ echo esc_html( sprintf( __( '%s ago', 'quest-core' ), human_time_diff( (int) get_post_time( 'U', true, $p ) ) ) ); ?></time>
 							</span>
 						</span>
+						<?php if ( $is_share ) : ?>
+							<span class="q-post__kind"><?php esc_html_e( 'Shared post', 'quest-core' ); ?></span>
+						<?php endif; ?>
 						<?php if ( $is_solo ) : ?>
 							<?php echo Quest_Boosts::label( 'solo', $p->ID ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 							<span class="q-post__kind q-post__kind--solo"><?php esc_html_e( 'Solo quest', 'quest-core' ); ?></span>
@@ -92,7 +97,7 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 						<?php endif; ?>
 						<?php echo Quest_Reports::button( 'post', $p->ID, $author, 'q-react q-post__flag' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 						<?php if ( $viewer && ( $viewer === $author || current_user_can( 'delete_others_posts' ) ) ) : ?>
-							<form method="post" class="q-post__del" data-confirm="<?php esc_attr_e( 'Delete this post for good?', 'quest-core' ); ?>">
+							<form method="post" class="q-post__del" data-confirm="<?php echo $viewer === $author && Quest_Shares::is_fresh( $p ) ? esc_attr__( 'Delete this post for good? You shared it less than a day ago, so coins you earned for sharing it are taken back.', 'quest-core' ) : esc_attr__( 'Delete this post for good?', 'quest-core' ); ?>">
 								<input type="hidden" name="post_id" value="<?php echo esc_attr( (string) $p->ID ); ?>">
 								<?php echo $nonce( 'feed_delete' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 								<button type="submit" class="q-react" title="<?php esc_attr_e( 'Delete post', 'quest-core' ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span class="screen-reader-text"><?php esc_html_e( 'Delete post', 'quest-core' ); ?></span></button>
@@ -133,6 +138,8 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 						</div>
 					<?php endif; ?>
 
+					<?php if ( $is_share ) { include QUEST_CORE_DIR . 'templates/partials/shared-post.php'; } ?>
+
 					<footer class="q-post__acts">
 						<?php if ( $viewer ) : ?>
 							<button type="button" class="q-react" aria-pressed="<?php echo $liked ? 'true' : 'false'; ?>" data-q-react="like" data-id="<?php echo esc_attr( (string) $p->ID ); ?>">
@@ -146,10 +153,7 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
 							<span class="screen-reader-text"><?php esc_html_e( 'Comments', 'quest-core' ); ?></span><span class="q-num"><?php echo esc_html( number_format_i18n( $n_com ) ); ?></span>
 						</button>
-						<button type="button" class="q-react" data-q-react="share" data-url="<?php echo esc_url( $link ); ?>" data-title="<?php echo esc_attr( $name ); ?>" data-done="<?php esc_attr_e( 'Link copied', 'quest-core' ); ?>">
-							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-6 6M20 10H9a5 5 0 0 0-5 5v5"/></svg>
-							<span data-share-label><?php esc_html_e( 'Share', 'quest-core' ); ?></span>
-						</button>
+						<?php echo Quest_Shares::button( $p->ID, $link ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 						<?php if ( $viewer ) : ?>
 							<button type="button" class="q-react q-react--save" aria-pressed="<?php echo $is_saved ? 'true' : 'false'; ?>" data-q-react="save" data-id="<?php echo esc_attr( (string) $p->ID ); ?>">
 								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>

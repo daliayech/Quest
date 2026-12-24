@@ -365,11 +365,15 @@
 					box.hidden = ! open;
 				}
 			} else if ( 'share' === kind ) {
+				if ( btn.hasAttribute( 'data-share-feed' ) && window.QuestShare ) {
+					window.QuestShare( btn ); // The pop-up in main.js: on their feed, or the link.
+					return;
+				}
 				const url = new URL( btn.dataset.url, location.href ).href;
 				if ( navigator.share ) {
 					navigator.share( { title: btn.dataset.title, url } ).catch( () => {} );
-				} else if ( navigator.clipboard ) {
-					navigator.clipboard.writeText( url ).then( () => {
+				} else if ( window.QuestCopy ) {
+					window.QuestCopy( url ).then( () => {
 						const label = btn.querySelector( '[data-share-label]' );
 						const was = label.textContent;
 						label.textContent = btn.dataset.done;

@@ -73,10 +73,7 @@ $sg_seller   = $sg_viewer && Quest_Services::can_sell( $sg_viewer );
 						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
 						<span class="screen-reader-text"><?php esc_html_e( 'Comments', 'quest-core' ); ?></span><span class="q-num"><?php echo esc_html( number_format_i18n( $sg_n_com ) ); ?></span>
 					</button>
-					<button type="button" class="q-react" data-q-react="share" data-url="<?php echo esc_url( $sg_url ); ?>" data-title="<?php echo esc_attr( Quest_Solo::title( $s->ID ) ); ?>" data-done="<?php esc_attr_e( 'Link copied', 'quest-core' ); ?>">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-6 6M20 10H9a5 5 0 0 0-5 5v5"/></svg>
-						<span data-share-label><?php esc_html_e( 'Share', 'quest-core' ); ?></span>
-					</button>
+					<?php echo Quest_Shares::button( $s->ID ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 					<?php if ( $sg_viewer && ! $sg_mine ) : ?>
 						<button type="button" class="q-react q-react--save" aria-pressed="<?php echo in_array( $s->ID, $sg_saved, true ) ? 'true' : 'false'; ?>" data-q-react="save" data-id="<?php echo (int) $s->ID; ?>">
 							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>

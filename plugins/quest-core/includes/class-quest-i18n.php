@@ -377,6 +377,7 @@ final class Quest_I18n {
 		'Promoted to %s for the first time' => true, 'Co-op quest completed: %s' => false,
 		'Taken back: the order “%s” was refunded after a problem' => false,
 		'Taken back: the quest “%s” was refunded after a dispute' => false, 'Order completed: %s' => false,
+		'Taken back: a post you shared was deleted within a day' => false,
 		'Number %1$d on the %2$s leaderboard for the first time' => true, 'Posted a Solo quest (first of the day)' => false,
 		'Badge unlocked: %s' => true, 'First step: %s' => true, 'Daily mission: %s' => true, 'Weekly mission: %s' => true,
 		'All daily missions done' => false, 'Login streak: day %1$d of 7 (%2$d day in a row)' => false,
