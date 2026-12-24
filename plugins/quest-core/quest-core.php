@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Quest Core
  * Description:       Quests, trades, reviews, XP, levels, coins and search for the Quest platform.
- * Version:           0.59.0
+ * Version:           0.60.0
  * Requires at least: 6.5
  * Requires PHP:      8.2
  * Author:            Quest
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'QUEST_CORE_VERSION', '0.59.0' );
+define( 'QUEST_CORE_VERSION', '0.60.0' );
 define( 'QUEST_CORE_FILE', __FILE__ );
 define( 'QUEST_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'QUEST_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -36,6 +36,7 @@ require_once QUEST_CORE_DIR . 'includes/class-quest-solo.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-showcase.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-services.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-orders.php';
+require_once QUEST_CORE_DIR . 'includes/class-quest-order-problems.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-members.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-companies.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-quests.php';
@@ -59,6 +60,7 @@ require_once QUEST_CORE_DIR . 'includes/class-quest-coins.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-coin-guard.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-boosts.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-sanctions.php';
+require_once QUEST_CORE_DIR . 'includes/class-quest-closing.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-reports.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-desk.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-records.php';

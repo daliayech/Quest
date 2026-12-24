@@ -305,8 +305,12 @@ final class Quest_XP {
 		return $res;
 	}
 
-	/** Take back what a key paid, for example when a review is deleted. Returns true if anything was taken back. */
-	public static function revoke( string $key ): bool {
+	/**
+	 * Take back what a key paid, for example when a review is deleted. Returns true if anything was taken back.
+	 *
+	 * @param bool $keep_loss leave rank points that were lost: a refund never improves a rank
+	 */
+	public static function revoke( string $key, bool $keep_loss = false ): bool {
 		global $wpdb;
 		$table = self::table();
 		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE ukey = %s AND revoked = 0", $key ) ); // phpcs:ignore WordPress.DB
@@ -314,7 +318,7 @@ final class Quest_XP {
 			return false;
 		}
 		$uid = (int) $row->user_id;
-		return (bool) self::for_member( $uid, function () use ( $wpdb, $table, $key, $uid ) {
+		return (bool) self::for_member( $uid, function () use ( $wpdb, $table, $key, $uid, $keep_loss ) {
 			$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE ukey = %s AND revoked = 0", $key ) ); // phpcs:ignore WordPress.DB
 			if ( ! $row ) {
 				return false;
@@ -322,7 +326,8 @@ final class Quest_XP {
 			// The key is renamed, so the same review posted again later can pay again.
 			$wpdb->update( $table, array( 'revoked' => 1, 'ukey' => substr( $key, 0, 90 ) . ':x' . $row->id ), array( 'id' => $row->id ), array( '%d', '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			update_user_meta( $uid, 'quest_xp', max( 0, Quest_Rewards::xp( $uid ) - (int) $row->xp ) );
-			update_user_meta( $uid, 'quest_rank_points', max( 0, Quest_Rewards::rank_points( $uid ) - (int) $row->points ) );
+			$points = $keep_loss ? max( 0, (int) $row->points ) : (int) $row->points;
+			update_user_meta( $uid, 'quest_rank_points', max( 0, Quest_Rewards::rank_points( $uid ) - $points ) );
 			return true;
 		} );
 	}

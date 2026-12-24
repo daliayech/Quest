@@ -3834,3 +3834,26 @@ button.q-rail__item { line-height: inherit; }
 	.q-legal td { display: block; border: 0; padding: 8px 12px; }
 	.q-legal td::before { content: attr(data-label); display: block; font-size: .8rem; font-weight: 600; color: var(--q-muted); }
 }
+
+/* 0.68.0: a problem on an order, and closing an account. */
+.q-order__state--disputed { --q-edge: var(--q-warn); color: var(--q-warn); background: var(--q-warn-bg); }
+.q-order__problem .q-panel__title { color: var(--q-warn); }
+.q-order__problem blockquote { margin: 0; padding: 10px 14px; border: 1px solid var(--q-line); background: var(--q-soft); overflow-wrap: anywhere; }
+.q-order__entry--problem { padding: 12px 14px; border: 1px solid var(--q-warn); }
+.q-tag--bad { --q-edge: var(--q-warn); background: var(--q-warn-bg); border-color: var(--q-warn); color: var(--q-warn); }
+.q-order__cancel .q-btn { justify-self: start; }
+.q-order__cancel .q-check { margin: 0; }
+.q-suspended__row { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 20px; }
+.q-suspended__row form { margin: 0; }
+.q-closedprofile { max-inline-size: 640px; margin-inline: auto; padding: 28px; }
+#account h2 { margin-block: 0 12px; }
+.q-closing__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-block: 16px; }
+.q-closing__cols > div { padding: 16px; border: 1px solid var(--q-line); }
+.q-closing__cols h3 { margin: 0 0 8px; font-size: 1rem; }
+.q-closing__cols ul { margin: 0; padding-inline-start: 20px; }
+.q-closing__cols li { margin-block-end: 6px; line-height: 1.5; }
+.q-closing__open { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+.q-closing__open li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; border: 1px solid var(--q-line); }
+.q-closing__open a { color: var(--q-text); font-weight: 600; overflow-wrap: anywhere; }
+.q-closing__form { max-inline-size: 420px; margin-block-start: 16px; }
+@media (max-width: 640px) { .q-closing__cols { grid-template-columns: 1fr; } }

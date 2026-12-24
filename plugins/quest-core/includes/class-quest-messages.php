@@ -56,7 +56,7 @@ class Quest_Messages {
 		if ( ! $from || ! $to || $from === $to || '' === Quest_Accounts::role_of( $from ) || '' === Quest_Accounts::role_of( $to ) ) {
 			return false;
 		}
-		if ( Quest_Sanctions::is_suspended( $from ) || Quest_Sanctions::is_suspended( $to ) ) {
+		if ( Quest_Sanctions::is_hidden( $from ) || Quest_Sanctions::is_hidden( $to ) ) {
 			return false;
 		}
 		return Quest_Follows::is_following( $from, $to ) || self::has_written( $to, $from );
@@ -157,6 +157,9 @@ class Quest_Messages {
 		if ( Quest_Sanctions::is_suspended( $to ) ) {
 			return new WP_Error( 'quest_msg', __( 'This account is suspended.', 'quest-core' ) );
 		}
+		if ( Quest_Closing::is_closing( $to ) || Quest_Closing::is_closed( $to ) ) {
+			return new WP_Error( 'quest_msg', __( 'This account is closed.', 'quest-core' ) );
+		}
 		if ( ! self::can_message( $from, $to ) ) {
 			return new WP_Error( 'quest_msg', __( 'Follow this member to send them a message.', 'quest-core' ) );
 		}
@@ -208,6 +211,7 @@ class Quest_Messages {
 			'person'   => self::person( $other ),
 			'canWrite' => self::can_message( $uid, $other ),
 			'suspended' => Quest_Sanctions::is_suspended( $other ),
+			'closed'   => Quest_Closing::is_closing( $other ) || Quest_Closing::is_closed( $other ),
 			'messages' => self::thread( $uid, $other, absint( $_POST['after'] ?? 0 ) ),
 			'unread'   => self::unread_total( $uid ),
 		) );
@@ -235,6 +239,7 @@ class Quest_Messages {
 			data-t-say="<?php esc_attr_e( 'Say hello 👋', 'quest-core' ); ?>"
 			data-t-locked="<?php esc_attr_e( 'Follow this member to send them a message.', 'quest-core' ); ?>"
 			data-t-suspended="<?php esc_attr_e( 'This account is suspended.', 'quest-core' ); ?>"
+			data-t-closed="<?php esc_attr_e( 'This account is closed.', 'quest-core' ); ?>"
 			data-t-report="<?php esc_attr_e( 'Report this message', 'quest-core' ); ?>"
 			data-t-close="<?php esc_attr_e( 'Close chat', 'quest-core' ); ?>"
 			data-t-min="<?php esc_attr_e( 'Minimize chat', 'quest-core' ); ?>"

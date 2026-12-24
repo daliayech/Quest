@@ -91,7 +91,7 @@ class Quest_Notify {
 		return ( in_array( $role, array( '', 'creator' ), true ) ? $creators : array() ) + array(
 			'deals'   => array( __( 'Deals', 'quest-core' ), __( 'Invites, offers and counter-offers, new snipes and pitches for companies, and sheet changes waiting for you.', 'quest-core' ) ),
 			'quests'  => array( __( 'Quest progress', 'quest-core' ), __( 'Funding, start of work, files, messages on the quest page, deliveries, changes asked, completion, cancellations and disputes.', 'quest-core' ) ),
-			'orders'  => array( __( 'Showcase orders', 'quest-core' ), __( 'New orders, messages, deliveries, revisions, completed and cancelled orders.', 'quest-core' ) ),
+			'orders'  => array( __( 'Showcase orders', 'quest-core' ), __( 'New orders, messages, deliveries, revisions, problems, completed and cancelled orders.', 'quest-core' ) ),
 			'reviews' => array( __( 'Reviews', 'quest-core' ), __( 'Reviews and scores you receive.', 'quest-core' ) ),
 			'social'  => array( __( 'Followers and posts', 'quest-core' ), __( 'New followers, and comments and likes on your posts.', 'quest-core' ) ),
 		);
@@ -141,6 +141,11 @@ class Quest_Notify {
 			'order_revision'    => 'orders',
 			'order_completed'   => 'orders',
 			'order_cancelled'   => 'orders',
+			'order_problem'     => 'orders',
+			'order_solved'      => 'orders',
+			'order_decided_work'   => 'account',
+			'order_decided_paid'   => 'account',
+			'order_decided_refund' => 'account',
 			'review_waiting'    => 'reviews',
 			'review_coop'       => 'reviews',
 			'review_company'    => 'reviews',
@@ -334,7 +339,7 @@ class Quest_Notify {
 		if ( 'review_solo' === $kind ) {
 			return Quest_Solo::url( $obj ) . '#reviews';
 		}
-		if ( 'orders' === $group || 'review_order' === $kind ) {
+		if ( 'orders' === $group || 'review_order' === $kind || str_starts_with( $kind, 'order_' ) ) {
 			return Quest_Orders::url( $obj ) . ( 'order_message' === $kind ? '#q-order-log' : '' );
 		}
 		$anchors = array(
@@ -486,6 +491,16 @@ class Quest_Notify {
 					: sprintf( __( '%1$s accepted your delivery. The order %2$s is complete.', 'quest-core' ), $who, $title );
 			/* translators: 1: name, 2: service */
 			case 'order_cancelled':   return sprintf( __( '%1$s cancelled the order %2$s.', 'quest-core' ), $who, $title );
+			/* translators: 1: name, 2: service */
+			case 'order_problem':     return sprintf( __( '%1$s reported a problem on the order %2$s. It is on hold: read the report and answer.', 'quest-core' ), $who, $title );
+			/* translators: 1: name, 2: service */
+			case 'order_solved':      return sprintf( __( '%1$s closed the problem on %2$s. The order goes on.', 'quest-core' ), $who, $title );
+			/* translators: 1: service, 2: reason */
+			case 'order_decided_work':   return sprintf( __( 'The Quest team decided on %1$s: the work goes on. %2$s', 'quest-core' ), $title, $note );
+			/* translators: 1: service, 2: reason */
+			case 'order_decided_paid':   return sprintf( __( 'The Quest team decided on %1$s: the order is complete and the creator is paid. %2$s', 'quest-core' ), $title, $note );
+			/* translators: 1: service, 2: reason */
+			case 'order_decided_refund': return sprintf( __( 'The Quest team decided on %1$s: the order is cancelled and the buyer refunded. %2$s', 'quest-core' ), $title, $note );
 			/* translators: 1: name, 2: quest */
 			case 'review_waiting':    return sprintf( __( '%1$s reviewed you on %2$s. Leave your review to see it.', 'quest-core' ), $who, $title );
 			case 'review_coop':

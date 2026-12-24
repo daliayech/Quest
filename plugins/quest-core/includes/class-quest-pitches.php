@@ -40,7 +40,7 @@ final class Quest_Pitches {
 		if ( 'company' !== Quest_Accounts::role_of( $company ) ) {
 			return __( 'Pitches go to companies.', 'quest-core' );
 		}
-		if ( Quest_Sanctions::is_suspended( $company ) ) {
+		if ( Quest_Sanctions::is_hidden( $company ) ) {
 			return __( 'This account is suspended.', 'quest-core' );
 		}
 		$open = array_filter( Quest_Quests::for_member( $creator, array( 'pitch' ) ), fn( $p ) => Quest_Quests::is_company( $p->ID, $company ) );

@@ -1325,7 +1325,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			w.picBox.replaceChildren( pic( p, 32 ) );
 			w.form.hidden = ! r.data.canWrite;
 			w.locked.hidden = r.data.canWrite;
-			w.locked.textContent = r.data.suspended ? t.tSuspended : t.tLocked;
+			w.locked.textContent = r.data.closed ? t.tClosed : r.data.suspended ? t.tSuspended : t.tLocked;
 			const fresh = r.data.messages.some( ( m ) => ! m.mine && m.id > w.last );
 			addMsgs( w, r.data.messages );
 			setUnread( r.data.unread );

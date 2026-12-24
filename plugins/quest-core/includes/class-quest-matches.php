@@ -42,7 +42,7 @@ final class Quest_Matches {
 			&& Quest_Quests::is_open( $quest_id )
 			&& (int) get_post_meta( $quest_id, '_q_open_roles', true ) > 0
 			&& Quest_Quests::deadline( $quest_id ) >= Quest_Availability::today()
-			&& ! Quest_Sanctions::is_suspended( Quest_Quests::company( $quest_id ) );
+			&& ! Quest_Sanctions::is_hidden( Quest_Quests::company( $quest_id ) );
 	}
 
 	/** @return int[] specialties and occupations the open roles ask for */
@@ -98,7 +98,7 @@ final class Quest_Matches {
 		$ids     = get_objects_in_term( $wanted, Quest_Specialties::TAXONOMY ); // Members, but posts can carry these terms too.
 		$company = Quest_Quests::company( $quest_id );
 		foreach ( is_array( $ids ) ? array_unique( array_map( 'intval', $ids ) ) : array() as $uid ) {
-			if ( 'creator' === Quest_Accounts::role_of( $uid ) && array_intersect( $wanted, self::skills( $uid ) ) && ! Quest_Sanctions::is_suspended( $uid ) && self::is_free( $quest_id, $uid ) ) {
+			if ( 'creator' === Quest_Accounts::role_of( $uid ) && array_intersect( $wanted, self::skills( $uid ) ) && ! Quest_Sanctions::is_hidden( $uid ) && self::is_free( $quest_id, $uid ) ) {
 				Quest_Notify::send( $uid, 'quest_new', $quest_id, $company );
 			}
 		}
@@ -117,7 +117,7 @@ final class Quest_Matches {
 	/** Is it time to remind this creator? Returns how many reminders they already got since their last visit, or null. */
 	private static function due( WP_User $user ): ?int {
 		$seen = self::last_visit( $user );
-		if ( $seen > time() - self::AWAY || ! Quest_Mail::wants( $user->ID, 'reminder' ) || ! Quest_Accounts::is_onboarded( $user->ID ) || Quest_Sanctions::is_suspended( $user->ID ) ) {
+		if ( $seen > time() - self::AWAY || ! Quest_Mail::wants( $user->ID, 'reminder' ) || ! Quest_Accounts::is_onboarded( $user->ID ) || Quest_Sanctions::is_hidden( $user->ID ) ) {
 			return null;
 		}
 		$last = (array) get_user_meta( $user->ID, self::NUDGED, true );

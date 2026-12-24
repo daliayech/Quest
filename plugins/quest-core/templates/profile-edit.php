@@ -33,6 +33,7 @@ if ( class_exists( 'Quest_Copilot' ) && Quest_Copilot::can_use( $uid ) ) {
 }
 $tabs['look'] = __( 'Look', 'quest-core' );
 $tabs['notifications'] = __( 'Notifications', 'quest-core' );
+$tabs['account'] = __( 'Account', 'quest-core' );
 
 $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_nonce', true, false ) . '<input type="hidden" name="quest_action" value="' . esc_attr( $action ) . '">';
 ?>
@@ -406,5 +407,55 @@ $nonce = fn( string $action ) => wp_nonce_field( 'quest_' . $action, '_quest_non
 			<?php echo $nonce( 'notify_prefs' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<button class="q-btn" type="submit" data-unsaved="<?php esc_attr_e( 'Unsaved changes: click to save', 'quest-core' ); ?>" data-saving="<?php esc_attr_e( 'Saving…', 'quest-core' ); ?>"><?php esc_html_e( 'Save notifications', 'quest-core' ); ?></button>
 		</form>
+	</section>
+
+	<!-- Account -->
+	<section id="account" class="q-card q-tabpanel" role="tabpanel">
+		<h2><?php esc_html_e( 'Close my account', 'quest-core' ); ?></h2>
+		<?php
+		$q_open  = Quest_Closing::blockers( $uid );
+		$q_coins = Quest_Coins::has_wallet( $uid ) ? Quest_Coins::balance( $uid ) : 0;
+		if ( $q_open ) :
+			?>
+			<p><?php esc_html_e( 'You still have open work. Finish or cancel it first, then come back here.', 'quest-core' ); ?></p>
+			<ul class="q-closing__open">
+				<?php foreach ( $q_open as $b ) : ?>
+					<li><a href="<?php echo esc_url( $b['url'] ); ?>"><?php echo esc_html( $b['text'] ); ?></a> <span class="q-pill"><?php echo esc_html( $b['state'] ); ?></span></li>
+				<?php endforeach; ?>
+			</ul>
+		<?php else : ?>
+			<p><?php /* translators: %d: days */ echo esc_html( sprintf( __( 'Your profile disappears from Quest right away. You then have %d days to change your mind: sign in and everything comes back. After that we delete it for good.', 'quest-core' ), Quest_Closing::UNDO_DAYS ) ); ?></p>
+			<div class="q-closing__cols">
+				<div>
+					<h3><?php esc_html_e( 'We delete', 'quest-core' ); ?></h3>
+					<ul>
+						<li><?php esc_html_e( 'Your profile, photos, resume and settings', 'quest-core' ); ?></li>
+						<li><?php esc_html_e( 'Your posts, Solo quests, services and portfolio', 'quest-core' ); ?></li>
+						<li><?php esc_html_e( 'Your XP, badges, coins and co-pilot chat', 'quest-core' ); ?></li>
+					</ul>
+				</div>
+				<div>
+					<h3><?php esc_html_e( 'We keep, under the name “Former member”', 'quest-core' ); ?></h3>
+					<ul>
+						<li><?php esc_html_e( 'Messages, comments, reviews and work you sent to others', 'quest-core' ); ?></li>
+						<li><?php esc_html_e( 'Finished quests and orders', 'quest-core' ); ?></li>
+						<li><?php esc_html_e( 'Payments, for 10 years, as the law asks', 'quest-core' ); ?></li>
+					</ul>
+				</div>
+			</div>
+			<?php if ( $q_coins ) : ?>
+				<p class="q-alert"><?php /* translators: %s: number of coins */ echo esc_html( sprintf( _n( 'You have %s coin, and it is lost when the account is deleted.', 'You have %s coins, and they are lost when the account is deleted.', $q_coins, 'quest-core' ), number_format_i18n( $q_coins ) ) ); ?> <a href="<?php echo esc_url( Quest_Legal::url( 'refunds' ) ); ?>"><?php esc_html_e( 'Which coins can be refunded', 'quest-core' ); ?></a></p>
+			<?php endif; ?>
+			<p class="q-muted q-small"><?php esc_html_e( 'Offers, snipes, pitches and unpaid orders that are waiting are closed now, even if you come back.', 'quest-core' ); ?> <a href="<?php echo esc_url( Quest_Legal::url( 'privacy' ) ); ?>"><?php esc_html_e( 'Privacy policy', 'quest-core' ); ?></a></p>
+			<form method="post" class="q-closing__form">
+				<label class="q-field">
+					<span class="q-field__label"><?php esc_html_e( 'Your password', 'quest-core' ); ?></span>
+					<input type="password" name="password" autocomplete="current-password" required>
+				</label>
+				<label class="q-check"><input type="checkbox" name="sure" value="1" required> <span><?php esc_html_e( 'I want to close my account.', 'quest-core' ); ?></span></label>
+				<?php echo $nonce( 'account_close' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				<button class="q-btn q-btn--danger" type="submit"><?php esc_html_e( 'Close my account', 'quest-core' ); ?></button>
+			</form>
+		<?php endif; ?>
 	</section>
 </div>

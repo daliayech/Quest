@@ -233,7 +233,7 @@ get_header();
 			<ul class="q-revlist">
 				<?php foreach ( array_reverse( $reviews, true ) as $rid => $r ) :
 					$ruser = get_userdata( (int) $rid );
-					$rname = $ruser ? $ruser->display_name : __( 'Former member', 'quest-core' );
+					$rname = $ruser ? Quest_Quests::name( $ruser->ID ) : __( 'Former member', 'quest-core' );
 					?>
 					<li class="q-rev">
 						<a class="q-post__pic" href="<?php echo esc_url( Quest_Profiles::profile_url( (int) $rid ) ); ?>" aria-hidden="true" tabindex="-1"><?php echo $pic( (int) $rid, $rname ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>

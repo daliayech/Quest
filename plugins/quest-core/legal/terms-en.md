@@ -63,7 +63,7 @@ If you break these terms we can remove content, warn you, or suspend your accoun
 If you have paid work under way when you are suspended, we decide with the other side how to finish or refund it.
 
 ## 11. Closing your account
-You can close your account at any time by writing to {email}. Finish or cancel your open quests and orders first. We still pay you what you are owed. Section 6 of the [privacy policy](privacy) says what we delete and what we must keep.
+You can close your account at any time from Edit profile, in the Account tab. If you can’t sign in, write to {email}. Finish or cancel your open quests and orders first. Your profile disappears from Quest right away, and you have 14 days to change your mind by signing in again. Coins you haven’t spent are lost when the account is deleted, so ask first for any refund you are entitled to. We still pay you what you are owed. Section 6 of the [privacy policy](privacy) says what we delete and what we must keep.
 
 ## 12. Our responsibility
 We work to keep Quest available and safe, but we can’t promise that it will never stop or have errors. We don’t guarantee that a creator will find work, or that a company will find the right creator.

@@ -69,7 +69,7 @@ final class Quest_Records {
 	public static function person( int $id ): string {
 		$user = get_userdata( $id );
 		return $user
-			? '<a href="' . esc_url( self::member_url( $id ) ) . '">' . esc_html( $user->display_name ) . '</a>'
+			? '<a href="' . esc_url( self::member_url( $id ) ) . '">' . esc_html( Quest_Quests::name( $id ) ) . '</a>'
 			: esc_html__( 'Former member', 'quest-core' );
 	}
 
@@ -410,7 +410,7 @@ final class Quest_Records {
 
 	/** What the buyer sent, then every message, delivery and event of an order. */
 	public static function order_lines( int $id ): array {
-		$tags = array( 'delivery' => __( 'Delivery', 'quest-core' ), 'revision' => __( 'Revision asked', 'quest-core' ) );
+		$tags = array( 'delivery' => __( 'Delivery', 'quest-core' ), 'revision' => __( 'Revision asked', 'quest-core' ), 'problem' => __( 'Problem reported', 'quest-core' ) );
 		$out  = array();
 		$log  = Quest_Orders::log( $id );
 		$brief = trim( (string) get_post_meta( $id, '_o_brief', true ) );

@@ -45,7 +45,7 @@ final class Quest_Mail {
 	const NEVER = array( 'lb_first', 'lb_lost' );
 
 	/** Alerts waiting for an answer from the member: listed first. */
-	const ACTION = array( 'trade_invite', 'trade_counter', 'snipe_new', 'snipe_counter', 'pitch_new', 'pitch_counter', 'change_proposed', 'quest_submitted', 'quest_changes', 'order_paid', 'order_delivered', 'order_revision', 'review_waiting', 'mod_warning' );
+	const ACTION = array( 'trade_invite', 'trade_counter', 'snipe_new', 'snipe_counter', 'pitch_new', 'pitch_counter', 'change_proposed', 'quest_submitted', 'quest_changes', 'order_paid', 'order_delivered', 'order_revision', 'order_problem', 'review_waiting', 'mod_warning' );
 
 	public static function init(): void {
 		add_action( self::HOOK, array( __CLASS__, 'run' ) );
@@ -231,7 +231,7 @@ final class Quest_Mail {
 		$ids    = array( $alerts => array_column( $rows, 'id' ), $chats => array_column( $msgs, 'id' ) );
 
 		$user = get_userdata( $uid );
-		if ( ! $user || ! is_email( $user->user_email ) || '' === Quest_Accounts::role_of( $uid ) || Quest_Sanctions::is_suspended( $uid ) || Quest_Confirm::is_pending( $uid ) ) {
+		if ( ! $user || ! is_email( $user->user_email ) || '' === Quest_Accounts::role_of( $uid ) || Quest_Sanctions::is_hidden( $uid ) || Quest_Confirm::is_pending( $uid ) ) {
 			foreach ( $ids as $table => $list ) {
 				self::mark( $table, $list, self::WAITING, self::NONE, null );
 			}
@@ -313,7 +313,7 @@ final class Quest_Mail {
 		}
 		foreach ( $senders as $from ) {
 			$n = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . Quest_Messages::table() . " WHERE recipient = %d AND sender = %d AND read_at IS NULL AND body <> ''", $uid, $from ) ); // phpcs:ignore WordPress.DB
-			if ( $n && get_userdata( $from ) && ! Quest_Sanctions::is_suspended( $from ) ) {
+			if ( $n && get_userdata( $from ) && ! Quest_Sanctions::is_hidden( $from ) ) {
 				$first[] = array(
 					/* translators: 1: member, 2: number of messages */
 					'text' => sprintf( _n( '%1$s sent you %2$d private message.', '%1$s sent you %2$d private messages.', $n, 'quest-core' ), Quest_Quests::name( $from ), $n ),
@@ -374,6 +374,31 @@ final class Quest_Mail {
 			'intro'   => __( 'Welcome to Quest!', 'quest-core' ),
 			'button'  => __( 'Confirm my email', 'quest-core' ),
 			'foot'    => __( 'You get this email because someone joined Quest with this address. If it wasn’t you, ignore it: we won’t send you any notifications.', 'quest-core' ),
+		) );
+		if ( $switched ) {
+			restore_previous_locale();
+		}
+		if ( $ok ) {
+			self::count();
+		}
+		return $ok;
+	}
+
+	/** The account is closing: until when it can be kept. Sent even when notification emails are off. */
+	public static function send_closing( WP_User $user, int $until ): bool {
+		if ( ! is_email( $user->user_email ) ) {
+			return true;
+		}
+		$switched = switch_to_user_locale( $user->ID );
+		$ok       = self::deliver( $user, array( array(
+			/* translators: %s: date */
+			'text' => sprintf( __( 'We delete your profile, posts, services and files on %s. Changed your mind? Sign in before then and choose “Keep my account”.', 'quest-core' ), wp_date( 'j F Y', $until ) ),
+			'url'  => Quest_Accounts::url( 'login' ),
+		) ), array(
+			'subject' => __( 'Your Quest account is closing', 'quest-core' ),
+			'intro'   => __( 'You asked us to close your account.', 'quest-core' ),
+			'button'  => __( 'Keep my account', 'quest-core' ),
+			'foot'    => __( 'If you didn’t ask for this, sign in, keep your account and change your password.', 'quest-core' ),
 		) );
 		if ( $switched ) {
 			restore_previous_locale();

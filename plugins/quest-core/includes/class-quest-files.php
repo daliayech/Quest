@@ -389,7 +389,7 @@ final class Quest_Files {
 	/** 'full', 'preview' (look at it on the quest page, no download) or '' (nothing). */
 	public static function access( int $id, int $uid ): string {
 		$info = self::info( $id );
-		if ( ! $info || ! $uid || Quest_Sanctions::is_suspended( $uid ) ) {
+		if ( ! $info || ! $uid || Quest_Sanctions::is_hidden( $uid ) ) {
 			return '';
 		}
 		if ( user_can( $uid, 'manage_options' ) ) {

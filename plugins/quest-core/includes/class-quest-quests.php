@@ -297,7 +297,7 @@ final class Quest_Quests {
 		if ( in_array( $state, array( 'draft', 'pitch' ), true ) ) {
 			return false;
 		}
-		if ( 'cancelled' === $state || Quest_Sanctions::is_suspended( self::company( $id ) ) ) {
+		if ( 'cancelled' === $state || Quest_Sanctions::is_hidden( self::company( $id ) ) ) {
 			return false;
 		}
 		// Open quests while recruiting; every quest once it is funded, so anyone can see the work done.
@@ -582,7 +582,7 @@ final class Quest_Quests {
 		if ( 'creator' !== Quest_Accounts::role_of( $creator_id ) ) {
 			return new WP_Error( 'quest_role', __( 'Only creators can be invited.', 'quest-core' ) );
 		}
-		if ( Quest_Sanctions::is_suspended( $creator_id ) ) {
+		if ( Quest_Sanctions::is_hidden( $creator_id ) ) {
 			return new WP_Error( 'quest_role', __( 'This account is suspended, so it can’t be invited.', 'quest-core' ) );
 		}
 		if ( null !== self::role_of( $id, $creator_id ) ) {
@@ -1943,6 +1943,9 @@ final class Quest_Quests {
 	}
 
 	public static function name( int $user_id ): string {
+		if ( Quest_Closing::is_closed( $user_id ) ) {
+			return __( 'Former member', 'quest-core' );
+		}
 		$user = get_userdata( $user_id );
 		return $user ? $user->display_name : __( 'Someone', 'quest-core' );
 	}

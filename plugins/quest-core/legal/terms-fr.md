@@ -63,7 +63,7 @@ Si vous ne respectez pas ces conditions, nous pouvons retirer un contenu, vous a
 Si vous avez un travail payé en cours au moment de la suspension, nous décidons avec l’autre partie comment le terminer ou le rembourser.
 
 ## 11. Fermer votre compte
-Vous pouvez fermer votre compte à tout moment en écrivant à {email}. Terminez ou annulez d’abord vos quêtes et vos commandes en cours. Nous vous payons quand même ce qui vous est dû. La section 6 de la [politique de confidentialité](privacy) indique ce que nous supprimons et ce que nous devons garder.
+Vous pouvez fermer votre compte à tout moment depuis Modifier le profil, dans l’onglet Compte. Si vous n’arrivez pas à vous connecter, écrivez à {email}. Terminez ou annulez d’abord vos quêtes et vos commandes en cours. Votre profil disparaît de Quest tout de suite, et vous avez 14 jours pour changer d’avis en vous reconnectant. Les pièces non dépensées sont perdues quand le compte est supprimé : demandez d’abord les remboursements auxquels vous avez droit. Nous vous payons quand même ce qui vous est dû. La section 6 de la [politique de confidentialité](privacy) indique ce que nous supprimons et ce que nous devons garder.
 
 ## 12. Notre responsabilité
 Nous faisons le nécessaire pour que Quest soit disponible et sûr, mais nous ne pouvons pas promettre qu’il n’y aura jamais d’arrêt ni d’erreur. Nous ne garantissons pas qu’un créateur trouvera du travail, ni qu’une entreprise trouvera le bon créateur.

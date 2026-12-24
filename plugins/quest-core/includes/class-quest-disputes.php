@@ -437,9 +437,22 @@ final class Quest_Disputes {
 	}
 
 	public static function admin_menu(): void {
-		$n     = self::open_count();
+		$n     = self::open_count() + count( Quest_Order_Problems::open_ids() );
 		$title = __( 'Quest Disputes', 'quest-core' ) . ( $n ? ' <span class="awaiting-mod">' . $n . '</span>' : '' );
 		add_menu_page( __( 'Quest Disputes', 'quest-core' ), $title, 'manage_options', 'quest-disputes', array( __CLASS__, 'admin_page' ), 'dashicons-flag', 61 );
+	}
+
+	/** Reviews | Order problems, at the top of the page. */
+	public static function admin_switch( string $now ): void {
+		$pages = array(
+			'reviews' => array( __( 'Reviews', 'quest-core' ), admin_url( 'admin.php?page=quest-disputes' ), self::open_count() ),
+			'orders'  => array( __( 'Order problems', 'quest-core' ), Quest_Order_Problems::admin_url(), count( Quest_Order_Problems::open_ids() ) ),
+		);
+		$out = array();
+		foreach ( $pages as $key => list( $label, $url, $n ) ) {
+			$out[] = '<li><a href="' . esc_url( $url ) . '"' . ( $key === $now ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( $label ) . ' <span class="count">(' . esc_html( number_format_i18n( $n ) ) . ')</span></a></li>';
+		}
+		echo '<ul class="subsubsub" style="float:none;">' . implode( ' | ', $out ) . '</ul>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
 	}
 
 	public static function admin_page(): void {
@@ -453,6 +466,11 @@ final class Quest_Disputes {
 		// phpcs:enable
 		$notice = get_transient( 'quest_dispute_notice_' . get_current_user_id() );
 		delete_transient( 'quest_dispute_notice_' . get_current_user_id() );
+		if ( 'orders' === sanitize_key( wp_unslash( $_GET['what'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
+			[ 'ids' => $ids, 'total' => $total ] = Quest_Order_Problems::listed( $view, $page );
+			include QUEST_CORE_DIR . 'templates/admin-order-problems.php';
+			return;
+		}
 		$where = 'open' === $view ? "status = 'open'" : "status <> 'open'";
 		$order = 'open' === $view ? 'id ASC' : 'decided_at DESC, id DESC'; // Longest wait first.
 		$total = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . self::table() . " WHERE $where" ); // phpcs:ignore WordPress.DB
