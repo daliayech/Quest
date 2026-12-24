@@ -8445,8 +8445,8 @@ msgid "Put it back"
 msgstr "Remettre en ligne"
 
 #: templates/admin-reports.php
-msgid "Find a member to see their record, or to warn or suspend them without a report. A suspended member can sign in but only sees your reason, and others can’t find their profile, posts, services or open quests."
-msgstr "Trouvez un membre pour voir son dossier, ou pour l’avertir ou le suspendre sans signalement. Un membre suspendu peut se connecter mais ne voit que votre raison, et les autres ne trouvent plus son profil, ses publications, ses services ni ses quêtes ouvertes."
+msgid "Find a member to see their record, or to warn or suspend them without a report. A suspended member can sign in but only sees your reason and a form to appeal, and others can’t find their profile, posts, services or open quests."
+msgstr "Trouvez un membre pour voir son dossier, ou pour l’avertir ou le suspendre sans signalement. Un membre suspendu peut se connecter mais ne voit que votre raison et un formulaire pour faire appel, et les autres ne trouvent plus son profil, ses publications, ses services ni ses quêtes ouvertes."
 
 #: templates/admin-reports.php
 msgid "Full record"
@@ -14285,3 +14285,187 @@ msgstr "Marquer comme corrigé"
 #: templates/admin-bugs.php
 msgid "Not fixed: open it again"
 msgstr "Pas corrigé : rouvrir"
+
+#: includes/class-quest-appeals.php
+msgid "Explain a little more: at least %d characters."
+msgstr "Expliquez un peu plus : au moins %d caractères."
+
+#: includes/class-quest-appeals.php
+msgid "You already sent an appeal for this suspension."
+msgstr "Vous avez déjà fait appel de cette suspension."
+
+#: includes/class-quest-appeals.php
+msgid "Your appeal could not be saved. Please try again."
+msgstr "Votre appel n’a pas pu être enregistré. Réessayez."
+
+#: includes/class-quest-appeals.php
+msgid "This page was open for too long. Send it again."
+msgstr "Cette page est restée ouverte trop longtemps. Envoyez-le à nouveau."
+
+#: includes/class-quest-appeals.php
+msgid "Suspension kept"
+msgstr "Suspension maintenue"
+
+#: includes/class-quest-appeals.php
+msgid "Not answered: the suspension ended or changed first"
+msgstr "Sans réponse : la suspension a pris fin ou a changé avant"
+
+#: includes/class-quest-appeals.php
+msgid "This appeal was already answered."
+msgstr "Cet appel a déjà reçu une réponse."
+
+#: includes/class-quest-appeals.php
+msgid "This suspension already ended or changed."
+msgstr "Cette suspension a déjà pris fin ou a changé."
+
+#: includes/class-quest-appeals.php
+msgid "Write why the suspension stays: the member sees it."
+msgstr "Écrivez pourquoi la suspension est maintenue : le membre le voit."
+
+#: includes/class-quest-appeals.php
+msgid "The suspension is lifted."
+msgstr "La suspension est levée."
+
+#: includes/class-quest-appeals.php
+msgid "The suspension stays. The member sees your answer when they sign in."
+msgstr "La suspension est maintenue. Le membre voit votre réponse quand il se connecte."
+
+#: includes/class-quest-appeals.php
+msgid "They got an email."
+msgstr "Un e-mail lui a été envoyé."
+
+#: includes/class-quest-appeals.php
+msgid "The email could not be sent."
+msgstr "L’e-mail n’a pas pu être envoyé."
+
+#: includes/class-quest-appeals.php
+msgid "Choose to lift or to keep the suspension."
+msgstr "Choisissez de lever ou de maintenir la suspension."
+
+#: includes/class-quest-appeals.php
+msgid "Appeals"
+msgstr "Appels"
+
+#: includes/class-quest-appeals.php
+msgid "Suspended members who ask you to look again."
+msgstr "Des membres suspendus qui vous demandent de réexaminer la décision."
+
+#: includes/class-quest-mail.php
+msgid "Your suspension is lifted, and everything on your account is back."
+msgstr "Votre suspension est levée et tout votre compte est rétabli."
+
+#: includes/class-quest-mail.php
+msgid "We looked at it again, and your account stays suspended %1$s. Our reason: %2$s"
+msgstr "Nous avons réexaminé la décision et votre compte reste suspendu %1$s. Notre raison : %2$s"
+
+#: includes/class-quest-mail.php
+msgid "Your appeal was accepted"
+msgstr "Votre appel a été accepté"
+
+#: includes/class-quest-mail.php
+msgid "Your appeal was turned down"
+msgstr "Votre appel a été refusé"
+
+#: includes/class-quest-mail.php
+msgid "This is our answer to your appeal."
+msgstr "Voici notre réponse à votre appel."
+
+#: includes/class-quest-mail.php
+msgid "You get this email because you appealed the suspension of your Quest account."
+msgstr "Vous recevez cet e-mail parce que vous avez fait appel de la suspension de votre compte Quest."
+
+#: includes/class-quest-notify.php
+msgid "The Quest team accepted your appeal and lifted your suspension: %s"
+msgstr "L’équipe Quest a accepté votre appel et levé votre suspension : %s"
+
+#: includes/class-quest-notify.php
+msgid "The Quest team accepted your appeal and lifted your suspension. Welcome back."
+msgstr "L’équipe Quest a accepté votre appel et levé votre suspension. Bon retour !"
+
+#: templates/admin-appeals.php
+msgid "Suspended members who say the decision was wrong, the longest wait first. They see your answer when they sign in, and get it by email."
+msgstr "Des membres suspendus qui contestent la décision, la plus longue attente d’abord. Ils voient votre réponse quand ils se connectent et la reçoivent par e-mail."
+
+#: templates/admin-appeals.php
+msgid "No appeals to answer right now."
+msgstr "Aucun appel en attente pour le moment."
+
+#: templates/admin-appeals.php
+msgid "appealed %s ago"
+msgstr "a fait appel il y a %s"
+
+#: templates/admin-appeals.php
+msgid "Their appeal"
+msgstr "Son appel"
+
+#: templates/admin-appeals.php
+msgid "The suspension"
+msgstr "La suspension"
+
+#: templates/admin-appeals.php
+msgid "Given on %1$s by %2$s:"
+msgstr "Donnée le %1$s par %2$s :"
+
+#: templates/admin-appeals.php
+msgid "See their history and reports"
+msgstr "Voir son historique et les signalements"
+
+#: templates/admin-appeals.php
+msgid "Your answer (the member sees it). Needed if the suspension stays."
+msgstr "Votre réponse (le membre la voit). Obligatoire si la suspension est maintenue."
+
+#: templates/admin-appeals.php
+msgid "Lift the suspension"
+msgstr "Lever la suspension"
+
+#: templates/admin-appeals.php
+msgid "Keep the suspension"
+msgstr "Maintenir la suspension"
+
+#: templates/admin-appeals.php
+msgid "Answered"
+msgstr "Réponses données"
+
+#: templates/partials/appeal.php
+msgid "Your appeal is with the Quest team"
+msgstr "Votre appel est entre les mains de l’équipe Quest"
+
+#: templates/partials/appeal.php
+msgid "You sent it on %s. We answer here and by email."
+msgstr "Vous l’avez envoyé le %s. Nous répondons ici et par e-mail."
+
+#: templates/partials/appeal.php
+msgid "The Quest team looked again on %s, and the suspension stays:"
+msgstr "L’équipe Quest a réexaminé la décision le %s, et la suspension est maintenue :"
+
+#: templates/partials/appeal.php
+msgid "You can appeal again from %s."
+msgstr "Vous pourrez faire appel à nouveau à partir du %s."
+
+#: templates/partials/appeal.php
+msgid "Appeal again"
+msgstr "Faire appel à nouveau"
+
+#: templates/partials/appeal.php
+msgid "Think this is a mistake?"
+msgstr "Vous pensez que c’est une erreur ?"
+
+#: templates/partials/appeal.php
+msgid "Tell the Quest team why"
+msgstr "Expliquez pourquoi à l’équipe Quest"
+
+#: templates/partials/appeal.php
+msgid "You can appeal once, so say what happened and why the decision should change."
+msgstr "Vous ne pouvez faire appel qu’une fois : dites ce qui s’est passé et pourquoi la décision devrait changer."
+
+#: templates/partials/appeal.php
+msgid "Say what happened and why the decision should change. If we turn it down, you can appeal again after %d days."
+msgstr "Dites ce qui s’est passé et pourquoi la décision devrait changer. Si nous refusons, vous pourrez faire appel à nouveau après %d jours."
+
+#: templates/partials/appeal.php
+msgid "Send my appeal"
+msgstr "Envoyer mon appel"
+
+#: templates/admin-reports.php
+msgid "This member appealed: read it and answer"
+msgstr "Ce membre a fait appel : lire et répondre"

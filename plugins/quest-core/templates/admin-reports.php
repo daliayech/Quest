@@ -1,7 +1,7 @@
 <?php
 /**
- * wp-admin → Quest Reports: what members flagged, past decisions, and accounts.
- * Vars: $view (open|closed|accounts), $rows, $total, $page, $notice, $member, $search, $found.
+ * wp-admin → Quest Reports: what members flagged, past decisions, appeals, and accounts.
+ * Vars: $view (open|closed|appeals|accounts), $rows, $closed (answered appeals), $total, $page, $notice, $member, $search, $found.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -45,6 +45,7 @@ $options = function ( bool $none = true ): void {
 $tab     = function ( string $key, string $label ) use ( $view ): void {
 	echo '<a class="nav-tab' . ( $key === $view ? ' nav-tab-active' : '' ) . '" href="' . esc_url( Quest_Reports::admin_url( 'open' === $key ? array() : array( 'view' => $key ) ) ) . '">' . esc_html( $label ) . '</a>';
 };
+$appeals = Quest_Appeals::waiting();
 ?>
 <div class="wrap">
 	<h1><?php esc_html_e( 'Quest Reports', 'quest-core' ); ?></h1>
@@ -56,6 +57,7 @@ $tab     = function ( string $key, string $label ) use ( $view ): void {
 	<h2 class="nav-tab-wrapper">
 		<?php $tab( 'open', __( 'Waiting', 'quest-core' ) ); ?>
 		<?php $tab( 'closed', __( 'Decided', 'quest-core' ) ); ?>
+		<?php $tab( 'appeals', __( 'Appeals', 'quest-core' ) . ( $appeals ? ' (' . number_format_i18n( count( $appeals ) ) . ')' : '' ) ); ?>
 		<?php $tab( 'accounts', __( 'Accounts', 'quest-core' ) ); ?>
 	</h2>
 
@@ -175,8 +177,11 @@ $tab     = function ( string $key, string $label ) use ( $view ): void {
 			</tbody>
 		</table>
 
+	<?php elseif ( 'appeals' === $view ) : ?>
+		<?php include QUEST_CORE_DIR . 'templates/admin-appeals.php'; ?>
+
 	<?php else : ?>
-		<p class="description" style="max-width:860px;"><?php esc_html_e( 'Find a member to see their record, or to warn or suspend them without a report. A suspended member can sign in but only sees your reason, and others can’t find their profile, posts, services or open quests.', 'quest-core' ); ?></p>
+		<p class="description" style="max-width:860px;"><?php esc_html_e( 'Find a member to see their record, or to warn or suspend them without a report. A suspended member can sign in but only sees your reason and a form to appeal, and others can’t find their profile, posts, services or open quests.', 'quest-core' ); ?></p>
 		<form method="get" style="margin:12px 0;">
 			<input type="hidden" name="page" value="quest-reports"><input type="hidden" name="view" value="accounts">
 			<label class="screen-reader-text" for="qr-q"><?php esc_html_e( 'Name or email', 'quest-core' ); ?></label>
@@ -200,6 +205,7 @@ $tab     = function ( string $key, string $label ) use ( $view ): void {
 			<div class="card" style="max-width:860px;padding:12px 16px;">
 				<h2 style="margin:.2em 0;"><?php echo esc_html( Quest_Quests::name( $member ) ); ?> <a style="font-size:13px;font-weight:400;" href="<?php echo esc_url( Quest_Profiles::profile_url( $member ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'See profile', 'quest-core' ); ?></a> · <a style="font-size:13px;font-weight:400;" href="<?php echo esc_url( Quest_Records::member_url( $member ) ); ?>"><?php esc_html_e( 'Full record', 'quest-core' ); ?></a></h2>
 				<p><?php echo $susp ? '<strong>' . esc_html( ucfirst( sprintf( /* translators: %s: "until 3 January" */ __( 'suspended %s', 'quest-core' ), Quest_Sanctions::until_text( $susp ) ) ) ) . '</strong>' : esc_html__( 'Active account', 'quest-core' ); ?> · <?php echo esc_html( $record( $member ) ); ?></p>
+				<?php if ( in_array( $member, array_map( fn( $a ) => (int) $a->user_id, $appeals ), true ) ) : ?><p><a href="<?php echo esc_url( Quest_Reports::admin_url( array( 'view' => 'appeals' ) ) ); ?>"><?php esc_html_e( 'This member appealed: read it and answer', 'quest-core' ); ?></a></p><?php endif; ?>
 				<?php if ( '' !== $busy ) : ?><p><?php echo esc_html( $busy ); ?></p><?php endif; ?>
 				<?php if ( $log ) : ?>
 					<table class="widefat striped"><tbody>
@@ -238,7 +244,7 @@ $tab     = function ( string $key, string $label ) use ( $view ): void {
 
 	<?php if ( $total > Quest_Reports::PER_PAGE ) : ?>
 		<div class="tablenav"><div class="tablenav-pages">
-			<?php echo wp_kses_post( (string) paginate_links( array( 'base' => add_query_arg( 'paged', '%#%', Quest_Reports::admin_url( 'closed' === $view ? array( 'view' => 'closed' ) : array() ) ), 'format' => '', 'current' => $page, 'total' => (int) ceil( $total / Quest_Reports::PER_PAGE ) ) ) ); ?>
+			<?php echo wp_kses_post( (string) paginate_links( array( 'base' => add_query_arg( 'paged', '%#%', Quest_Reports::admin_url( 'open' === $view ? array() : array( 'view' => $view ) ) ), 'format' => '', 'current' => $page, 'total' => (int) ceil( $total / Quest_Reports::PER_PAGE ) ) ) ); ?>
 		</div></div>
 	<?php endif; ?>
 </div>

@@ -11,7 +11,7 @@
 | Messages | To deliver them, handle reports and disputes, and keep Quest safe | No |
 | Payments, payouts, bank details for payouts, coins | To take and send money, and keep accounts | Yes, to pay or be paid |
 | XP, ranks, badges, missions, likes, follows, saved items | To run the game and social side of Quest | They come from what you do |
-| Reports, warnings and suspensions | To keep Quest safe | They come from what happens |
+| Reports, warnings, suspensions and appeals | To keep Quest safe | They come from what happens |
 | Bug reports: what you write, the page, your browser and your screen size | To fix the site | No |
 | Login sessions (IP address, browser), and a scrambled code for your last 5 networks and browsers | To protect accounts and stop cheating with several accounts | Yes |
 
@@ -52,7 +52,7 @@ Your browser also remembers your theme, your sound setting and your open chat wi
 | View counts for recommended items | 30 days |
 | Payments, orders and invoices | 10 years, as accounting law requires |
 | Reports, warnings, disputes and order problems | 3 years after they are closed |
-| Bug reports | Until you close your account |
+| Bug reports and appeals | Until you close your account |
 | Backups | 30 days |
 
 When you close your account, your profile disappears right away. You have 14 days to change your mind. We then delete your profile, posts and files, within 30 days of your request. If a problem is still open or we still owe you money, we wait until it is settled. Messages, comments, reviews and work you sent to others stay, under “Former member”. If you were paid or paid for something, we keep your name and email with the payment records for the time the law asks.
