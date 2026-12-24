@@ -63,6 +63,7 @@ final class Quest_Core {
 		Quest_Bugs::init();
 		Quest_Desk::init();
 		Quest_Records::init();
+		Quest_Read_Log::init();
 		Quest_Legal::init();
 	}
 
@@ -105,6 +106,7 @@ final class Quest_Core {
 		Quest_Sanctions::install();
 		Quest_Reports::install();
 		Quest_Bugs::install();
+		Quest_Read_Log::install();
 		Quest_Legal::rewrite();
 		if ( ! wp_next_scheduled( 'quest_language_packs' ) ) {
 			wp_schedule_single_event( time() + 10, 'quest_language_packs' ); // WordPress' own French and Arabic files.
