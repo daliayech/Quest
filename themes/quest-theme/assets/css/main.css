@@ -1710,7 +1710,7 @@ html[data-theme="dark"] .q-aud__tick { border-color: var(--q-amber); color: var(
 .q-aud__source { margin: 0 0 -8px; }
 
 /* Edit profile, Audience: connected accounts */
-#audience fieldset { min-inline-size: 0; } /* On phones only the table scrolls sideways, not the page. */
+.q-aud-table { contain: inline-size; } /* On phones only the table scrolls sideways, not the page. */
 .q-social-links { margin-block: 20px; }
 .q-social-links h3 { margin: 0 0 6px; }
 .q-social-links__list { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 10px; }

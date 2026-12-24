@@ -14559,6 +14559,7 @@ msgstr ""
 
 #: templates/partials/social-links.php
 msgid "Other platforms, by hand"
+msgstr ""
 
 #: includes/class-quest-read-log.php
 msgid "Private chat"
