@@ -158,5 +158,6 @@ return array(
 		'Quest is being built. Creators and companies will team up on quests, earn XP and level up.' => 'Quest est en construction. Créateurs et entreprises feront équipe sur des quêtes, gagneront de l’XP et monteront de niveau.',
 		'Build progress' => 'Avancement',
 		'Build progress: step 4 of 12' => 'Avancement : étape 4 sur 12',
+		'Legal' => 'Mentions légales',
 	),
 );

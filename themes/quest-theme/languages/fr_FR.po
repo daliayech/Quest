@@ -626,3 +626,7 @@ msgstr "Avancement"
 #: index.php
 msgid "Build progress: step 4 of 12"
 msgstr "Avancement : étape 4 sur 12"
+
+#: footer.php
+msgid "Legal"
+msgstr "Mentions légales"

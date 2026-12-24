@@ -1383,7 +1383,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		const empty = el( 'p', 'q-chat__empty', t.tSay );
 		const ul    = el( 'ul', 'q-chat__list' );
 		ul.setAttribute( 'aria-live', 'polite' );
-		body.append( empty, ul );
+		const team  = el( 'p', 'q-chat__team', t.tTeam );
+		body.append( team, empty, ul );
 		const locked = el( 'p', 'q-chat__locked', t.tLocked );
 		locked.hidden = true;
 		const form  = el( 'form', 'q-chat__form' );

@@ -3811,3 +3811,26 @@ button.q-rail__item { line-height: inherit; }
 .q-solopick__tag--on { color: var(--q-on-amber); background: var(--q-amber); }
 .q-solopick__title { overflow-wrap: anywhere; line-height: 1.3; }
 [dir="rtl"] .q-solopick__title { unicode-bidi: plaintext; text-align: right; }
+
+/* 0.67.0: legal pages, their links in the footer, and the note in private chats. */
+.q-footer__legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; margin-block: 10px; }
+.q-footer__legal a { color: var(--q-text); }
+.q-legal { max-inline-size: 820px; margin-inline: auto; }
+.q-legal__tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 24px; }
+.q-legal h1 { margin-block: 0 4px; }
+.q-legal h2 { margin-block: 32px 8px; font-size: 1.2rem; }
+.q-legal p, .q-legal li { line-height: 1.7; }
+.q-legal li { margin-block-end: 6px; }
+.q-legal mark { background: var(--q-warn-bg, #fff3cd); color: inherit; padding-inline: 4px; }
+.q-legal__draft { border: 1px solid var(--q-line-strong); border-inline-start: 4px solid var(--q-gold); padding: 12px 16px; margin-block: 16px; }
+.q-legal table { inline-size: 100%; border-collapse: collapse; margin-block: 14px; }
+.q-legal th, .q-legal td { text-align: start; vertical-align: top; padding: 10px 12px; border: 1px solid var(--q-line); line-height: 1.5; }
+.q-legal th { background: var(--q-soft); }
+.q-msgr__note { margin: 0; padding: 0 16px 10px; font-size: .8rem; color: var(--q-muted); }
+.q-chat__team { margin: 0 0 12px; font-size: .75rem; text-align: center; color: var(--q-muted); }
+@media (max-width: 640px) {
+	.q-legal thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+	.q-legal tr { display: block; border: 1px solid var(--q-line); margin-block-end: 12px; }
+	.q-legal td { display: block; border: 0; padding: 8px 12px; }
+	.q-legal td::before { content: attr(data-label); display: block; font-size: .8rem; font-weight: 600; color: var(--q-muted); }
+}

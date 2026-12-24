@@ -240,10 +240,11 @@ class Quest_Copilot {
 					$spec  = ! empty( $r['specialty'] ) ? get_term( (int) $r['specialty'], Quest_Specialties::TAXONOMY ) : null;
 					$out[] = 'Role: ' . ( $r['title'] ?? '' ) . ( $spec instanceof WP_Term ? ' (' . $spec->name . ')' : '' ) . ', pay ' . Quest_Finances::money( (int) $r['pay'] ) . ', ' . ( $r['status'] ?? '' ) . ( ! empty( $r['creator'] ) && 'open' !== ( $r['status'] ?? '' ) ? ', ' . Quest_Quests::name( (int) $r['creator'] ) : '' );
 				}
-				if ( Quest_Quests::is_participant( $id, $uid ) ) { // private messages: only for people in the quest
-					$msgs = array_slice( Quest_Quests::messages( $id ), -20 );
-					foreach ( $msgs as $m ) {
-						$out[] = 'Message from ' . Quest_Quests::name( (int) $m->user_id ) . ' (' . $m->comment_date . '): ' . mb_substr( wp_strip_all_tags( $m->comment_content ), 0, 400 );
+				if ( Quest_Quests::is_participant( $id, $uid ) ) {
+					// Only what the member wrote: the others never agreed to have their messages sent to an AI company.
+					$mine = array_filter( Quest_Quests::messages( $id ), fn( $m ) => (int) $m->user_id === $uid );
+					foreach ( array_slice( $mine, -20 ) as $m ) {
+						$out[] = 'Message the member wrote (' . $m->comment_date . '): ' . mb_substr( wp_strip_all_tags( $m->comment_content ), 0, 400 );
 					}
 				}
 				return implode( "\n", $out );

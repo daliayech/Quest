@@ -628,3 +628,7 @@ msgstr ""
 #: index.php
 msgid "Build progress: step 4 of 12"
 msgstr ""
+
+#: footer.php
+msgid "Legal"
+msgstr ""

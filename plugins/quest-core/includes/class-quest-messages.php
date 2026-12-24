@@ -231,6 +231,7 @@ class Quest_Messages {
 		?>
 		<div class="q-msgr" data-q-msgr data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'quest_msg' ) ); ?>" data-me="<?php echo (int) $uid; ?>"
 			data-t-empty="<?php esc_attr_e( 'Follow creators and companies to message them here.', 'quest-core' ); ?>"
+			data-t-team="<?php esc_attr_e( 'The Quest team can read messages to handle reports and keep Quest safe.', 'quest-core' ); ?>"
 			data-t-say="<?php esc_attr_e( 'Say hello 👋', 'quest-core' ); ?>"
 			data-t-locked="<?php esc_attr_e( 'Follow this member to send them a message.', 'quest-core' ); ?>"
 			data-t-suspended="<?php esc_attr_e( 'This account is suspended.', 'quest-core' ); ?>"
@@ -248,6 +249,7 @@ class Quest_Messages {
 				</header>
 				<label class="q-msgr__search"><span class="screen-reader-text"><?php esc_html_e( 'Search people', 'quest-core' ); ?></span>
 					<input type="search" placeholder="<?php esc_attr_e( 'Search people you follow', 'quest-core' ); ?>" data-q-msgr-filter autocomplete="off"></label>
+				<p class="q-msgr__note"><?php esc_html_e( 'The Quest team can read messages to handle reports and keep Quest safe.', 'quest-core' ); ?></p>
 				<ul class="q-msgr__list" data-q-msgr-list aria-live="polite"></ul>
 			</aside>
 			<div class="q-msgr__dock" data-q-msgr-dock></div>

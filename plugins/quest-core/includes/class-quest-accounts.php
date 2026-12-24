@@ -231,7 +231,7 @@ final class Quest_Accounts {
 			$errors['password'] = __( 'Use at least 8 characters.', 'quest-core' );
 		}
 		if ( ! $agree ) {
-			$errors['agree'] = __( 'You need to accept the terms to join.', 'quest-core' );
+			$errors['agree'] = __( 'You need to be 18 or older and accept the terms to join.', 'quest-core' );
 		}
 
 		if ( $errors ) {

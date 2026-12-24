@@ -60,6 +60,7 @@ final class Quest_Core {
 		Quest_Reports::init();
 		Quest_Desk::init();
 		Quest_Records::init();
+		Quest_Legal::init();
 	}
 
 	public function load_textdomain(): void {
@@ -100,6 +101,7 @@ final class Quest_Core {
 		Quest_Boosts::install();
 		Quest_Sanctions::install();
 		Quest_Reports::install();
+		Quest_Legal::rewrite();
 		if ( ! wp_next_scheduled( 'quest_language_packs' ) ) {
 			wp_schedule_single_event( time() + 10, 'quest_language_packs' ); // WordPress' own French and Arabic files.
 		}
