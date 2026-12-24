@@ -1706,6 +1706,24 @@ html[data-theme="dark"] .q-aud__tick { border-color: var(--q-amber); color: var(
 @media (max-width: 1240px) { .q-dock.is-stuck .q-dock__who { display: none; } .q-dock.is-stuck .q-dock__mini { max-inline-size: 46px; margin-inline-end: 10px; } }
 
 /* Audience unlock question, and the portfolio inside the Resume tab. */
+.q-aud-plat__live { margin: 10px 0 0; color: var(--q-ok); font-size: .85rem; }
+.q-aud__source { margin: 0 0 -8px; }
+
+/* Edit profile, Audience: connected accounts */
+#audience fieldset { min-inline-size: 0; } /* On phones only the table scrolls sideways, not the page. */
+.q-social-links { margin-block: 20px; }
+.q-social-links h3 { margin: 0 0 6px; }
+.q-social-links__list { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 10px; }
+.q-social-link { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; border: 1px solid var(--q-line); }
+.q-social-link.is-on { border-color: var(--q-ok); }
+.q-social-link__icon { display: inline-flex; }
+.q-social-link__text { flex: 1 1 260px; display: grid; gap: 2px; }
+.q-social-link__state { color: var(--q-ok); }
+.q-social-link__warn { color: var(--q-warn); }
+.q-social-link__private summary { cursor: pointer; }
+.q-social-link__private ul { margin: 6px 0; padding-inline-start: 18px; }
+.q-social-link__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
 .q-aud-gate { display: grid; gap: 12px; justify-items: start; }
 .q-aud-gate h2, .q-aud-gate p { margin: 0; }
 .q-aud-gate p { max-width: 62ch; }

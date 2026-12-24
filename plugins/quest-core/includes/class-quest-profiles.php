@@ -297,6 +297,9 @@ final class Quest_Profiles {
 			'profile_showcase'     => 'save_showcase',
 			'profile_audience'     => 'save_audience',
 			'audience_gate'        => 'save_audience_gate',
+			'social_connect'       => 'social_connect',
+			'social_sync'          => 'social_sync',
+			'social_disconnect'    => 'social_disconnect',
 		);
 		if ( ! isset( $actions[ $action ] ) ) {
 			return;
@@ -651,6 +654,18 @@ final class Quest_Profiles {
 
 	private static function save_audience_gate( int $user_id ): string {
 		return Quest_Audience::save_gate( $user_id );
+	}
+
+	private static function social_connect( int $user_id ): string {
+		return Quest_Social_Links::start( $user_id );
+	}
+
+	private static function social_sync( int $user_id ): string {
+		return Quest_Social_Links::sync_now( $user_id );
+	}
+
+	private static function social_disconnect( int $user_id ): string {
+		return Quest_Social_Links::stop( $user_id );
 	}
 
 	private static function save_showcase( int $user_id ): string {

@@ -38,7 +38,7 @@ $tabs      = array(
 
 	<?php foreach ( $users as $u ) :
 		$d        = Quest_Audience::data( $u->ID );
-		$verified = Quest_Audience::verified( $u->ID );
+		$verified = Quest_Audience::approved( $u->ID );
 		$proofs   = Quest_Audience::proofs( $u->ID );
 		$sent     = (int) get_user_meta( $u->ID, 'quest_audience_sent', true );
 		$note     = (string) get_user_meta( $u->ID, 'quest_audience_note', true );

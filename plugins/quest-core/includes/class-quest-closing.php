@@ -168,6 +168,7 @@ final class Quest_Closing {
 			return new WP_Error( 'quest_close', __( 'Finish or cancel the open quests and orders first.', 'quest-core' ) );
 		}
 		self::close_pending( $user_id );
+		Quest_Social_Links::forget( $user_id ); // The platforms want this done within days, not after the 14 to change their mind.
 		$until = time() + self::UNDO_DAYS * DAY_IN_SECONDS;
 		update_user_meta( $user_id, self::CLOSING, array( 'at' => time(), 'until' => $until, 'by' => $by ) );
 		self::changed();

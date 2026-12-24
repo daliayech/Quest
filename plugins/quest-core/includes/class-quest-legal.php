@@ -152,6 +152,7 @@ final class Quest_Legal {
 		$text = esc_html( $text );
 		$text = (string) preg_replace( '/\*\*(.+?)\*\*/u', '<b>$1</b>', $text );
 		$text = (string) preg_replace_callback( '/\[([^\]]+)\]\((terms|privacy|refunds)\)/u', fn( $m ) => '<a href="' . esc_url( self::url( $m[2] ) ) . '">' . $m[1] . '</a>', $text );
+		$text = (string) preg_replace_callback( '#\[([^\]]+)\]\((https://[^)\s]+)\)#u', fn( $m ) => '<a href="' . esc_url( $m[2] ) . '" target="_blank" rel="noopener">' . $m[1] . '</a>', $text );
 		$have = self::details();
 		$name = self::fields();
 		return (string) preg_replace_callback( '/\{([a-z_]+)\}/', function ( $m ) use ( $have, $name ) {
