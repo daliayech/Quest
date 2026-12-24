@@ -2142,6 +2142,127 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	} );
 }() );
 
+/* 0.70.0: copy a text. navigator.clipboard only exists on https, so other addresses use the older way. */
+window.QuestCopy = ( text ) => {
+	if ( navigator.clipboard ) {
+		return navigator.clipboard.writeText( text );
+	}
+	const el = document.createElement( 'textarea' );
+	el.value = text;
+	el.style.cssText = 'position:fixed;opacity:0';
+	( document.querySelector( 'dialog[open]' ) || document.body ).appendChild( el ); // Outside an open dialog nothing can be selected.
+	const back = document.activeElement;
+	el.select();
+	const ok = document.execCommand( 'copy' );
+	el.remove();
+	back.focus();
+	return ok ? Promise.resolve() : Promise.reject();
+};
+
+/* 0.70.0: the Share pop-up: on the member's own feed, or the link. fx.js opens it from a post's Share button. */
+( function () {
+	const box = document.getElementById( 'q-sharebox' );
+	if ( ! box || 'function' !== typeof box.showModal ) {
+		return;
+	}
+	const $    = ( name ) => box.querySelector( '[data-q-share-' + name + ']' );
+	const form = $( 'form' );
+	const err  = $( 'err' );
+	const done = $( 'done' );
+	const copy = $( 'copy' );
+	const more = $( 'more' );
+	const send = form.querySelector( '[type=submit]' );
+	const copyText = copy.textContent;
+	let from = null; // The button that opened it.
+
+	const link = () => new URL( from.dataset.url, location.href ).href;
+	const fail = ( text ) => {
+		err.textContent = text || box.dataset.tFail;
+		err.hidden = false;
+	};
+	const finish = ( isNew, url ) => {
+		form.hidden = true;
+		done.hidden = false;
+		$( 'new' ).hidden = ! isNew;
+		$( 'old' ).hidden = isNew;
+		$( 'see' ).hidden = ! url;
+		$( 'see' ).href = url || '#';
+	};
+	window.QuestShare = ( btn ) => {
+		if ( from !== btn ) {
+			form.reset(); // Words typed for the same post but not sent yet are still there.
+		}
+		from = btn;
+		form.hidden = false;
+		done.hidden = true;
+		err.hidden = true;
+		copy.textContent = copyText;
+		more.hidden = ! navigator.share;
+		$( 'by' ).textContent = btn.dataset.by;
+		if ( btn.hasAttribute( 'data-shared' ) ) {
+			finish( false, btn.dataset.shared );
+		}
+		box.showModal();
+		if ( ! form.hidden ) {
+			form.elements.text.focus();
+		}
+	};
+	form.addEventListener( 'submit', ( e ) => {
+		e.preventDefault();
+		if ( send.disabled ) {
+			return;
+		}
+		const btn = from;
+		const body = new URLSearchParams( { action: 'quest_share', nonce: box.dataset.nonce, post_id: btn.dataset.id, text: form.elements.text.value } );
+		send.disabled = true;
+		err.hidden = true;
+		fetch( box.dataset.ajax, { method: 'POST', body, credentials: 'same-origin' } ).then( ( r ) => r.json() ).then( ( r ) => {
+			if ( ! r.success ) {
+				if ( from === btn ) {
+					fail( r.data && r.data.message );
+				}
+				return;
+			}
+			// The same post can be on the page more than once.
+			document.querySelectorAll( '[data-q-react="share"][data-id="' + r.data.id + '"]' ).forEach( ( b ) => {
+				b.dataset.shared = r.data.url;
+				const n = b.querySelector( '[data-n-share]' );
+				n.textContent = r.data.count;
+				n.hidden = false;
+			} );
+			if ( from === btn ) {
+				form.reset();
+				finish( true, r.data.url );
+				done.focus();
+			}
+		} ).catch( () => fail() ).finally( () => {
+			send.disabled = false;
+		} );
+	} );
+	$( 'see' ).addEventListener( 'click', ( e ) => {
+		const to = new URL( e.currentTarget.href );
+		if ( to.pathname === location.pathname && to.search === location.search ) { // Already on that page: load it again so the new post is there.
+			e.preventDefault();
+			location.hash = to.hash;
+			location.reload();
+		}
+	} );
+	copy.addEventListener( 'click', () => {
+		window.QuestCopy( link() ).then( () => {
+			copy.textContent = box.dataset.tCopied;
+		} ).catch( () => fail( link() ) ); // Shown, so it can still be copied by hand.
+	} );
+	more.addEventListener( 'click', () => {
+		navigator.share( { title: from.dataset.title, url: link() } ).catch( () => {} );
+	} );
+	box.querySelectorAll( '[data-q-close]' ).forEach( ( x ) => x.addEventListener( 'click', () => box.close() ) );
+	box.addEventListener( 'click', ( e ) => {
+		if ( e.target === box ) {
+			box.close();
+		}
+	} );
+}() );
+
 /* 0.64.0: a new member who hasn't confirmed their email. The server refuses what has to wait; here it isn't
    even sent, so nothing typed is lost, and the bar with "Send it again" comes to the bottom of the screen. */
 ( function () {

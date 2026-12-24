@@ -3673,7 +3673,7 @@ msgid "Followers and posts"
 msgstr ""
 
 #: includes/class-quest-notify.php
-msgid "New followers, and comments and likes on your posts."
+msgid "New followers, and comments, likes and shares on your posts."
 msgstr ""
 
 #. translators: %s: time, like "5 mins"
@@ -14283,4 +14283,96 @@ msgstr ""
 
 #: templates/admin-bugs.php
 msgid "Not fixed: open it again"
+msgstr ""
+
+#: includes/class-quest-coins.php
+msgid "Mission: share a post on your feed"
+msgstr ""
+
+#: includes/class-quest-coins.php
+msgid "Share someone’s post on your feed"
+msgstr ""
+
+#: includes/class-quest-coins.php
+msgid "Taken back: a post you shared was deleted within a day"
+msgstr ""
+
+#: includes/class-quest-shares.php
+msgid "Only creators and companies can share on the Feed."
+msgstr ""
+
+#: includes/class-quest-shares.php
+#: templates/partials/shared-post.php
+msgid "This post isn’t available any more."
+msgstr ""
+
+#: includes/class-quest-shares.php
+msgid "This is your own post: it is already on your feed."
+msgstr ""
+
+#: includes/class-quest-shares.php
+msgid "You already shared this post."
+msgstr ""
+
+#. translators: %s: member's name
+#: includes/class-quest-shares.php
+#, php-format
+msgid "Post by %s"
+msgstr ""
+
+#: templates/partials/share-dialog.php
+msgid "It was not shared. Try again."
+msgstr ""
+
+#: templates/partials/share-dialog.php
+msgid "Share this post"
+msgstr ""
+
+#: templates/partials/share-dialog.php
+msgid "Say something about it (optional)"
+msgstr ""
+
+#: templates/partials/share-dialog.php
+msgid "Share on my feed"
+msgstr ""
+
+#: templates/partials/share-dialog.php
+msgid "It is on your feed now."
+msgstr ""
+
+#: templates/partials/share-dialog.php
+msgid "You already shared this post on your feed."
+msgstr ""
+
+#: templates/partials/share-dialog.php
+msgid "See it"
+msgstr ""
+
+#: templates/partials/share-dialog.php
+msgid "Copy the link"
+msgstr ""
+
+#: templates/partials/share-dialog.php
+msgid "Send it with another app"
+msgstr ""
+
+#: templates/partials/feed.php
+#: templates/admin-members.php
+msgid "Shared post"
+msgstr ""
+
+#. translators: %s: text of the post a member shared
+#: includes/class-quest-reports.php
+#, php-format
+msgid "Shared post: %s"
+msgstr ""
+
+#: templates/partials/feed.php
+msgid "Delete this post for good? You shared it less than a day ago, so coins you earned for sharing it are taken back."
+msgstr ""
+
+#. translators: 1: name, 2: post
+#: includes/class-quest-notify.php
+#, php-format
+msgid "%1$s shared %2$s."
 msgstr ""

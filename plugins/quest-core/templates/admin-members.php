@@ -354,7 +354,7 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 					$name = $solo ? (string) get_post_meta( $p->ID, '_q_title', true ) : ( Quest_Services::POST_TYPE === $pt ? $p->post_title : wp_strip_all_tags( $p->post_content ) );
 					$name = esc_html( wp_html_excerpt( $name, 200, '…' ) ?: '#' . $p->ID );
 					$link = 'trash' === $p->post_status ? '' : ( Quest_Services::POST_TYPE === $pt ? Quest_Services::url( $p->ID ) : ( $solo ? Quest_Solo::url( $p->ID ) : '' ) );
-					$rows[] = array( ( $solo ? '<strong>' . esc_html__( 'Solo quest', 'quest-core' ) . '</strong> · ' : '' ) . ( $link ? '<a href="' . esc_url( $link ) . '" target="_blank" rel="noopener">' . $name . '</a>' : $name ), esc_html( $live[ $p->post_status ] ?? $p->post_status ), esc_html( $when( $p->post_date_gmt ) ) );
+					$rows[] = array( ( $solo ? '<strong>' . esc_html__( 'Solo quest', 'quest-core' ) . '</strong> · ' : ( Quest_Shares::is_share( $p->ID ) ? '<strong>' . esc_html__( 'Shared post', 'quest-core' ) . '</strong> · ' : '' ) ) . ( $link ? '<a href="' . esc_url( $link ) . '" target="_blank" rel="noopener">' . $name . '</a>' : $name ), esc_html( $live[ $p->post_status ] ?? $p->post_status ), esc_html( $when( $p->post_date_gmt ) ) );
 				}
 				echo '<h2>' . esc_html( $label ) . '</h2>';
 				$table( array( __( 'What', 'quest-core' ), __( 'Status', 'quest-core' ), __( 'When', 'quest-core' ) ), $rows, __( 'None.', 'quest-core' ) );

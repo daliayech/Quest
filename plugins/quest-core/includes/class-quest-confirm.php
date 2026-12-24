@@ -33,7 +33,7 @@ final class Quest_Confirm {
 	);
 
 	/** AJAX calls refused until then. */
-	const AJAX = array( 'quest_msg_send', 'quest_feed_react', 'quest_follow' );
+	const AJAX = array( 'quest_msg_send', 'quest_feed_react', 'quest_share', 'quest_follow' );
 
 	public static function init(): void {
 		add_action( 'quest_account_created', array( __CLASS__, 'on_join' ), 20 );

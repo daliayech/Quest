@@ -29,6 +29,7 @@ final class Quest_Core {
 		Quest_Files::init();
 		Quest_Finances::init();
 		Quest_Feed::init();
+		Quest_Shares::init();
 		Quest_Solo::init();
 		Quest_Showcase::init();
 		Quest_Services::init();

@@ -49,6 +49,7 @@ final class Quest_Coins {
 		add_action( 'quest_published', array( __CLASS__, 'on_quest_published' ), 10, 2 );
 		add_action( 'quest_refunded', array( __CLASS__, 'on_quest_refunded' ) );
 		add_action( 'quest_order_refunded', array( __CLASS__, 'on_order_refunded' ) );
+		add_action( 'quest_share_undone', array( __CLASS__, 'on_share_undone' ) );
 
 		// Activity: alerts tell us most of what members do; a few places fire quest_activity directly.
 		add_action( 'quest_event', array( __CLASS__, 'on_event' ), 10, 5 );
@@ -125,6 +126,7 @@ final class Quest_Coins {
 			'm_comment'  => array( __( 'Mission: write 2 comments', 'quest-core' ), 3, 'free' ),
 			'm_score'    => array( __( 'Mission: score a Solo quest with a comment', 'quest-core' ), 3, 'free' ),
 			'm_follow'   => array( __( 'Mission: follow someone new', 'quest-core' ), 2, 'free' ),
+			'm_share'    => array( __( 'Mission: share a post on your feed', 'quest-core' ), 2, 'free' ),
 			'm_calendar' => array( __( 'Mission: update your calendar', 'quest-core' ), 2, 'free' ),
 			'm_pitch'    => array( __( 'Mission: send a pitch or a snipe', 'quest-core' ), 3, 'free' ),
 			'm_trade'    => array( __( 'Mission: reply to a trade offer', 'quest-core' ), 2, 'free' ),
@@ -408,6 +410,11 @@ final class Quest_Coins {
 		self::claw_back( 'order', $order_id, sprintf( __( 'Taken back: the order “%s” was refunded after a problem', 'quest-core' ), get_post_field( 'post_title', $order_id ) ) );
 	}
 
+	/** A share deleted by its author within a day: the mission's coins go back. */
+	public static function on_share_undone( int $share_id ): void {
+		self::claw_back( 'share', $share_id, __( 'Taken back: a post you shared was deleted within a day', 'quest-core' ) );
+	}
+
 	private static function claw_back( string $type, int $object_id, string $why ): void {
 		global $wpdb;
 		$t    = Quest_Finances::table();
@@ -625,6 +632,7 @@ final class Quest_Coins {
 			'm_comment'  => array( __( 'Write 2 comments (15+ characters)', 'quest-core' ), 2, array( 'creator', 'company', 'explorer' ) ),
 			'm_score'    => array( __( 'Score a Solo quest with a written comment', 'quest-core' ), 1, array( 'creator', 'company', 'explorer' ) ),
 			'm_follow'   => array( __( 'Follow someone new', 'quest-core' ), 1, array( 'creator', 'company', 'explorer' ) ),
+			'm_share'    => array( __( 'Share someone’s post on your feed', 'quest-core' ), 1, array( 'creator', 'company' ) ), // Explorers don't write posts.
 			'm_calendar' => array( __( 'Update your availability calendar', 'quest-core' ), 1, array( 'creator' ) ),
 			'm_pitch'    => array( __( 'Send a pitch or a snipe', 'quest-core' ), 1, array( 'creator' ) ),
 			'm_trade'    => array( __( 'Reply to a trade offer', 'quest-core' ), 1, array( 'creator', 'company' ) ),
@@ -700,8 +708,10 @@ final class Quest_Coins {
 
 	/**
 	 * Pay free coins inside the daily and weekly caps (Explorers get a share). Returns what was paid.
+	 *
+	 * @param array $about object_type and object_id of what earned them, when undoing it takes them back.
 	 */
-	private static function free( int $user_id, string $key, int $coins, string $why ): int {
+	private static function free( int $user_id, string $key, int $coins, string $why, array $about = array() ): int {
 		if ( Quest_Coin_Guard::in_ring( $user_id ) ) {
 			return 0; // Flagged as a like ring: no streak or mission coins until it lifts or an admin clears it.
 		}
@@ -714,7 +724,7 @@ final class Quest_Coins {
 		if ( $coins <= 0 ) {
 			return 0;
 		}
-		$got = self::give( $user_id, array( 'key' => $key, 'coins' => $coins, 'method' => 'free', 'description' => $why ) );
+		$got = self::give( $user_id, array( 'key' => $key, 'coins' => $coins, 'method' => 'free', 'description' => $why ) + $about );
 		if ( $got ) {
 			$day  = self::day_state( $user_id ); // Read again: give() may have taken a while.
 			$week = self::week_state( $user_id );
@@ -764,17 +774,17 @@ final class Quest_Coins {
 	 * Something a member did that may count toward a mission.
 	 *
 	 * @param int    $user_id Who did it.
-	 * @param string $what    like|comment|score|follow|calendar|pitch|trade|save|browse
+	 * @param string $what    like|comment|score|follow|share|calendar|pitch|trade|save|browse
 	 * @param int    $target  The other member (for the one-per-pair-per-day rule), or 0.
 	 * @param string $key     What it was done to (post id, category…), so repeats don't count.
-	 * @param array  $data    Extra: text (comments and reviews), off (an undo).
+	 * @param array  $data    Extra: text (comments and reviews), off (an undo), object_type and object_id (what an undo takes the coins back for).
 	 */
 	public static function activity( int $user_id, string $what, int $target = 0, string $key = '', array $data = array() ): void {
 		if ( ! $user_id || ! self::has_wallet( $user_id ) || $target === $user_id ) {
 			return;
 		}
 		$mission = 'm_' . $what;
-		if ( $target && empty( $data['off'] ) && in_array( $what, array( 'like', 'comment', 'score', 'follow' ), true ) ) {
+		if ( $target && empty( $data['off'] ) && in_array( $what, array( 'like', 'comment', 'score', 'follow', 'share' ), true ) ) {
 			Quest_Coin_Guard::note( $user_id, $target ); // Counted for the like-ring check.
 		}
 		if ( $target && self::same_device( $user_id, $target ) ) {
@@ -796,8 +806,8 @@ final class Quest_Coins {
 		if ( ! in_array( $mission, $day['missions'], true ) || in_array( $mission, $day['done'], true ) ) {
 			return;
 		}
-		// Liking, commenting on or scoring the same member counts once a day.
-		$item = in_array( $what, array( 'like', 'comment', 'score', 'follow' ), true ) && $target ? 'u' . $target : 'k' . $key;
+		// Liking, commenting on, scoring or sharing the same member counts once a day.
+		$item = in_array( $what, array( 'like', 'comment', 'score', 'follow', 'share' ), true ) && $target ? 'u' . $target : 'k' . $key;
 		$list = (array) ( $day['progress'][ $mission ] ?? array() );
 		if ( ! empty( $data['off'] ) ) { // An undo before the mission is done takes the step back.
 			$day['progress'][ $mission ] = array_values( array_diff( $list, array( $item ) ) );
@@ -818,7 +828,7 @@ final class Quest_Coins {
 		update_user_meta( $user_id, self::DAY_META, $day );
 		if ( $finished ) {
 			/* translators: %s: mission */
-			self::free( $user_id, 'mission:' . self::today() . ':' . $mission, $m['coins'], sprintf( __( 'Daily mission: %s', 'quest-core' ), $m['label'] ) );
+			self::free( $user_id, 'mission:' . self::today() . ':' . $mission, $m['coins'], sprintf( __( 'Daily mission: %s', 'quest-core' ), $m['label'] ), array_intersect_key( $data, array( 'object_type' => 1, 'object_id' => 1 ) ) );
 			$day = self::day_state( $user_id );
 			if ( count( array_intersect( $day['missions'], $day['done'] ) ) >= count( $day['missions'] ) && ! $day['bonus'] ) {
 				$day['bonus'] = 1;
