@@ -14284,3 +14284,84 @@ msgstr ""
 #: templates/admin-bugs.php
 msgid "Not fixed: open it again"
 msgstr ""
+
+#: includes/class-quest-read-log.php
+msgid "Private chat"
+msgstr ""
+
+#: includes/class-quest-read-log.php
+msgid "Reported message"
+msgstr ""
+
+#: includes/class-quest-read-log.php
+msgid "Lists and searches"
+msgstr ""
+
+#. translators: %s: words the admin searched for
+#: includes/class-quest-read-log.php
+msgid "Searched for: %s"
+msgstr ""
+
+#. translators: %s: number
+#: includes/class-quest-read-log.php
+msgid "%s conversation, latest message only"
+msgid_plural "%s conversations, latest message of each"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number
+#: includes/class-quest-read-log.php
+msgid "%s message"
+msgid_plural "%s messages"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: date and time
+#: includes/class-quest-read-log.php
+msgid "again until %s"
+msgstr ""
+
+#: includes/class-quest-read-log.php
+msgid "Account deleted"
+msgstr ""
+
+#: includes/class-quest-read-log.php
+msgid "Admin"
+msgstr ""
+
+#: includes/class-quest-read-log.php
+msgid "What they read"
+msgstr ""
+
+#: includes/class-quest-read-log.php
+msgid "Messages shown"
+msgstr ""
+
+#: templates/admin-members.php
+msgid "Nobody has read any messages yet."
+msgstr ""
+
+#: templates/admin-members.php
+msgid "Reading log"
+msgstr ""
+
+#. translators: %d: years
+#: templates/admin-members.php
+msgid "Every time an admin is shown members’ messages, here, in Quest Reports or on an order’s page, it is written down. The log keeps who, when and which conversation, not the messages. Nobody can edit it here, and each line stays for %d years."
+msgstr ""
+
+#: templates/admin-members.php
+msgid "Member’s name or email"
+msgstr ""
+
+#: templates/admin-members.php
+msgid "All admins"
+msgstr ""
+
+#: templates/admin-members.php
+msgid "Admins who read their messages"
+msgstr ""
+
+#: templates/admin-members.php
+msgid "See all"
+msgstr ""

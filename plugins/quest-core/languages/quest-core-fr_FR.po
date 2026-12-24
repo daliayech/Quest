@@ -14285,3 +14285,84 @@ msgstr "Marquer comme corrigé"
 #: templates/admin-bugs.php
 msgid "Not fixed: open it again"
 msgstr "Pas corrigé : rouvrir"
+
+#: includes/class-quest-read-log.php
+msgid "Private chat"
+msgstr "Discussion privée"
+
+#: includes/class-quest-read-log.php
+msgid "Reported message"
+msgstr "Message signalé"
+
+#: includes/class-quest-read-log.php
+msgid "Lists and searches"
+msgstr "Listes et recherches"
+
+#. translators: %s: words the admin searched for
+#: includes/class-quest-read-log.php
+msgid "Searched for: %s"
+msgstr "Recherche : %s"
+
+#. translators: %s: number
+#: includes/class-quest-read-log.php
+msgid "%s conversation, latest message only"
+msgid_plural "%s conversations, latest message of each"
+msgstr[0] "%s conversation, dernier message seulement"
+msgstr[1] "%s conversations, dernier message de chacune"
+
+#. translators: %s: number
+#: includes/class-quest-read-log.php
+msgid "%s message"
+msgid_plural "%s messages"
+msgstr[0] "%s message"
+msgstr[1] "%s messages"
+
+#. translators: %s: date and time
+#: includes/class-quest-read-log.php
+msgid "again until %s"
+msgstr "de nouveau jusqu’au %s"
+
+#: includes/class-quest-read-log.php
+msgid "Account deleted"
+msgstr "Compte supprimé"
+
+#: includes/class-quest-read-log.php
+msgid "Admin"
+msgstr "Admin"
+
+#: includes/class-quest-read-log.php
+msgid "What they read"
+msgstr "Ce qui a été lu"
+
+#: includes/class-quest-read-log.php
+msgid "Messages shown"
+msgstr "Messages affichés"
+
+#: templates/admin-members.php
+msgid "Nobody has read any messages yet."
+msgstr "Personne n’a encore lu de messages."
+
+#: templates/admin-members.php
+msgid "Reading log"
+msgstr "Journal de lecture"
+
+#. translators: %d: years
+#: templates/admin-members.php
+msgid "Every time an admin is shown members’ messages, here, in Quest Reports or on an order’s page, it is written down. The log keeps who, when and which conversation, not the messages. Nobody can edit it here, and each line stays for %d years."
+msgstr "Chaque fois que des messages de membres sont affichés à un admin, ici, dans les signalements ou sur la page d’une commande, c’est noté. Le journal garde qui, quand et quelle conversation, pas les messages. Personne ne peut le modifier ici, et chaque ligne est gardée %d ans."
+
+#: templates/admin-members.php
+msgid "Member’s name or email"
+msgstr "Nom ou e-mail du membre"
+
+#: templates/admin-members.php
+msgid "All admins"
+msgstr "Tous les admins"
+
+#: templates/admin-members.php
+msgid "Admins who read their messages"
+msgstr "Admins qui ont lu ses messages"
+
+#: templates/admin-members.php
+msgid "See all"
+msgstr "Tout voir"

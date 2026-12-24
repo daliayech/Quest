@@ -207,6 +207,11 @@ final class Quest_Orders {
 			return get_404_template() ?: $template;
 		}
 		status_header( 200 );
+		$id = self::viewed()->ID;
+		if ( ! self::is_party( $id, get_current_user_id() ) ) { // An admin reading along.
+			$lines = Quest_Records::order_lines( $id );
+			Quest_Read_Log::add( 'order', $id, self::buyer( $id ), self::seller( $id ), count( $lines ), $lines );
+		}
 		return locate_template( 'quest/order.php' ) ?: QUEST_CORE_DIR . 'templates/order-page.php';
 	}
 
