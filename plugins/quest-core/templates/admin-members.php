@@ -416,6 +416,13 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 			$table( array( __( 'When', 'quest-core' ), __( 'What', 'quest-core' ), __( 'Reason', 'quest-core' ), __( 'By', 'quest-core' ) ), $rows, __( 'None.', 'quest-core' ) );
 
 			$rows = array();
+			foreach ( Quest_Records::table_rows( Quest_Appeals::table(), array( 'user_id' ), $member ) as $r ) {
+				$rows[] = array( esc_html( $when( $r->created_at ) ), $text( (string) $r->body ), esc_html( Quest_Appeals::outcome( $r ) ) . ( $r->note ? '<br>' . $text( $r->note ) : '' ), $r->decided_by ? $person( (int) $r->decided_by ) : '' );
+			}
+			echo '<h2>' . esc_html__( 'Appeals', 'quest-core' ) . '</h2>';
+			$table( array( __( 'When', 'quest-core' ), __( 'Their appeal', 'quest-core' ), __( 'Decision', 'quest-core' ), __( 'By', 'quest-core' ) ), $rows, __( 'None.', 'quest-core' ) );
+
+			$rows = array();
 			foreach ( Quest_Records::table_rows( Quest_Reports::table(), array( 'subject', 'reporter' ), $member ) as $r ) {
 				$rows[] = array( esc_html( $when( $r->created_at ) ), $person( (int) $r->reporter ), $person( (int) $r->subject ), esc_html( ( Quest_Reports::kinds()[ $r->kind ] ?? $r->kind ) . ' · ' . ( Quest_Reports::reasons()[ $r->reason ] ?? $r->reason ) ) . ( $r->details ? '<br>' . $text( $r->details ) : '' ), 'open' === $r->status ? esc_html__( 'Waiting', 'quest-core' ) : esc_html( Quest_Reports::outcome( $r ) ) );
 			}

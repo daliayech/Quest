@@ -173,6 +173,7 @@ class Quest_Notify {
 			'mod_removed'       => 'account',
 			'mod_restored'      => 'account',
 			'mod_lifted'        => 'account',
+			'mod_appeal'        => 'account',
 			'report_acted'      => 'account',
 			'report_dismissed'  => 'account',
 		);
@@ -385,6 +386,11 @@ class Quest_Notify {
 			/* translators: %s: reason */
 			case 'mod_warning':       return sprintf( __( 'The Quest team gave you a warning: %s', 'quest-core' ), $note );
 			case 'mod_lifted':        return __( 'Your suspension is over. Welcome back.', 'quest-core' );
+			case 'mod_appeal':
+				return '' !== $note
+					/* translators: %s: what the Quest team wrote */
+					? sprintf( __( 'The Quest team accepted your appeal and lifted your suspension: %s', 'quest-core' ), $note )
+					: __( 'The Quest team accepted your appeal and lifted your suspension. Welcome back.', 'quest-core' );
 			case 'mod_removed':
 				return sprintf( match ( $what ) {
 					/* translators: %s: reason */

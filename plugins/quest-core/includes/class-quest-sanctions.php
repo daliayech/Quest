@@ -7,8 +7,8 @@
  * { until (unix time, 0 = until staff lift it), reason, at, by }, which is what the site checks.
  *
  * A warned member sees a bar on every page until they confirm they read it.
- * A suspended member can sign in, but sees only a page with the reason and the end date; every
- * form and AJAX call is refused. Others no longer find their profile, posts, services, open
+ * A suspended member can sign in, but sees only a page with the reason, the end date and a form to
+ * appeal (Quest_Appeals); every other form and AJAX call is refused. Others no longer find their profile, posts, services, open
  * quests or leaderboard place. Quests and orders already under way stay open for the other side.
  * A suspension with an end date ends by itself.
  */
@@ -217,18 +217,26 @@ final class Quest_Sanctions {
 		) );
 		self::log( $user_id, 'suspension', $reason, $by, $days );
 		self::changed();
+		Quest_Appeals::close_open( $user_id ); // An appeal is about one suspension, and this one may replace another.
 		return true;
 	}
 
-	/** Staff end a suspension early. @return true|WP_Error */
-	public static function lift( int $user_id, int $by ) {
+	/**
+	 * Staff end a suspension early.
+	 *
+	 * @param string $note  what staff want to say about it, if anything
+	 * @param string $alert mod_lifted, or mod_appeal when it answers an appeal
+	 * @return true|WP_Error
+	 */
+	public static function lift( int $user_id, int $by, string $note = '', string $alert = 'mod_lifted' ) {
 		if ( ! self::is_suspended( $user_id ) ) {
 			return new WP_Error( 'quest_sanction', __( 'This account is not suspended.', 'quest-core' ) );
 		}
 		delete_user_meta( $user_id, self::META );
-		self::log( $user_id, 'lifted', '', $by );
+		self::log( $user_id, 'lifted', $note, $by );
 		self::changed();
-		Quest_Notify::send( $user_id, 'mod_lifted' );
+		Quest_Appeals::close_open( $user_id );
+		Quest_Notify::send( $user_id, $alert, 0, 0, '' !== $note ? array( 'note' => mb_substr( $note, 0, 300 ) ) : array() );
 		return true;
 	}
 
@@ -243,6 +251,7 @@ final class Quest_Sanctions {
 			if ( ! self::in_force( get_user_meta( (int) $id, self::META, true ) ) ) {
 				delete_user_meta( (int) $id, self::META );
 				self::changed();
+				Quest_Appeals::close_open( (int) $id );
 				Quest_Notify::send( (int) $id, 'mod_lifted' );
 			}
 		}
@@ -257,6 +266,8 @@ final class Quest_Sanctions {
 		if ( ! $s ) {
 			return;
 		}
+		$form   = Quest_Appeals::handle_form();
+		$appeal = Quest_Appeals::standing( get_current_user_id(), $s );
 		nocache_headers();
 		status_header( 403 );
 		include QUEST_CORE_DIR . 'templates/suspended-page.php';

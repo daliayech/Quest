@@ -44,6 +44,9 @@ final class Quest_Mail {
 	/** Alerts that never go out by email. */
 	const NEVER = array( 'lb_first', 'lb_lost' );
 
+	/** Alerts that have an email of their own (send_appeal_answer), sent right away. */
+	const DIRECT = array( 'mod_appeal' );
+
 	/** Alerts waiting for an answer from the member: listed first. */
 	const ACTION = array( 'trade_invite', 'trade_counter', 'snipe_new', 'snipe_counter', 'pitch_new', 'pitch_counter', 'change_proposed', 'quest_submitted', 'quest_changes', 'order_paid', 'order_delivered', 'order_revision', 'order_problem', 'review_waiting', 'mod_warning' );
 
@@ -125,7 +128,7 @@ final class Quest_Mail {
 	 */
 	public static function stamp( int $user_id, string $kind, ?array $old = null ): array {
 		$none = array( 'mail' => self::NONE, 'mail_at' => null );
-		if ( ! self::settings()['on'] || ! self::wants( $user_id, $kind ) ) {
+		if ( ! self::settings()['on'] || in_array( $kind, self::DIRECT, true ) || ! self::wants( $user_id, $kind ) ) {
 			return $none;
 		}
 		$was = (int) ( $old['mail'] ?? self::NONE );
@@ -399,6 +402,36 @@ final class Quest_Mail {
 			'intro'   => __( 'You asked us to close your account.', 'quest-core' ),
 			'button'  => __( 'Keep my account', 'quest-core' ),
 			'foot'    => __( 'If you didn’t ask for this, sign in, keep your account and change your password.', 'quest-core' ),
+		) );
+		if ( $switched ) {
+			restore_previous_locale();
+		}
+		if ( $ok ) {
+			self::count();
+		}
+		return $ok;
+	}
+
+	/**
+	 * The answer to an appeal. Sent even when notification emails are off, but only to a confirmed address.
+	 *
+	 * @param array $s the suspension it was about { until }
+	 */
+	public static function send_appeal_answer( WP_User $user, bool $accepted, string $note, array $s ): bool {
+		if ( ! is_email( $user->user_email ) || Quest_Confirm::is_pending( $user->ID ) ) {
+			return false;
+		}
+		$switched = switch_to_user_locale( $user->ID );
+		if ( $accepted ) {
+			$text = trim( __( 'Your suspension is lifted, and everything on your account is back.', 'quest-core' ) . ' ' . $note );
+		} else {
+			/* translators: 1: "until 3 January 2027, 14:00", 2: the reason */
+			$text = sprintf( __( 'We looked at it again, and your account stays suspended %1$s. Our reason: %2$s', 'quest-core' ), Quest_Sanctions::until_text( $s ), $note );
+		}
+		$ok = self::deliver( $user, array( array( 'text' => $text, 'url' => Quest_Accounts::url( 'login' ) ) ), array(
+			'subject' => $accepted ? __( 'Your appeal was accepted', 'quest-core' ) : __( 'Your appeal was turned down', 'quest-core' ),
+			'intro'   => __( 'This is our answer to your appeal.', 'quest-core' ),
+			'foot'    => __( 'You get this email because you appealed the suspension of your Quest account.', 'quest-core' ),
 		) );
 		if ( $switched ) {
 			restore_previous_locale();

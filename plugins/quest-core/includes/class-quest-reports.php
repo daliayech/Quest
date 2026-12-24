@@ -460,7 +460,7 @@ final class Quest_Reports {
 	}
 
 	public static function admin_menu(): void {
-		$n     = self::open_count();
+		$n     = self::open_count() + ( current_user_can( 'manage_options' ) ? count( Quest_Appeals::waiting() ) : 0 );
 		$title = __( 'Quest Reports', 'quest-core' ) . ( $n ? ' <span class="awaiting-mod">' . $n . '</span>' : '' );
 		add_menu_page( __( 'Quest Reports', 'quest-core' ), $title, 'manage_options', 'quest-reports', array( __CLASS__, 'admin_page' ), 'dashicons-shield', 61 );
 	}
@@ -472,7 +472,7 @@ final class Quest_Reports {
 		global $wpdb;
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only filters.
 		$view   = sanitize_key( wp_unslash( $_GET['view'] ?? '' ) );
-		$view   = in_array( $view, array( 'closed', 'accounts' ), true ) ? $view : 'open';
+		$view   = in_array( $view, array( 'closed', 'appeals', 'accounts' ), true ) ? $view : 'open';
 		$page   = max( 1, absint( $_GET['paged'] ?? 1 ) );
 		$member = absint( $_GET['member'] ?? 0 );
 		$search = trim( sanitize_text_field( wp_unslash( $_GET['q'] ?? '' ) ) );
@@ -483,12 +483,17 @@ final class Quest_Reports {
 		$total = 0;
 		$rows  = array();
 		$found = array();
+		$closed = array();
 		if ( 'open' === $view ) {
 			$total = self::open_count();
 			$rows  = self::waiting( self::PER_PAGE, $from );
 		} elseif ( 'closed' === $view ) {
 			$total = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . self::table() . " WHERE status <> 'open'" ); // phpcs:ignore WordPress.DB
 			$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . self::table() . " WHERE status <> 'open' ORDER BY decided_at DESC, id DESC LIMIT %d OFFSET %d", self::PER_PAGE, $from ) ) ?: array(); // phpcs:ignore WordPress.DB
+		} elseif ( 'appeals' === $view ) {
+			$total  = Quest_Appeals::closed_count();
+			$rows   = 1 === $page ? Quest_Appeals::waiting() : array(); // Always all on the first page.
+			$closed = Quest_Appeals::closed( self::PER_PAGE, $from );
 		} elseif ( '' !== $search ) {
 			$found = get_users( array(
 				'role__in'       => array( Quest_Roles::CREATOR, Quest_Roles::COMPANY, Quest_Roles::EXPLORER ),
@@ -502,7 +507,7 @@ final class Quest_Reports {
 	}
 
 	/** Remember the result for the next page load, then go there. @param string|WP_Error $res */
-	private static function finish( $res, array $args = array() ): void {
+	public static function finish( $res, array $args = array() ): void {
 		set_transient( 'quest_report_notice_' . get_current_user_id(), is_wp_error( $res ) ? array( 'error', $res->get_error_message() ) : array( 'success', $res ), 120 );
 		wp_safe_redirect( self::admin_url( $args ) );
 		exit;

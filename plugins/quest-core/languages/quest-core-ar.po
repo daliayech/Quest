@@ -8625,8 +8625,8 @@ msgid "Put it back"
 msgstr "إعادته"
 
 #: templates/admin-reports.php
-msgid "Find a member to see their record, or to warn or suspend them without a report. A suspended member can sign in but only sees your reason, and others can’t find their profile, posts, services or open quests."
-msgstr "ابحث عن عضو لترى سجله، أو لتحذيره أو إيقافه دون بلاغ. يمكن للعضو الموقوف تسجيل الدخول لكنه يرى سببك فقط، ولا يجد الآخرون ملفه الشخصي أو منشوراته أو خدماته أو مهامه المفتوحة."
+msgid "Find a member to see their record, or to warn or suspend them without a report. A suspended member can sign in but only sees your reason and a form to appeal, and others can’t find their profile, posts, services or open quests."
+msgstr "ابحث عن عضو لترى سجله، أو لتحذيره أو إيقافه دون بلاغ. يمكن للعضو الموقوف تسجيل الدخول لكنه يرى سببك ونموذج اعتراض فقط، ولا يجد الآخرون ملفه الشخصي أو منشوراته أو خدماته أو مهامه المفتوحة."
 
 #: templates/admin-reports.php
 msgid "Full record"
@@ -14629,6 +14629,190 @@ msgstr "تحديد كمُصلَح"
 #: templates/admin-bugs.php
 msgid "Not fixed: open it again"
 msgstr "لم يُصلَح: إعادة الفتح"
+
+#: includes/class-quest-appeals.php
+msgid "Explain a little more: at least %d characters."
+msgstr "اشرح أكثر قليلًا: %d حرفًا على الأقل."
+
+#: includes/class-quest-appeals.php
+msgid "You already sent an appeal for this suspension."
+msgstr "لقد أرسلت اعتراضًا على هذا الإيقاف من قبل."
+
+#: includes/class-quest-appeals.php
+msgid "Your appeal could not be saved. Please try again."
+msgstr "تعذّر حفظ اعتراضك. حاول مجددًا."
+
+#: includes/class-quest-appeals.php
+msgid "This page was open for too long. Send it again."
+msgstr "بقيت هذه الصفحة مفتوحة مدة طويلة. أرسله مرة أخرى."
+
+#: includes/class-quest-appeals.php
+msgid "Suspension kept"
+msgstr "أُبقي الإيقاف"
+
+#: includes/class-quest-appeals.php
+msgid "Not answered: the suspension ended or changed first"
+msgstr "دون رد: انتهى الإيقاف أو تغيّر قبل ذلك"
+
+#: includes/class-quest-appeals.php
+msgid "This appeal was already answered."
+msgstr "سبق الرد على هذا الاعتراض."
+
+#: includes/class-quest-appeals.php
+msgid "This suspension already ended or changed."
+msgstr "انتهى هذا الإيقاف أو تغيّر بالفعل."
+
+#: includes/class-quest-appeals.php
+msgid "Write why the suspension stays: the member sees it."
+msgstr "اكتب سبب إبقاء الإيقاف: يراه العضو."
+
+#: includes/class-quest-appeals.php
+msgid "The suspension is lifted."
+msgstr "رُفع الإيقاف."
+
+#: includes/class-quest-appeals.php
+msgid "The suspension stays. The member sees your answer when they sign in."
+msgstr "يبقى الإيقاف. يرى العضو ردك عند تسجيل الدخول."
+
+#: includes/class-quest-appeals.php
+msgid "They got an email."
+msgstr "وصلته رسالة بالبريد الإلكتروني."
+
+#: includes/class-quest-appeals.php
+msgid "The email could not be sent."
+msgstr "تعذّر إرسال البريد الإلكتروني."
+
+#: includes/class-quest-appeals.php
+msgid "Choose to lift or to keep the suspension."
+msgstr "اختر رفع الإيقاف أو إبقاءه."
+
+#: includes/class-quest-appeals.php
+msgid "Appeals"
+msgstr "الاعتراضات"
+
+#: includes/class-quest-appeals.php
+msgid "Suspended members who ask you to look again."
+msgstr "أعضاء موقوفون يطلبون منك إعادة النظر."
+
+#: includes/class-quest-mail.php
+msgid "Your suspension is lifted, and everything on your account is back."
+msgstr "رُفع إيقافك وعاد كل ما في حسابك."
+
+#: includes/class-quest-mail.php
+msgid "We looked at it again, and your account stays suspended %1$s. Our reason: %2$s"
+msgstr "أعدنا النظر في القرار، وسيبقى حسابك موقوفًا %1$s. السبب: %2$s"
+
+#: includes/class-quest-mail.php
+msgid "Your appeal was accepted"
+msgstr "قُبل اعتراضك"
+
+#: includes/class-quest-mail.php
+msgid "Your appeal was turned down"
+msgstr "رُفض اعتراضك"
+
+#: includes/class-quest-mail.php
+msgid "This is our answer to your appeal."
+msgstr "هذا ردنا على اعتراضك."
+
+#: includes/class-quest-mail.php
+msgid "You get this email because you appealed the suspension of your Quest account."
+msgstr "تصلك هذه الرسالة لأنك اعترضت على إيقاف حسابك في Quest."
+
+#: includes/class-quest-notify.php
+msgid "The Quest team accepted your appeal and lifted your suspension: %s"
+msgstr "قبل فريق Quest اعتراضك ورفع الإيقاف: %s"
+
+#: includes/class-quest-notify.php
+msgid "The Quest team accepted your appeal and lifted your suspension. Welcome back."
+msgstr "قبل فريق Quest اعتراضك ورفع الإيقاف. مرحبًا بعودتك."
+
+#: templates/admin-appeals.php
+msgid "Suspended members who say the decision was wrong, the longest wait first. They see your answer when they sign in, and get it by email."
+msgstr "أعضاء موقوفون يرون أن القرار خاطئ، والأطول انتظارًا أولًا. يرون ردك عند تسجيل الدخول ويصلهم بالبريد الإلكتروني."
+
+#: templates/admin-appeals.php
+msgid "No appeals to answer right now."
+msgstr "لا اعتراضات تنتظر الرد حاليًا."
+
+#: templates/admin-appeals.php
+msgid "appealed %s ago"
+msgstr "اعترض منذ %s"
+
+#: templates/admin-appeals.php
+msgid "Their appeal"
+msgstr "اعتراضه"
+
+#: templates/admin-appeals.php
+msgid "The suspension"
+msgstr "الإيقاف"
+
+#: templates/admin-appeals.php
+msgid "Given on %1$s by %2$s:"
+msgstr "صدر في %1$s من %2$s:"
+
+#: templates/admin-appeals.php
+msgid "See their history and reports"
+msgstr "عرض سجله والبلاغات"
+
+#: templates/admin-appeals.php
+msgid "Your answer (the member sees it). Needed if the suspension stays."
+msgstr "ردك (يراه العضو). مطلوب إذا بقي الإيقاف."
+
+#: templates/admin-appeals.php
+msgid "Lift the suspension"
+msgstr "رفع الإيقاف"
+
+#: templates/admin-appeals.php
+msgid "Keep the suspension"
+msgstr "إبقاء الإيقاف"
+
+#: templates/admin-appeals.php
+msgid "Answered"
+msgstr "تم الرد"
+
+#: templates/partials/appeal.php
+msgid "Your appeal is with the Quest team"
+msgstr "اعتراضك لدى فريق Quest"
+
+#: templates/partials/appeal.php
+msgid "You sent it on %s. We answer here and by email."
+msgstr "أرسلته في %s. نرد عليك هنا وبالبريد الإلكتروني."
+
+#: templates/partials/appeal.php
+msgid "The Quest team looked again on %s, and the suspension stays:"
+msgstr "أعاد فريق Quest النظر في القرار في %s، ويبقى الإيقاف:"
+
+#: templates/partials/appeal.php
+msgid "You can appeal again from %s."
+msgstr "يمكنك الاعتراض مجددًا ابتداءً من %s."
+
+#: templates/partials/appeal.php
+msgid "Appeal again"
+msgstr "الاعتراض مجددًا"
+
+#: templates/partials/appeal.php
+msgid "Think this is a mistake?"
+msgstr "هل ترى أن هذا خطأ؟"
+
+#: templates/partials/appeal.php
+msgid "Tell the Quest team why"
+msgstr "اشرح السبب لفريق Quest"
+
+#: templates/partials/appeal.php
+msgid "You can appeal once, so say what happened and why the decision should change."
+msgstr "يمكنك الاعتراض مرة واحدة فقط، فاذكر ما حدث ولماذا ينبغي تغيير القرار."
+
+#: templates/partials/appeal.php
+msgid "Say what happened and why the decision should change. If we turn it down, you can appeal again after %d days."
+msgstr "اذكر ما حدث ولماذا ينبغي تغيير القرار. إذا رفضنا، يمكنك الاعتراض مجددًا بعد %d يومًا."
+
+#: templates/partials/appeal.php
+msgid "Send my appeal"
+msgstr "إرسال اعتراضي"
+
+#: templates/admin-reports.php
+msgid "This member appealed: read it and answer"
+msgstr "اعترض هذا العضو: اقرأ اعتراضه ورد عليه"
 
 #: includes/class-quest-read-log.php
 msgid "Private chat"

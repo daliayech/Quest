@@ -61,6 +61,7 @@ require_once QUEST_CORE_DIR . 'includes/class-quest-coins.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-coin-guard.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-boosts.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-sanctions.php';
+require_once QUEST_CORE_DIR . 'includes/class-quest-appeals.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-closing.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-reports.php';
 require_once QUEST_CORE_DIR . 'includes/class-quest-bugs.php';
