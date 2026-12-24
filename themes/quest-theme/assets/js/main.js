@@ -2142,7 +2142,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	} );
 }() );
 
-/* 0.70.0: copy a text. navigator.clipboard only exists on https, so other addresses use the older way. */
+/* 0.71.0: copy a text. navigator.clipboard only exists on https, so other addresses use the older way. */
 window.QuestCopy = ( text ) => {
 	if ( navigator.clipboard ) {
 		return navigator.clipboard.writeText( text );
@@ -2159,7 +2159,7 @@ window.QuestCopy = ( text ) => {
 	return ok ? Promise.resolve() : Promise.reject();
 };
 
-/* 0.70.0: the Share pop-up: on the member's own feed, or the link. fx.js opens it from a post's Share button. */
+/* 0.71.0: the Share pop-up: on the member's own feed, or the link. fx.js opens it from a post's Share button. */
 ( function () {
 	const box = document.getElementById( 'q-sharebox' );
 	if ( ! box || 'function' !== typeof box.showModal ) {
