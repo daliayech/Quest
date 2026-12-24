@@ -115,10 +115,12 @@ final class Quest_Reports {
 					return null;
 				}
 				$media = 'post' === $kind ? Quest_Feed::media( $object ) : ( Quest_Services::gallery( $object )[0] ?? null );
+				$shared = 'post' === $kind && Quest_Shares::is_share( $object ) ? get_post( (int) get_post_meta( $object, Quest_Shares::META, true ) ) : null;
 				$title = 'service' === $kind ? $post->post_title : ( Quest_Solo::is_solo( $post ) ? Quest_Solo::title( $object ) : '' );
 				return array(
 					'subject' => (int) $post->post_author,
-					'text'    => trim( $title . "\n" . $post->post_content ),
+					/* translators: %s: text of the post a member shared */
+					'text'    => trim( $title . "\n" . $post->post_content . ( $shared ? "\n" . sprintf( __( 'Shared post: %s', 'quest-core' ), wp_html_excerpt( Quest_Solo::is_solo( $shared ) ? Quest_Solo::title( $shared->ID ) : $shared->post_content, 200, '…' ) ) : '' ) ),
 					'media'   => $media ? (string) $media['url'] : '',
 					'url'     => 'service' === $kind ? Quest_Services::url( $object ) : Quest_Feed::permalink( $post ),
 				);

@@ -3357,6 +3357,98 @@ msgstr "تعذر حفظ منشورك. حاول مجددًا."
 msgid "Posted to your feed."
 msgstr "نُشر في منشوراتك."
 
+#: includes/class-quest-coins.php
+msgid "Mission: share a post on your feed"
+msgstr "مهمة: مشاركة منشور عضو آخر في منشوراتك"
+
+#: includes/class-quest-coins.php
+msgid "Share someone’s post on your feed"
+msgstr "شارك منشور عضو آخر في منشوراتك"
+
+#: includes/class-quest-coins.php
+msgid "Taken back: a post you shared was deleted within a day"
+msgstr "استُرجعت: حُذف منشور شاركته خلال أقل من يوم"
+
+#: includes/class-quest-shares.php
+msgid "Only creators and companies can share on the Feed."
+msgstr "يمكن للمبدعين والشركات فقط المشاركة في المنشورات."
+
+#: includes/class-quest-shares.php
+#: templates/partials/shared-post.php
+msgid "This post isn’t available any more."
+msgstr "لم يعد هذا المنشور متاحًا."
+
+#: includes/class-quest-shares.php
+msgid "This is your own post: it is already on your feed."
+msgstr "هذا منشورك: هو موجود بالفعل في منشوراتك."
+
+#: includes/class-quest-shares.php
+msgid "You already shared this post."
+msgstr "لقد شاركت هذا المنشور من قبل."
+
+#. translators: %s: member's name
+#: includes/class-quest-shares.php
+#, php-format
+msgid "Post by %s"
+msgstr "منشور من %s"
+
+#: templates/partials/share-dialog.php
+msgid "It was not shared. Try again."
+msgstr "لم تتم المشاركة. حاول مرة أخرى."
+
+#: templates/partials/share-dialog.php
+msgid "Share this post"
+msgstr "شارك هذا المنشور"
+
+#: templates/partials/share-dialog.php
+msgid "Say something about it (optional)"
+msgstr "أضف تعليقك (اختياري)"
+
+#: templates/partials/share-dialog.php
+msgid "Share on my feed"
+msgstr "شارك في منشوراتي"
+
+#: templates/partials/share-dialog.php
+msgid "It is on your feed now."
+msgstr "أصبح الآن في منشوراتك."
+
+#: templates/partials/share-dialog.php
+msgid "You already shared this post on your feed."
+msgstr "لقد شاركت هذا المنشور في منشوراتك من قبل."
+
+#: templates/partials/share-dialog.php
+msgid "See it"
+msgstr "عرض"
+
+#: templates/partials/share-dialog.php
+msgid "Copy the link"
+msgstr "نسخ الرابط"
+
+#: templates/partials/share-dialog.php
+msgid "Send it with another app"
+msgstr "إرسال عبر تطبيق آخر"
+
+#: templates/partials/feed.php
+#: templates/admin-members.php
+msgid "Shared post"
+msgstr "منشور مُشارَك"
+
+#. translators: %s: text of the post a member shared
+#: includes/class-quest-reports.php
+#, php-format
+msgid "Shared post: %s"
+msgstr "المنشور المُشارَك: %s"
+
+#: templates/partials/feed.php
+msgid "Delete this post for good? You shared it less than a day ago, so coins you earned for sharing it are taken back."
+msgstr "حذف هذا المنشور نهائيًا؟ لقد شاركته منذ أقل من يوم، لذا ستُسترجع العملات التي ربحتها من مشاركته."
+
+#. translators: 1: name, 2: post
+#: includes/class-quest-notify.php
+#, php-format
+msgid "%1$s shared %2$s."
+msgstr "شارك %1$s %2$s."
+
 #: includes/class-quest-feed.php
 msgid "Post deleted."
 msgstr "حُذف المنشور."
@@ -3691,8 +3783,8 @@ msgid "Followers and posts"
 msgstr "المتابعون والمنشورات"
 
 #: includes/class-quest-notify.php
-msgid "New followers, and comments and likes on your posts."
-msgstr "المتابعون الجدد والتعليقات والإعجابات على منشوراتك."
+msgid "New followers, and comments, likes and shares on your posts."
+msgstr "المتابعون الجدد والتعليقات والإعجابات والمشاركات على منشوراتك."
 
 #. translators: %s: time, like "5 mins"
 #. translators: %s: time span

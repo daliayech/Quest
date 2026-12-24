@@ -93,7 +93,7 @@ class Quest_Notify {
 			'quests'  => array( __( 'Quest progress', 'quest-core' ), __( 'Funding, start of work, files, messages on the quest page, deliveries, changes asked, completion, cancellations and disputes.', 'quest-core' ) ),
 			'orders'  => array( __( 'Showcase orders', 'quest-core' ), __( 'New orders, messages, deliveries, revisions, problems, completed and cancelled orders.', 'quest-core' ) ),
 			'reviews' => array( __( 'Reviews', 'quest-core' ), __( 'Reviews and scores you receive.', 'quest-core' ) ),
-			'social'  => array( __( 'Followers and posts', 'quest-core' ), __( 'New followers, and comments and likes on your posts.', 'quest-core' ) ),
+			'social'  => array( __( 'Followers and posts', 'quest-core' ), __( 'New followers, and comments, likes and shares on your posts.', 'quest-core' ) ),
 		);
 	}
 
@@ -162,6 +162,7 @@ class Quest_Notify {
 			'follow'            => 'social',
 			'comment'           => 'social',
 			'like'              => 'social',
+			'share'             => 'social',
 			'company_verified'  => 'account',
 			'company_rejected'  => 'account',
 			'audience_verified' => 'account',
@@ -179,7 +180,7 @@ class Quest_Notify {
 	}
 
 	/** Kinds that update one unread alert instead of piling up (a chatty quest page, many likes). */
-	const DEDUPE = array( 'quest_message', 'order_message', 'like', 'comment', 'quest_files' );
+	const DEDUPE = array( 'quest_message', 'order_message', 'like', 'share', 'comment', 'quest_files' );
 
 	public static function off_groups( int $user_id ): array {
 		$off = get_user_meta( $user_id, self::META_OFF, true );
@@ -329,8 +330,8 @@ class Quest_Notify {
 		if ( in_array( $kind, array( 'lb_first', 'lb_lost' ), true ) && class_exists( 'Quest_Leaderboards' ) ) {
 			return Quest_Leaderboards::url( Quest_Leaderboards::board_from_id( $obj ) );
 		}
-		if ( in_array( $kind, array( 'comment', 'like' ), true ) ) {
-			$post = get_post( $obj );
+		if ( in_array( $kind, array( 'comment', 'like', 'share' ), true ) ) {
+			$post = ( 'share' === $kind ? Quest_Shares::find( $actor, $obj ) : null ) ?? get_post( $obj ); // A share leads to the member's own post.
 			return $post ? Quest_Feed::permalink( $post ) : home_url( '/' );
 		}
 		if ( 'review_taken_back' === $kind || str_starts_with( $kind, 'dispute' ) ) {
@@ -540,6 +541,8 @@ class Quest_Notify {
 			case 'comment':           return sprintf( __( '%1$s commented on %2$s.', 'quest-core' ), $who, $title );
 			/* translators: 1: name, 2: post */
 			case 'like':              return sprintf( __( '%1$s liked %2$s.', 'quest-core' ), $who, $title );
+			/* translators: 1: name, 2: post */
+			case 'share':             return sprintf( __( '%1$s shared %2$s.', 'quest-core' ), $who, $title );
 			case 'company_verified':  return __( 'Your company is verified. You can now post Co-op quests.', 'quest-core' );
 			case 'company_rejected':
 				/* translators: %s: reason */

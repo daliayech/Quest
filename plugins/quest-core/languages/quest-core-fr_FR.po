@@ -3341,6 +3341,98 @@ msgstr "Votre publication n’a pas pu être enregistrée. Réessayez."
 msgid "Posted to your feed."
 msgstr "Publié dans votre fil."
 
+#: includes/class-quest-coins.php
+msgid "Mission: share a post on your feed"
+msgstr "Mission : partager une publication dans votre fil"
+
+#: includes/class-quest-coins.php
+msgid "Share someone’s post on your feed"
+msgstr "Partager la publication de quelqu’un dans votre fil"
+
+#: includes/class-quest-coins.php
+msgid "Taken back: a post you shared was deleted within a day"
+msgstr "Repris : une publication partagée a été supprimée dans la journée"
+
+#: includes/class-quest-shares.php
+msgid "Only creators and companies can share on the Feed."
+msgstr "Seuls les créateurs et les entreprises peuvent partager dans le Fil."
+
+#: includes/class-quest-shares.php
+#: templates/partials/shared-post.php
+msgid "This post isn’t available any more."
+msgstr "Cette publication n’est plus disponible."
+
+#: includes/class-quest-shares.php
+msgid "This is your own post: it is already on your feed."
+msgstr "C’est votre propre publication : elle est déjà dans votre fil."
+
+#: includes/class-quest-shares.php
+msgid "You already shared this post."
+msgstr "Vous avez déjà partagé cette publication."
+
+#. translators: %s: member's name
+#: includes/class-quest-shares.php
+#, php-format
+msgid "Post by %s"
+msgstr "Publication de %s"
+
+#: templates/partials/share-dialog.php
+msgid "It was not shared. Try again."
+msgstr "Le partage a échoué. Réessayez."
+
+#: templates/partials/share-dialog.php
+msgid "Share this post"
+msgstr "Partager cette publication"
+
+#: templates/partials/share-dialog.php
+msgid "Say something about it (optional)"
+msgstr "Ajoutez un mot (facultatif)"
+
+#: templates/partials/share-dialog.php
+msgid "Share on my feed"
+msgstr "Partager dans mon fil"
+
+#: templates/partials/share-dialog.php
+msgid "It is on your feed now."
+msgstr "C’est dans votre fil."
+
+#: templates/partials/share-dialog.php
+msgid "You already shared this post on your feed."
+msgstr "Vous avez déjà partagé cette publication dans votre fil."
+
+#: templates/partials/share-dialog.php
+msgid "See it"
+msgstr "Voir"
+
+#: templates/partials/share-dialog.php
+msgid "Copy the link"
+msgstr "Copier le lien"
+
+#: templates/partials/share-dialog.php
+msgid "Send it with another app"
+msgstr "Envoyer avec une autre application"
+
+#: templates/partials/feed.php
+#: templates/admin-members.php
+msgid "Shared post"
+msgstr "Publication partagée"
+
+#. translators: %s: text of the post a member shared
+#: includes/class-quest-reports.php
+#, php-format
+msgid "Shared post: %s"
+msgstr "Publication partagée : %s"
+
+#: templates/partials/feed.php
+msgid "Delete this post for good? You shared it less than a day ago, so coins you earned for sharing it are taken back."
+msgstr "Supprimer définitivement cette publication ? Vous l’avez partagée il y a moins d’un jour : les pièces gagnées pour ce partage seront reprises."
+
+#. translators: 1: name, 2: post
+#: includes/class-quest-notify.php
+#, php-format
+msgid "%1$s shared %2$s."
+msgstr "%1$s a partagé %2$s."
+
 #: includes/class-quest-feed.php
 msgid "Post deleted."
 msgstr "Publication supprimée."
@@ -3671,8 +3763,8 @@ msgid "Followers and posts"
 msgstr "Abonnés et publications"
 
 #: includes/class-quest-notify.php
-msgid "New followers, and comments and likes on your posts."
-msgstr "Nouveaux abonnés, commentaires et J’aime sur vos publications."
+msgid "New followers, and comments, likes and shares on your posts."
+msgstr "Nouveaux abonnés, commentaires, J’aime et partages sur vos publications."
 
 #. translators: %s: time, like "5 mins"
 #. translators: %s: time span
