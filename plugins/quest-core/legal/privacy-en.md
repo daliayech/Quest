@@ -50,10 +50,10 @@ Your browser also remembers your theme, your sound setting and your open chat wi
 | Alerts you have read | 120 days |
 | View counts for recommended items | 30 days |
 | Payments, orders and invoices | 10 years, as accounting law requires |
-| Reports, warnings and disputes | 3 years after they are closed |
+| Reports, warnings, disputes and order problems | 3 years after they are closed |
 | Backups | 30 days |
 
-When you close your account, we delete your profile, posts and files within 30 days. We keep what the law or an open dispute requires. Messages and work you sent to others stay with them, under “Former member”.
+When you close your account, your profile disappears right away. You have 14 days to change your mind. We then delete your profile, posts and files, within 30 days of your request. If a problem is still open or we still owe you money, we wait until it is settled. Messages, comments, reviews and work you sent to others stay, under “Former member”. If you were paid or paid for something, we keep your name and email with the payment records for the time the law asks.
 
 ## 7. Your rights
 You can ask us at any time to:

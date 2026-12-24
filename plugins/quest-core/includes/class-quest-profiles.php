@@ -73,10 +73,16 @@ final class Quest_Profiles {
 		}
 		// Members are public. Anyone else (such as the site admin) can still see their own page.
 		$is_member = '' !== Quest_Accounts::role_of( $user->ID );
-		if ( Quest_Sanctions::is_suspended( $user->ID ) && ! current_user_can( 'manage_options' ) ) {
+		if ( Quest_Sanctions::is_hidden( $user->ID ) && ! current_user_can( 'manage_options' ) ) {
 			return null; // Only staff see a suspended member's profile.
 		}
 		return ( $is_member || get_current_user_id() === $user->ID ) ? $user : null;
+	}
+
+	/** The address belongs to a member who closed their account. */
+	private static function is_closed_slug(): bool {
+		$user = get_user_by( 'slug', sanitize_title( (string) get_query_var( self::QUERY_VAR ) ) );
+		return $user && Quest_Closing::is_closed( $user->ID );
 	}
 
 	public static function template_include( string $template ): string {
@@ -88,6 +94,10 @@ final class Quest_Profiles {
 			return $template;
 		}
 		$member = self::viewed_member();
+		if ( ! $member && self::is_closed_slug() ) {
+			status_header( 410 );
+			return QUEST_CORE_DIR . 'templates/closed-profile.php';
+		}
 		if ( $member && get_query_var( self::CV_VAR ) && ! self::cv_pdf( $member->ID ) ) {
 			$member = null; // No CV to show.
 		}

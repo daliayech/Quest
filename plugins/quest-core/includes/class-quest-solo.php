@@ -64,7 +64,7 @@ final class Quest_Solo {
 		if ( ! $post || 'publish' !== $post->post_status || ! self::is_solo( $post ) ) {
 			return null;
 		}
-		return Quest_Sanctions::is_suspended( (int) $post->post_author ) && ! current_user_can( 'manage_options' ) ? null : $post;
+		return Quest_Sanctions::is_hidden( (int) $post->post_author ) && ! current_user_can( 'manage_options' ) ? null : $post;
 	}
 
 	public static function url( int $id ): string {

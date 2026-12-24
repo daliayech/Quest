@@ -135,6 +135,15 @@ final class Quest_Companies {
 		return is_file( $path ) ? array( 'file' => basename( (string) $d['file'] ), 'mime' => (string) ( $d['mime'] ?? '' ), 'name' => (string) ( $d['name'] ?? '' ) ) : null;
 	}
 
+	/** The account is gone: so is its private document. */
+	public static function delete_doc( int $user_id ): void {
+		$doc = self::doc( $user_id );
+		if ( $doc ) {
+			wp_delete_file( self::private_dir() . '/' . $doc['file'] );
+		}
+		delete_user_meta( $user_id, 'quest_company_doc' );
+	}
+
 	/** Hiring record shown on the company Overview. label => number. */
 	public static function record( int $user_id ): array {
 		$get = fn( string $k ) => (int) get_user_meta( $user_id, 'quest_count_' . $k, true );

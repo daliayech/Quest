@@ -50,10 +50,10 @@ Votre navigateur retient aussi votre thème, votre réglage du son et vos fenêt
 | Alertes lues | 120 jours |
 | Nombre de vues des éléments recommandés | 30 jours |
 | Paiements, commandes et factures | 10 ans, comme l’exige la loi comptable |
-| Signalements, avertissements et litiges | 3 ans après leur clôture |
+| Signalements, avertissements, litiges et problèmes de commande | 3 ans après leur clôture |
 | Sauvegardes | 30 jours |
 
-Quand vous fermez votre compte, nous supprimons votre profil, vos publications et vos fichiers sous 30 jours. Nous gardons ce que la loi ou un litige en cours exige. Les messages et le travail que vous avez envoyés à d’autres restent chez eux, sous le nom « Ancien membre ».
+Quand vous fermez votre compte, votre profil disparaît tout de suite. Vous avez 14 jours pour changer d’avis. Nous supprimons ensuite votre profil, vos publications et vos fichiers, sous 30 jours après votre demande. Si un problème est encore ouvert ou si nous vous devons encore de l’argent, nous attendons que ce soit réglé. Les messages, commentaires, avis et travaux que vous avez envoyés à d’autres restent, sous le nom « Ancien membre ». Si vous avez été payé ou avez payé quelque chose, nous gardons votre nom et votre e-mail avec les dossiers de paiement pendant la durée exigée par la loi.
 
 ## 7. Vos droits
 Vous pouvez nous demander à tout moment de :

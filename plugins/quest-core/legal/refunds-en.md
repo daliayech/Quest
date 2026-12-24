@@ -21,13 +21,14 @@ We need your bank details and your real name to pay you. A payout waits while a 
 | Either side cancels before payment | Nothing to pay |
 | The creator cancels before delivering | Full refund |
 | The delivery is late | The buyer can cancel, with a full refund |
-| The buyer is a consumer and changes their mind before delivery | Full refund, if they write to us within 10 working days of ordering |
+| The buyer is a consumer and changes their mind before delivery | Full refund, if they cancel within 10 working days of ordering |
 | The buyer wants changes after delivery | The creator makes the revisions included in the package |
 | The buyer doesn’t answer a delivery for 3 days | The order is accepted automatically |
-| The delivery doesn’t match the order | Write to us within 10 working days of delivery, even if the order was accepted automatically. We look at both sides and decide |
+| The delivery doesn’t match the order | The buyer can use “Report a problem” within 10 working days of delivery, even if the order was accepted automatically |
+| A problem is reported | The order is on hold. If the two sides don’t solve it, the Quest team decides: the work goes on, the creator is paid, or the order is cancelled with a full refund |
 
 ## 5. Your right to change your mind
-If you buy as a consumer, and not for a business, Tunisian law gives you 10 working days from the day of the order to withdraw without giving a reason. Write to {email} to do so.
+If you buy as a consumer, and not for a business, Tunisian law gives you 10 working days from the day of the order to withdraw without giving a reason. Use the cancel button on the order page, or write to {email}.
 
 When you order a service, you ask the creator to start straight away. Once the service has been delivered inside those 10 days, this right ends. You keep your rights if the work is faulty or doesn’t match the order.
 
@@ -39,7 +40,7 @@ When you order a service, you ask the creator to start straight away. Once the s
 - **If Quest closes for good,** we refund bought coins that you haven’t spent.
 
 ## 7. How to ask, and how long it takes
-Use the cancel or dispute button on the quest or order page. For anything else, write to {email} with the order number.
+Use the cancel or dispute button on the quest page, or the cancel or “Report a problem” button on the order page. For anything else, write to {email} with the order number.
 
 We send approved refunds within 10 working days, to the card or account you paid with. Your bank may need a few more days to show it. Quest doesn’t keep its fee on a full refund.
 

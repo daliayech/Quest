@@ -3659,10 +3659,6 @@ msgid "Showcase orders"
 msgstr "Commandes de la Vitrine"
 
 #: includes/class-quest-notify.php
-msgid "New orders, messages, deliveries, revisions, completed and cancelled orders."
-msgstr "Nouvelles commandes, messages, livraisons, révisions, commandes terminées et annulées."
-
-#: includes/class-quest-notify.php
 msgid "Reviews"
 msgstr "Avis"
 
@@ -13748,3 +13744,482 @@ msgstr "L’équipe Quest peut lire les messages pour traiter les signalements e
 #: includes/class-quest-accounts.php
 msgid "You need to be 18 or older and accept the terms to join."
 msgstr "Vous devez avoir 18 ans ou plus et accepter les conditions pour vous inscrire."
+
+#: templates/admin-order-problems.php
+msgid "A buyer or a creator reported a problem, so the order is on hold. Read what both sides wrote, then decide. They can still solve it themselves until you do. Both members see your reason."
+msgstr "Un acheteur ou un créateur a signalé un problème : la commande est donc en pause. Lisez ce que chacun a écrit, puis décidez. Ils peuvent encore le régler eux-mêmes en attendant. Les deux membres voient votre raison."
+
+#: templates/admin-order-problems.php
+msgid "No order problems to decide right now."
+msgstr "Aucun problème de commande à trancher pour le moment."
+
+#: templates/admin-order-problems.php
+msgid "before: %s"
+msgstr "avant : %s"
+
+#: templates/admin-order-problems.php
+msgid "Last delivery"
+msgstr "Dernière livraison"
+
+#: templates/admin-order-problems.php
+msgid "None yet"
+msgstr "Aucune pour l’instant"
+
+#: templates/admin-order-problems.php
+msgid "Reported by %s"
+msgstr "Signalé par %s"
+
+#: templates/admin-order-problems.php
+msgid "Read the messages and deliveries"
+msgstr "Lire les messages et les livraisons"
+
+#: templates/admin-order-problems.php
+msgid "The work goes on"
+msgstr "Le travail continue"
+
+#: templates/admin-order-problems.php
+msgid "The creator delivers again"
+msgstr "Le créateur livre à nouveau"
+
+#: templates/admin-order-problems.php
+msgid "More time:"
+msgstr "Temps en plus :"
+
+#: templates/admin-order-problems.php
+msgid "Complete this order and pay the creator? This can’t be undone."
+msgstr "Terminer cette commande et payer le créateur ? C’est définitif."
+
+#: templates/admin-order-problems.php
+msgid "Complete it and pay the creator"
+msgstr "La terminer et payer le créateur"
+
+#: templates/admin-order-problems.php
+msgid "Cancel this order and refund the buyer in full? This can’t be undone."
+msgstr "Annuler cette commande et rembourser l’acheteur en totalité ? C’est définitif."
+
+#: templates/admin-order-problems.php
+msgid "Cancel it and refund the buyer"
+msgstr "L’annuler et rembourser l’acheteur"
+
+#: templates/profile-edit.php
+msgid "Account"
+msgstr "Compte"
+
+#: templates/profile-edit.php
+msgid "Close my account"
+msgstr "Fermer mon compte"
+
+#: templates/profile-edit.php
+msgid "You still have open work. Finish or cancel it first, then come back here."
+msgstr "Vous avez encore du travail en cours. Terminez-le ou annulez-le d’abord, puis revenez ici."
+
+#: templates/profile-edit.php
+msgid "Your profile disappears from Quest right away. You then have %d days to change your mind: sign in and everything comes back. After that we delete it for good."
+msgstr "Votre profil disparaît de Quest tout de suite. Vous avez ensuite %d jours pour changer d’avis : connectez-vous et tout revient. Après cela, nous le supprimons définitivement."
+
+#: templates/profile-edit.php
+msgid "We delete"
+msgstr "Nous supprimons"
+
+#: templates/profile-edit.php
+msgid "Your profile, photos, resume and settings"
+msgstr "Votre profil, vos photos, votre CV et vos réglages"
+
+#: templates/profile-edit.php
+msgid "Your posts, Solo quests, services and portfolio"
+msgstr "Vos publications, quêtes Solo, services et portfolio"
+
+#: templates/profile-edit.php
+msgid "Your XP, badges, coins and co-pilot chat"
+msgstr "Votre XP, vos badges, vos pièces et votre discussion avec le copilote"
+
+#: templates/profile-edit.php
+msgid "We keep, under the name “Former member”"
+msgstr "Nous gardons, sous le nom « Ancien membre »"
+
+#: templates/profile-edit.php
+msgid "Messages, comments, reviews and work you sent to others"
+msgstr "Les messages, commentaires, avis et travaux que vous avez envoyés à d’autres"
+
+#: templates/profile-edit.php
+msgid "Finished quests and orders"
+msgstr "Les quêtes et commandes terminées"
+
+#: templates/profile-edit.php
+msgid "Payments, for 10 years, as the law asks"
+msgstr "Les paiements, pendant 10 ans, comme la loi l’exige"
+
+#: templates/profile-edit.php
+msgid "You have %s coin, and it is lost when the account is deleted."
+msgid_plural "You have %s coins, and they are lost when the account is deleted."
+msgstr[0] "Vous avez %s pièce, et elle est perdue quand le compte est supprimé."
+msgstr[1] "Vous avez %s pièces, et elles sont perdues quand le compte est supprimé."
+
+#: templates/profile-edit.php
+msgid "Which coins can be refunded"
+msgstr "Quelles pièces peuvent être remboursées"
+
+#: templates/profile-edit.php
+msgid "Offers, snipes, pitches and unpaid orders that are waiting are closed now, even if you come back."
+msgstr "Les offres, snipes, pitchs et commandes non payées en attente sont fermés maintenant, même si vous revenez."
+
+#: templates/profile-edit.php
+msgid "Your password"
+msgstr "Votre mot de passe"
+
+#: templates/profile-edit.php
+msgid "I want to close my account."
+msgstr "Je veux fermer mon compte."
+
+#: templates/admin-members.php
+msgid "Closed, deleted on %s"
+msgstr "Fermé, supprimé le %s"
+
+#: templates/admin-members.php
+msgid "Kept for the payment records:"
+msgstr "Gardé pour les dossiers de paiement :"
+
+#: templates/admin-members.php
+msgid "Closing, deleted on %s"
+msgstr "En cours de fermeture, supprimé le %s"
+
+#: templates/admin-members.php
+msgid "Close the account"
+msgstr "Fermer le compte"
+
+#: templates/admin-members.php
+msgid "It can’t be closed yet. These have to be finished or cancelled first:"
+msgstr "Il ne peut pas encore être fermé. Il faut d’abord terminer ou annuler :"
+
+#: templates/admin-members.php
+msgid "Keep this account open"
+msgstr "Garder ce compte ouvert"
+
+#: templates/admin-members.php
+msgid "Only when the member asked for it, for example by email. They can change their mind for %d days, then it is deleted for good."
+msgstr "Seulement si le membre l’a demandé, par exemple par e-mail. Il peut changer d’avis pendant %d jours, puis le compte est supprimé définitivement."
+
+#: templates/admin-members.php
+msgid "Close this account? The member gets an email."
+msgstr "Fermer ce compte ? Le membre reçoit un e-mail."
+
+#: templates/admin-members.php
+msgid "Close this account"
+msgstr "Fermer ce compte"
+
+#: templates/admin-members.php
+msgctxt "account state"
+msgid "Closing"
+msgstr "En cours de fermeture"
+
+#: templates/order-page.php
+msgid "You reported a problem"
+msgstr "Vous avez signalé un problème"
+
+#: templates/order-page.php
+msgid "%s reported a problem"
+msgstr "%s a signalé un problème"
+
+#: templates/order-page.php
+msgid "The order is on hold: nothing is delivered, accepted or paid for now. Talk about it in the messages below. The Quest team reads them, and decides if you can’t agree."
+msgstr "La commande est en pause : rien n’est livré, accepté ni payé pour le moment. Parlez-en dans les messages ci-dessous. L’équipe Quest les lit, et décide si vous ne trouvez pas d’accord."
+
+#: templates/order-page.php
+msgid "It’s solved, close the problem"
+msgstr "C’est réglé, clore le problème"
+
+#: templates/order-page.php
+msgid "Answer in the messages"
+msgstr "Répondre dans les messages"
+
+#: templates/order-page.php
+msgid "Problem reported"
+msgstr "Problème signalé"
+
+#: templates/order-page.php
+msgid "Report a problem"
+msgstr "Signaler un problème"
+
+#: templates/order-page.php
+msgid "Try the messages first: most problems are solved there. A report puts the order on hold, and the Quest team decides if you can’t agree."
+msgstr "Essayez d’abord les messages : la plupart des problèmes s’y règlent. Un signalement met la commande en pause, et l’équipe Quest décide si vous ne trouvez pas d’accord."
+
+#: templates/order-page.php
+msgid "You can report until %s."
+msgstr "Vous pouvez signaler jusqu’au %s."
+
+#: templates/order-page.php
+msgid "Choose"
+msgstr "Choisir"
+
+#: templates/order-page.php
+msgid "Explain it"
+msgstr "Expliquez le problème"
+
+#: templates/order-page.php
+msgid "The creator and the Quest team read this."
+msgstr "Le créateur et l’équipe Quest lisent ce texte."
+
+#: templates/order-page.php
+msgid "The buyer and the Quest team read this."
+msgstr "L’acheteur et l’équipe Quest lisent ce texte."
+
+#: templates/order-page.php
+msgid "Report the problem"
+msgstr "Signaler le problème"
+
+#: templates/order-page.php
+msgid "You get the full price back."
+msgstr "Vous récupérez le prix en entier."
+
+#: templates/order-page.php
+msgid "If you bought this for yourself, you can change your mind until %s, as long as nothing has been delivered."
+msgstr "Si vous avez acheté pour vous-même, vous pouvez changer d’avis jusqu’au %s, tant que rien n’a été livré."
+
+#: templates/order-page.php
+msgid "I bought this for myself, not for a business."
+msgstr "J’ai acheté pour moi, pas pour une entreprise."
+
+#: templates/closing-page.php
+msgid "Account closing"
+msgstr "Fermeture du compte"
+
+#: templates/closing-page.php
+msgid "Your account is closing"
+msgstr "Votre compte est en cours de fermeture"
+
+#: templates/closing-page.php
+msgid "On %s we delete your profile, posts, services and files. Until then you can keep your account, and everything comes back as it was."
+msgstr "Le %s, nous supprimons votre profil, vos publications, vos services et vos fichiers. D’ici là, vous pouvez garder votre compte, et tout revient comme avant."
+
+#: templates/closing-page.php
+msgid "Offers, snipes and unpaid orders that were waiting are already closed, and stay closed."
+msgstr "Les offres, snipes et commandes non payées en attente sont déjà fermés, et le restent."
+
+#: templates/closing-page.php
+msgid "Keep my account"
+msgstr "Garder mon compte"
+
+#: templates/closed-profile.php
+msgid "This member closed their account, so their profile is gone."
+msgstr "Ce membre a fermé son compte, son profil n’existe donc plus."
+
+#: templates/closed-profile.php
+msgid "Go to Home"
+msgstr "Aller à l’accueil"
+
+#: templates/login.php
+msgid "Your account is closing. To keep it, sign in within %d days."
+msgstr "Votre compte est en cours de fermeture. Pour le garder, connectez-vous sous %d jours."
+
+#: includes/class-quest-messages.php
+msgid "This account is closed."
+msgstr "Ce compte est fermé."
+
+#: includes/class-quest-order-problems.php
+msgid "The delivery doesn’t match the order"
+msgstr "La livraison ne correspond pas à la commande"
+
+#: includes/class-quest-order-problems.php
+msgid "Nothing was delivered, or something is missing"
+msgstr "Rien n’a été livré, ou il manque quelque chose"
+
+#: includes/class-quest-order-problems.php
+msgid "The buyer asks for more than the package includes"
+msgstr "L’acheteur demande plus que ce que la formule comprend"
+
+#: includes/class-quest-order-problems.php
+msgid "The other person stopped answering"
+msgstr "L’autre personne ne répond plus"
+
+#: includes/class-quest-order-problems.php
+msgid "You can’t report a problem on this order now."
+msgstr "Vous ne pouvez pas signaler de problème sur cette commande maintenant."
+
+#: includes/class-quest-order-problems.php
+msgid "Explain the problem in at least %d characters, so the other side can answer and the Quest team can decide."
+msgstr "Expliquez le problème en au moins %d caractères, pour que l’autre partie puisse répondre et que l’équipe Quest puisse décider."
+
+#: includes/class-quest-order-problems.php
+msgid "Problem reported. The order is on hold: try to solve it in the messages. The Quest team looks at it too and decides if you can’t agree."
+msgstr "Problème signalé. La commande est en pause : essayez de le régler dans les messages. L’équipe Quest regarde aussi et décide si vous ne trouvez pas d’accord."
+
+#: includes/class-quest-order-problems.php
+msgid "Only the person who reported the problem can close it."
+msgstr "Seule la personne qui a signalé le problème peut le clore."
+
+#: includes/class-quest-order-problems.php
+msgid "Problem solved and closed. The order goes on."
+msgstr "Problème réglé et clos. La commande continue."
+
+#: includes/class-quest-order-problems.php
+msgid "Closed. The order goes on where it was."
+msgstr "Clos. La commande reprend là où elle en était."
+
+#: includes/class-quest-order-problems.php
+msgid "Solved by the members"
+msgstr "Réglé par les membres"
+
+#: includes/class-quest-order-problems.php
+msgid "Completed, creator paid"
+msgstr "Terminée, créateur payé"
+
+#: includes/class-quest-order-problems.php
+msgid "Cancelled, buyer refunded"
+msgstr "Annulée, acheteur remboursé"
+
+#: includes/class-quest-order-problems.php
+msgid "This problem is already closed."
+msgstr "Ce problème est déjà clos."
+
+#: includes/class-quest-order-problems.php
+msgid "The creator is closing their account, so the work can’t go on. Pay them or refund the buyer."
+msgstr "Le créateur ferme son compte, le travail ne peut donc pas continuer. Payez-le ou remboursez l’acheteur."
+
+#: includes/class-quest-order-problems.php
+msgid "Problem decided by the Quest team: the work goes on. Reason: %s"
+msgstr "Problème tranché par l’équipe Quest : le travail continue. Raison : %s"
+
+#: includes/class-quest-order-problems.php
+msgid "Problem decided by the Quest team: the order is complete and the creator is paid. Reason: %s"
+msgstr "Problème tranché par l’équipe Quest : la commande est terminée et le créateur est payé. Raison : %s"
+
+#: includes/class-quest-order-problems.php
+msgid "Problem decided by the Quest team: the order is cancelled and the buyer refunded. Reason: %s"
+msgstr "Problème tranché par l’équipe Quest : la commande est annulée et l’acheteur remboursé. Raison : %s"
+
+#: includes/class-quest-order-problems.php
+msgid "Decided. Both members were told."
+msgstr "C’est décidé. Les deux membres ont été prévenus."
+
+#: includes/class-quest-order-problems.php
+msgid "%1$s reported a problem on %2$s"
+msgstr "%1$s a signalé un problème sur %2$s"
+
+#: includes/class-quest-order-problems.php
+msgid "Problems on orders"
+msgstr "Problèmes sur les commandes"
+
+#: includes/class-quest-order-problems.php
+msgid "The order is on hold until the members solve it or you decide."
+msgstr "La commande est en pause jusqu’à ce que les membres règlent le problème ou que vous décidiez."
+
+#: includes/class-quest-orders.php
+msgid "Order reopened after a problem: %s (test)"
+msgstr "Commande rouverte après un problème : %s (test)"
+
+#: includes/class-quest-orders.php
+msgid "Tick the box to confirm that you bought this for yourself. For a business order, message the creator or report a problem."
+msgstr "Cochez la case pour confirmer que vous avez acheté pour vous-même. Pour une commande professionnelle, écrivez au créateur ou signalez un problème."
+
+#: includes/class-quest-orders.php
+msgid "Order cancelled: the buyer changed their mind."
+msgstr "Commande annulée : l’acheteur a changé d’avis."
+
+#: includes/class-quest-coins.php
+msgid "Taken back: the order “%s” was refunded after a problem"
+msgstr "Repris : la commande « %s » a été remboursée après un problème"
+
+#: includes/class-quest-notify.php
+msgid "New orders, messages, deliveries, revisions, problems, completed and cancelled orders."
+msgstr "Nouvelles commandes, messages, livraisons, révisions, problèmes, commandes terminées et annulées."
+
+#: includes/class-quest-notify.php
+msgid "%1$s reported a problem on the order %2$s. It is on hold: read the report and answer."
+msgstr "%1$s a signalé un problème sur la commande %2$s. Elle est en pause : lisez le signalement et répondez."
+
+#: includes/class-quest-notify.php
+msgid "%1$s closed the problem on %2$s. The order goes on."
+msgstr "%1$s a clos le problème sur %2$s. La commande continue."
+
+#: includes/class-quest-notify.php
+msgid "The Quest team decided on %1$s: the work goes on. %2$s"
+msgstr "L’équipe Quest a décidé pour %1$s : le travail continue. %2$s"
+
+#: includes/class-quest-notify.php
+msgid "The Quest team decided on %1$s: the order is complete and the creator is paid. %2$s"
+msgstr "L’équipe Quest a décidé pour %1$s : la commande est terminée et le créateur est payé. %2$s"
+
+#: includes/class-quest-notify.php
+msgid "The Quest team decided on %1$s: the order is cancelled and the buyer refunded. %2$s"
+msgstr "L’équipe Quest a décidé pour %1$s : la commande est annulée et l’acheteur remboursé. %2$s"
+
+#: includes/class-quest-disputes.php
+msgid "Order problems"
+msgstr "Problèmes de commande"
+
+#: includes/class-quest-mail.php
+msgid "We delete your profile, posts, services and files on %s. Changed your mind? Sign in before then and choose “Keep my account”."
+msgstr "Nous supprimons votre profil, vos publications, vos services et vos fichiers le %s. Vous avez changé d’avis ? Connectez-vous avant cette date et choisissez « Garder mon compte »."
+
+#: includes/class-quest-mail.php
+msgid "Your Quest account is closing"
+msgstr "Votre compte Quest est en cours de fermeture"
+
+#: includes/class-quest-mail.php
+msgid "You asked us to close your account."
+msgstr "Vous nous avez demandé de fermer votre compte."
+
+#: includes/class-quest-mail.php
+msgid "If you didn’t ask for this, sign in, keep your account and change your password."
+msgstr "Si vous ne l’avez pas demandé, connectez-vous, gardez votre compte et changez votre mot de passe."
+
+#: includes/class-quest-closing.php
+msgid "Order #%1$d: %2$s"
+msgstr "Commande n° %1$d : %2$s"
+
+#: includes/class-quest-closing.php
+msgid "A quest or an order is still open."
+msgstr "Une quête ou une commande est encore en cours."
+
+#: includes/class-quest-closing.php
+msgid "A disputed review is waiting for a decision."
+msgstr "Un avis contesté attend une décision."
+
+#: includes/class-quest-closing.php
+msgid "Quest still has to pay them %s."
+msgstr "Quest doit encore lui verser %s."
+
+#: includes/class-quest-closing.php
+msgid "Only Quest members can close their account here."
+msgstr "Seuls les membres de Quest peuvent fermer leur compte ici."
+
+#: includes/class-quest-closing.php
+msgid "This account is already closing."
+msgstr "Ce compte est déjà en cours de fermeture."
+
+#: includes/class-quest-closing.php
+msgid "Finish or cancel the open quests and orders first."
+msgstr "Terminez ou annulez d’abord les quêtes et commandes en cours."
+
+#: includes/class-quest-closing.php
+msgid "Welcome back. Your account stays open."
+msgstr "Ravis de vous revoir. Votre compte reste ouvert."
+
+#: includes/class-quest-closing.php
+msgid "Your account is closing. Sign in again to keep it."
+msgstr "Votre compte est en cours de fermeture. Reconnectez-vous pour le garder."
+
+#: includes/class-quest-closing.php
+msgid "Tick the box to confirm that you want to close your account."
+msgstr "Cochez la case pour confirmer que vous voulez fermer votre compte."
+
+#: includes/class-quest-closing.php
+msgid "That password isn’t right. Try again."
+msgstr "Ce mot de passe n’est pas le bon. Réessayez."
+
+#: includes/class-quest-closing.php
+msgid "The account stays open."
+msgstr "Le compte reste ouvert."
+
+#: includes/class-quest-closing.php
+msgid "The account is closing. It is deleted in %d days, and the member got an email."
+msgstr "Le compte est en cours de fermeture. Il est supprimé dans %d jours, et le membre a reçu un e-mail."
+
+#: includes/class-quest-closing.php
+msgid "Accounts that can’t be deleted yet"
+msgstr "Comptes qui ne peuvent pas encore être supprimés"
+
+#: includes/class-quest-closing.php
+msgid "These members closed their account, but something has to be settled first."
+msgstr "Ces membres ont fermé leur compte, mais il reste quelque chose à régler d’abord."

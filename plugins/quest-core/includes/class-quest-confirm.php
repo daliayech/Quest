@@ -29,7 +29,7 @@ final class Quest_Confirm {
 		'join', 'login', 'onboarding', 'confirm_send', 'confirm_change', 'warning_read', 'notify_prefs', 'notify_read_all',
 		'profile_basics', 'profile_about', 'profile_cv', 'profile_look', 'profile_availability', 'availability_day',
 		'profile_showcase', 'profile_audience', 'audience_gate', 'portfolio_add', 'portfolio_site', 'portfolio_delete',
-		'company_details', 'company_verify',
+		'company_details', 'company_verify', 'account_close',
 	);
 
 	/** AJAX calls refused until then. */

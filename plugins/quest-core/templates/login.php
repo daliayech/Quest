@@ -7,6 +7,9 @@ defined( 'ABSPATH' ) || exit;
 <form class="q-card q-auth" method="post" novalidate>
 	<h2><?php esc_html_e( 'Welcome back', 'quest-core' ); ?></h2>
 
+	<?php if ( ! empty( $_GET['closing'] ) && empty( $errors['general'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only shows a line. ?>
+		<p class="q-toast q-toast--inline" role="status"><?php /* translators: %d: days */ echo esc_html( sprintf( __( 'Your account is closing. To keep it, sign in within %d days.', 'quest-core' ), Quest_Closing::UNDO_DAYS ) ); ?></p>
+	<?php endif; ?>
 	<?php if ( ! empty( $errors['general'] ) ) : ?>
 		<p class="q-alert" role="alert"><?php echo esc_html( $errors['general'] ); ?></p>
 	<?php endif; ?>

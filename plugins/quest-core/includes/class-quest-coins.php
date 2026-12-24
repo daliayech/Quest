@@ -48,6 +48,7 @@ final class Quest_Coins {
 		add_action( 'quest_solo_posted', array( __CLASS__, 'on_solo_posted' ), 10, 2 );
 		add_action( 'quest_published', array( __CLASS__, 'on_quest_published' ), 10, 2 );
 		add_action( 'quest_refunded', array( __CLASS__, 'on_quest_refunded' ) );
+		add_action( 'quest_order_refunded', array( __CLASS__, 'on_order_refunded' ) );
 
 		// Activity: alerts tell us most of what members do; a few places fire quest_activity directly.
 		add_action( 'quest_event', array( __CLASS__, 'on_event' ), 10, 5 );
@@ -397,9 +398,20 @@ final class Quest_Coins {
 
 	/** A quest refunded after a dispute: coins it paid (snipes, completion) are taken back, once each. */
 	public static function on_quest_refunded( int $quest_id ): void {
+		/* translators: %s: quest title */
+		self::claw_back( 'quest', $quest_id, sprintf( __( 'Taken back: the quest “%s” was refunded after a dispute', 'quest-core' ), get_the_title( $quest_id ) ) );
+	}
+
+	/** An order refunded after it was complete: the same. */
+	public static function on_order_refunded( int $order_id ): void {
+		/* translators: %s: service title */
+		self::claw_back( 'order', $order_id, sprintf( __( 'Taken back: the order “%s” was refunded after a problem', 'quest-core' ), get_post_field( 'post_title', $order_id ) ) );
+	}
+
+	private static function claw_back( string $type, int $object_id, string $why ): void {
 		global $wpdb;
 		$t    = Quest_Finances::table();
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, user_id, coins FROM {$t} WHERE object_type = 'quest' AND object_id = %d AND type = 'coins_earned' AND method <> 'first' AND coins > 0 AND status = 'completed'", $quest_id ) ); // phpcs:ignore WordPress.DB
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, user_id, coins FROM {$t} WHERE object_type = %s AND object_id = %d AND type = 'coins_earned' AND method <> 'first' AND coins > 0 AND status = 'completed'", $type, $object_id ) ); // phpcs:ignore WordPress.DB
 		foreach ( $rows as $r ) {
 			$uid = (int) $r->user_id;
 			if ( self::paid( $uid, 'clawback:' . $r->id ) ) {
@@ -411,10 +423,9 @@ final class Quest_Coins {
 					'coins'       => $take,
 					'type'        => 'coin_adjust',
 					'key'         => 'clawback:' . $r->id,
-					/* translators: %s: quest title */
-					'description' => sprintf( __( 'Taken back: the quest “%s” was refunded after a dispute', 'quest-core' ), get_the_title( $quest_id ) ),
-					'object_type' => 'quest',
-					'object_id'   => $quest_id,
+					'description' => $why,
+					'object_type' => $type,
+					'object_id'   => $object_id,
 				) );
 			}
 		}

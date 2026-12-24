@@ -27,7 +27,9 @@ $other  = $is_b ? $seller : $buyer;
 $cover  = $sid ? ( Quest_Services::gallery( $sid )[0] ?? null ) : null;
 $can_up = current_user_can( 'quest_upload' );
 $steps  = array( 'unpaid', 'active', 'delivered', 'completed' );
-$at     = array_search( $state, $steps, true );
+$prob   = Quest_Order_Problems::current( $oid );
+$at     = array_search( $prob ? $prob['from'] : $state, $steps, true );
+$gone_o = Quest_Closing::is_closed( $other );
 $form   = function ( string $action, string $inner, string $class = '' ) use ( $oid ) {
 	echo '<form method="post" enctype="multipart/form-data" class="' . esc_attr( $class ) . '">';
 	wp_nonce_field( 'quest_' . $action, '_quest_nonce' );
@@ -72,7 +74,21 @@ get_header();
 	<div class="q-order__grid">
 		<div class="q-order__main">
 			<?php // The next step, for whoever has it. ?>
-			<?php if ( 'unpaid' === $state && $is_b ) : ?>
+			<?php if ( $prob ) : ?>
+				<section class="q-panel q-order__next q-order__problem">
+					<h2 class="q-panel__title"><?php echo (int) $prob['by'] === $uid ? esc_html__( 'You reported a problem', 'quest-core' ) : esc_html( sprintf( /* translators: %s: member */ __( '%s reported a problem', 'quest-core' ), Quest_Quests::name( (int) $prob['by'] ) ) ); ?></h2>
+					<p><b><?php echo esc_html( Quest_Order_Problems::topics()[ $prob['topic'] ] ?? '' ); ?></b></p>
+					<blockquote><?php echo nl2br( esc_html( $prob['reason'] ) ); ?></blockquote>
+					<p class="q-muted"><?php esc_html_e( 'The order is on hold: nothing is delivered, accepted or paid for now. Talk about it in the messages below. The Quest team reads them, and decides if you can’t agree.', 'quest-core' ); ?></p>
+					<?php
+					if ( (int) $prob['by'] === $uid ) {
+						$form( 'order_solved', '<button class="q-btn" type="submit">' . esc_html__( 'It’s solved, close the problem', 'quest-core' ) . '</button>' );
+					} elseif ( $is_b || $is_s ) {
+						echo '<p><a class="q-btn" href="#q-order-log">' . esc_html__( 'Answer in the messages', 'quest-core' ) . '</a></p>';
+					}
+					?>
+				</section>
+			<?php elseif ( 'unpaid' === $state && $is_b ) : ?>
 				<section class="q-panel q-order__next">
 					<h2 class="q-panel__title"><?php esc_html_e( 'Send your brief and pay', 'quest-core' ); ?></h2>
 					<?php $req = $sid ? (string) get_post_meta( $sid, '_s_requirements', true ) : ''; ?>
@@ -163,7 +179,7 @@ get_header();
 								<p class="q-small q-muted"><span aria-hidden="true">◆</span> <?php echo esc_html( $e['text'] ); ?> · <?php echo esc_html( Quest_Finances::date( $e['at'] ) ); ?></p>
 							<?php else : ?>
 								<div class="q-order__who"><?php echo get_avatar( $by, 32 ); ?><b><?php echo esc_html( get_the_author_meta( 'display_name', $by ) ); ?></b>
-									<?php if ( 'delivery' === $kind ) : ?><span class="q-tag"><?php esc_html_e( 'Delivery', 'quest-core' ); ?></span><?php elseif ( 'revision' === $kind ) : ?><span class="q-tag q-tag--quiet"><?php esc_html_e( 'Revision request', 'quest-core' ); ?></span><?php endif; ?>
+									<?php if ( 'delivery' === $kind ) : ?><span class="q-tag"><?php esc_html_e( 'Delivery', 'quest-core' ); ?></span><?php elseif ( 'revision' === $kind ) : ?><span class="q-tag q-tag--quiet"><?php esc_html_e( 'Revision request', 'quest-core' ); ?></span><?php elseif ( 'problem' === $kind ) : ?><span class="q-tag q-tag--bad"><?php esc_html_e( 'Problem reported', 'quest-core' ); ?></span><?php endif; ?>
 									<span class="q-small q-muted"><?php echo esc_html( Quest_Finances::date( $e['at'] ) ); ?></span></div>
 								<?php if ( '' !== $e['text'] ) : ?><div class="q-order__text"><?php echo wp_kses_post( wpautop( make_clickable( esc_html( $e['text'] ) ) ) ); ?></div><?php endif; ?>
 								<?php if ( ! empty( $e['files'] ) ) : ?>
@@ -186,7 +202,7 @@ get_header();
 			<div class="q-panel q-order__card">
 				<?php if ( $cover && 'image' === $cover['type'] ) : ?><img class="q-order__cover" src="<?php echo esc_url( $cover['url'] ); ?>" alt=""><?php endif; ?>
 				<dl class="q-order__facts">
-					<div><dt><?php echo $is_b ? esc_html__( 'Creator', 'quest-core' ) : esc_html__( 'Buyer', 'quest-core' ); ?></dt><dd><a href="<?php echo esc_url( Quest_Profiles::profile_url( $other ) ); ?>"><?php echo esc_html( get_the_author_meta( 'display_name', $other ) ); ?></a></dd></div>
+					<div><dt><?php echo $is_b ? esc_html__( 'Creator', 'quest-core' ) : esc_html__( 'Buyer', 'quest-core' ); ?></dt><dd><?php if ( $gone_o ) : ?><?php echo esc_html( Quest_Quests::name( $other ) ); ?><?php else : ?><a href="<?php echo esc_url( Quest_Profiles::profile_url( $other ) ); ?>"><?php echo esc_html( get_the_author_meta( 'display_name', $other ) ); ?></a><?php endif; ?></dd></div>
 					<div><dt><?php esc_html_e( 'Package', 'quest-core' ); ?></dt><dd><?php echo esc_html( ( Quest_Services::tiers()[ $tier ] ?? '' ) . ' · ' . $pkg['name'] ); ?></dd></div>
 					<div><dt><?php esc_html_e( 'Price', 'quest-core' ); ?></dt><dd class="q-num"><?php echo esc_html( Quest_Services::price( (int) $pkg['price'] ) ); ?></dd></div>
 					<div><dt><?php esc_html_e( 'Delivery', 'quest-core' ); ?></dt><dd><?php echo esc_html( Quest_Services::days_label( (int) $pkg['days'] ) ); ?></dd></div>
@@ -196,11 +212,38 @@ get_header();
 							<?php if ( 'active' === $state && null !== $left ) : ?><span class="q-small <?php echo $left < 0 ? 'q-order__late' : 'q-muted'; ?>"><?php echo esc_html( $left < 0 ? __( 'Late', 'quest-core' ) : sprintf( /* translators: %d: days */ _n( '%d day left', '%d days left', $left, 'quest-core' ), $left ) ); ?></span><?php endif; ?></dd></div>
 					<?php endif; ?>
 				</dl>
-				<?php if ( Quest_Orders::can_cancel( $oid, $uid ) ) : ?>
+				<?php if ( Quest_Order_Problems::can_report( $oid, $uid ) ) : ?>
+					<details class="q-order__cancel">
+						<summary class="q-small"><?php esc_html_e( 'Report a problem', 'quest-core' ); ?></summary>
+						<?php
+						$inner = '<p class="q-small q-muted">' . esc_html__( 'Try the messages first: most problems are solved there. A report puts the order on hold, and the Quest team decides if you can’t agree.', 'quest-core' ) . '</p>';
+						if ( 'completed' === $state ) {
+							/* translators: %s: date */
+							$inner .= '<p class="q-small">' . esc_html( sprintf( __( 'You can report until %s.', 'quest-core' ), wp_date( 'j F Y', Quest_Order_Problems::deadline( $oid ) ) ) ) . '</p>';
+						}
+						$inner .= '<label class="q-field"><span>' . esc_html__( 'What is wrong?', 'quest-core' ) . '</span><select name="topic" required><option value="">' . esc_html__( 'Choose', 'quest-core' ) . '</option>';
+						foreach ( Quest_Order_Problems::topics( $is_b ? 'buyer' : 'seller' ) as $key => $label ) {
+							$inner .= '<option value="' . esc_attr( $key ) . '">' . esc_html( $label ) . '</option>';
+						}
+						$inner .= '</select></label><label class="q-field"><span>' . esc_html__( 'Explain it', 'quest-core' ) . '</span><textarea name="text" rows="4" required minlength="' . Quest_Order_Problems::MIN_REASON . '" maxlength="' . Quest_Order_Problems::MAX_REASON . '"></textarea></label>'
+							. '<p class="q-small q-muted">' . ( $is_b ? esc_html__( 'The creator and the Quest team read this.', 'quest-core' ) : esc_html__( 'The buyer and the Quest team read this.', 'quest-core' ) ) . '</p>'
+							. '<button class="q-btn q-btn--small" type="submit">' . esc_html__( 'Report the problem', 'quest-core' ) . '</button>';
+						$form( 'order_problem', $inner );
+						?>
+					</details>
+				<?php endif; ?>
+				<?php if ( Quest_Orders::can_cancel( $oid, $uid ) ) :
+					$mind = 'active' === $state && $is_b && ! Quest_Orders::is_late( $oid );
+					?>
 					<details class="q-order__cancel">
 						<summary class="q-small"><?php esc_html_e( 'Cancel this order', 'quest-core' ); ?></summary>
 						<?php
-						$form( 'order_cancel', '<p class="q-small q-muted">' . ( get_post_meta( $oid, '_o_paid', true ) ? esc_html__( 'The buyer gets the payment back.', 'quest-core' ) : esc_html__( 'Nothing has been paid yet.', 'quest-core' ) ) . '</p>'
+						$inner = '<p class="q-small q-muted">' . ( get_post_meta( $oid, '_o_paid', true ) ? ( $is_b ? esc_html__( 'You get the full price back.', 'quest-core' ) : esc_html__( 'The buyer gets the payment back.', 'quest-core' ) ) : esc_html__( 'Nothing has been paid yet.', 'quest-core' ) ) . '</p>';
+						if ( $mind ) {
+							$inner .= '<p class="q-small">' . esc_html( sprintf( /* translators: %s: date */ __( 'If you bought this for yourself, you can change your mind until %s, as long as nothing has been delivered.', 'quest-core' ), wp_date( 'j F Y', Quest_Orders::mind_deadline( $oid ) ) ) ) . '</p>'
+								. '<label class="q-check"><input type="checkbox" name="personal" value="1" required> <span>' . esc_html__( 'I bought this for myself, not for a business.', 'quest-core' ) . '</span></label>';
+						}
+						$form( 'order_cancel', $inner
 							. '<label class="q-field"><span>' . esc_html__( 'Reason (optional)', 'quest-core' ) . '</span><input type="text" name="text" maxlength="200"></label>'
 							. '<button class="q-btn q-btn--ghost q-btn--small" type="submit">' . esc_html__( 'Cancel order', 'quest-core' ) . '</button>' );
 						?>

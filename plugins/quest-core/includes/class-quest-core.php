@@ -33,6 +33,7 @@ final class Quest_Core {
 		Quest_Showcase::init();
 		Quest_Services::init();
 		Quest_Orders::init();
+		Quest_Order_Problems::init();
 		Quest_Members::init();
 		Quest_Companies::init();
 		Quest_Quests::init();
@@ -57,6 +58,7 @@ final class Quest_Core {
 		Quest_Coin_Guard::init();
 		Quest_Boosts::init();
 		Quest_Sanctions::init();
+		Quest_Closing::init();
 		Quest_Reports::init();
 		Quest_Desk::init();
 		Quest_Records::init();

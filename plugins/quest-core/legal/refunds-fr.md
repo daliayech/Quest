@@ -21,13 +21,14 @@ Nous avons besoin de vos coordonnées bancaires et de votre vrai nom pour vous p
 | L’une des parties annule avant le paiement | Rien à payer |
 | Le créateur annule avant de livrer | Remboursement complet |
 | La livraison est en retard | L’acheteur peut annuler, avec un remboursement complet |
-| L’acheteur est un consommateur et change d’avis avant la livraison | Remboursement complet, s’il nous écrit sous 10 jours ouvrables après la commande |
+| L’acheteur est un consommateur et change d’avis avant la livraison | Remboursement complet, s’il annule sous 10 jours ouvrables après la commande |
 | L’acheteur veut des changements après la livraison | Le créateur fait les révisions comprises dans la formule |
 | L’acheteur ne répond pas à une livraison pendant 3 jours | La commande est acceptée automatiquement |
-| La livraison ne correspond pas à la commande | Écrivez-nous sous 10 jours ouvrables après la livraison, même si la commande a été acceptée automatiquement. Nous écoutons les deux parties et décidons |
+| La livraison ne correspond pas à la commande | L’acheteur peut utiliser « Signaler un problème » sous 10 jours ouvrables après la livraison, même si la commande a été acceptée automatiquement |
+| Un problème est signalé | La commande est en pause. Si les deux parties ne le règlent pas, l’équipe Quest décide : le travail continue, le créateur est payé, ou la commande est annulée avec un remboursement complet |
 
 ## 5. Votre droit de changer d’avis
-Si vous achetez en tant que consommateur, et non pour une entreprise, la loi tunisienne vous donne 10 jours ouvrables à partir du jour de la commande pour vous rétracter sans donner de raison. Pour cela, écrivez à {email}.
+Si vous achetez en tant que consommateur, et non pour une entreprise, la loi tunisienne vous donne 10 jours ouvrables à partir du jour de la commande pour vous rétracter sans donner de raison. Utilisez le bouton d’annulation sur la page de la commande, ou écrivez à {email}.
 
 En commandant un service, vous demandez au créateur de commencer tout de suite. Une fois le service livré pendant ces 10 jours, ce droit prend fin. Vous gardez vos droits si le travail a un défaut ou ne correspond pas à la commande.
 
@@ -39,7 +40,7 @@ En commandant un service, vous demandez au créateur de commencer tout de suite.
 - **Si Quest ferme définitivement,** nous remboursons les pièces achetées que vous n’avez pas dépensées.
 
 ## 7. Comment demander, et combien de temps cela prend
-Utilisez le bouton d’annulation ou de litige sur la page de la quête ou de la commande. Pour tout le reste, écrivez à {email} avec le numéro de la commande.
+Utilisez le bouton d’annulation ou de litige sur la page de la quête, ou le bouton d’annulation ou « Signaler un problème » sur la page de la commande. Pour tout le reste, écrivez à {email} avec le numéro de la commande.
 
 Nous envoyons les remboursements approuvés sous 10 jours ouvrables, sur la carte ou le compte utilisé pour payer. Votre banque peut mettre quelques jours de plus à l’afficher. Quest ne garde pas sa commission sur un remboursement complet.
 

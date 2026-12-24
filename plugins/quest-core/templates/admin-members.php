@@ -210,9 +210,27 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 			$mail   = (string) get_user_meta( $member, 'quest_contact_email', true );
 			$seen   = strtok( (string) get_user_meta( $member, 'quest_seen_day', true ), '|' ); // The rest is scrambled ids.
 			$by     = (int) get_user_meta( $member, Quest_Coin_Guard::BY, true );
+			$leaves = Quest_Closing::is_closing( $member );
+			$gone   = Quest_Closing::is_closed( $member );
+			$state  = $susp ? '<strong>' . esc_html( ucfirst( sprintf( /* translators: %s: "until 3 January" */ __( 'suspended %s', 'quest-core' ), Quest_Sanctions::until_text( $susp ) ) ) ) . '</strong>' : ( $gone || $leaves ? '' : esc_html__( 'Active', 'quest-core' ) );
+			if ( $gone ) {
+				/* translators: %s: date */
+				$state = '<strong>' . esc_html( sprintf( __( 'Closed, deleted on %s', 'quest-core' ), wp_date( 'j M Y', (int) get_user_meta( $member, Quest_Closing::CLOSED, true ) ) ) ) . '</strong>';
+				$kept  = array_filter( (array) get_user_meta( $member, Quest_Closing::KEPT, true ) );
+				if ( $kept ) {
+					$state .= '<br>' . esc_html( __( 'Kept for the payment records:', 'quest-core' ) . ' ' . implode( ' · ', $kept ) );
+				}
+			} elseif ( $leaves ) {
+				/* translators: %s: date */
+				$state .= ( $susp ? '<br>' : '' ) . '<strong>' . esc_html( sprintf( __( 'Closing, deleted on %s', 'quest-core' ), Quest_Closing::date( $member ) ) ) . '</strong>';
+				$why    = Quest_Closing::held( $member );
+				$state .= '' !== $why ? '<br>' . esc_html( $why ) : '';
+			}
+			$told = get_transient( 'quest_close_notice_' . get_current_user_id() );
+			delete_transient( 'quest_close_notice_' . get_current_user_id() );
 			$facts  = array(
-				__( 'Account type', 'quest-core' )   => esc_html( $types[ $role ] ?? __( 'Staff', 'quest-core' ) ),
-				__( 'Status', 'quest-core' )         => $susp ? '<strong>' . esc_html( ucfirst( sprintf( /* translators: %s: "until 3 January" */ __( 'suspended %s', 'quest-core' ), Quest_Sanctions::until_text( $susp ) ) ) ) . '</strong>' : esc_html__( 'Active', 'quest-core' ),
+				__( 'Account type', 'quest-core' )   => esc_html( $types[ $role ] ?? ( $gone ? __( 'Former member', 'quest-core' ) : __( 'Staff', 'quest-core' ) ) ),
+				__( 'Status', 'quest-core' )         => $state,
 				__( 'Sign-in email', 'quest-core' )  => esc_html( $user->user_email ) . ( Quest_Confirm::is_pending( $member ) ? ' <strong>(' . esc_html__( 'not confirmed', 'quest-core' ) . ')</strong>' : '' ),
 				__( 'Contact on profile', 'quest-core' ) => esc_html( implode( ' · ', array_filter( array( $tel, $mail ) ) ) ?: '—' ),
 				__( 'Joined', 'quest-core' )         => esc_html( $when( $user->user_registered ) ),
@@ -226,6 +244,7 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 				__( 'Record', 'quest-core' ) => esc_html( sprintf( /* translators: 1: number of warnings, 2: number of suspensions */ __( 'Warnings: %1$d, suspensions: %2$d', 'quest-core' ), $tally['warning'], $tally['suspension'] ) ),
 			);
 			?>
+			<?php if ( is_array( $told ) ) : ?><div class="notice notice-<?php echo esc_attr( $told[0] ); ?>"><p><?php echo esc_html( $told[1] ); ?></p></div><?php endif; ?>
 			<table class="widefat striped" style="max-width:860px;margin:16px 0;"><tbody>
 				<?php foreach ( $facts as $k => $v ) : ?><tr><th style="width:220px;"><?php echo esc_html( $k ); ?></th><td><?php echo $v; ?></td></tr><?php endforeach; ?>
 			</tbody></table>
@@ -233,6 +252,27 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 				<a class="button" href="<?php echo esc_url( Quest_Profiles::profile_url( $member ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'See profile', 'quest-core' ); ?></a>
 				<?php if ( Quest_Sanctions::can_sanction( $member ) ) : ?><a class="button" href="<?php echo esc_url( Quest_Reports::admin_url( array( 'view' => 'accounts', 'member' => $member ) ) ); ?>"><?php esc_html_e( 'Warn or suspend', 'quest-core' ); ?></a><?php endif; ?>
 			</p>
+			<?php if ( Quest_Sanctions::can_sanction( $member ) ) :
+				$open = $leaves ? array() : Quest_Closing::blockers( $member );
+				?>
+				<h2><?php esc_html_e( 'Close the account', 'quest-core' ); ?></h2>
+				<?php if ( $open ) : ?>
+					<p><?php esc_html_e( 'It can’t be closed yet. These have to be finished or cancelled first:', 'quest-core' ); ?></p>
+					<ul style="list-style:disc;padding-inline-start:20px;"><?php foreach ( $open as $o ) : ?><li><a href="<?php echo esc_url( $o['url'] ); ?>"><?php echo esc_html( $o['text'] ); ?></a> · <?php echo esc_html( $o['state'] ); ?></li><?php endforeach; ?></ul>
+				<?php else : ?>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<input type="hidden" name="action" value="quest_close_member">
+						<input type="hidden" name="member" value="<?php echo esc_attr( (string) $member ); ?>">
+						<?php wp_nonce_field( 'quest_close_member_' . $member ); ?>
+						<?php if ( $leaves ) : ?>
+							<button class="button" name="keep" value="1"><?php esc_html_e( 'Keep this account open', 'quest-core' ); ?></button>
+						<?php else : ?>
+							<p class="description"><?php /* translators: %d: days */ echo esc_html( sprintf( __( 'Only when the member asked for it, for example by email. They can change their mind for %d days, then it is deleted for good.', 'quest-core' ), Quest_Closing::UNDO_DAYS ) ); ?></p>
+							<button class="button" onclick="return confirm(this.dataset.ask);" data-ask="<?php esc_attr_e( 'Close this account? The member gets an email.', 'quest-core' ); ?>"><?php esc_html_e( 'Close this account', 'quest-core' ); ?></button>
+						<?php endif; ?>
+					</form>
+				<?php endif; ?>
+			<?php endif; ?>
 			<?php if ( Quest_Confirm::is_pending( $member ) ) : ?>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<input type="hidden" name="action" value="quest_confirm_member">
@@ -410,7 +450,7 @@ $on_quests = 'quests' === $view || ( 'talk' === $view && 'quest' === $type );
 				esc_html( $when( $u->user_registered ) ),
 				esc_html( number_format_i18n( Quest_Profiles::level( $u->ID ) ) ),
 				esc_html( number_format_i18n( Quest_Coins::balance( $u->ID ) ) ),
-				Quest_Sanctions::is_suspended( $u->ID ) ? '<strong>' . esc_html__( 'Suspended', 'quest-core' ) . '</strong>' : esc_html__( 'Active', 'quest-core' ),
+				Quest_Closing::is_closing( $u->ID ) ? '<strong>' . esc_html_x( 'Closing', 'account state', 'quest-core' ) . '</strong>' : ( Quest_Sanctions::is_suspended( $u->ID ) ? '<strong>' . esc_html__( 'Suspended', 'quest-core' ) . '</strong>' : esc_html__( 'Active', 'quest-core' ) ),
 			);
 		}
 		echo '<p>' . esc_html( sprintf( /* translators: %s: number */ _n( '%s member', '%s members', $res['total'], 'quest-core' ), number_format_i18n( $res['total'] ) ) ) . '</p>';

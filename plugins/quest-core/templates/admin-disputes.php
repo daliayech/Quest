@@ -21,6 +21,7 @@ $person = function ( int $id ): string {
 ?>
 <div class="wrap">
 	<h1><?php esc_html_e( 'Quest Disputes', 'quest-core' ); ?></h1>
+	<?php Quest_Disputes::admin_switch( 'reviews' ); ?>
 	<p class="description" style="max-width:860px;"><?php esc_html_e( 'Members send a review here when they think it is unfair. Read their reason, open the work to check it, then decide. Removing a review takes its scores out of the averages and reverses its rank points; the XP already earned is kept. Both members see your reason.', 'quest-core' ); ?></p>
 
 	<?php if ( is_array( $notice ) ) : ?>

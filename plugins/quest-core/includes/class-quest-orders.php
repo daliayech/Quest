@@ -9,14 +9,17 @@
  *   _o_tier      basic | standard | premium
  *   _o_pkg       the package as it was when ordered {name, desc, price, days, revisions}
  *   _o_title     the service title when ordered
- *   _o_state     unpaid → active → delivered → completed, or cancelled
+ *   _o_state     unpaid → active → delivered → completed, or cancelled; 'disputed' while a problem
+ *                is open (Quest_Order_Problems)
  *   _o_brief     what the buyer sent with the payment
  *   _o_due       delivery date (UTC, Y-m-d H:i:s), set on payment
  *   _o_rev_used  revisions asked for so far
- *   _o_log       list of {by, at, kind (msg|delivery|revision|system), text, files[]}
+ *   _o_log       list of {by, at, kind (msg|delivery|revision|problem|system), text, files[]}
  *   _o_review    the buyer's scores once given
  *   _o_review_gone  set once those scores were removed: the buyer can't score again
  *   _o_paid      1 once the (test) payment is recorded
+ *   _o_paid_at   when, in UTC
+ *   _o_clock     when the time to answer a delivery started again, after a problem was solved
  *
  * Until Konnect is connected (step 6) "Pay" is a test payment written as a sample row in Finances.
  * Pages: /orders/ (buying and selling) and /orders/{id}/.
@@ -30,6 +33,7 @@ final class Quest_Orders {
 	const QUERY_VAR    = 'quest_order';
 	const FEE_PERCENT  = 10;  // Quest's cut, from the spec.
 	const AUTO_DAYS    = 3;   // A delivery not answered in 3 days is accepted.
+	const MIND_DAYS    = 10;  // Working days a consumer has to change their mind.
 	const MAX_TEXT     = 3000;
 
 	public static function init(): void {
@@ -83,6 +87,7 @@ final class Quest_Orders {
 			'unpaid'    => __( 'Waiting for payment', 'quest-core' ),
 			'active'    => __( 'In progress', 'quest-core' ),
 			'delivered' => __( 'Delivered', 'quest-core' ),
+			'disputed'  => __( 'Problem reported', 'quest-core' ),
 			'completed' => _x( 'Completed', 'order state', 'quest-core' ),
 			'cancelled' => _x( 'Cancelled', 'order state', 'quest-core' ),
 		);
@@ -224,7 +229,7 @@ final class Quest_Orders {
 			return;
 		}
 		$action  = sanitize_key( wp_unslash( $_POST['quest_action'] ) );
-		$actions = array( 'order_place', 'order_pay', 'order_message', 'order_deliver', 'order_accept', 'order_revision', 'order_cancel', 'order_review' );
+		$actions = array( 'order_place', 'order_pay', 'order_message', 'order_deliver', 'order_accept', 'order_revision', 'order_cancel', 'order_review', 'order_problem', 'order_solved' );
 		if ( ! in_array( $action, $actions, true ) ) {
 			return;
 		}
@@ -242,15 +247,17 @@ final class Quest_Orders {
 			exit;
 		}
 		$text = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) ), 0, self::MAX_TEXT );
-		$res  = match ( $action ) {
+		$res  = self::locked( $id, fn() => match ( $action ) {
 			'order_pay'      => self::pay( $id, $uid, $text ),
 			'order_message'  => self::message( $id, $uid, $text ),
 			'order_deliver'  => self::deliver( $id, $uid, $text ),
 			'order_accept'   => self::accept( $id, $uid ),
 			'order_revision' => self::revision( $id, $uid, $text ),
-			'order_cancel'   => self::cancel( $id, $uid, $text ),
+			'order_cancel'   => self::cancel( $id, $uid, $text, ! empty( $_POST['personal'] ) ),
 			'order_review'   => self::review( $id, $uid, $text ),
-		};
+			'order_problem'  => Quest_Order_Problems::report( $id, $uid, sanitize_key( wp_unslash( $_POST['topic'] ?? '' ) ), $text ),
+			'order_solved'   => Quest_Order_Problems::withdraw( $id, $uid ),
+		} );
 		if ( is_wp_error( $res ) ) {
 			Quest_Profiles::notice( 'error', $res->get_error_message() );
 		} elseif ( is_string( $res ) && '' !== $res ) {
@@ -260,14 +267,22 @@ final class Quest_Orders {
 		exit;
 	}
 
-	private static function add_log( int $id, int $by, string $kind, string $text, array $files = array() ): void {
+	/** Run $fn alone for one order, with its data read fresh: two clicks, or a member and staff, never both move the money. */
+	public static function locked( int $id, callable $fn ) {
+		return Quest_XP::locked( 'order:' . $id, function () use ( $id, $fn ) {
+			wp_cache_delete( $id, 'post_meta' );
+			return $fn();
+		} );
+	}
+
+	public static function add_log( int $id, int $by, string $kind, string $text, array $files = array() ): void {
 		$log   = array_filter( (array) get_post_meta( $id, '_o_log', true ), 'is_array' ); // As saved, not translated.
 		$log[] = array( 'by' => $by, 'at' => current_time( 'mysql', true ), 'kind' => $kind, 'text' => $text, 'files' => array_values( array_map( 'intval', $files ) ) );
 		update_post_meta( $id, '_o_log', $log );
 		wp_update_post( array( 'ID' => $id ) ); // Bumps "modified" so the list shows it first.
 	}
 
-	private static function set_state( int $id, string $state ): void {
+	public static function set_state( int $id, string $state ): void {
 		update_post_meta( $id, '_o_state', $state );
 	}
 
@@ -333,6 +348,7 @@ final class Quest_Orders {
 				'counterparty_id' => self::seller( $id ),
 			) );
 			update_post_meta( $id, '_o_paid', 1 );
+			update_post_meta( $id, '_o_paid_at', current_time( 'mysql', true ) );
 		}
 		update_post_meta( $id, '_o_brief', $brief );
 		update_post_meta( $id, '_o_due', gmdate( 'Y-m-d H:i:s', time() + (int) $pkg['days'] * DAY_IN_SECONDS ) );
@@ -372,6 +388,7 @@ final class Quest_Orders {
 			return new WP_Error( 'quest_order', __( 'Add the files, or a note with a link to the work.', 'quest-core' ) );
 		}
 		update_post_meta( $id, '_o_delivered_at', current_time( 'mysql', true ) );
+		delete_post_meta( $id, '_o_clock' );
 		self::set_state( $id, 'delivered' );
 		self::add_log( $id, $uid, 'delivery', $text, $files );
 		Quest_Notify::send( self::buyer( $id ), 'order_delivered', $id, $uid );
@@ -387,8 +404,8 @@ final class Quest_Orders {
 		return __( 'Order complete. Please score the work below.', 'quest-core' );
 	}
 
-	/** Delivered → Completed: the creator is paid (test rows), counters go up. */
-	private static function complete( int $id, int $by, string $note ): void {
+	/** Delivered → Completed: the creator is paid (test rows), counters go up. $tell: send the usual alerts. */
+	public static function complete( int $id, int $by, string $note, bool $tell = true ): void {
 		$seller = self::seller( $id );
 		$price  = (int) self::pkg( $id )['price'];
 		$fee    = (int) round( $price * self::FEE_PERCENT / 100 );
@@ -399,17 +416,59 @@ final class Quest_Orders {
 		update_post_meta( $id, '_o_completed_at', current_time( 'mysql', true ) );
 		self::set_state( $id, 'completed' );
 		self::add_log( $id, $by, 'system', $note );
-		Quest_Notify::send( $seller, 'order_completed', $id, $by, $by ? array() : array( 'auto' => 1 ) );
-		if ( ! $by ) {
-			Quest_Notify::send( self::buyer( $id ), 'order_completed', $id, 0, array( 'auto' => 1 ) );
+		if ( $tell ) {
+			Quest_Notify::send( $seller, 'order_completed', $id, $by, $by ? array() : array( 'auto' => 1 ) );
+			if ( ! $by ) {
+				Quest_Notify::send( self::buyer( $id ), 'order_completed', $id, 0, array( 'auto' => 1 ) );
+			}
 		}
-		Quest_Badges::bump( $seller, 'orders_sold' );
-		Quest_Badges::bump( self::buyer( $id ), 'orders_bought' );
-		$sid = (int) get_post_meta( $id, '_o_service', true );
-		if ( $sid ) {
-			update_post_meta( $sid, '_s_sold', (int) get_post_meta( $sid, '_s_sold', true ) + 1 );
-		}
+		self::count_sale( $id, 1 );
 		do_action( 'quest_order_completed', $id );
+	}
+
+	/** Completed orders of the seller, the buyer and the service: up by one, or down when it is undone. */
+	private static function count_sale( int $id, int $by ): void {
+		Quest_Badges::bump( self::seller( $id ), 'orders_sold', $by );
+		Quest_Badges::bump( self::buyer( $id ), 'orders_bought', $by );
+		$sid = (int) get_post_meta( $id, '_o_service', true );
+		if ( Quest_Services::is_service( $sid ) ) {
+			update_post_meta( $sid, '_s_sold', max( 0, (int) get_post_meta( $sid, '_s_sold', true ) + $by ) );
+		}
+	}
+
+	/** Staff reopen or refund a completed order: the creator's pay goes back to "held", counters go down. */
+	public static function undo_complete( int $id ): void {
+		$seller = self::seller( $id );
+		$price  = (int) self::pkg( $id )['price'];
+		$fee    = (int) round( $price * self::FEE_PERCENT / 100 );
+		/* translators: %s: service title */
+		$desc = sprintf( __( 'Order reopened after a problem: %s (test)', 'quest-core' ), get_post_field( 'post_title', $id ) );
+		Quest_Finances::record( array( 'user_id' => $seller, 'type' => 'quest_earning', 'amount' => -$price, 'method' => 'test', 'is_sample' => 1, 'description' => $desc, 'object_type' => 'order', 'object_id' => $id, 'counterparty_id' => self::buyer( $id ) ) );
+		Quest_Finances::record( array( 'user_id' => $seller, 'type' => 'platform_fee', 'amount' => $fee, 'method' => 'test', 'is_sample' => 1, 'description' => $desc, 'object_type' => 'order', 'object_id' => $id ) );
+		delete_post_meta( $id, '_o_completed_at' );
+		self::count_sale( $id, -1 );
+	}
+
+	/** The buyer gets the whole price back, and the coins and XP the order paid are taken back. */
+	public static function refund( int $id ): void {
+		if ( ! get_post_meta( $id, '_o_paid', true ) ) {
+			return;
+		}
+		Quest_Finances::record( array(
+			'user_id'     => self::buyer( $id ),
+			'type'        => 'refund',
+			'amount'      => (int) self::pkg( $id )['price'],
+			'method'      => 'test',
+			'is_sample'   => 1,
+			/* translators: %s: service title */
+			'description' => sprintf( __( 'Refund, cancelled order: %s (test)', 'quest-core' ), get_post_field( 'post_title', $id ) ),
+			'object_type' => 'order',
+			'object_id'   => $id,
+		) );
+		delete_post_meta( $id, '_o_paid' );
+		Quest_XP::revoke( 'order:' . $id, true );
+		/** Fires after an order's money goes back to the buyer (coins it paid are taken back). */
+		do_action( 'quest_order_refunded', $id );
 	}
 
 	private static function revision( int $id, int $uid, string $text ) {
@@ -434,7 +493,7 @@ final class Quest_Orders {
 
 	/**
 	 * Before payment, either side can cancel. After payment the creator can cancel (and refund) any
-	 * time before delivery; the buyer can cancel once the order is late.
+	 * time before delivery; the buyer can cancel once the order is late, or when they change their mind.
 	 */
 	public static function can_cancel( int $id, int $uid ): bool {
 		$state = self::state( $id );
@@ -444,34 +503,46 @@ final class Quest_Orders {
 		if ( 'active' !== $state ) {
 			return false;
 		}
-		$left = self::days_left( $id );
-		return self::seller( $id ) === $uid || ( self::buyer( $id ) === $uid && null !== $left && $left < 0 );
+		return self::seller( $id ) === $uid || ( self::buyer( $id ) === $uid && ( self::is_late( $id ) || self::can_change_mind( $id, $uid ) ) );
 	}
 
-	private static function cancel( int $id, int $uid, string $reason ) {
+	public static function is_late( int $id ): bool {
+		$left = self::days_left( $id );
+		return null !== $left && $left < 0;
+	}
+
+	/** Until when a consumer can change their mind (unix time). */
+	public static function mind_deadline( int $id ): int {
+		$at = (string) get_post_meta( $id, '_o_paid_at', true ) ?: (string) get_post_field( 'post_date_gmt', $id ); // Orders paid before 0.60.0 have no date of their own.
+		return Quest_Order_Problems::after_working_days( (int) strtotime( $at . ' UTC' ), self::MIND_DAYS );
+	}
+
+	/** The legal right of someone who buys for themselves: until the first delivery, within MIND_DAYS working days. Not for companies. */
+	public static function can_change_mind( int $id, int $uid ): bool {
+		return 'active' === self::state( $id ) && self::buyer( $id ) === $uid && 'company' !== Quest_Accounts::role_of( $uid )
+			&& ! get_post_meta( $id, '_o_delivered_at', true ) && time() <= self::mind_deadline( $id );
+	}
+
+	/** @param bool $personal the buyer says they bought for themselves, not for a business */
+	public static function cancel( int $id, int $uid, string $reason, bool $personal = false ) {
 		if ( ! self::can_cancel( $id, $uid ) ) {
 			return new WP_Error( 'quest_order', __( 'This order can\'t be cancelled now.', 'quest-core' ) );
 		}
-		if ( get_post_meta( $id, '_o_paid', true ) ) {
-			Quest_Finances::record( array(
-				'user_id'     => self::buyer( $id ),
-				'type'        => 'refund',
-				'amount'      => (int) self::pkg( $id )['price'],
-				'method'      => 'test',
-				'is_sample'   => 1,
-				/* translators: %s: service title */
-				'description' => sprintf( __( 'Refund, cancelled order: %s (test)', 'quest-core' ), get_post_field( 'post_title', $id ) ),
-				'object_type' => 'order',
-				'object_id'   => $id,
-			) );
-			delete_post_meta( $id, '_o_paid' );
+		$mind = 'active' === self::state( $id ) && self::buyer( $id ) === $uid && ! self::is_late( $id );
+		if ( $mind && ! $personal ) {
+			return new WP_Error( 'quest_order', __( 'Tick the box to confirm that you bought this for yourself. For a business order, message the creator or report a problem.', 'quest-core' ) );
 		}
+		$reason = trim( (string) preg_replace( '/\s+/u', ' ', $reason ) );
+		self::refund( $id );
 		self::set_state( $id, 'cancelled' );
 		Quest_Notify::send( self::buyer( $id ) === $uid ? self::seller( $id ) : self::buyer( $id ), 'order_cancelled', $id, $uid );
-		self::add_log( $id, $uid, 'system', '' !== $reason
+		if ( '' !== $reason ) {
 			/* translators: %s: reason */
-			? sprintf( __( 'Order cancelled: %s', 'quest-core' ), $reason )
-			: __( 'Order cancelled.', 'quest-core' ) );
+			$text = sprintf( __( 'Order cancelled: %s', 'quest-core' ), $reason );
+		} else {
+			$text = $mind ? __( 'Order cancelled: the buyer changed their mind.', 'quest-core' ) : __( 'Order cancelled.', 'quest-core' );
+		}
+		self::add_log( $id, $uid, 'system', $text );
 		return __( 'Order cancelled.', 'quest-core' );
 	}
 
@@ -567,11 +638,13 @@ final class Quest_Orders {
 			'meta_value'     => 'delivered', // phpcs:ignore WordPress.DB.SlowDBQuery
 		) );
 		foreach ( $ids as $id ) {
-			$at = strtotime( (string) get_post_meta( $id, '_o_delivered_at', true ) . ' UTC' );
-			if ( $at && $at < time() - self::AUTO_DAYS * DAY_IN_SECONDS ) {
-				/* translators: %d: days */
-				self::complete( (int) $id, 0, sprintf( __( 'No answer for %d days, so the delivery was accepted.', 'quest-core' ), self::AUTO_DAYS ) );
-			}
+			self::locked( (int) $id, function () use ( $id ) {
+				$at = strtotime( ( get_post_meta( $id, '_o_clock', true ) ?: get_post_meta( $id, '_o_delivered_at', true ) ) . ' UTC' );
+				if ( 'delivered' === self::state( $id ) && $at && $at < time() - self::AUTO_DAYS * DAY_IN_SECONDS ) {
+					/* translators: %d: days */
+					self::complete( (int) $id, 0, sprintf( __( 'No answer for %d days, so the delivery was accepted.', 'quest-core' ), self::AUTO_DAYS ) );
+				}
+			} );
 		}
 	}
 }

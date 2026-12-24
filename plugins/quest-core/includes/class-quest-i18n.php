@@ -363,12 +363,19 @@ final class Quest_I18n {
 		'Paid %s (test payment). Quest holds the money until the order is complete.' => false,
 		'Delivery accepted. Order complete.' => false, 'No answer for %d days, so the delivery was accepted.' => false,
 		'Order cancelled: %s' => false, 'Order cancelled.' => false,
+		'Order cancelled: the buyer changed their mind.' => false,
+		'Problem solved and closed. The order goes on.' => false,
+		'Problem decided by the Quest team: the work goes on. Reason: %s' => false,
+		'Problem decided by the Quest team: the order is complete and the creator is paid. Reason: %s' => false,
+		'Problem decided by the Quest team: the order is cancelled and the buyer refunded. Reason: %s' => false,
 		// Money.
 		'Co-op quest: %s (test payment)' => false, 'Refund, cancelled quest: %s (test)' => false,
 		'Service order: %s (test payment)' => false, 'Service order: %s (test)' => false, 'Refund, cancelled order: %s (test)' => false,
+		'Order reopened after a problem: %s (test)' => false,
 		// Coins and boosts.
 		'%1$s pack: %2$s coins (test purchase, no money taken)' => true, 'Reached level %d' => false,
 		'Promoted to %s for the first time' => true, 'Co-op quest completed: %s' => false,
+		'Taken back: the order “%s” was refunded after a problem' => false,
 		'Taken back: the quest “%s” was refunded after a dispute' => false, 'Order completed: %s' => false,
 		'Number %1$d on the %2$s leaderboard for the first time' => true, 'Posted a Solo quest (first of the day)' => false,
 		'Badge unlocked: %s' => true, 'First step: %s' => true, 'Daily mission: %s' => true, 'Weekly mission: %s' => true,
@@ -440,7 +447,7 @@ final class Quest_I18n {
 			}
 			$args = array();
 			foreach ( $order as $i => $n ) {
-				$args[ $n ] = self::SAVED[ $id ] ? self::word( $m[ $i + 1 ] ) : $m[ $i + 1 ];
+				$args[ $n ] = self::SAVED[ $id ] || 'Former member' === $m[ $i + 1 ] ? self::word( $m[ $i + 1 ] ) : $m[ $i + 1 ];
 			}
 			ksort( $args );
 			return self::fill( $id, $args );

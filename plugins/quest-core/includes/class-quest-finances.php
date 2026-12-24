@@ -451,7 +451,7 @@ final class Quest_Finances {
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" ); // So Excel reads accents and Arabic correctly.
 		$all = ! $user_id;
-		$who = fn( int $id ): array => array( $id ?: '', $id && get_userdata( $id ) ? self::csv_safe( get_userdata( $id )->display_name ) : '' );
+		$who = fn( int $id ): array => array( $id ?: '', $id && get_userdata( $id ) ? self::csv_safe( Quest_Quests::name( $id ) ) : '' );
 		fputcsv( $out, array_merge( array( 'ID', __( 'Date', 'quest-core' ), __( 'Type', 'quest-core' ), __( 'Description', 'quest-core' ), __( 'Status', 'quest-core' ), __( 'Amount (TND)', 'quest-core' ), __( 'Coins', 'quest-core' ), __( 'Method', 'quest-core' ), __( 'Reference', 'quest-core' ) ), $all ? array( __( 'Member ID', 'quest-core' ), __( 'Member', 'quest-core' ), __( 'Other party ID', 'quest-core' ), __( 'Other party', 'quest-core' ), __( 'Test', 'quest-core' ) ) : array() ) );
 		for ( $offset = 0; ( $batch = self::rows( $user_id, $f, 1000, $offset ) ); $offset += 1000 ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition
 			foreach ( $batch as $r ) {

@@ -104,12 +104,17 @@ final class Quest_Sanctions {
 		return null !== self::suspension( $user_id );
 	}
 
-	/** @return int[] members to leave out of lists, searches and boards */
-	public static function hidden_ids(): array {
-		return array_keys( self::active() );
+	/** Suspended, or closing their account: others don't find them and nobody can reach them. */
+	public static function is_hidden( int $user_id ): bool {
+		return self::is_suspended( $user_id ) || Quest_Closing::is_closing( $user_id );
 	}
 
-	/** Leave suspended members' posts out of a WP_Query. WordPress ignores author__in when author__not_in is set, so only one is used. */
+	/** @return int[] members to leave out of lists, searches and boards */
+	public static function hidden_ids(): array {
+		return array_keys( self::active() + Quest_Closing::active() );
+	}
+
+	/** Leave hidden members' posts out of a WP_Query. WordPress ignores author__in when author__not_in is set, so only one is used. */
 	public static function without_hidden( array $args ): array {
 		$hidden = self::hidden_ids();
 		if ( ! $hidden ) {
@@ -153,7 +158,7 @@ final class Quest_Sanctions {
 		$orders = array_merge( Quest_Orders::for_member( $user_id, 'buying' ), Quest_Orders::for_member( $user_id, 'selling' ) );
 		return array(
 			'quests' => count( Quest_Quests::for_member( $user_id, array( 'funded', 'active', 'review', 'disputed' ) ) ),
-			'orders' => count( array_filter( $orders, fn( $o ) => in_array( Quest_Orders::state( $o->ID ), array( 'active', 'delivered' ), true ) ) ),
+			'orders' => count( array_filter( $orders, fn( $o ) => in_array( Quest_Orders::state( $o->ID ), array( 'active', 'delivered', 'disputed' ), true ) ) ),
 		);
 	}
 
