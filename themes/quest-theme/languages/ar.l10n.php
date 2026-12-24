@@ -159,5 +159,6 @@ return array(
 		'Build progress' => 'تقدم البناء',
 		'Build progress: step 4 of 12' => 'تقدم البناء: الخطوة 4 من 12',
 		'Legal' => 'قانوني',
+		'Report a bug' => 'الإبلاغ عن عطل',
 	),
 );

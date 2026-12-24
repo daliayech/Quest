@@ -159,5 +159,6 @@ return array(
 		'Build progress' => 'Avancement',
 		'Build progress: step 4 of 12' => 'Avancement : étape 4 sur 12',
 		'Legal' => 'Mentions légales',
+		'Report a bug' => 'Signaler un bug',
 	),
 );

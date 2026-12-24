@@ -14475,3 +14475,65 @@ msgstr "حسابات لا يمكن حذفها بعد"
 #: includes/class-quest-closing.php
 msgid "These members closed their account, but something has to be settled first."
 msgstr "أغلق هؤلاء الأعضاء حساباتهم، لكن هناك ما يجب تسويته أولًا."
+
+#: includes/class-quest-bugs.php
+msgid "Write what went wrong first."
+msgstr "اكتب أولًا ما الذي حدث."
+
+#: includes/class-quest-bugs.php
+msgid "Bug reports"
+msgstr "بلاغات الأعطال"
+
+#: includes/class-quest-bugs.php
+msgid "Things people say are broken on the site."
+msgstr "ما يقول الأعضاء إنه لا يعمل في الموقع."
+
+#: includes/class-quest-bugs.php
+msgid "Quest Bugs"
+msgstr "أعطال Quest"
+
+#: templates/partials/bug-dialog.php
+msgid "Report a bug"
+msgstr "الإبلاغ عن عطل"
+
+#: templates/partials/bug-dialog.php
+msgid "What went wrong?"
+msgstr "ما المشكلة؟"
+
+#: templates/partials/bug-dialog.php
+msgid "What did you do, and what happened?"
+msgstr "ماذا فعلت، وماذا حدث؟"
+
+#: templates/partials/bug-dialog.php
+msgid "The page you are on, your browser and your screen size are sent with it."
+msgstr "تُرسل معه الصفحة التي أنت فيها ومتصفحك وحجم شاشتك."
+
+#: templates/admin-bugs.php
+msgctxt "bug"
+msgid "To fix"
+msgstr "للإصلاح"
+
+#: templates/admin-bugs.php
+msgctxt "bug"
+msgid "Fixed"
+msgstr "تم إصلاحها"
+
+#: templates/admin-bugs.php
+msgid "Sent with the bug button at the top of every page."
+msgstr "أُرسلت بزر الأعطال أعلى كل صفحة."
+
+#: templates/admin-bugs.php
+msgid "No bugs to fix."
+msgstr "لا أعطال للإصلاح."
+
+#: templates/admin-bugs.php
+msgid "No bug is marked as fixed yet."
+msgstr "لم يُحدَّد أي عطل كمُصلَح بعد."
+
+#: templates/admin-bugs.php
+msgid "Mark as fixed"
+msgstr "تحديد كمُصلَح"
+
+#: templates/admin-bugs.php
+msgid "Not fixed: open it again"
+msgstr "لم يُصلَح: إعادة الفتح"

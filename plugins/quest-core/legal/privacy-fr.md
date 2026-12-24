@@ -12,6 +12,7 @@
 | Paiements, versements, coordonnées bancaires, pièces | Recevoir et envoyer l’argent, tenir les comptes | Oui, pour payer ou être payé |
 | XP, rangs, badges, missions, likes, abonnements, éléments enregistrés | Faire fonctionner le jeu et le côté social de Quest | Ils viennent de ce que vous faites |
 | Signalements, avertissements et suspensions | Garder Quest sûr | Ils viennent de ce qui se passe |
+| Bugs signalés : ce que vous écrivez, la page, votre navigateur et la taille de votre écran | Corriger le site | Non |
 | Sessions de connexion (adresse IP, navigateur), et un code brouillé pour vos 5 derniers réseaux et navigateurs | Protéger les comptes et empêcher la triche avec plusieurs comptes | Oui |
 
 Nous ne voyons jamais votre numéro de carte. Konnect traite les paiements par carte sur sa propre page. Nous ne vendons pas vos données et n’affichons pas de publicité d’autres sociétés.
@@ -51,6 +52,7 @@ Votre navigateur retient aussi votre thème, votre réglage du son et vos fenêt
 | Nombre de vues des éléments recommandés | 30 jours |
 | Paiements, commandes et factures | 10 ans, comme l’exige la loi comptable |
 | Signalements, avertissements, litiges et problèmes de commande | 3 ans après leur clôture |
+| Bugs signalés | Jusqu’à la fermeture de votre compte |
 | Sauvegardes | 30 jours |
 
 Quand vous fermez votre compte, votre profil disparaît tout de suite. Vous avez 14 jours pour changer d’avis. Nous supprimons ensuite votre profil, vos publications et vos fichiers, sous 30 jours après votre demande. Si un problème est encore ouvert ou si nous vous devons encore de l’argent, nous attendons que ce soit réglé. Les messages, commentaires, avis et travaux que vous avez envoyés à d’autres restent, sous le nom « Ancien membre ». Si vous avez été payé ou avez payé quelque chose, nous gardons votre nom et votre e-mail avec les dossiers de paiement pendant la durée exigée par la loi.
