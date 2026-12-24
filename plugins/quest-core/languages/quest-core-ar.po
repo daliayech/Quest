@@ -94,10 +94,6 @@ msgid "Use at least 8 characters."
 msgstr "استخدم 8 أحرف على الأقل."
 
 #: includes/class-quest-accounts.php
-msgid "You need to accept the terms to join."
-msgstr "يجب أن تقبل الشروط للانضمام."
-
-#: includes/class-quest-accounts.php
 msgid "That email and password don't match. Try again."
 msgstr "البريد الإلكتروني وكلمة المرور غير متطابقين. حاول مجددًا."
 
@@ -8939,10 +8935,6 @@ msgid "At least 8 characters."
 msgstr "8 أحرف على الأقل."
 
 #: templates/join.php
-msgid "I accept the terms of use and the privacy policy."
-msgstr "أوافق على شروط الاستخدام وسياسة الخصوصية."
-
-#: templates/join.php
 msgid "Start my quest"
 msgstr "ابدأ رحلتي"
 
@@ -13900,3 +13892,107 @@ msgstr "خدمة بالفعل"
 #: templates/service-form.php
 msgid "Post a Solo quest first and you can pick it here: it fills in this form for you."
 msgstr "انشر مهمة فردية أولاً ثم اخترها هنا: ستملأ هذا النموذج عنك."
+
+#: includes/class-quest-legal.php
+msgid "Terms of use"
+msgstr "شروط الاستخدام"
+
+#: includes/class-quest-legal.php
+msgid "Privacy policy"
+msgstr "سياسة الخصوصية"
+
+#: includes/class-quest-legal.php
+msgid "Payments and refunds"
+msgstr "الدفع والاسترداد"
+
+#: includes/class-quest-legal.php
+msgid "Legal form"
+msgstr "الشكل القانوني"
+
+#: includes/class-quest-legal.php
+msgid "Address"
+msgstr "العنوان"
+
+#: includes/class-quest-legal.php
+msgid "City of the courts"
+msgstr "مدينة المحاكم"
+
+#: includes/class-quest-legal.php
+msgid "Phone"
+msgstr "الهاتف"
+
+#: includes/class-quest-legal.php
+msgid "Email for privacy requests"
+msgstr "البريد الإلكتروني لطلبات الخصوصية"
+
+#: includes/class-quest-legal.php
+msgid "INPDP declaration number"
+msgstr "رقم التصريح لدى INPDP"
+
+#: includes/class-quest-legal.php
+msgid "Hosting company and country"
+msgstr "شركة الاستضافة والبلد"
+
+#: includes/class-quest-legal.php
+msgid "Email service and country"
+msgstr "خدمة البريد الإلكتروني والبلد"
+
+#: includes/class-quest-legal.php
+msgid "Countries outside Tunisia that receive data"
+msgstr "البلدان خارج تونس التي تتلقى البيانات"
+
+#: includes/class-quest-legal.php
+msgid "I am 18 or older, and I accept the %1$sterms of use%3$s and the %2$sprivacy policy%3$s."
+msgstr "عمري 18 سنة أو أكثر، وأوافق على %1$sشروط الاستخدام%3$s و%2$sسياسة الخصوصية%3$s."
+
+#: includes/class-quest-legal.php
+msgid "Quest Legal"
+msgstr "صفحات Quest القانونية"
+
+#: templates/legal-page.php
+msgid "Legal pages"
+msgstr "الصفحات القانونية"
+
+#: templates/legal-page.php
+msgid "Last updated: %s"
+msgstr "آخر تحديث: %s"
+
+#: templates/legal-page.php
+msgid "Draft."
+msgstr "مسودة."
+
+#: templates/legal-page.php
+msgid "This page is not final yet. Details in brackets are still missing."
+msgstr "هذه الصفحة ليست نهائية بعد. المعلومات بين القوسين ما زالت ناقصة."
+
+#: templates/admin-legal.php
+msgid "Saved, except an email address that isn’t valid."
+msgstr "تم الحفظ، باستثناء عنوان بريد إلكتروني غير صالح."
+
+#: templates/admin-legal.php
+msgid "Saved, but the pages stay drafts until every detail is filled in."
+msgstr "تم الحفظ، لكن الصفحات تبقى مسودات حتى تكتمل كل المعلومات."
+
+#: templates/admin-legal.php
+msgid "These details fill in the terms, the privacy policy and the refunds page, in every language. Until all of them are here and you mark the pages as final, each page says that it is a draft."
+msgstr "تُكمل هذه المعلومات الشروط وسياسة الخصوصية وصفحة الاسترداد بكل اللغات. وإلى أن تكتمل كلها وتحدد الصفحات كنهائية، تُظهر كل صفحة أنها مسودة."
+
+#: templates/admin-legal.php
+msgid "Final version"
+msgstr "النسخة النهائية"
+
+#: templates/admin-legal.php
+msgid "A lawyer checked the texts, and they are final"
+msgstr "راجع محامٍ النصوص، وهي نهائية"
+
+#: templates/admin-legal.php
+msgid "Still missing: %s"
+msgstr "ما زال ناقصاً: %s"
+
+#: includes/class-quest-messages.php
+msgid "The Quest team can read messages to handle reports and keep Quest safe."
+msgstr "يمكن لفريق Quest قراءة الرسائل لمعالجة البلاغات والحفاظ على أمان Quest."
+
+#: includes/class-quest-accounts.php
+msgid "You need to be 18 or older and accept the terms to join."
+msgstr "يجب أن يكون عمرك 18 سنة أو أكثر وأن تقبل الشروط للانضمام."

@@ -158,5 +158,6 @@ return array(
 		'Quest is being built. Creators and companies will team up on quests, earn XP and level up.' => 'Quest قيد الإنشاء. سيتعاون المبدعون والشركات في المهام، ويكسبون XP، ويرفعون مستواهم.',
 		'Build progress' => 'تقدم البناء',
 		'Build progress: step 4 of 12' => 'تقدم البناء: الخطوة 4 من 12',
+		'Legal' => 'قانوني',
 	),
 );

@@ -94,10 +94,6 @@ msgid "Use at least 8 characters."
 msgstr "Utilisez au moins 8 caractères."
 
 #: includes/class-quest-accounts.php
-msgid "You need to accept the terms to join."
-msgstr "Vous devez accepter les conditions pour vous inscrire."
-
-#: includes/class-quest-accounts.php
 msgid "That email and password don't match. Try again."
 msgstr "L’e-mail et le mot de passe ne correspondent pas. Réessayez."
 
@@ -8843,10 +8839,6 @@ msgid "At least 8 characters."
 msgstr "Au moins 8 caractères."
 
 #: templates/join.php
-msgid "I accept the terms of use and the privacy policy."
-msgstr "J’accepte les conditions d’utilisation et la politique de confidentialité."
-
-#: templates/join.php
 msgid "Start my quest"
 msgstr "Commencer ma quête"
 
@@ -13652,3 +13644,107 @@ msgstr "Déjà un service"
 #: templates/service-form.php
 msgid "Post a Solo quest first and you can pick it here: it fills in this form for you."
 msgstr "Publiez d’abord une quête Solo et vous pourrez la choisir ici : elle remplit ce formulaire pour vous."
+
+#: includes/class-quest-legal.php
+msgid "Terms of use"
+msgstr "Conditions d’utilisation"
+
+#: includes/class-quest-legal.php
+msgid "Privacy policy"
+msgstr "Politique de confidentialité"
+
+#: includes/class-quest-legal.php
+msgid "Payments and refunds"
+msgstr "Paiements et remboursements"
+
+#: includes/class-quest-legal.php
+msgid "Legal form"
+msgstr "Forme juridique"
+
+#: includes/class-quest-legal.php
+msgid "Address"
+msgstr "Adresse"
+
+#: includes/class-quest-legal.php
+msgid "City of the courts"
+msgstr "Ville des tribunaux"
+
+#: includes/class-quest-legal.php
+msgid "Phone"
+msgstr "Téléphone"
+
+#: includes/class-quest-legal.php
+msgid "Email for privacy requests"
+msgstr "E-mail pour les demandes de confidentialité"
+
+#: includes/class-quest-legal.php
+msgid "INPDP declaration number"
+msgstr "Numéro de déclaration INPDP"
+
+#: includes/class-quest-legal.php
+msgid "Hosting company and country"
+msgstr "Hébergeur et pays"
+
+#: includes/class-quest-legal.php
+msgid "Email service and country"
+msgstr "Service d’e-mail et pays"
+
+#: includes/class-quest-legal.php
+msgid "Countries outside Tunisia that receive data"
+msgstr "Pays hors de Tunisie qui reçoivent des données"
+
+#: includes/class-quest-legal.php
+msgid "I am 18 or older, and I accept the %1$sterms of use%3$s and the %2$sprivacy policy%3$s."
+msgstr "J’ai 18 ans ou plus, et j’accepte les %1$sconditions d’utilisation%3$s et la %2$spolitique de confidentialité%3$s."
+
+#: includes/class-quest-legal.php
+msgid "Quest Legal"
+msgstr "Pages légales Quest"
+
+#: templates/legal-page.php
+msgid "Legal pages"
+msgstr "Pages légales"
+
+#: templates/legal-page.php
+msgid "Last updated: %s"
+msgstr "Dernière mise à jour : %s"
+
+#: templates/legal-page.php
+msgid "Draft."
+msgstr "Brouillon."
+
+#: templates/legal-page.php
+msgid "This page is not final yet. Details in brackets are still missing."
+msgstr "Cette page n’est pas encore définitive. Les informations entre crochets manquent encore."
+
+#: templates/admin-legal.php
+msgid "Saved, except an email address that isn’t valid."
+msgstr "Enregistré, sauf une adresse e-mail non valide."
+
+#: templates/admin-legal.php
+msgid "Saved, but the pages stay drafts until every detail is filled in."
+msgstr "Enregistré, mais les pages restent des brouillons tant que tout n’est pas rempli."
+
+#: templates/admin-legal.php
+msgid "These details fill in the terms, the privacy policy and the refunds page, in every language. Until all of them are here and you mark the pages as final, each page says that it is a draft."
+msgstr "Ces informations complètent les conditions, la politique de confidentialité et la page des remboursements, dans chaque langue. Tant qu’elles ne sont pas toutes là et que vous n’avez pas marqué les pages comme définitives, chaque page indique que c’est un brouillon."
+
+#: templates/admin-legal.php
+msgid "Final version"
+msgstr "Version définitive"
+
+#: templates/admin-legal.php
+msgid "A lawyer checked the texts, and they are final"
+msgstr "Un avocat a vérifié les textes, et ils sont définitifs"
+
+#: templates/admin-legal.php
+msgid "Still missing: %s"
+msgstr "Il manque encore : %s"
+
+#: includes/class-quest-messages.php
+msgid "The Quest team can read messages to handle reports and keep Quest safe."
+msgstr "L’équipe Quest peut lire les messages pour traiter les signalements et garder Quest sûr."
+
+#: includes/class-quest-accounts.php
+msgid "You need to be 18 or older and accept the terms to join."
+msgstr "Vous devez avoir 18 ans ou plus et accepter les conditions pour vous inscrire."

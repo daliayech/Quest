@@ -67,7 +67,7 @@ $chosen = $old['account_type'] ?? ( isset( $types[ $q_as ] ) ? $q_as : 'creator'
 
 	<label class="q-check">
 		<input type="checkbox" name="agree" value="1" required>
-		<span><?php esc_html_e( 'I accept the terms of use and the privacy policy.', 'quest-core' ); ?></span>
+		<span><?php echo Quest_Legal::consent(); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?></span>
 	</label>
 	<?php $field = 'agree'; include __DIR__ . '/_error.php'; ?>
 

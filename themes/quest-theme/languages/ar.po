@@ -630,3 +630,7 @@ msgstr "تقدم البناء"
 #: index.php
 msgid "Build progress: step 4 of 12"
 msgstr "تقدم البناء: الخطوة 4 من 12"
+
+#: footer.php
+msgid "Legal"
+msgstr "قانوني"

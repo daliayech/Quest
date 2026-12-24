@@ -96,10 +96,6 @@ msgid "Use at least 8 characters."
 msgstr ""
 
 #: includes/class-quest-accounts.php
-msgid "You need to accept the terms to join."
-msgstr ""
-
-#: includes/class-quest-accounts.php
 msgid "That email and password don't match. Try again."
 msgstr ""
 
@@ -8845,10 +8841,6 @@ msgid "At least 8 characters."
 msgstr ""
 
 #: templates/join.php
-msgid "I accept the terms of use and the privacy policy."
-msgstr ""
-
-#: templates/join.php
 msgid "Start my quest"
 msgstr ""
 
@@ -13650,4 +13642,108 @@ msgstr ""
 
 #: templates/service-form.php
 msgid "Post a Solo quest first and you can pick it here: it fills in this form for you."
+msgstr ""
+
+#: includes/class-quest-legal.php
+msgid "Terms of use"
+msgstr ""
+
+#: includes/class-quest-legal.php
+msgid "Privacy policy"
+msgstr ""
+
+#: includes/class-quest-legal.php
+msgid "Payments and refunds"
+msgstr ""
+
+#: includes/class-quest-legal.php
+msgid "Legal form"
+msgstr ""
+
+#: includes/class-quest-legal.php
+msgid "Address"
+msgstr ""
+
+#: includes/class-quest-legal.php
+msgid "City of the courts"
+msgstr ""
+
+#: includes/class-quest-legal.php
+msgid "Phone"
+msgstr ""
+
+#: includes/class-quest-legal.php
+msgid "Email for privacy requests"
+msgstr ""
+
+#: includes/class-quest-legal.php
+msgid "INPDP declaration number"
+msgstr ""
+
+#: includes/class-quest-legal.php
+msgid "Hosting company and country"
+msgstr ""
+
+#: includes/class-quest-legal.php
+msgid "Email service and country"
+msgstr ""
+
+#: includes/class-quest-legal.php
+msgid "Countries outside Tunisia that receive data"
+msgstr ""
+
+#: includes/class-quest-legal.php
+msgid "I am 18 or older, and I accept the %1$sterms of use%3$s and the %2$sprivacy policy%3$s."
+msgstr ""
+
+#: includes/class-quest-legal.php
+msgid "Quest Legal"
+msgstr ""
+
+#: templates/legal-page.php
+msgid "Legal pages"
+msgstr ""
+
+#: templates/legal-page.php
+msgid "Last updated: %s"
+msgstr ""
+
+#: templates/legal-page.php
+msgid "Draft."
+msgstr ""
+
+#: templates/legal-page.php
+msgid "This page is not final yet. Details in brackets are still missing."
+msgstr ""
+
+#: templates/admin-legal.php
+msgid "Saved, except an email address that isn’t valid."
+msgstr ""
+
+#: templates/admin-legal.php
+msgid "Saved, but the pages stay drafts until every detail is filled in."
+msgstr ""
+
+#: templates/admin-legal.php
+msgid "These details fill in the terms, the privacy policy and the refunds page, in every language. Until all of them are here and you mark the pages as final, each page says that it is a draft."
+msgstr ""
+
+#: templates/admin-legal.php
+msgid "Final version"
+msgstr ""
+
+#: templates/admin-legal.php
+msgid "A lawyer checked the texts, and they are final"
+msgstr ""
+
+#: templates/admin-legal.php
+msgid "Still missing: %s"
+msgstr ""
+
+#: includes/class-quest-messages.php
+msgid "The Quest team can read messages to handle reports and keep Quest safe."
+msgstr ""
+
+#: includes/class-quest-accounts.php
+msgid "You need to be 18 or older and accept the terms to join."
 msgstr ""
