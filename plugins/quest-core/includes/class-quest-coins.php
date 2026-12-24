@@ -107,6 +107,7 @@ final class Quest_Coins {
 			'lb1'          => array( __( 'Leaderboard: first time number 1', 'quest-core' ), 2000, 'work' ),
 			'lb2'          => array( __( 'Leaderboard: first time number 2', 'quest-core' ), 1000, 'work' ),
 			'lb3'          => array( __( 'Leaderboard: first time number 3', 'quest-core' ), 500, 'work' ),
+			'lb_min'       => array( __( 'Leaderboard: ranked creators a board needs before it pays coins', 'quest-core' ), 10, 'work' ),
 			'rank_bronze'      => array( __( 'Rank promotion: Bronze', 'quest-core' ), 50, 'work' ),
 			'rank_silver'      => array( __( 'Rank promotion: Silver', 'quest-core' ), 100, 'work' ),
 			'rank_gold'        => array( __( 'Rank promotion: Gold', 'quest-core' ), 150, 'work' ),
@@ -478,6 +479,10 @@ final class Quest_Coins {
 	/** First time on the podium of each board: 1st, 2nd and 3rd each pay once per board. */
 	public static function on_leaderboards( array $boards ): void {
 		foreach ( $boards as $board => $b ) {
+			// Being first of two is no feat: a small board pays nothing yet, and its places stay to be won.
+			if ( (int) ( $b['total'] ?? 0 ) < self::get( 'lb_min' ) ) {
+				continue;
+			}
 			foreach ( array_slice( (array) ( $b['rows'] ?? array() ), 0, 3 ) as $i => $row ) {
 				if ( (int) ( $row['points'] ?? 0 ) <= 0 ) {
 					continue;

@@ -8807,7 +8807,7 @@ msgid "%1$d (Bronze) to %2$s (Grandmaster)"
 msgstr ""
 
 #: templates/coins-page.php
-msgid "Leaderboard podium (first time, each board)"
+msgid "Leaderboard podium (first time, each board with at least %s ranked creators)"
 msgstr ""
 
 #. translators: 1: first, 2: second, 3: third
@@ -14928,4 +14928,8 @@ msgstr ""
 
 #: includes/class-quest-accounts.php
 msgid "You can't open this."
+msgstr ""
+
+#: includes/class-quest-coins.php
+msgid "Leaderboard: ranked creators a board needs before it pays coins"
 msgstr ""

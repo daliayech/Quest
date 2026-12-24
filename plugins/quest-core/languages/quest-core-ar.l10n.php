@@ -2030,7 +2030,7 @@ return array(
 		'+%1$d each, up to %2$d per Solo quest' => '+%1$d لكل واحد، حتى %2$d لكل مهمة فردية',
 		'Rank promotion (once per rank)' => 'الارتقاء في الرتبة (مرة لكل رتبة)',
 		'%1$d (Bronze) to %2$s (Grandmaster)' => 'من %1$d (برونز) إلى %2$s (خبير أعظم)',
-		'Leaderboard podium (first time, each board)' => 'منصة الصدارة (لأول مرة، لكل لوحة)',
+		'Leaderboard podium (first time, each board with at least %s ranked creators)' => 'منصة الصدارة (لأول مرة، لكل لوحة فيها %s مبدعين مصنفين على الأقل)',
 		'Number 1: %1$s · 2: %2$s · 3: %3$s' => 'الأول: %1$s · الثاني: %2$s · الثالث: %3$s',
 		'1 per %1$d TND spent (%2$d to %3$d)' => '1 لكل %1$d TND تنفقها (من %2$d إلى %3$d)',
 		'Service order you bought, completed' => 'إكمال طلب خدمة اشتريتها',
@@ -3491,5 +3491,6 @@ Edit and deliver' => 'السيناريو
 		'Co-op quest: %s (test)' => 'مهمة تعاونية: %s (تجريبي)',
 		'Objective marked done. That was the last one!' => 'أُنجز الهدف. كان هذا آخر هدف!',
 		'You can\'t open this.' => 'لا يمكنك فتح هذا.',
+		'Leaderboard: ranked creators a board needs before it pays coins' => 'لوحة الصدارة: عدد المبدعين المصنفين اللازم قبل منح العملات',
 	),
 );
